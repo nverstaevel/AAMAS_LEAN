@@ -92,3 +92,11 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.ContextesGP.retractations_bornees
 #print axioms AMAS.ContextesGP.fusion_precision
 #print axioms AMAS.ContextesGP.fusion_enveloppe
+#print axioms AMAS.Entrepot.jamais_case_occupee
+#print axioms AMAS.Entrepot.pannes_sures
+#print axioms AMAS.Entrepot.latence_bornee
+#print axioms AMAS.Entrepot.renforts_necessaires
+#print axioms AMAS.Entrepot.surete_suivi
+#print axioms AMAS.Entrepot.pas_d_echange_suivi
+#print axioms AMAS.Entrepot.suivi_etend
+#print axioms AMAS.Entrepot.panne_suivi

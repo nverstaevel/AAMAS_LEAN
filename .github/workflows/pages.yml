@@ -57,6 +57,7 @@ jobs:
           envelopper docs/processus-gaussiens.html _site/processus-gaussiens.html
           envelopper docs/classifieur.html _site/classifieur.html
           envelopper docs/contextes-gp.html _site/contextes-gp.html
+          envelopper docs/entrepot.html _site/entrepot.html
 
       - uses: actions/configure-pages@v5
 

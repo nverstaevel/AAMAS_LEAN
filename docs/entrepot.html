@@ -1,0 +1,767 @@
+<title>Entrepôt coopératif prouvé</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : argumentaire en trois cartes, réglages, trois entrepôts côte à côte (mêmes commandes),
+   courbes communes, puis ce qui est mesuré et ce qui est prouvé. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* PIBT */
+  --series-3: #1baf7a;
+  --shelf: #5a6476; --station: #c98500; --order: #c98500;   /* sans coopération */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.pitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pitch-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--series-1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pitch-card p { font-size: 0.9rem; color: var(--muted); }
+.wh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+canvas.wh-cv { display: block; max-width: 100%; }
+.wh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.wh-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wh-key i { display: inline-block; }
+.k-shelf { width: 12px; height: 12px; background: var(--shelf); }
+.k-station { width: 12px; height: 12px; background: var(--station); }
+.k-order { width: 6px; height: 6px; background: var(--order); }
+.k-robot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--series-1); }
+.k-fail { color: var(--contra); font-style: normal; font-weight: 700; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+@media (max-width: 1000px) { .wh, .pitch { grid-template-columns: 1fr; } }
+</style>
+
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html" aria-current="page">Démo : entrepôt</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · démonstration vérifiée en Lean 4</span>
+    <h1>Un entrepôt robotisé dont la coopération est prouvée</h1>
+    <p class="lede">Seize robots préparent des commandes dans un entrepôt aux allées d'une case de large : aller au rayonnage, prendre l'article, le déposer à un poste de préparation. Les trois entrepôts ci-dessous reçoivent exactement les mêmes commandes. À gauche, un système multi-agent adaptatif dont les règles de coopération sont prouvées en Lean ; au milieu, PIBT, la référence actuelle de la planification multi-robot décentralisée ; à droite, des robots sans coopération, avec ou sans le moniteur tiré des preuves.</p>
+    <div class="links">
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Entrepot.lean" target="_blank" rel="noopener">Code Lean : AMAS/Entrepot.lean</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+    </div>
+  </header>
+
+  <section class="pitch" aria-label="Pourquoi cette démonstration">
+    <div class="pitch-card">
+      <h3>Prouvé pour tout nombre de robots</h3>
+      <p>La sûreté (jamais deux robots sur une case, jamais de collision de face) est démontrée en Lean pour n'importe quelle flotte et n'importe quel plan, pas vérifiée sur quelques configurations. Elle tient même quand les robots avancent en file, chacun entrant dans la case que le précédent libère.</p>
+    </div>
+    <div class="pitch-card">
+      <h3>Un moniteur tiré des preuves</h3>
+      <p>La règle prouvée sert de moniteur : branchée sur des robots sans coopération, elle intercepte tous leurs mouvements dangereux. Mais la sûreté seule ne suffit pas : sans coopération, ils se bloquent.</p>
+    </div>
+    <div class="pitch-card">
+      <h3>Savoir dire « impossible »</h3>
+      <p>Quand les commandes dépassent ce que la flotte peut fournir, l'AMAS le certifie et chiffre les robots qui manquent, au lieu de se dégrader en silence. C'est un théorème du cadre, pas une heuristique.</p>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="end" type="button">Aller au cycle 1 500</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="fail" type="button">Provoquer une panne</button>
+    </div>
+    <div class="ctl">
+      <label for="kind">Scénario</label>
+      <select id="kind">
+        <option value="normal">Journée normale</option>
+        <option value="pannes">Pannes : 3 robots au cycle 400, 3 au cycle 700</option>
+        <option value="pic">Pic de commandes absorbable</option>
+        <option value="surcharge">Surcharge : plus de commandes que la flotte n'en peut</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">10</output> cycles/s</label>
+      <input id="speed" type="range" min="1" max="60" value="10">
+    </div>
+    <label class="ctl check" for="suivi"><input id="suivi" type="checkbox" checked> AMAS : règle avec suivi (W5)</label>
+    <label class="ctl check" for="monitor"><input id="monitor" type="checkbox"> Moniteur Lean sur les robots sans coopération</label>
+    <span class="iter" id="clock">cycle 0</span>
+  </section>
+
+  <div id="cert-box" hidden></div>
+
+  <section class="wh">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
+      <p class="sim-desc">La commande la plus ancienne prend le robot libre le plus proche. Un robot qui en gêne un plus critique hérite de sa criticité et s'écarte, de proche en proche. Les déplacements suivent la règle prouvée : on entre dans une case libre, ou dans une case que son occupant quitte au même cycle (suivi), jamais par échange.</p>
+      <canvas class="wh-cv" id="cv-amas" aria-label="Entrepôt piloté par l'AMAS"></canvas>
+      <div class="metrics" id="met-amas"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>PIBT</h2></div>
+      <p class="sim-desc">Héritage de priorité avec retour arrière (Okumura et al., 2019, 2022) : un robot prioritaire pousse ceux qui le gênent, qui peuvent suivre un robot qui libère sa case. Même affectation des commandes que l'AMAS.</p>
+      <canvas class="wh-cv" id="cv-pibt" aria-label="Entrepôt piloté par PIBT"></canvas>
+      <div class="metrics" id="met-pibt"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-3)"></span><h2 id="naif-title">Sans coopération</h2></div>
+      <p class="sim-desc">Chaque robot avance vers son but si la case est libre à cet instant, sans tenir compte des autres. Les cercles rouges marquent des collisions. Avec le moniteur, les mouvements dangereux sont interceptés.</p>
+      <canvas class="wh-cv" id="cv-naif" aria-label="Entrepôt sans coopération"></canvas>
+      <div class="metrics" id="met-naif"></div>
+    </article>
+  </section>
+  <p class="note wh-key"><span><i class="k-shelf"></i>rayonnage</span><span><i class="k-station"></i>poste de préparation</span><span><i class="k-order"></i>commande en attente</span><span><i class="k-robot"></i>robot (plein : chargé)</span><span><i class="k-fail">✕</i>robot en panne</span></p>
+
+  <section class="charts">
+    <div class="chart-panel">
+      <h2>Commandes livrées</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>PIBT</span><span><i style="background:var(--series-3)"></i>Sans coopération</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-d" role="img" aria-label="Nombre cumulé de commandes livrées au fil des cycles"></svg><div class="tip" hidden></div></div>
+    </div>
+    <div class="chart-panel">
+      <h2>Plus longue attente d'une commande</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>PIBT</span><span><i style="background:var(--series-3)"></i>Sans coopération</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-w" role="img" aria-label="Plus longue attente des commandes livrées, par tranche de 25 cycles"></svg><div class="tip" hidden></div></div>
+      <p class="note">Par tranche de 25 cycles, en cycles, de l'arrivée de la commande à sa livraison.</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Moyennes sur 5 tirages de 1 500 cycles, 16 robots (tirages 4 à 8 ; réglages choisis sur les tirages 1 à 3). Ces chiffres sont mesurés, pas prouvés.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Scénario</th><th scope="col">AMAS</th><th scope="col">PIBT</th><th scope="col">Sans coopération</th><th scope="col">Avec moniteur Lean</th></tr></thead>
+        <tbody>
+          <tr><td>Journée normale</td><td><strong>333 livrées</strong> · attente max 47</td><td>332 · <strong>46</strong></td><td>52 · 308 collisions</td><td>30 · 0 collision, 21 857 mouvements interceptés</td></tr>
+          <tr><td>Pannes (6 robots sur 16)</td><td><strong>328 · 58</strong></td><td>287 · 74</td><td>56 · 152 collisions</td><td>33 · 0 collision</td></tr>
+          <tr><td>Pic absorbable</td><td><strong>595</strong> · 282</td><td><strong>595 · 233</strong></td><td>52</td><td>30</td></tr>
+          <tr><td>Surcharge</td><td>635 · certificat : 17 robots nécessaires pour 16</td><td><strong>671</strong> · aucun signal</td><td>52</td><td>30</td></tr>
+          <tr><td>AMAS sans suivi (règle W1), pour comparaison</td><td>332 · 296 · 513 · 490</td><td colspan="3">livrées en journée normale · pannes · pic · surcharge</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS</th><th scope="col">PIBT</th><th scope="col">Sans coopération</th></tr></thead>
+        <tbody>
+          <tr><td>W1. Jamais deux robots sur une case ; un robot n'entre jamais dans une case occupée, donc jamais de collision de face</td><td class="lean">surete, jamais_case_occupee, pas_d_echange</td><td><span class="badge b-proved">Prouvé</span> pour toute flotte</td><td>Garanti par construction (preuve papier de l'article)</td><td><span class="badge b-none">Non</span> ; avec le moniteur : <span class="badge b-proved">Prouvé</span></td></tr>
+          <tr><td>W5. Avec suivi (entrer dans une case que son occupant quitte au même cycle), toujours ni collision ni échange ; cette règle étend celle de W1 et un robot en panne ne bouge pas</td><td class="lean">surete_suivi, pas_d_echange_suivi, suivi_etend, panne_suivi</td><td><span class="badge b-proved">Prouvé</span> validité vérifiée à chaque cycle</td><td>Même principe, preuve papier</td><td>Sans objet</td></tr>
+          <tr><td>W2. Des robots en panne restent immobiles et les autres restent sûrs, quel que soit le nombre de pannes</td><td class="lean">panne_immobile, pannes_sures</td><td><span class="badge b-proved">Prouvé</span></td><td>Garanti par construction</td><td>Avec le moniteur seulement</td></tr>
+          <tr><td>W3. Si la commande la plus ancienne est toujours servie en au plus D cycles, aucune n'attend n × D cycles</td><td class="lean">latence_bornee (instance de criticite_bornee_delai)</td><td><span class="badge b-proved">Prouvé</span> sous cette hypothèse de service, non garantie ici</td><td>Non garanti</td><td>Non</td></tr>
+          <tr><td>W4. Si le travail apporté par les commandes dépasse ce que la flotte peut fournir, aucune organisation ne suffit : il faut des robots</td><td class="lean">renforts_necessaires (instance de saturation_sans_competence)</td><td><span class="badge b-proved">Prouvé</span> certificat affiché</td><td><span class="badge b-none">Non détecté</span></td><td><span class="badge b-none">Non détecté</span></td></tr>
+          <tr><td>Absence d'interblocage (vivacité)</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> verrou ouvert</td><td>Prouvé dans l'article sur certains graphes</td><td>Non</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Ce qu'il faut retenir, honnêtement</h3>
+      <ul>
+        <li><strong>La coopération est indispensable</strong> : sans elle, les robots se percutent ; avec le seul moniteur, ils deviennent sûrs mais se bloquent dans les allées. La sûreté se prouve par une règle locale ; la vivacité demande une coopération entre agents.</li>
+        <li><strong>L'AMAS fait jeu égal avec PIBT</strong> en régime normal et lors du pic (595 commandes chacun), et le dépasse sous pannes (328 contre 287), avec une sûreté prouvée pour toute flotte. PIBT garde un léger avantage en surcharge (671 contre 635) et sur l'attente maximale lors du pic.</li>
+        <li><strong>Une preuve a débloqué la performance.</strong> La première règle prouvée (W1) interdisait d'entrer dans une case que son occupant quitte au même cycle : en file, seul le premier robot avançait, et l'AMAS perdait nettement lors des pics (513 contre 595). La règle avec suivi (W5) a été prouvée sûre, puis branchée : l'écart a disparu. Décochez « règle avec suivi » pour revoir l'ancienne.</li>
+        <li>L'absence d'interblocage n'est pas prouvée ici : c'est le verrou scientifique. Sous surcharge, l'AMAS a d'abord gelé complètement (16 robots immobiles) ; il a fallu ajouter un pas de côté après 6 cycles d'immobilité. La simulation a, une fois de plus, mis en défaut une règle.</li>
+        <li>Le certificat de surcharge s'appuie sur une borne inférieure sûre : chaque commande exige au moins le trajet du rayonnage au poste, et un robot ne fait qu'un pas par cycle. Il ne se déclenche que lorsqu'aucune organisation ne peut suivre.</li>
+        <li>PIBT est implémenté pour cette page d'après les articles ; l'affectation des commandes est la même pour les trois entrepôts, pour comparer la coordination des déplacements. L'apprentissage multi-agent par renforcement (MAPPO, QMIX) n'est pas inclus : il demande un entraînement hors du navigateur.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="entrepot-core">
+/* ---------- Cœur de simulation (pur, testable sans affichage) ---------- */
+const GW = 26, GH = 15;
+const TSTEPS = 1500;
+const STUCK = 25;
+let ESCAPE = 6;            // AMAS : cycles d'immobilité avant un pas de côté
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const idx = (x, y) => y * GW + x;
+
+/* Plan : rayonnages en îlots, allées, postes de préparation en bas */
+const MAP = (function () {
+  const shelf = new Uint8Array(GW * GH);
+  for (const y0 of [2, 5, 8]) for (let y = y0; y < y0 + 2; y++) for (let x = 2; x <= 23; x++) if ((x - 2) % 5 !== 4) shelf[idx(x, y)] = 1;
+  const free = [];
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (!shelf[idx(x, y)]) free.push(idx(x, y));
+  const nb = new Array(GW * GH).fill(null).map(() => []);
+  for (const c of free) { const x = c % GW, y = (c - x) / GW; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < GW && ny < GH && !shelf[idx(nx, ny)]) nb[c].push(idx(nx, ny)); } }
+  // emplacements de prélèvement : cases libres le long d'un rayonnage
+  const picks = free.filter((c) => { const x = c % GW, y = (c - x) / GW; return (y > 0 && shelf[idx(x, y - 1)]) || (y < GH - 1 && shelf[idx(x, y + 1)]); });
+  const stations = [idx(3, 13), idx(9, 13), idx(15, 13), idx(21, 13)];
+  const parks = []; for (let x = 0; x < GW; x++) parks.push(idx(x, 0), idx(x, 14));
+  return { shelf, free, nb, picks, stations, parks };
+})();
+/* Distances exactes (plus courts chemins) vers chaque case cible */
+const DIST = new Map();
+let BLOCKED = new Set(), BKEY = '';
+function setBlocked(cells) { BLOCKED = new Set(cells); BKEY = [...BLOCKED].sort((a, b) => a - b).join(','); }
+/* Distances de plus court chemin vers t, en contournant les robots en panne */
+function distTo(t) {
+  const key = t + '|' + BKEY;
+  if (DIST.has(key)) return DIST.get(key);
+  const d = new Int32Array(GW * GH).fill(1e9); d[t] = 0; const q = [t];
+  for (let h = 0; h < q.length; h++) { const c = q[h]; for (const n of MAP.nb[c]) if (!BLOCKED.has(n) && d[n] > d[c] + 1) { d[n] = d[c] + 1; q.push(n); } }
+  if (DIST.size > 3000) DIST.clear();
+  DIST.set(key, d); return d;
+}
+function nearestStation(c) { let b = MAP.stations[0]; for (const s of MAP.stations) if (distTo(s)[c] < distTo(b)[c]) b = s; return b; }
+
+function scenario(kind) {
+  if (kind === 'pic') return { rate: (t) => (t >= 400 && t < 900 ? 0.75 : 0.22), fail: [] };
+  if (kind === 'surcharge') return { rate: (t) => (t >= 400 && t < 900 ? 2.2 : 0.22), fail: [] };
+  if (kind === 'pannes') return { rate: () => 0.22, fail: [[400, 3], [700, 3]] };
+  return { rate: () => 0.22, fail: [] };
+}
+function genOrders(kind, seed) {
+  const rng = mulberry32(seed * 6151 + 17), sc = scenario(kind), arr = [];
+  for (let t = 0; t < TSTEPS; t++) { const l = []; let p = sc.rate(t); while (p > 0) { if (rng() < Math.min(1, p)) l.push(MAP.picks[Math.floor(rng() * MAP.picks.length)]); p -= 1; } arr.push(l); }
+  return { kind, seed, sc, arr };
+}
+
+function createSim(O, strat, nRobots, opts) {
+  const rng = mulberry32(O.seed * 101 + 3);
+  const cells = MAP.free.filter((c) => !MAP.picks.includes(c) || true);
+  const pos = [], used = new Set();
+  for (const p of MAP.parks) { if (pos.length >= nRobots) break; if (!used.has(p)) { pos.push(p); used.add(p); } }
+  const robots = pos.map((p, i) => ({ id: i, pos: p, task: null, phase: 0, failed: false, still: 0, prio: 0, lastMoved: 0 }));
+  return {
+    O, strat, t: 0, robots, rng, escapes: 0, pending: [], done: 0, waitSum: 0, waitMax: 0, opts: opts || {},
+    vertexConf: 0, swapConf: 0, intercepted: 0, unreachable: 0, invalid: 0, stuckSteps: 0, stuckNow: 0, yields: 0,
+    certificate: null, hist: { done: [], stuck: [], wait: [] }, recentWaits: [],
+  };
+}
+
+/* Affectation (identique pour toutes les stratégies) : la commande la plus ancienne
+   (la plus critique) prend le robot libre le plus proche. */
+function assign(S) {
+  S.pending.sort((a, b) => a.t0 - b.t0);
+  const freeR = S.robots.filter((r) => !r.failed && !r.task);
+  for (const o of S.pending.slice()) {
+    if (!freeR.length) break;
+    const d = distTo(o.pick); let bi = 0;
+    for (let i = 1; i < freeR.length; i++) if (d[freeR[i].pos] < d[freeR[bi].pos]) bi = i;
+    const r = freeR.splice(bi, 1)[0];
+    r.task = o; r.phase = 0; o.robot = r.id;
+    S.pending.splice(S.pending.indexOf(o), 1);
+  }
+}
+const goalOf = (r) => (!r.task ? (r.park !== undefined ? r.park : null) : r.phase === 0 ? r.task.pick : r.task.station);
+const crit = (S, r) => (r.failed ? -1 : r.task ? 1000 + (S.t - r.task.t0) + (r.phase === 1 ? 500 : 0) : 0);
+
+/* Intention : la case suivante sur un plus court chemin (une case libre de préférence) */
+function bestStep(S, r, occ, avoid) {
+  const g = goalOf(r);
+  if (g === null) return r.pos;
+  const d = distTo(g);
+  if (r.pos === g) return r.pos;
+  const cand = MAP.nb[r.pos].filter((n) => d[n] < d[r.pos] && n !== avoid);
+  if (!cand.length) return r.pos;
+  cand.sort((a, b) => (occ.has(a) ? 1 : 0) - (occ.has(b) ? 1 : 0));
+  return cand[0];
+}
+
+/* ----- AMAS : arbitrage du modèle Lean + criticité héritée -----
+   Situation non coopérative de conflit : un robot gêne un robot plus critique. Il hérite de
+   sa criticité et doit s'écarter ; s'il est lui-même gêné, il transmet cette criticité au
+   robot suivant, de proche en proche. Les déplacements restent ceux du modèle Lean : on
+   n'entre que dans une case libre au début du cycle, le plus critique des demandeurs gagne. */
+function stepAmas(S) {
+  const occ = new Map(); for (const r of S.robots) occ.set(r.pos, r);
+  const ec = new Map(); for (const r of S.robots) ec.set(r, Math.max(crit(S, r), r.inherit || 0));
+  const prop = new Map();
+  for (const r of S.robots) prop.set(r, r.failed ? r.pos : bestStep(S, r, occ, -1));
+  // blocage prolongé : un robot immobile depuis ESCAPE cycles fait un pas de côté vers une case libre
+  for (const r of S.robots) {
+    if (r.failed || !r.task || r.still < ESCAPE) continue;
+    const fr = MAP.nb[r.pos].filter((n) => !occ.has(n) && !BLOCKED.has(n));
+    if (fr.length) { prop.set(r, fr[Math.floor(S.rng() * fr.length)]); S.escapes++; }
+  }
+  const queue = [...S.robots].filter((r) => !r.failed).sort((x, y) => ec.get(y) - ec.get(x));
+  const done = new Set(), taken = new Set();
+  while (queue.length) {
+    const r = queue.shift(); if (done.has(r)) continue; done.add(r);
+    const want = prop.get(r); if (want === r.pos) continue;
+    const b = occ.get(want);
+    if (!b || b.failed || ec.get(b) >= ec.get(r)) continue;
+    // b hérite de la criticité de r et s'écarte, en s'éloignant du but de r
+    ec.set(b, ec.get(r)); b.inherit = ec.get(r); S.yields++;
+    const g = goalOf(r), dg = g !== null ? distTo(g) : null;
+    const around = MAP.nb[b.pos].filter((n) => n !== r.pos && !BLOCKED.has(n));
+    around.sort((p, q) => (occ.has(p) || taken.has(p) ? 1 : 0) - (occ.has(q) || taken.has(q) ? 1 : 0) || (dg ? dg[q] - dg[p] : 0));
+    if (!around.length) continue;
+    prop.set(b, around[0]); taken.add(around[0]);
+    done.delete(b); queue.unshift(b);   // b transmet à son tour si sa case est occupée
+  }
+  const win = new Map();
+  for (const r of S.robots) { const c = prop.get(r); if (c === r.pos) continue; const w = win.get(c); if (!w || ec.get(r) > ec.get(w) || (ec.get(r) === ec.get(w) && r.id < w.id)) win.set(c, r); }
+  // Arbitrage. Sans suivi (W1) : on n'entre que dans une case libre. Avec suivi (W5) : on entre
+  // aussi dans une case dont l'occupant bouge, sauf vers sa propre case (pas d'échange). Les robots
+  // qui bougent se calculent de proche en proche à partir de ceux qui visent une case libre.
+  const bouge = new Set();
+  for (const r of S.robots) { const c = prop.get(r); if (c !== r.pos && !occ.has(c) && win.get(c) === r) bouge.add(r); }
+  if (S.opts.suivi !== false) {
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const r of S.robots) {
+        if (bouge.has(r)) continue;
+        const c = prop.get(r); if (c === r.pos || win.get(c) !== r) continue;
+        const o = occ.get(c);
+        if (o && bouge.has(o) && prop.get(o) !== r.pos) { bouge.add(r); changed = true; }
+      }
+    }
+  }
+  // moniteur : l'ensemble des robots qui bougent est valide au sens de W5 (SuiviValide)
+  for (const r of bouge) {
+    const c = prop.get(r), o = occ.get(c);
+    if (c === r.pos || win.get(c) !== r || (o && (!bouge.has(o) || prop.get(o) === r.pos))) S.invalid++;
+  }
+  for (const r of S.robots) { if (bouge.has(r)) { r.next = prop.get(r); r.inherit = 0; } else r.next = r.pos; }
+}
+
+/* ----- PIBT (Okumura et al., 2019 ; 2022) : héritage de priorité avec retour arrière ----- */
+function stepPibt(S) {
+  const occNow = new Map(); for (const r of S.robots) occNow.set(r.pos, r);
+  const reserved = new Map(); for (const r of S.robots) r.next = undefined;
+  for (const r of S.robots) { if (r.failed) { r.next = r.pos; reserved.set(r.pos, r); } }
+  for (const r of S.robots) r.prio = r.task ? r.prio + 1 : 0;
+  const order = S.robots.filter((r) => !r.failed).sort((a, b) => b.prio - a.prio || a.id - b.id);
+  function pibt(a, forbidden) {
+    const g = goalOf(a), d = g !== null ? distTo(g) : null;
+    const cand = [a.pos, ...MAP.nb[a.pos]].filter((c) => c !== forbidden);
+    cand.sort((u, v) => (d ? d[u] - d[v] : (u === a.pos ? -1 : v === a.pos ? 1 : 0)));
+    for (const c of cand) {
+      if (reserved.has(c)) continue;
+      const b = occNow.get(c);
+      if (b && b !== a && b.next !== undefined && b.next === a.pos) continue; // pas d'échange
+      reserved.set(c, a); a.next = c;
+      if (b && b !== a && b.next === undefined) { if (!pibt(b, a.pos)) { reserved.delete(c); a.next = undefined; continue; } }
+      return true;
+    }
+    a.next = a.pos; reserved.set(a.pos, a); return false;
+  }
+  for (const a of order) if (a.next === undefined) pibt(a, -1);
+}
+
+/* ----- Planification naïve : chacun avance si la case est libre maintenant,
+   sans tenir compte des autres intentions. Avec le moniteur, l'arbitrage du modèle Lean
+   intercepte les mouvements dangereux. ----- */
+function stepNaive(S) {
+  const occ = new Map(); for (const r of S.robots) occ.set(r.pos, r);
+  const prop = new Map(); for (const r of S.robots) prop.set(r, r.failed ? r.pos : bestStep(S, r, occ, -1));
+  if (S.opts.monitor) {
+    const win = new Map();
+    for (const r of S.robots) { const c = prop.get(r); if (c === r.pos) continue; const w = win.get(c); if (!w || r.id < w.id) win.set(c, r); }
+    for (const r of S.robots) { const c = prop.get(r); const ok = c === r.pos || (!occ.has(c) && win.get(c) === r); if (!ok && c !== r.pos) S.intercepted++; r.next = ok ? c : r.pos; }
+  } else {
+    for (const r of S.robots) { const c = prop.get(r); r.next = !occ.has(c) || c === r.pos ? c : r.pos; }
+  }
+}
+
+/* Panne déclenchée à la main : le même robot tombe en panne dans toutes les simulations */
+function failRobot(S, id) {
+  const r = S.robots[id]; if (!r || r.failed) return;
+  r.failed = true; if (r.task) { S.pending.push(r.task); r.task = null; }
+}
+
+/* ----- Un cycle ----- */
+function step(S) {
+  const t = S.t;
+  for (const p of S.O.arr[t]) S.pending.push({ pick: p, station: nearestStation(p), t0: t, robot: -1 });
+  for (const [ft, k] of S.O.sc.fail) if (ft === t) { let n = 0; for (const r of S.robots) if (!r.failed && n < k) { r.failed = true; n++; if (r.task) { r.task.robot = -1; S.pending.push(r.task); r.task = null; } } }
+  setBlocked(S.robots.filter((r) => r.failed).map((r) => r.pos));
+  // commandes devenues inaccessibles (prélèvement ou poste coupé par des robots en panne) : signalées
+  const alive = S.robots.filter((r) => !r.failed);
+  const reachable = (o) => alive.some((r) => distTo(o.pick)[r.pos] < 1e9) && distTo(o.station)[o.pick] < 1e9;
+  for (const o of S.pending.slice()) if (!reachable(o)) { S.pending.splice(S.pending.indexOf(o), 1); S.unreachable++; }
+  for (const r of alive) if (r.task && !(distTo(goalOf(r))[r.pos] < 1e9)) { S.unreachable++; r.task = null; }
+  assign(S);
+  // les robots au repos rejoignent la place de stationnement libre la plus proche
+  const claimed = new Set(S.robots.filter((r) => !r.task && r.park !== undefined).map((r) => r.park));
+  for (const r of S.robots) {
+    if (r.failed || r.task) { if (r.task) r.park = undefined; continue; }
+    if (r.park === undefined) { let best = null, bd = 1e9; for (const p of MAP.parks) if (!claimed.has(p) && !BLOCKED.has(p)) { const dd = distTo(p)[r.pos]; if (dd < bd) { bd = dd; best = p; } } if (best !== null) { r.park = best; claimed.add(best); } }
+  }
+  if (S.strat === 'amas') stepAmas(S); else if (S.strat === 'pibt') stepPibt(S); else stepNaive(S);
+  // moniteur des invariants prouvés (W1) : collisions et échanges
+  const before = new Map(); for (const r of S.robots) before.set(r, r.pos);
+  const after = new Map();
+  for (const r of S.robots) { if (after.has(r.next)) S.vertexConf++; else after.set(r.next, r); }
+  const at = new Map(); for (const r of S.robots) at.set(before.get(r), r);
+  for (const r of S.robots) { const o = at.get(r.next); if (o && o !== r && o.next === before.get(r)) S.swapConf++; }
+  // mouvement
+  let stuck = 0;
+  for (const r of S.robots) {
+    const moved = r.next !== r.pos; r.pos = r.next;
+    if (r.task) { r.still = moved ? 0 : r.still + 1; if (r.still >= STUCK) { stuck++; S.stuckSteps++; } } else r.still = 0;
+    if (r.task && r.pos === goalOf(r)) {
+      if (r.phase === 0) r.phase = 1;
+      else { const w = t + 1 - r.task.t0; S.done++; S.waitSum += w; S.waitMax = Math.max(S.waitMax, w); S.recentWaits.push(w); r.task = null; r.prio = 0; }
+    }
+  }
+  S.stuckNow = stuck;
+  // W4 : certificat de saturation sur une fenêtre glissante de 200 cycles
+  if (t >= 199) {
+    // borne inférieure sûre : chaque commande exige au moins le trajet du rayonnage au poste,
+    // et un robot ne fait qu'un pas par cycle
+    let work = 0;
+    for (let k = t - 199; k <= t; k++) for (const p of S.O.arr[k]) { const w = distTo(nearestStation(p))[p]; if (w < 1e9) work += w; }
+    const alive = S.robots.filter((r) => !r.failed).length;
+    const need = Math.ceil(work / 200);
+    S.saturation = need > alive ? { need, alive } : null;
+    if (S.saturation && !S.certificate) S.certificate = { t, ...S.saturation };
+  }
+  S.t++;
+  if (S.t % 25 === 0) {
+    S.hist.done.push(S.done); S.hist.stuck.push(stuck);
+    const w = S.recentWaits.length ? Math.max(...S.recentWaits) : 0; S.hist.wait.push(w); S.recentWaits = [];
+  }
+}
+function stats(S) {
+  return { done: S.done, meanWait: S.done ? S.waitSum / S.done : 0, maxWait: S.waitMax, vertex: S.vertexConf, swap: S.swapConf, intercepted: S.intercepted, stuckSteps: S.stuckSteps, pending: S.pending.length, yields: S.yields, unreachable: S.unreachable, invalid: S.invalid };
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const IDS = ['amas', 'pibt', 'naif'];
+  const COL = { amas: '--series-1', pibt: '--series-2', naif: '--series-3' };
+  const NAME = { amas: 'AMAS', pibt: 'PIBT', naif: 'Sans coopération' };
+  const cfg = { kind: 'normal', speed: 10, monitor: false, suivi: true };
+  let seed = 4, O, S = {}, playing = true, failRng = mulberry32(99);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  const fmt = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+  function reset() {
+    O = genOrders(cfg.kind, seed);
+    for (const id of IDS) S[id] = createSim(O, id, 16, id === 'naif' ? { monitor: cfg.monitor } : id === 'amas' ? { suivi: cfg.suivi } : {});
+    failRng = mulberry32(seed * 7 + 1);
+    $('naif-title').textContent = cfg.monitor ? 'Sans coopération, avec moniteur Lean' : 'Sans coopération';
+    render();
+  }
+  function tick() { for (const id of IDS) if (S[id].t < TSTEPS) step(S[id]); }
+
+  /* ----- Plan ----- */
+  function drawWh(id) {
+    const M = S[id], cv = $('cv-' + id);
+    const W = Math.min(cv.parentElement.clientWidth || 360, 560), cell = W / GW, H = cell * GH, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = tok('--surface'); g.fillRect(0, 0, W, H);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (MAP.shelf[idx(x, y)]) { g.fillStyle = tok('--shelf'); g.fillRect(x * cell + 0.5, y * cell + 0.5, cell - 1, cell - 1); }
+    g.fillStyle = tok('--station');
+    for (const s of MAP.stations) { const x = s % GW, y = (s - x) / GW; g.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2); }
+    // commandes en attente
+    g.fillStyle = tok('--order');
+    const seen = new Set();
+    for (const o of M.pending) { if (seen.has(o.pick)) continue; seen.add(o.pick); const x = o.pick % GW, y = (o.pick - x) / GW; g.fillRect(x * cell + cell * 0.35, y * cell + cell * 0.35, cell * 0.3, cell * 0.3); }
+    // robots
+    const col = tok(COL[id]), count = new Map();
+    for (const r of M.robots) count.set(r.pos, (count.get(r.pos) || 0) + 1);
+    for (const r of M.robots) {
+      const x = r.pos % GW, y = (r.pos - x) / GW, cx = (x + 0.5) * cell, cy = (y + 0.5) * cell, rad = cell * 0.36;
+      if (r.failed) { g.strokeStyle = tok('--contra'); g.lineWidth = 2; g.beginPath(); g.moveTo(cx - rad, cy - rad); g.lineTo(cx + rad, cy + rad); g.moveTo(cx + rad, cy - rad); g.lineTo(cx - rad, cy + rad); g.stroke(); continue; }
+      g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2);
+      if (r.task && r.phase === 1) { g.fillStyle = col; g.fill(); } else { g.fillStyle = tok('--surface'); g.fill(); g.strokeStyle = r.task ? col : tok('--muted'); g.lineWidth = 2; g.stroke(); }
+      if (count.get(r.pos) > 1) { g.strokeStyle = tok('--contra'); g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, rad + 3, 0, Math.PI * 2); g.stroke(); }
+    }
+    g.strokeStyle = tok('--line'); g.lineWidth = 1; g.strokeRect(0.5, 0.5, W - 1, H - 1);
+  }
+
+  /* ----- Indicateurs ----- */
+  function metricsHtml(id) {
+    const M = S[id], s = stats(M);
+    const row = (label, value, badge, bad) => '<div class="metric"><span class="label">' + label + '</span><span class="value' + (bad ? ' bad' : '') + '">' + value + '</span>' + (badge || '') + '</div>';
+    const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>';
+    const meas = '<span class="badge b-measured">Mesuré</span>';
+    let h = '';
+    h += row('Commandes livrées', fmt(s.done) + ' · ' + fmt(M.pending.length) + ' en attente', meas);
+    h += row('Attente moyenne · maximale', fmt(s.meanWait) + ' · ' + fmt(s.maxWait) + ' cycles', meas);
+    const safeBadge = id === 'amas' || (id === 'naif' && cfg.monitor) ? proved('W1') : id === 'pibt' ? '<span class="badge b-measured">Par construction</span>' : '<span class="badge b-none">Non garanti</span>';
+    h += row('Collisions · échanges de places', fmt(s.vertex) + ' · ' + fmt(s.swap), id === 'amas' && cfg.suivi ? proved('W5') : safeBadge, s.vertex + s.swap > 0);
+    if (id === 'amas' && cfg.suivi) h += row('Ensembles de robots invalides (moniteur W5)', fmt(s.invalid), proved('W5'), s.invalid > 0);
+    if (id === 'naif' && cfg.monitor) h += row('Mouvements interceptés par le moniteur', fmt(s.intercepted), proved('W1'));
+    h += row('Robots bloqués (immobiles depuis 25 cycles)', fmt(M.stuckNow), meas, M.stuckNow > 3);
+    const failed = M.robots.filter((r) => r.failed).length;
+    h += row('Robots en panne · commandes inaccessibles', fmt(failed) + ' · ' + fmt(s.unreachable), failed ? (id === 'amas' ? proved('W2') : meas) : meas);
+    return h;
+  }
+  function certHtml() {
+    const box = $('cert-box'), M = S.amas;
+    if (M.saturation) {
+      box.hidden = false; box.className = 'cert';
+      box.innerHTML = '<strong>Surcharge certifiée (W4).</strong> Sur les 200 derniers cycles, les commandes demandent au moins ' + fmt(M.saturation.need) + ' robots en mouvement permanent, et la flotte n’en compte que ' + fmt(M.saturation.alive) + ' en état de marche. Aucune organisation ne peut suivre : il manque au moins ' + fmt(M.saturation.need - M.saturation.alive) + ' robot' + (M.saturation.need - M.saturation.alive > 1 ? 's' : '') + '. L’AMAS le signale ; PIBT et les robots sans coopération se dégradent sans rien dire.';
+    } else if (M.certificate) {
+      box.hidden = false; box.className = 'cert info';
+      box.innerHTML = '<strong>Surcharge certifiée au cycle ' + fmt(M.certificate.t) + '</strong> (il fallait au moins ' + fmt(M.certificate.need) + ' robots) ; elle est passée.';
+    } else { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  /* ----- Courbes ----- */
+  const NSV = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) { const e = document.createElementNS(NSV, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceMax(v) { const st = Math.max(1, v / 4); const p = Math.pow(10, Math.floor(Math.log10(st))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= st && Number.isInteger(m * p)) return 4 * m * p; return 40 * p; }
+  const charts = {};
+  function lineChart(id, series, unit) {
+    const svg = $(id);
+    const W = svg.clientWidth || 500, H = 220;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length));
+    const m = { l: 44, r: 150, t: 10, b: 24 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const yMax = niceMax(Math.max(1, ...series.flatMap((s) => s.values)));
+    const x = (i) => m.l + (((i + 1) * 25) / TSTEPS) * iw, y = (v) => m.t + ih - (v / yMax) * ih;
+    for (let j = 0; j <= 4; j++) { const v = (yMax / 4) * j; el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); const tt = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg); tt.textContent = fmt(v); }
+    for (const d of (iw < 380 ? [0, 750, 1500] : [0, 500, 1000, 1500])) { const tx = el('text', { x: m.l + (d / TSTEPS) * iw, y: H - 6, 'text-anchor': d === 0 ? 'start' : d === TSTEPS ? 'end' : 'middle', class: 'axis' }, svg); tx.textContent = 'cycle ' + fmt(d); }
+    const bg = tok('--surface');
+    for (const s of series) if (s.values.length) el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); const tt = el('text', { x: x(L) + 8, y: e.yy + 4, class: 'endlabel' }, svg); tt.textContent = e.s.name + ' ' + fmt(e.s.values[L]); }
+    charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, W, series, unit });
+    if (charts[id].hover != null) hover(id, charts[id].hover);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = '<b>Cycle ' + fmt((i + 1) * 25) + '</b>';
+    for (const s of c.series) { if (i >= s.values.length) continue; el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); html += '<br>' + s.name + ' : <b>' + fmt(s.values[i]) + c.unit + '</b>'; }
+    tip.innerHTML = html; tip.hidden = false;
+    const rect = svg.getBoundingClientRect(), sc = rect.width / c.W;
+    let left = xi * sc + 12; if (left + tip.offsetWidth > rect.width) left = xi * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+  }
+  function bindHover(id) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c || c.n < 1) return; const rect = svg.getBoundingClientRect(); const px = (e.clientX - rect.left) * (c.W / rect.width); c.hover = Math.max(0, Math.min(c.n - 1, Math.round(((px - c.m.l) / c.iw) * (TSTEPS / 25)) - 1)); drawCharts(); });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() {
+    const ser = (key) => IDS.slice().reverse().map((id) => ({ name: id === 'naif' && cfg.monitor ? 'Moniteur seul' : NAME[id], color: tok(COL[id]), values: S[id].hist[key] }));
+    lineChart('ch-d', ser('done'), '');
+    lineChart('ch-w', ser('wait'), ' cycles');
+  }
+  bindHover('ch-d'); bindHover('ch-w');
+
+  function render() {
+    for (const id of IDS) { drawWh(id); $('met-' + id).innerHTML = metricsHtml(id); }
+    certHtml();
+    $('clock').textContent = 'cycle ' + fmt(S.amas.t) + ' / ' + fmt(TSTEPS) + (S.amas.t >= TSTEPS ? ' · terminé' : '');
+    drawCharts();
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(250, ts - last); last = ts;
+    if (playing && S.amas.t < TSTEPS) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 20 && S.amas.t < TSTEPS) { tick(); acc -= 1; k++; }
+      if (k) render();
+    }
+    if (playing && S.amas.t >= TSTEPS) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (S.amas.t >= TSTEPS) reset(); setPlaying(!playing); });
+  $('end').addEventListener('click', () => { while (S.amas.t < TSTEPS) tick(); setPlaying(false); render(); });
+  $('reset').addEventListener('click', () => { reset(); setPlaying(true); });
+  $('fail').addEventListener('click', () => {
+    const alive = S.amas.robots.filter((r) => !r.failed);
+    if (!alive.length) return;
+    const id = alive[Math.floor(failRng() * alive.length)].id;
+    for (const k of IDS) failRobot(S[k], id);
+    render();
+  });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(); setPlaying(true); });
+  $('suivi').addEventListener('change', (e) => { cfg.suivi = e.target.checked; reset(); setPlaying(true); });
+  $('monitor').addEventListener('change', (e) => { cfg.monitor = e.target.checked; reset(); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset();
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

@@ -10,6 +10,11 @@ Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 <https://nverstaevel.github.io/AAMAS_LEAN/> (source :
 `docs/chaine-de-preuve.html`).
 
+**Démonstration phare : un entrepôt robotisé dont la coopération est prouvée**
+(AMAS comparé à PIBT et à des robots sans coopération, avec ou sans moniteur
+tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
+(source : `docs/entrepot.html`).
+
 **Présentation des dix applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
@@ -97,6 +102,7 @@ secondes.
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
+| `AMAS/Entrepot.lean` | Démonstration phare : entrepôt robotisé (sûreté sans collision ni échange, pannes, latence bornée, renforts nécessaires) |
 | `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
@@ -431,6 +437,31 @@ recouvrent fusionnent leurs prédictions.
 Simulation comparative avec le rBCM (Deisenroth et Ng, 2015), SGPR/SVGP
 (Titsias 2009 ; Hensman 2013), LGPR (Nguyen-Tuong et al., 2009) et XCSF :
 `docs/contextes-gp.html`.
+
+### 17. Démonstration phare : entrepôt robotisé (`Entrepot`)
+
+Des robots préparent des commandes dans un entrepôt aux allées d'une case de
+large. Le modèle réutilise celui de la patrouille et les résultats génériques
+du cadre.
+
+* `surete`, `jamais_case_occupee`, `pas_d_echange` (W1) : jamais deux robots
+  sur une case, jamais un robot qui entre dans une case occupée au début du
+  cycle, donc jamais de collision de face, pour toute flotte.
+* `panne_immobile`, `pannes_sures` (W2) : un robot en panne reste immobile et
+  les garanties tiennent pour les autres, quel que soit le nombre de pannes.
+* `latence_bornee` (W3) : instance de `Bornitude.criticite_bornee_delai`.
+* `renforts_necessaires` (W4) : instance de `Feux.saturation_sans_competence` ;
+  quand le travail dépasse ce que la flotte peut fournir, il faut des robots.
+* `surete_suivi`, `pas_d_echange_suivi`, `suivi_etend`, `panne_suivi` (W5) :
+  la règle avec **suivi** (entrer dans une case que son occupant quitte au même
+  cycle) garde l'absence de collision et d'échange ; elle étend la règle de W1
+  (`deplacer` en est le cas particulier) et un robot en panne ne bouge pas.
+  C'est cette preuve qui a permis de rattraper PIBT lors des pics (595
+  commandes chacun, contre 513 avec la règle de W1).
+
+Simulation comparative avec PIBT (Okumura et al.) et des robots sans
+coopération, avec ou sans le moniteur tiré de W1 : `docs/entrepot.html`.
+L'absence d'interblocage n'est pas prouvée : c'est le prochain verrou.
 
 ## Axiomes
 

@@ -10,7 +10,7 @@ Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 <https://nverstaevel.github.io/AAMAS_LEAN/> (source :
 `docs/chaine-de-preuve.html`).
 
-**Présentation des neuf applications et de leur apport à la théorie** :
+**Présentation des dix applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -57,6 +57,11 @@ processus gaussien global) :
 <https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html> (source :
 `docs/classifieur.html`).
 
+**Simulation des agents contexte à processus gaussien local** (comparés au
+rBCM, à SGPR/SVGP, à LGPR et à XCSF) :
+<https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html> (source :
+`docs/contextes-gp.html`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`.
 
 ## Compiler
@@ -92,6 +97,7 @@ secondes.
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
+| `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
 | `AMAS/Tarification.lean` | Application : tarification B2B (grille cohérente, plancher de marge, réparation minimale, corridor vide) |
@@ -404,6 +410,27 @@ classe s'étend (sans recouvrir ses contre-exemples) ou un agent est créé.
 
 Simulation comparative avec XCSF : `docs/classifieur.html`. Sous bruit
 d'étiquettes, K1 et K4 expliquent la croissance sans fin du nombre d'agents.
+
+### 16. Application : agents contexte à processus gaussien local (`ContextesGP`)
+
+Chaque agent contexte porte une zone de validité (chevauchements permis) et un
+modèle local de régression (un processus gaussien dans la simulation). Un agent
+dont la prédiction n'est pas acceptable en un point observé se rétracte ; un
+point non couvert provoque une extension ou une création ; les agents qui se
+recouvrent fusionnent leurs prédictions.
+
+* `apprentissage_tolerance` (R1) : juste après l'apprentissage de `(x, y)`, un
+  agent au moins est valide en `x` et tous les agents valides y sont
+  acceptables.
+* `sain_conserve` (R2), `retractations_bornees`, `suivi_borne` (R3) : comme K2
+  et K3 du classifieur, pour un modèle local quelconque.
+* `fusion_enveloppe`, `fusion_precision` (R4) : la moyenne fusionnée, à poids
+  positifs, reste dans l'enveloppe des experts ; la précision du produit
+  d'experts brut dépasse celle de chaque expert.
+
+Simulation comparative avec le rBCM (Deisenroth et Ng, 2015), SGPR/SVGP
+(Titsias 2009 ; Hensman 2013), LGPR (Nguyen-Tuong et al., 2009) et XCSF :
+`docs/contextes-gp.html`.
 
 ## Axiomes
 

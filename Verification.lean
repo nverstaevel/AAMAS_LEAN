@@ -87,3 +87,8 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Classifieur.retractations_bornees
 #print axioms AMAS.Classifieur.suivi_borne
 #print axioms AMAS.Classifieur.donnees_contradictoires
+#print axioms AMAS.ContextesGP.apprentissage_tolerance
+#print axioms AMAS.ContextesGP.sain_conserve
+#print axioms AMAS.ContextesGP.retractations_bornees
+#print axioms AMAS.ContextesGP.fusion_precision
+#print axioms AMAS.ContextesGP.fusion_enveloppe

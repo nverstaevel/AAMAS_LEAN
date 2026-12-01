@@ -20,3 +20,4 @@ import AMAS.PatrouillePartielle
 import AMAS.Tarification
 import AMAS.ExpertsLocaux
 import AMAS.Classifieur
+import AMAS.ContextesGP

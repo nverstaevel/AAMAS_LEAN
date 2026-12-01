@@ -152,12 +152,13 @@ td.c { text-align: center; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
-    <h1>Neuf applications, et ce qu'elles apprennent à la théorie</h1>
+    <h1>Dix applications, et ce qu'elles apprennent à la théorie</h1>
     <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous instancie ce cadre sur un système concret, prouve en Lean des propriétés de ce système, et le compare en simulation à une autre approche. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
@@ -222,6 +223,12 @@ td.c { text-align: center; }
         <p>Des agents contexte qui se répartissent l'espace pour classer, face à XCSF.</p>
         <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Simulation →</a><a href="#app-9">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Classifieur.lean" target="_blank" rel="noopener">Classifieur.lean</a></span>
       </li>
+      <li class="quick-card">
+        <span class="num">10</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte à GP local</a>
+        <p>Chaque agent contexte porte un processus gaussien local, face au rBCM, à SGPR, à LGPR et à XCSF.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Simulation →</a><a href="#app-10">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ContextesGP.lean" target="_blank" rel="noopener">ContextesGP.lean</a></span>
+      </li>
     </ul>
   </section>
 
@@ -254,6 +261,7 @@ td.c { text-align: center; }
           <tr><th scope="row">Feux</th><td class="dash">non : le trafic ne s'arrête pas</td><td><span class="mark m-neg">Certificat</span> T4</td><td><span class="mark m-new">Nouveau</span> T3</td><td><span class="mark m-inst">Oui</span> T1, T2</td><td class="dash">–</td></tr>
           <tr><th scope="row">Symbiose</th><td><span class="mark m-inst">Instance</span> C3</td><td><span class="mark m-neg">Certificat</span> C4, chiffré</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> C1, C2</td><td><span class="mark m-sim">Données</span> gisement déséquilibré</td></tr>
           <tr><th scope="row">Secours</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> S4</td><td><span class="mark m-inst">Réutilise</span> T3 → S3</td><td><span class="mark m-inst">Réutilise</span> C2 → S2</td><td><span class="mark m-sim">Hypothèse</span> repli de S1</td></tr>
+          <tr><th scope="row">Contextes GP</th><td class="dash">–</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> R1 à R3 pour tout modèle local ; R4 fusion</td><td class="dash">–</td></tr>
           <tr><th scope="row">Classifieur</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> K4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> K1 à K3, toute forme de zone</td><td><span class="mark m-sim">Limite</span> croissance sous bruit</td></tr>
           <tr><th scope="row">GP locaux</th><td><span class="mark m-new">Nouveau</span> G3, agents créés et supprimés</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> G1, G2 pour tout modèle local</td><td class="dash">–</td></tr>
           <tr><th scope="row">Tarification</th><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
@@ -473,6 +481,29 @@ td.c { text-align: center; }
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Sans bruit, l'AMAS est plus précis que XCSF (spirales 96,1 % contre 90,2 %, damier 96,3 % contre 95,9 %) avec moins de règles (39 agents pour un damier de 16 cases). Avec 5 % d'étiquettes fausses, XCSF fait mieux et reste compact, tandis que l'AMAS dépasse 3 000 agents après 80 000 exemples.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Classifieur.lean" target="_blank" rel="noopener">Classifieur.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app" id="app-10">
+        <div class="app-head"><span class="num">10</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte à processus gaussien local</a></h3><span class="tags"><span class="mark m-inst">Généralise K1–K3</span><span class="mark m-new">Nouveau</span></span></div>
+        <div class="col">
+          <p>Combinaison des deux applications précédentes : chaque agent contexte, à zone de validité rectangulaire (chevauchements permis), porte un processus gaussien local. L'incertitude du GP sert de critère aux situations non coopératives (erreur au-delà de trois écarts-types, zone non couverte, surcharge), et les agents qui se recouvrent fusionnent leurs prédictions. Comparé à quatre approches de l'état de l'art : rBCM, SGPR/SVGP, LGPR et XCSF.</p>
+          <span class="label">Prouvé (AMAS/ContextesGP.lean)</span>
+          <ul class="thms">
+            <li><b>R1</b><span>Juste après avoir appris un point, il est couvert et tous les agents valides y prédisent de façon acceptable.</span></li>
+            <li><b>R2</b><span>Un agent ne recouvre jamais un point où il s'est trompé.</span></li>
+            <li><b>R3</b><span>Un agent se rétracte au plus une fois par point observé.</span></li>
+            <li><b>R4</b><span>La prédiction fusionnée reste dans l'enveloppe des agents ; le produit d'experts brut est au moins aussi précis que le meilleur.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Les résultats du classifieur se <strong>généralisent</strong> : en remplaçant la classe par un modèle local quelconque et l'accord de classe par l'acceptabilité d'une prédiction, K1 à K3 deviennent R1 à R3, avec les mêmes preuves. Le cadre des agents contexte ne dépend pas du modèle qu'ils portent.</p>
+            <p>R4 donne une garantie sur la <strong>concurrence</strong> entre agents, jusque-là traitée par heuristique : la fusion pondérée ne peut pas extrapoler au-delà de ce que disent les agents.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>L'AMAS est le plus précis quand les données suivent une trajectoire (erreur 0,035 contre 0,044 pour le rBCM, et 78 points au plus par agent contre 114 par expert), et a la meilleure incertitude quand le bruit varie. Mais le rBCM gagne nettement sur la fonction non stationnaire, SGPR sur la fonction stationnaire, et l'AMAS est plusieurs fois plus lent que le rBCM.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ContextesGP.lean" target="_blank" rel="noopener">ContextesGP.lean</a></div>
         </div>
       </article>
 

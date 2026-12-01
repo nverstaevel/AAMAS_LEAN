@@ -193,9 +193,18 @@ haut rang si elle est libre.
   `Bornitude.criticite_bornee_delai`, qui généralise T3 des feux à un service
   en `D` pas.
 * `sans_couverture_non_bornee` : sans couverture (une case jamais visitée),
-  aucune borne n'existe. La règle de service n'est pas dérivée du protocole
-  local (perception de rayon `ρ`) : c'est l'hypothèse qui reste à établir à
-  partir de P1 à P3.
+  aucune borne n'existe.
+* `service_local`, `oisivete_bornee_locale` : la règle de service est
+  **déduite** du protocole des robots, sous quatre hypothèses explicites
+  (`ProtocoleLocal`) : perception couvrant le terrain (`ρ` majore toute
+  distance), séparation de la distance, départage des égalités d'oisiveté par
+  une priorité fixe des cases, pas sur un plus court chemin vers la cible.
+  Argument : les cases non visitées vieillissent toutes au même rythme, donc la
+  case la plus oisive le reste jusqu'à sa visite ; le robot le mieux placé en
+  est responsable et la vise ; par P3, la distance minimale d'un robot à cette
+  case baisse d'un par cycle. Elle est visitée en au plus `ρ` cycles, et aucune
+  case n'atteint l'oisiveté `(n + 1) × ρ`. Reste ouvert : le cas d'une
+  perception partielle (`ρ` plus petit que le terrain).
 
 ### 8. Application : recharge de véhicules électriques (`Recharge`)
 

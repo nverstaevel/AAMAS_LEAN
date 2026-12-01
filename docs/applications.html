@@ -147,7 +147,7 @@ td.c { text-align: center; }
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Patrouille</th><td class="dash">non : la patrouille ne s'arrête pas</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> P4, avec délai</td><td><span class="mark m-inst">Oui</span> P1 à P3</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Patrouille</th><td class="dash">non : la patrouille ne s'arrête pas</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> P4, avec délai, déduite de P1 à P3</td><td><span class="mark m-inst">Oui</span> P1 à P3</td><td class="dash">–</td></tr>
           <tr><th scope="row">Recharge</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> R3</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-sim">Règle</span> véhicules déjà en échec</td></tr>
           <tr><th scope="row">Emploi du temps</th><td><span class="mark m-inst">Instance</span> E2</td><td><span class="mark m-neg">Certificat</span> E4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> E1</td><td><span class="mark m-sim">Criticité</span> règle bloquante</td></tr>
           <tr><th scope="row">Feux</th><td class="dash">non : le trafic ne s'arrête pas</td><td><span class="mark m-neg">Certificat</span> T4</td><td><span class="mark m-new">Nouveau</span> T3</td><td><span class="mark m-inst">Oui</span> T1, T2</td><td class="dash">–</td></tr>
@@ -171,15 +171,15 @@ td.c { text-align: center; }
             <li><b>P1</b><span>Jamais deux robots sur la même case.</span></li>
             <li><b>P2</b><span>Deux robots qui se perçoivent ne visent jamais la même case ; pour tous les robots si la cible est à moins de ρ/2.</span></li>
             <li><b>P3</b><span>Le pas suivant vers la cible n'est jamais bloqué : un robot n'attend que derrière un robot prioritaire qui avance.</span></li>
-            <li><b>P4</b><span>Si la case la plus oisive est toujours atteinte en au plus D cycles, aucune case n'atteint l'oisiveté (n + 1) × D. Sans couverture, aucune borne n'existe.</span></li>
+            <li><b>P4</b><span>Si la perception couvre le terrain, aucune case n'atteint l'oisiveté (n + 1) × ρ : la case la plus oisive est toujours visitée en au plus ρ cycles. Sans couverture, aucune borne n'existe.</span></li>
           </ul>
         </div>
         <div class="col">
           <div class="apport">
             <span class="label">Apport à la théorie</span>
             <p>Première application : elle montre que l'hypothèse de coopération (« ne viser que ce dont on est le mieux placé ») suffit à garantir sûreté et non-redondance par des arguments purement locaux.</p>
-            <p>Elle révèle surtout une limite du cadre : la patrouille ne converge jamais, l'oisiveté remonte sans cesse. Les théorèmes de convergence ne s'appliquent pas ; il faut une notion de <strong>bornitude</strong>. P4 est prouvée en généralisant T3 des feux à un service qui prend jusqu'à D cycles (<code>criticite_bornee_delai</code>), sous une hypothèse explicite : la case la plus oisive est atteinte avant la décision suivante.</p>
-            <p>Le résultat négatif montre que cette hypothèse est nécessaire sous une forme ou une autre : une case jamais visitée a une oisiveté non bornée. Reste à la déduire du protocole local (P1 à P3).</p>
+            <p>Elle révèle surtout une limite du cadre : la patrouille ne converge jamais, l'oisiveté remonte sans cesse. Les théorèmes de convergence ne s'appliquent pas ; il faut une notion de <strong>bornitude</strong>. P4 est prouvée en généralisant T3 des feux à un service qui prend jusqu'à D cycles (<code>criticite_bornee_delai</code>).</p>
+            <p>La règle de service (« la case la plus oisive est atteinte en au plus D cycles ») est ensuite <strong>déduite du protocole local</strong> : les cases non visitées vieillissent toutes au même rythme, donc la plus oisive le reste ; le robot le mieux placé la vise, et P3 fait baisser d'un par cycle la distance du robot le plus proche. Les trois propriétés locales (P1 à P3) se composent en une garantie globale. Hypothèse restante : une perception qui couvre le terrain.</p>
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Aucune violation de P1 à P3 sur 162 configurations ; comparaison avec un glouton et une marche aléatoire.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Patrouille.lean</a></div>
@@ -343,7 +343,7 @@ td.c { text-align: center; }
   <section aria-labelledby="open-title">
     <h2 id="open-title">Ce qui reste ouvert</h2>
     <ul class="open">
-      <li>P4 : déduire la règle de service (la case la plus oisive atteinte en au plus D cycles) du protocole local de la patrouille, au lieu de la supposer.</li>
+      <li>P4 avec une perception partielle : quand ρ ne couvre pas le terrain, des cases peuvent n'être vues par aucun robot ; il faudrait une hypothèse de couverture dynamique.</li>
       <li>Prouver en Lean la marge de repli des secours (qu'une case autorisée voisine existe toujours).</li>
       <li>Relier les garanties prouvées aux simulations réglées : plusieurs criticités ont été ajustées par essais, alors que les preuves valent pour toute mesure d'un type donné.</li>
       <li>Formaliser l'évolution (ajouter des agents ou des liens) que les certificats d'impossibilité réclament.</li>

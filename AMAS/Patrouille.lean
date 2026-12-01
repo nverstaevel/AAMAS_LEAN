@@ -37,6 +37,12 @@ Propriétés démontrées :
   aucune case n'atteint l'oisiveté `(n + 1) × D`, pour `n` cases. Instance de
   `Bornitude.criticite_bornee_delai`. Sans couverture, aucune borne n'existe
   (`sans_couverture_non_bornee`).
+* **P4 déduite du protocole** (`service_local`, `oisivete_bornee_locale`) :
+  la règle de service n'est plus supposée. Si la perception couvre le terrain,
+  que les égalités d'oisiveté sont départagées par une priorité fixe des cases
+  et que chaque robot avance sur un plus court chemin vers sa cible, la case
+  la plus oisive est visitée en au plus `ρ` cycles, donc aucune case
+  n'atteint l'oisiveté `(n + 1) × ρ`.
 -/
 
 namespace AMAS
@@ -350,6 +356,221 @@ theorem sans_couverture_non_bornee (c : T.Case) (hj : ∀ t r, (exec (t + 1)).po
   omega
 
 end P4
+
+/-! ## P4 : la règle de service déduite du protocole local
+
+On ne suppose plus la règle de service : on la déduit du protocole des
+robots, sous quatre hypothèses explicites (`ProtocoleLocal`) :
+
+* **perception globale** : `ρ` couvre le terrain (toute distance est `≤ ρ`) ;
+* **séparation** : deux cases à distance 0 sont égales ;
+* **départage** : parmi les cases visées d'oisiveté égale, un robot choisit
+  celle de plus haute priorité `prio` (sa *cible*) ;
+* **pas géodésique** : un robot propose le pas suivant d'un plus court chemin
+  vers sa cible.
+
+Argument : les cases non visitées vieillissent toutes d'un par cycle, donc la
+case la plus oisive (au sens lexicographique oisiveté puis priorité) le reste
+tant qu'elle n'est pas visitée ; le robot le mieux placé pour elle en est
+responsable et la vise ; par P3, la case de son pas suivant est occupée au
+cycle suivant, par lui ou par un robot prioritaire : la distance minimale
+d'un robot à la case baisse d'un à chaque cycle. Elle est donc visitée en au
+plus `ρ` cycles. -/
+
+/-- Minimum d'une mesure parmi les éléments d'une liste qui vérifient un
+prédicat. -/
+theorem existe_min_sous {α : Type} (l : List α) (Q : α → Prop) (f : α → Nat)
+    (h : ∃ g ∈ l, Q g) : ∃ g0 ∈ l, Q g0 ∧ ∀ g ∈ l, Q g → f g0 ≤ f g := by
+  induction l with
+  | nil =>
+    obtain ⟨g, hg, _⟩ := h
+    cases hg
+  | cons a l ih =>
+    by_cases hl : ∃ g ∈ l, Q g
+    · obtain ⟨g1, hg1, hq1, hm1⟩ := ih hl
+      by_cases hqa : Q a ∧ f a < f g1
+      · refine ⟨a, List.mem_cons_self .., hqa.1, fun g hg hq => ?_⟩
+        rcases List.mem_cons.mp hg with rfl | hg
+        · exact Nat.le_refl _
+        · have := hm1 g hg hq
+          omega
+      · refine ⟨g1, List.mem_cons_of_mem _ hg1, hq1, fun g hg hq => ?_⟩
+        rcases List.mem_cons.mp hg with rfl | hg
+        · have : ¬ f g < f g1 := fun hlt => hqa ⟨hq, hlt⟩
+          omega
+        · exact hm1 g hg hq
+    · obtain ⟨g, hg, hq⟩ := h
+      rcases List.mem_cons.mp hg with rfl | hg
+      · refine ⟨g, List.mem_cons_self .., hq, fun g' hg' hq' => ?_⟩
+        rcases List.mem_cons.mp hg' with rfl | hg'
+        · exact Nat.le_refl _
+        · exact absurd ⟨g', hg', hq'⟩ hl
+      · exact absurd ⟨g, hg, hq⟩ hl
+
+section ServiceLocal
+
+variable (prio : T.Case → Nat)
+
+/-- La cible d'un robot : une case qu'il vise, de plus haute priorité parmi
+celles qu'il vise (départage des égalités d'oisiveté). -/
+def Cible (x : Etat F) (r : F.Robot) (c : T.Case) : Prop :=
+  Vise F x r c ∧ ∀ c', Vise F x r c' → prio c' ≤ prio c
+
+/-- `c` est la case la plus oisive, égalités départagées par la priorité. -/
+def LexMax (x : Etat F) (c : T.Case) : Prop :=
+  (∀ c', x.ois c' ≤ x.ois c) ∧ ∀ c', x.ois c' = x.ois c → prio c' ≤ prio c
+
+/-- Le protocole local de patrouille et ses hypothèses. -/
+structure ProtocoleLocal (exec : Nat → Etat F) (prop : Nat → F.Robot → T.Case) : Prop where
+  sep   : ∀ a b, T.dist a b = 0 → a = b
+  glob  : ∀ a b, T.dist a b ≤ F.rho
+  rho1  : 1 ≤ F.rho
+  depl  : ∀ t, (exec (t + 1)).pos = deplacer F (exec t) (prop t)
+  maj   : ∀ t, (exec (t + 1)).ois = majOisivete F (exec (t + 1)).pos (exec t).ois
+  init  : ∀ c, (exec 0).ois c = 0
+  pas   : ∀ t r c, Cible F prio (exec t) r c → 1 ≤ T.dist ((exec t).pos r) c →
+            T.dist ((exec t).pos r) (prop t r) = 1 ∧
+            T.dist (prop t r) c + 1 = T.dist ((exec t).pos r) c
+
+variable {F} {prio} {exec : Nat → Etat F} {prop : Nat → F.Robot → T.Case}
+
+/-- Une case d'oisiveté positive n'est occupée par aucun robot. -/
+theorem positive_libre (P : ProtocoleLocal F prio exec prop) (t : Nat) (c : T.Case)
+    (hp : 0 < (exec t).ois c) : ∀ r, (exec t).pos r ≠ c := by
+  intro r hr
+  cases t with
+  | zero => rw [P.init c] at hp; omega
+  | succ t =>
+    have := occupee_nulle F exec P.maj t r c hr
+    omega
+
+/-- Le robot le mieux placé pour la case la plus oisive en fait sa cible. -/
+theorem mieux_place_cible (P : ProtocoleLocal F prio exec prop) (t : Nat) (c : T.Case)
+    (hlex : LexMax F prio (exec t) c) (hpos : 0 < (exec t).ois c) (r : F.Robot) :
+    ∃ b, T.dist ((exec t).pos b) c ≤ T.dist ((exec t).pos r) c ∧
+      Cible F prio (exec t) b c := by
+  obtain ⟨b1, _, _, hb1⟩ := existe_min_sous F.robots (fun _ => True)
+    (fun g => T.dist ((exec t).pos g) c) ⟨r, F.complet r, trivial⟩
+  obtain ⟨b, _, hbq, hbmin⟩ := existe_min_sous F.robots
+    (fun g => T.dist ((exec t).pos g) c = T.dist ((exec t).pos b1) c) F.rang ⟨b1, F.complet b1, rfl⟩
+  have hresp : Responsable F (exec t) b c := by
+    intro r' ⟨hne, _⟩
+    have hd := hb1 r' (F.complet r') trivial
+    by_cases hlt : T.dist ((exec t).pos b) c < T.dist ((exec t).pos r') c
+    · exact Or.inl hlt
+    · have heq : T.dist ((exec t).pos r') c = T.dist ((exec t).pos b1) c := by
+        omega
+      have hrg := hbmin r' (F.complet r') heq
+      have hrne : F.rang r' ≠ F.rang b := fun h => hne (F.rang_inj _ _ h)
+      exact Or.inr ⟨by omega, by omega⟩
+  have hper : Percoit F (exec t) b c := P.glob _ _
+  have hcrit : ∀ c', critEstimee F (exec t) b c' ≤ (exec t).ois c := by
+    intro c'
+    unfold critEstimee
+    split
+    · exact hlex.1 c'
+    · exact Nat.zero_le _
+  have hvise : Vise F (exec t) b c := ⟨hper, hresp, hpos, hcrit⟩
+  refine ⟨b, ?_, hvise, ?_⟩
+  · have := hb1 r (F.complet r) trivial
+    omega
+  · intro c' hv'
+    have h1 := hv'.2.2.2 c
+    have h2 : critEstimee F (exec t) b c = (exec t).ois c := by
+      unfold critEstimee
+      simp [hper, hresp]
+    have h3 := hlex.1 c'
+    exact hlex.2 c' (by omega)
+
+/-- Si la case la plus oisive n'est pas visitée au cycle suivant, elle reste
+la plus oisive, et son oisiveté reste positive. -/
+theorem lexmax_conserve (P : ProtocoleLocal F prio exec prop) (t : Nat) (c : T.Case)
+    (hlex : LexMax F prio (exec t) c) (hnv : ¬ ∃ r, (exec (t + 1)).pos r = c) :
+    LexMax F prio (exec (t + 1)) c ∧ 0 < (exec (t + 1)).ois c := by
+  have hc : (exec (t + 1)).ois c = (exec t).ois c + 1 := by
+    rw [P.maj]
+    unfold majOisivete
+    simp only [hnv, ite_false]
+  have hg : ∀ c', (exec (t + 1)).ois c' ≤ (exec t).ois c' + 1 := fun c' =>
+    croissance_oisivete F exec P.maj t 1 c'
+  refine ⟨⟨fun c' => ?_, fun c' he => ?_⟩, by omega⟩
+  · have := hg c'; have := hlex.1 c'; omega
+  · have := hg c'; have := hlex.1 c'
+    exact hlex.2 c' (by omega)
+
+/-- La case la plus oisive est visitée en au plus `j` cycles si un robot en
+est à distance au plus `j`. -/
+theorem visite_en (P : ProtocoleLocal F prio exec prop) (c : T.Case) :
+    ∀ j t, LexMax F prio (exec t) c → 0 < (exec t).ois c →
+      (∃ r, T.dist ((exec t).pos r) c ≤ j) →
+      ∃ t', t < t' ∧ t' ≤ t + j ∧ ∃ r, (exec t').pos r = c := by
+  intro j
+  induction j with
+  | zero =>
+    intro t _ hpos ⟨r, hr⟩
+    have h0 : T.dist ((exec t).pos r) c = 0 := by omega
+    exact absurd (P.sep _ _ h0) (positive_libre P t c hpos r)
+  | succ j ih =>
+    intro t hlex hpos ⟨r, hr⟩
+    obtain ⟨b, hbr, hcib⟩ := mieux_place_cible P t c hlex hpos r
+    have hd1 : 1 ≤ T.dist ((exec t).pos b) c := by
+      apply Classical.byContradiction
+      intro h
+      exact positive_libre P t c hpos b (P.sep _ _ (by omega))
+    obtain ⟨hadj, hgeo⟩ := P.pas t b c hcib hd1
+    obtain ⟨r0, hr0⟩ := absence_blocage F P.rho1 (exec t) (prop t) b c hcib.1.2.1 hadj hgeo
+    rw [← P.depl] at hr0
+    by_cases hv : ∃ r, (exec (t + 1)).pos r = c
+    · exact ⟨t + 1, by omega, by omega, hv⟩
+    · obtain ⟨hlex', hpos'⟩ := lexmax_conserve P t c hlex hv
+      obtain ⟨t', h1, h2, h3⟩ := ih (t + 1) hlex' hpos'
+        ⟨r0, by rw [hr0]; omega⟩
+      exact ⟨t', by omega, by omega, h3⟩
+
+/-- **Règle de service, déduite** : à tout instant `t`, une case d'oisiveté
+maximale à `t` est occupée à un instant `t'` avec `t < t' ≤ t + ρ`. -/
+theorem service_local (P : ProtocoleLocal F prio exec prop)
+    (cases : List T.Case) (hc : ∀ c, c ∈ cases) (r0 : F.Robot) (t : Nat) :
+    ∃ t', t < t' ∧ t' ≤ t + F.rho ∧
+      ∃ c, (∀ c', (exec t).ois c' ≤ (exec t).ois c) ∧ ∃ r, (exec t').pos r = c := by
+  have hr1 := P.rho1
+  obtain ⟨cm, _, _, hcm⟩ := existe_max_sous cases (fun _ => True) (exec t).ois
+    ⟨(exec t).pos r0, hc _, trivial⟩
+  obtain ⟨cs, _, hcs, hcsm⟩ := existe_max_sous cases
+    (fun c => (exec t).ois c = (exec t).ois cm) prio ⟨cm, hc cm, rfl⟩
+  have hmax : ∀ c', (exec t).ois c' ≤ (exec t).ois cs := fun c' => by
+    have := hcm c' (hc c') trivial; omega
+  have hlex : LexMax F prio (exec t) cs :=
+    ⟨hmax, fun c' he => hcsm c' (hc c') (by omega)⟩
+  by_cases hz : (exec t).ois cs = 0
+  · refine ⟨t + 1, by omega, by omega, (exec (t + 1)).pos r0, fun c' => ?_, r0, rfl⟩
+    have := hmax c'; omega
+  · obtain ⟨t', h1, h2, h3⟩ := visite_en P cs F.rho t hlex (by omega) ⟨r0, P.glob _ _⟩
+    exact ⟨t', h1, h2, cs, hmax, h3⟩
+
+/-- Instants de décision : on itère une fonction « instant suivant ». -/
+def iterer (f : Nat → Nat) : Nat → Nat
+  | 0 => 0
+  | k + 1 => f (iterer f k)
+
+/-- **P4, déduite du protocole local** : sous les hypothèses de
+`ProtocoleLocal`, sur un terrain de `n` cases avec au moins un robot, aucune
+case n'atteint jamais l'oisiveté `(n + 1) × ρ`. -/
+theorem oisivete_bornee_locale (P : ProtocoleLocal F prio exec prop)
+    (cases : List T.Case) (hc : ∀ c, c ∈ cases) (r0 : F.Robot) :
+    OisiveteBornee F exec (cases.length * F.rho + F.rho) := by
+  have hS := service_local P cases hc r0
+  let next : Nat → Nat := fun t => Classical.choose (hS t)
+  have hnext : ∀ t, t < next t ∧ next t ≤ t + F.rho ∧
+      ∃ c, (∀ c', (exec t).ois c' ≤ (exec t).ois c) ∧ ∃ r, (exec (next t)).pos r = c :=
+    fun t => Classical.choose_spec (hS t)
+  apply oisivete_bornee F exec P.maj cases hc P.init F.rho P.rho1 (iterer next) rfl
+  · intro k
+    exact ⟨(hnext (iterer next k)).1, (hnext (iterer next k)).2.1⟩
+  · intro k
+    exact (hnext (iterer next k)).2.2
+
+end ServiceLocal
 
 end Patrouille
 

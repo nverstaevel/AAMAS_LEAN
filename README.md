@@ -567,7 +567,19 @@ robots simultanément reste mesurée, pas prouvée.
   `reciproque_naive_fausse` montre fausse sans couplage.
 * **Origine du théorème** : Camps, *Vers une théorie de l'auto-organisation
   dans les systèmes multi-agents basée sur la coopération*, thèse, Université
-  Paul Sabatier, 1998.
+  Paul Sabatier, 1998, chapitre 4. Le théorème y est démontré sur papier en
+  quatre lemmes (SC ⊂ SFA, SFA → SC, SMIC ⊂ SC, SC → SMIC). Deux différences
+  avec la formalisation Lean :
+  * la coopération d'une partie y est définie par ses interactions avec
+    l'environnement du système, si bien que « milieu coopératif ⇒ adéquat »
+    est vrai par construction ; avec la définition par les SNC de chaque
+    agent, cet énoncé est faux (`reciproque_naive_fausse`) et le couplage
+    rétablit le lien (`reciproque`) ;
+  * la terminaison de la construction suppose qu'une réparation ne crée
+    jamais de nouvelle situation non coopérative et que les états du monde
+    sont en nombre fini ; sans cette hypothèse, les réparations locales
+    peuvent osciller (`sync_sans_potentiel`), d'où le potentiel tiré de la
+    criticité (`potentiel_decroit`).
 * **Outils** : Dershowitz, Manna, *Proving Termination with Multiset
   Orderings*, CACM 22(8), 1979
   ([doi](https://doi.org/10.1145/359138.359142)) ; de Moura, Ullrich, *The

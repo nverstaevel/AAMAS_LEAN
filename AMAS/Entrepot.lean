@@ -25,6 +25,11 @@ Résultats :
   `panne_suivi`) : une règle d'arbitrage avec **suivi** (entrer dans une case
   que son occupant libère au même cycle) garde W1 ; elle étend la règle de W1
   et un robot en panne ne bouge toujours pas.
+* **W6** (`poussee_valide`, `poussee_sure`, `vivacite_plus_critique`) : le
+  robot le plus critique pousse une chaîne de robots jusqu'à une case libre ;
+  cette poussée est sûre, et si elle est possible à chaque cycle le long d'un
+  plus court chemin, il atteint son but en autant de cycles que sa distance :
+  pas d'interblocage pour lui.
 * **W4** (`renforts_necessaires`) : si le travail apporté par les commandes
   sur une période dépasse ce que la flotte peut fournir, aucun état
   coopératif n'existe : il faut des robots de plus. Instance de
@@ -207,6 +212,122 @@ theorem panne_suivi (x : Etat F) (prop : F.Robot → T.Case) (bouge : F.Robot �
   by_cases hr : bouge r
   · exact absurd hpanne (hv r hr).1
   · simp [hr]
+
+/-! ## W6 : vivacité du plus critique
+
+Le robot le plus critique pousse devant lui une chaîne de robots jusqu'à une
+case libre : chacun avance d'une case dans la chaîne, la dernière case visée
+étant libre. C'est la criticité héritée poussée jusqu'au bout. On prouve que
+cette poussée est un ensemble valide au sens de W5, donc sûr, et que si le
+robot le plus critique peut, à chaque cycle, pousser ainsi le long d'un plus
+court chemin, il atteint son but en autant de cycles que sa distance. -/
+
+/-- Une poussée : les robots qui ne bougent pas proposent leur case ; les
+robots qui bougent visent des cases deux à deux distinctes, autres que la
+leur ; toute case visée est libre ou occupée par un robot qui bouge aussi,
+et pas vers la case de celui qui le pousse. -/
+def Poussee (x : Etat F) (prop : F.Robot → T.Case) (bouge : F.Robot → Prop) : Prop :=
+  (∀ q, ¬ bouge q → prop q = x.pos q) ∧
+  (∀ q q', bouge q → bouge q' → prop q = prop q' → q = q') ∧
+  (∀ q, bouge q → prop q ≠ x.pos q) ∧
+  (∀ q, bouge q → ∀ q', x.pos q' = prop q → bouge q' ∧ prop q' ≠ x.pos q)
+
+/-- **W6 (poussée valide)** : une poussée est un ensemble valide au sens de W5 :
+chaque robot qui bouge est le seul à viser sa case. -/
+theorem poussee_valide (x : Etat F) (prop : F.Robot → T.Case) (bouge : F.Robot → Prop)
+    (hp : Poussee F x prop bouge) : SuiviValide F x prop bouge := by
+  obtain ⟨hstay, hinj, hne, hocc⟩ := hp
+  intro q hq
+  refine ⟨hne q hq, fun r' heq => ?_, hocc q hq⟩
+  by_cases hr' : bouge r'
+  · rw [hinj r' q hr' hq heq]; exact Nat.le_refl _
+  · have hpos : x.pos r' = prop q := by rw [← hstay r' hr']; exact heq
+    exact absurd (hocc q hq r' hpos).1 hr'
+
+/-- **W6 (poussée sûre)** : après une poussée, jamais deux robots sur une case
+ni d'échange, et chaque robot de la chaîne est sur sa case visée. -/
+theorem poussee_sure (x : Etat F) (prop : F.Robot → T.Case) (bouge : F.Robot → Prop)
+    (h : SansCollision F x.pos) (hp : Poussee F x prop bouge) :
+    SansCollision F (deplacerSuivi F x prop bouge) ∧
+    (∀ q, bouge q → deplacerSuivi F x prop bouge q = prop q) := by
+  refine ⟨surete_suivi F x prop bouge h (poussee_valide F x prop bouge hp), fun q hq => ?_⟩
+  unfold deplacerSuivi
+  simp [hq]
+
+/-- Le plus ancien reste le plus ancien : toutes les attentes augmentent au même
+rythme, donc le robot le plus critique le reste tant qu'il n'a pas fini. -/
+theorem plus_ancien_reste_critique (t0a t0b t : Nat) (h : t0a ≤ t0b) (hb : t0b ≤ t) :
+    t - t0b ≤ t - t0a := by omega
+
+/-- Une exécution où le robot `r` vise la case `but`, avec une distance
+`dist` au but (nulle seulement au but). À chaque cycle où `r` n'est pas au
+but, le cycle est une poussée dans laquelle `r` avance d'une case sur un plus
+court chemin. -/
+structure PousseeCritique (exec : Nat → Etat F) (r : F.Robot) (but : T.Case)
+    (dist : T.Case → Nat) : Prop where
+  zero   : ∀ c, dist c = 0 → c = but
+  saine  : SansCollision F (exec 0).pos
+  pas    : ∀ n, (exec n).pos r ≠ but → ∃ prop bouge,
+             Poussee F (exec n) prop bouge ∧ bouge r ∧
+             dist (prop r) + 1 = dist ((exec n).pos r) ∧
+             (exec (n + 1)).pos = deplacerSuivi F (exec n) prop bouge
+
+/-- Premier instant où une propriété est vraie, s'il en existe un avant `N`. -/
+theorem premier_instant (P : Nat → Prop) : ∀ N, (∃ n, n ≤ N ∧ P n) →
+    ∃ n, n ≤ N ∧ P n ∧ ∀ k, k < n → ¬ P k := by
+  intro N
+  induction N with
+  | zero =>
+    intro ⟨n, hn, hp⟩
+    have : n = 0 := by omega
+    subst this
+    exact ⟨0, Nat.le_refl _, hp, fun k hk => absurd hk (Nat.not_lt_zero _)⟩
+  | succ N ih =>
+    intro ⟨n, hn, hp⟩
+    by_cases h : ∃ m, m ≤ N ∧ P m
+    · obtain ⟨m, hm, hpm, hmin⟩ := ih h
+      exact ⟨m, by omega, hpm, hmin⟩
+    · have hnN : n = N + 1 := by
+        apply Classical.byContradiction
+        intro hne
+        exact h ⟨n, by omega, hp⟩
+      subst hnN
+      exact ⟨N + 1, Nat.le_refl _, hp, fun k hk hpk => h ⟨k, by omega, hpk⟩⟩
+
+/-- **W6 (vivacité du plus critique)** : le robot le plus critique atteint son
+but en au plus `dist` cycles, et aucun cycle avant son arrivée ne produit de
+collision ni d'échange : il n'y a pas d'interblocage pour lui. -/
+theorem vivacite_plus_critique (exec : Nat → Etat F) (r : F.Robot) (but : T.Case)
+    (dist : T.Case → Nat) (P : PousseeCritique F exec r but dist) :
+    ∃ n, n ≤ dist ((exec 0).pos r) ∧ (exec n).pos r = but ∧
+      ∀ k, k ≤ n → SansCollision F (exec k).pos := by
+  -- tant que r n'est pas au but, sa distance baisse d'un par cycle et l'état reste sain
+  have key : ∀ n, (∀ k, k < n → (exec k).pos r ≠ but) →
+      dist ((exec n).pos r) + n = dist ((exec 0).pos r) ∧ SansCollision F (exec n).pos := by
+    intro n
+    induction n with
+    | zero => intro _; exact ⟨by omega, P.saine⟩
+    | succ n ih =>
+      intro hk
+      obtain ⟨h1, h2⟩ := ih (fun k hk' => hk k (by omega))
+      obtain ⟨prop, bouge, hp, hr, hd, hstep⟩ := P.pas n (hk n (by omega))
+      obtain ⟨hs, hmv⟩ := poussee_sure F (exec n) prop bouge h2 hp
+      rw [hstep]
+      refine ⟨?_, hs⟩
+      rw [hmv r hr]
+      omega
+  -- r atteint le but au plus tard au cycle `dist`
+  have reach : ∃ n, n ≤ dist ((exec 0).pos r) ∧ (exec n).pos r = but := by
+    apply Classical.byContradiction
+    intro hno
+    have hall : ∀ k, k ≤ dist ((exec 0).pos r) → (exec k).pos r ≠ but :=
+      fun k hk heq => hno ⟨k, hk, heq⟩
+    have := (key (dist ((exec 0).pos r)) (fun k hk => hall k (by omega))).1
+    have h0 : dist ((exec (dist ((exec 0).pos r))).pos r) = 0 := by omega
+    exact hall _ (Nat.le_refl _) (P.zero _ h0)
+  -- au premier instant d'arrivée, tous les états précédents sont sains
+  obtain ⟨n, hn, harr, hmin⟩ := premier_instant (fun k => (exec k).pos r = but) _ reach
+  refine ⟨n, hn, harr, fun k hk => (key k (fun j hj => hmin j (by omega))).2⟩
 
 end Entrepot
 end AMAS

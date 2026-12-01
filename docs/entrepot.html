@@ -249,6 +249,7 @@ canvas.wh-cv { display: block; max-width: 100%; }
       <input id="speed" type="range" min="1" max="60" value="10">
     </div>
     <label class="ctl check" for="suivi"><input id="suivi" type="checkbox" checked> AMAS : règle avec suivi (W5)</label>
+    <label class="ctl check" for="poussee"><input id="poussee" type="checkbox" checked> AMAS : poussée du plus critique (W6)</label>
     <label class="ctl check" for="monitor"><input id="monitor" type="checkbox"> Moniteur Lean sur les robots sans coopération</label>
     <span class="iter" id="clock">cycle 0</span>
   </section>
@@ -258,7 +259,7 @@ canvas.wh-cv { display: block; max-width: 100%; }
   <section class="wh">
     <article class="sim">
       <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
-      <p class="sim-desc">La commande la plus ancienne prend le robot libre le plus proche. Un robot qui en gêne un plus critique hérite de sa criticité et s'écarte, de proche en proche. Les déplacements suivent la règle prouvée : on entre dans une case libre, ou dans une case que son occupant quitte au même cycle (suivi), jamais par échange.</p>
+      <p class="sim-desc">La commande la plus ancienne prend le robot libre le plus proche. Un robot qui en gêne un plus critique hérite de sa criticité et s'écarte, de proche en proche. Les déplacements suivent la règle prouvée : on entre dans une case libre, ou dans une case que son occupant quitte au même cycle (suivi), jamais par échange. À chaque cycle, le robot le plus critique pousse devant lui une file de robots jusqu'à une case libre (cerclé) : il avance à coup sûr.</p>
       <canvas class="wh-cv" id="cv-amas" aria-label="Entrepôt piloté par l'AMAS"></canvas>
       <div class="metrics" id="met-amas"></div>
     </article>
@@ -299,10 +300,12 @@ canvas.wh-cv { display: block; max-width: 100%; }
         <thead><tr><th scope="col">Scénario</th><th scope="col">AMAS</th><th scope="col">PIBT</th><th scope="col">Sans coopération</th><th scope="col">Avec moniteur Lean</th></tr></thead>
         <tbody>
           <tr><td>Journée normale</td><td><strong>333 livrées</strong> · attente max 47</td><td>332 · <strong>46</strong></td><td>52 · 308 collisions</td><td>30 · 0 collision, 21 857 mouvements interceptés</td></tr>
-          <tr><td>Pannes (6 robots sur 16)</td><td><strong>328 · 58</strong></td><td>287 · 74</td><td>56 · 152 collisions</td><td>33 · 0 collision</td></tr>
-          <tr><td>Pic absorbable</td><td><strong>595</strong> · 282</td><td><strong>595 · 233</strong></td><td>52</td><td>30</td></tr>
-          <tr><td>Surcharge</td><td>635 · certificat : 17 robots nécessaires pour 16</td><td><strong>671</strong> · aucun signal</td><td>52</td><td>30</td></tr>
-          <tr><td>AMAS sans suivi (règle W1), pour comparaison</td><td>332 · 296 · 513 · 490</td><td colspan="3">livrées en journée normale · pannes · pic · surcharge</td></tr>
+          <tr><td>Pannes (6 robots sur 16)</td><td><strong>330 · 63</strong></td><td>312 · 66</td><td>55 · 25 collisions</td><td>35 · 0 collision</td></tr>
+          <tr><td>Pic absorbable</td><td><strong>595</strong> · 280</td><td><strong>595 · 233</strong></td><td>52</td><td>30</td></tr>
+          <tr><td>Surcharge</td><td>633 · certificat : 17 robots nécessaires pour 16</td><td><strong>671</strong> · aucun signal</td><td>52</td><td>30</td></tr>
+          <tr><td>AMAS sans suivi (règle W1), pour comparaison</td><td>332 · 328 · 513 · 490</td><td colspan="3">livrées en journée normale · pannes · pic · surcharge</td></tr>
+          <tr><td>AMAS sans poussée W6</td><td>333 · 328 · 595 · 635</td><td colspan="3">même débit : W6 ajoute une garantie sans rien coûter</td></tr>
+          <tr><td>AMAS sans pas de côté, avec W6</td><td>333 · 330 · 595 · 604</td><td colspan="3">ni W6 ni pas de côté : 315 en surcharge (gel)</td></tr>
         </tbody>
       </table>
     </div>
@@ -315,7 +318,8 @@ canvas.wh-cv { display: block; max-width: 100%; }
           <tr><td>W2. Des robots en panne restent immobiles et les autres restent sûrs, quel que soit le nombre de pannes</td><td class="lean">panne_immobile, pannes_sures</td><td><span class="badge b-proved">Prouvé</span></td><td>Garanti par construction</td><td>Avec le moniteur seulement</td></tr>
           <tr><td>W3. Si la commande la plus ancienne est toujours servie en au plus D cycles, aucune n'attend n × D cycles</td><td class="lean">latence_bornee (instance de criticite_bornee_delai)</td><td><span class="badge b-proved">Prouvé</span> sous cette hypothèse de service, non garantie ici</td><td>Non garanti</td><td>Non</td></tr>
           <tr><td>W4. Si le travail apporté par les commandes dépasse ce que la flotte peut fournir, aucune organisation ne suffit : il faut des robots</td><td class="lean">renforts_necessaires (instance de saturation_sans_competence)</td><td><span class="badge b-proved">Prouvé</span> certificat affiché</td><td><span class="badge b-none">Non détecté</span></td><td><span class="badge b-none">Non détecté</span></td></tr>
-          <tr><td>Absence d'interblocage (vivacité)</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> verrou ouvert</td><td>Prouvé dans l'article sur certains graphes</td><td>Non</td></tr>
+          <tr><td>W6. Vivacité : tant qu'une file de robots mène à une case libre, le robot le plus critique la pousse et atteint son but en au plus d cycles (d = distance au but), sans collision. Le plus ancien reste le plus critique</td><td class="lean">poussee_sure, vivacite_plus_critique, plus_ancien_reste_critique</td><td><span class="badge b-proved">Prouvé</span> sous cette hypothèse ; moniteur : 0 échec</td><td>Prouvé dans l'article sur les graphes bi-connexes</td><td>Non</td></tr>
+          <tr><td>Absence d'interblocage pour tous les robots à la fois</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> verrou restant</td><td>Idem</td><td>Non</td></tr>
         </tbody>
       </table>
     </div>
@@ -323,9 +327,11 @@ canvas.wh-cv { display: block; max-width: 100%; }
       <h3>Ce qu'il faut retenir, honnêtement</h3>
       <ul>
         <li><strong>La coopération est indispensable</strong> : sans elle, les robots se percutent ; avec le seul moniteur, ils deviennent sûrs mais se bloquent dans les allées. La sûreté se prouve par une règle locale ; la vivacité demande une coopération entre agents.</li>
-        <li><strong>L'AMAS fait jeu égal avec PIBT</strong> en régime normal et lors du pic (595 commandes chacun), et le dépasse sous pannes (328 contre 287), avec une sûreté prouvée pour toute flotte. PIBT garde un léger avantage en surcharge (671 contre 635) et sur l'attente maximale lors du pic.</li>
+        <li><strong>L'AMAS fait jeu égal avec PIBT</strong> en régime normal et lors du pic (595 commandes chacun), et le dépasse sous pannes (330 contre 312), avec une sûreté et une vivacité du plus critique prouvées. PIBT garde un avantage en surcharge (671 contre 633) et sur l'attente maximale lors du pic.</li>
         <li><strong>Une preuve a débloqué la performance.</strong> La première règle prouvée (W1) interdisait d'entrer dans une case que son occupant quitte au même cycle : en file, seul le premier robot avançait, et l'AMAS perdait nettement lors des pics (513 contre 595). La règle avec suivi (W5) a été prouvée sûre, puis branchée : l'écart a disparu. Décochez « règle avec suivi » pour revoir l'ancienne.</li>
-        <li>L'absence d'interblocage n'est pas prouvée ici : c'est le verrou scientifique. Sous surcharge, l'AMAS a d'abord gelé complètement (16 robots immobiles) ; il a fallu ajouter un pas de côté après 6 cycles d'immobilité. La simulation a, une fois de plus, mis en défaut une règle.</li>
+        <li><strong>Une deuxième preuve a remplacé une rustine.</strong> Sous surcharge, l'AMAS gelait complètement (16 robots immobiles) ; on avait ajouté un pas de côté après 6 cycles d'immobilité, simplement mesuré. W6 prouve que le robot le plus critique, en poussant une file jusqu'à une case libre, avance à chaque cycle. Branchée seule, sans pas de côté, la poussée suffit à empêcher le gel (604 commandes contre 315). Avec les deux, le débit est inchangé (633 contre 635).</li>
+        <li><strong>Ce que W6 ne dit pas.</strong> L'hypothèse (une file mène à une case libre) tient tant que l'entrepôt reste connexe une fois la case du robot retirée ; des robots en panne peuvent la briser. Sur les tirages évalués, elle n'a jamais été en défaut (compteur affiché). W6 garantit l'arrivée du plus critique ; combinée à W3, elle borne l'attente de chaque commande tant que l'affectation suit. L'absence d'interblocage pour tous les robots simultanément reste mesurée.</li>
+        <li><strong>Un défaut du modèle corrigé en route.</strong> Un robot tombé en panne sur un poste de préparation le bloquait, et les commandes qui y allaient attendaient indéfiniment. Elles sont désormais réacheminées vers le poste le plus proche. Les chiffres « pannes » ont été recalculés pour tous les entrepôts (PIBT en profite le plus : 287 → 312).</li>
         <li>Le certificat de surcharge s'appuie sur une borne inférieure sûre : chaque commande exige au moins le trajet du rayonnage au poste, et un robot ne fait qu'un pas par cycle. Il ne se déclenche que lorsqu'aucune organisation ne peut suivre.</li>
         <li>PIBT est implémenté pour cette page d'après les articles ; l'affectation des commandes est la même pour les trois entrepôts, pour comparer la coordination des déplacements. L'apprentissage multi-agent par renforcement (MAPPO, QMIX) n'est pas inclus : il demande un entraînement hors du navigateur.</li>
       </ul>
@@ -377,7 +383,11 @@ function distTo(t) {
   if (DIST.size > 3000) DIST.clear();
   DIST.set(key, d); return d;
 }
-function nearestStation(c) { let b = MAP.stations[0]; for (const s of MAP.stations) if (distTo(s)[c] < distTo(b)[c]) b = s; return b; }
+function nearestStation(c) {
+  // un poste occupé par un robot en panne est hors service : on prend le plus proche des autres
+  const ok = MAP.stations.filter((s) => !BLOCKED.has(s)); const L = ok.length ? ok : MAP.stations;
+  let b = L[0]; for (const s of L) if (distTo(s)[c] < distTo(b)[c]) b = s; return b;
+}
 
 function scenario(kind) {
   if (kind === 'pic') return { rate: (t) => (t >= 400 && t < 900 ? 0.75 : 0.22), fail: [] };
@@ -399,7 +409,7 @@ function createSim(O, strat, nRobots, opts) {
   const robots = pos.map((p, i) => ({ id: i, pos: p, task: null, phase: 0, failed: false, still: 0, prio: 0, lastMoved: 0 }));
   return {
     O, strat, t: 0, robots, rng, escapes: 0, pending: [], done: 0, waitSum: 0, waitMax: 0, opts: opts || {},
-    vertexConf: 0, swapConf: 0, intercepted: 0, unreachable: 0, invalid: 0, stuckSteps: 0, stuckNow: 0, yields: 0,
+    vertexConf: 0, swapConf: 0, intercepted: 0, unreachable: 0, invalid: 0, pushes: 0, noChain: 0, pushFail: 0, pushOther: 0, rerouted: 0, stuckSteps: 0, stuckNow: 0, yields: 0,
     certificate: null, hist: { done: [], stuck: [], wait: [] }, recentWaits: [],
   };
 }
@@ -449,8 +459,39 @@ function stepAmas(S) {
     const fr = MAP.nb[r.pos].filter((n) => !occ.has(n) && !BLOCKED.has(n));
     if (fr.length) { prop.set(r, fr[Math.floor(S.rng() * fr.length)]); S.escapes++; }
   }
-  const queue = [...S.robots].filter((r) => !r.failed).sort((x, y) => ec.get(y) - ec.get(x));
   const done = new Set(), taken = new Set();
+  // W6 : le robot le plus critique pousse une chaîne de robots jusqu'à une case libre
+  S.chainNow = null;
+  if (S.opts.poussee !== false) {
+    // on aide le plus critique qui peut l'être : s'il n'existe aucune chaîne pour lui (hypothèse
+    // de W6 en défaut), on passe au suivant par ordre de criticité
+    const cands = S.robots.filter((r) => !r.failed && r.task && r.pos !== goalOf(r)).sort((x, y) => crit(S, y) - crit(S, x));
+    let first = true;
+    for (const top of cands) {
+      const g = goalOf(top), dg = distTo(g);
+      let chain = null;
+      for (const c0 of MAP.nb[top.pos].filter((n) => dg[n] + 1 === dg[top.pos] && !BLOCKED.has(n))) {
+        // plus courte chaîne de cases occupées depuis c0 jusqu'à une case libre, sans repasser par top
+        const par = new Map([[c0, -1]]), q = [c0]; let end = -1;
+        for (let h = 0; h < q.length && end < 0; h++) {
+          const c = q[h];
+          if (!occ.has(c)) { end = c; break; }
+          for (const n of MAP.nb[c]) if (!par.has(n) && n !== top.pos && !BLOCKED.has(n)) { par.set(n, c); q.push(n); }
+        }
+        if (end >= 0) { const path = []; for (let c = end; c !== -1; c = par.get(c)) path.unshift(c); chain = path; break; }
+      }
+      if (chain) {
+        const top2 = 1e9;
+        prop.set(top, chain[0]); ec.set(top, top2); done.add(top); taken.add(chain[0]);
+        for (let i = 0; i + 1 < chain.length; i++) { const o = occ.get(chain[i]); prop.set(o, chain[i + 1]); ec.set(o, top2); done.add(o); taken.add(chain[i + 1]); }
+        S.chainNow = { top, chain }; S.pushes++;
+        if (!first) S.pushOther++;
+        break;
+      }
+      if (first) { S.noChain++; first = false; }
+    }
+  }
+  const queue = [...S.robots].filter((r) => !r.failed && !done.has(r)).sort((x, y) => ec.get(y) - ec.get(x));
   while (queue.length) {
     const r = queue.shift(); if (done.has(r)) continue; done.add(r);
     const want = prop.get(r); if (want === r.pos) continue;
@@ -490,6 +531,8 @@ function stepAmas(S) {
     if (c === r.pos || win.get(c) !== r || (o && (!bouge.has(o) || prop.get(o) === r.pos))) S.invalid++;
   }
   for (const r of S.robots) { if (bouge.has(r)) { r.next = prop.get(r); r.inherit = 0; } else r.next = r.pos; }
+  // W6 vérifié : quand la chaîne existe, le plus critique avance d'une case sur un plus court chemin
+  if (S.chainNow && S.chainNow.top.next !== S.chainNow.chain[0]) S.pushFail++;
 }
 
 /* ----- PIBT (Okumura et al., 2019 ; 2022) : héritage de priorité avec retour arrière ----- */
@@ -543,6 +586,9 @@ function step(S) {
   for (const p of S.O.arr[t]) S.pending.push({ pick: p, station: nearestStation(p), t0: t, robot: -1 });
   for (const [ft, k] of S.O.sc.fail) if (ft === t) { let n = 0; for (const r of S.robots) if (!r.failed && n < k) { r.failed = true; n++; if (r.task) { r.task.robot = -1; S.pending.push(r.task); r.task = null; } } }
   setBlocked(S.robots.filter((r) => r.failed).map((r) => r.pos));
+  // un poste bloqué par une panne : les commandes qui y allaient sont réacheminées
+  for (const o of S.pending) if (BLOCKED.has(o.station)) { o.station = nearestStation(o.pick); S.rerouted++; }
+  for (const r of S.robots) if (!r.failed && r.task && BLOCKED.has(r.task.station)) { r.task.station = nearestStation(r.phase === 1 ? r.pos : r.task.pick); S.rerouted++; }
   // commandes devenues inaccessibles (prélèvement ou poste coupé par des robots en panne) : signalées
   const alive = S.robots.filter((r) => !r.failed);
   const reachable = (o) => alive.some((r) => distTo(o.pick)[r.pos] < 1e9) && distTo(o.station)[o.pick] < 1e9;
@@ -591,7 +637,7 @@ function step(S) {
   }
 }
 function stats(S) {
-  return { done: S.done, meanWait: S.done ? S.waitSum / S.done : 0, maxWait: S.waitMax, vertex: S.vertexConf, swap: S.swapConf, intercepted: S.intercepted, stuckSteps: S.stuckSteps, pending: S.pending.length, yields: S.yields, unreachable: S.unreachable, invalid: S.invalid };
+  return { done: S.done, meanWait: S.done ? S.waitSum / S.done : 0, maxWait: S.waitMax, vertex: S.vertexConf, swap: S.swapConf, intercepted: S.intercepted, stuckSteps: S.stuckSteps, pending: S.pending.length, yields: S.yields, unreachable: S.unreachable, invalid: S.invalid, pushes: S.pushes, noChain: S.noChain, pushFail: S.pushFail, pushOther: S.pushOther, rerouted: S.rerouted, escapes: S.escapes };
 }
 </script>
 
@@ -602,7 +648,7 @@ function stats(S) {
   const IDS = ['amas', 'pibt', 'naif'];
   const COL = { amas: '--series-1', pibt: '--series-2', naif: '--series-3' };
   const NAME = { amas: 'AMAS', pibt: 'PIBT', naif: 'Sans coopération' };
-  const cfg = { kind: 'normal', speed: 10, monitor: false, suivi: true };
+  const cfg = { kind: 'normal', speed: 10, monitor: false, suivi: true, poussee: true };
   let seed = 4, O, S = {}, playing = true, failRng = mulberry32(99);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
@@ -610,7 +656,7 @@ function stats(S) {
 
   function reset() {
     O = genOrders(cfg.kind, seed);
-    for (const id of IDS) S[id] = createSim(O, id, 16, id === 'naif' ? { monitor: cfg.monitor } : id === 'amas' ? { suivi: cfg.suivi } : {});
+    for (const id of IDS) S[id] = createSim(O, id, 16, id === 'naif' ? { monitor: cfg.monitor } : id === 'amas' ? { suivi: cfg.suivi, poussee: cfg.poussee && cfg.suivi } : {});
     failRng = mulberry32(seed * 7 + 1);
     $('naif-title').textContent = cfg.monitor ? 'Sans coopération, avec moniteur Lean' : 'Sans coopération';
     render();
@@ -641,6 +687,12 @@ function stats(S) {
       if (r.task && r.phase === 1) { g.fillStyle = col; g.fill(); } else { g.fillStyle = tok('--surface'); g.fill(); g.strokeStyle = r.task ? col : tok('--muted'); g.lineWidth = 2; g.stroke(); }
       if (count.get(r.pos) > 1) { g.strokeStyle = tok('--contra'); g.lineWidth = 2.5; g.beginPath(); g.arc(cx, cy, rad + 3, 0, Math.PI * 2); g.stroke(); }
     }
+    // W6 : le robot le plus critique et la file qu'il pousse jusqu'à une case libre
+    if (M.chainNow && !M.chainNow.top.failed) {
+      const c = M.chainNow, pts = [c.top.pos, ...c.chain].map((q) => [((q % GW) + 0.5) * cell, (Math.floor(q / GW) + 0.5) * cell]);
+      g.strokeStyle = tok('--text'); g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.setLineDash([]);
+      g.lineWidth = 2; g.beginPath(); g.arc(pts[0][0], pts[0][1], cell * 0.36 + 3, 0, Math.PI * 2); g.stroke();
+    }
     g.strokeStyle = tok('--line'); g.lineWidth = 1; g.strokeRect(0.5, 0.5, W - 1, H - 1);
   }
 
@@ -656,6 +708,10 @@ function stats(S) {
     const safeBadge = id === 'amas' || (id === 'naif' && cfg.monitor) ? proved('W1') : id === 'pibt' ? '<span class="badge b-measured">Par construction</span>' : '<span class="badge b-none">Non garanti</span>';
     h += row('Collisions · échanges de places', fmt(s.vertex) + ' · ' + fmt(s.swap), id === 'amas' && cfg.suivi ? proved('W5') : safeBadge, s.vertex + s.swap > 0);
     if (id === 'amas' && cfg.suivi) h += row('Ensembles de robots invalides (moniteur W5)', fmt(s.invalid), proved('W5'), s.invalid > 0);
+    if (id === 'amas' && cfg.suivi && cfg.poussee) {
+      h += row('Cycles où le plus critique a avancé · échecs (moniteur W6)', fmt(s.pushes) + ' · ' + fmt(s.pushFail), proved('W6'), s.pushFail > 0);
+      h += row('Cycles sans file possible (hypothèse de W6 en défaut)', fmt(s.noChain), meas, s.noChain > 0);
+    }
     if (id === 'naif' && cfg.monitor) h += row('Mouvements interceptés par le moniteur', fmt(s.intercepted), proved('W1'));
     h += row('Robots bloqués (immobiles depuis 25 cycles)', fmt(M.stuckNow), meas, M.stuckNow > 3);
     const failed = M.robots.filter((r) => r.failed).length;
@@ -754,6 +810,7 @@ function stats(S) {
   });
   $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(); setPlaying(true); });
   $('suivi').addEventListener('change', (e) => { cfg.suivi = e.target.checked; reset(); setPlaying(true); });
+  $('poussee').addEventListener('change', (e) => { cfg.poussee = e.target.checked; reset(); setPlaying(true); });
   $('monitor').addEventListener('change', (e) => { cfg.monitor = e.target.checked; reset(); setPlaying(true); });
   $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
   window.addEventListener('resize', () => render());

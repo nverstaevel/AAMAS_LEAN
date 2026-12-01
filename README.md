@@ -459,9 +459,21 @@ du cadre.
   C'est cette preuve qui a permis de rattraper PIBT lors des pics (595
   commandes chacun, contre 513 avec la règle de W1).
 
+* `poussee_valide`, `poussee_sure`, `plus_ancien_reste_critique`,
+  `vivacite_plus_critique` (W6) : le robot le plus critique pousse une file de
+  robots jusqu'à une case libre ; c'est un mouvement valide au sens de W5,
+  donc sûr, et le robot avance d'une case sur un plus court chemin. Tant qu'une
+  telle file existe à chaque cycle, il atteint son but en au plus `d` cycles
+  (`d` = distance initiale), sans collision. La commande la plus ancienne reste
+  la plus critique. Dans la simulation, la poussée suffit à elle seule à
+  empêcher le gel sous surcharge (604 commandes contre 315), là où il fallait
+  auparavant un pas de côté simplement mesuré.
+
 Simulation comparative avec PIBT (Okumura et al.) et des robots sans
 coopération, avec ou sans le moniteur tiré de W1 : `docs/entrepot.html`.
-L'absence d'interblocage n'est pas prouvée : c'est le prochain verrou.
+Limites : l'hypothèse de W6 (une file mène à une case libre) peut tomber
+quand des pannes coupent l'entrepôt ; l'absence d'interblocage pour tous les
+robots simultanément reste mesurée, pas prouvée.
 
 ## Axiomes
 

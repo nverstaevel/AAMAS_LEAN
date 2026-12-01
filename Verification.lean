@@ -100,3 +100,6 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Entrepot.pas_d_echange_suivi
 #print axioms AMAS.Entrepot.suivi_etend
 #print axioms AMAS.Entrepot.panne_suivi
+#print axioms AMAS.Entrepot.poussee_valide
+#print axioms AMAS.Entrepot.poussee_sure
+#print axioms AMAS.Entrepot.vivacite_plus_critique

@@ -15,7 +15,7 @@ Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des dix applications et de leur apport à la théorie** :
+**Présentation des onze applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -74,7 +74,12 @@ Les pages sont publiées par `.github/workflows/pages.yml`.
 ```bash
 lake build                      # compile la bibliothèque AMAS
 lake env lean Verification.lean # affiche les axiomes de chaque résultat
+./scripts/verifier-axiomes.sh   # échoue si un résultat dépend d'un axiome non standard (sorryAx…)
 ```
+
+Le workflow `.github/workflows/lean.yml` refait ces vérifications à chaque
+push : compilation sans avertissement (`lake build --wfail`, donc sans
+`sorry`), puis audit des axiomes.
 
 Version de Lean : `leanprover/lean4:v4.36.0` (voir `lean-toolchain`).
 Le projet n'utilise que Lean core, sans Mathlib, et compile en quelques
@@ -102,7 +107,7 @@ secondes.
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
-| `AMAS/Entrepot.lean` | Démonstration phare : entrepôt robotisé (sûreté sans collision ni échange, pannes, latence bornée, renforts nécessaires) |
+| `AMAS/Entrepot.lean` | Démonstration phare : entrepôt robotisé (sûreté sans collision ni échange, pannes, latence bornée, renforts nécessaires, déplacement en file, vivacité du plus critique) |
 | `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
@@ -509,3 +514,10 @@ robots simultanément reste mesurée, pas prouvée.
 4. **Auto-stabilisation** en environnement dynamique.
 5. Passage à **Mathlib** (`Finset`, `Multiset`) pour remplacer `Outils` et
    réutiliser l'ordre multi-ensemble de Dershowitz–Manna.
+6. **Entrepôt** : absence d'interblocage pour tous les robots à la fois ;
+   condition suffisante pour l'hypothèse de W6 (connexité de la grille privée
+   des robots en panne) ; attente bornée de chaque commande en combinant W3
+   et W6.
+7. **Lien preuve–simulation** : faire vérifier par un exécutable Lean des
+   traces exportées des simulations, plutôt que par un moniteur réécrit en
+   JavaScript.

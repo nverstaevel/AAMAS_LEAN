@@ -1,0 +1,42 @@
+name: Preuves Lean
+
+# Compile la bibliothèque à chaque push et pull request, échoue sur tout
+# avertissement (dont « declaration uses 'sorry' »), puis vérifie que les
+# résultats de Verification.lean ne dépendent que des axiomes standard.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "AMAS/**"
+      - "AMAS.lean"
+      - "Verification.lean"
+      - "lakefile.toml"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+      - "scripts/verifier-axiomes.sh"
+      - ".github/workflows/lean.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preuves:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Installer Lean (version de lean-toolchain)
+        uses: leanprover/lean-action@v1
+        with:
+          build: "false"
+          test: "false"
+          lint: "false"
+
+      - name: Compiler sans avertissement ni sorry
+        run: lake build --wfail
+
+      - name: Auditer les axiomes
+        run: ./scripts/verifier-axiomes.sh

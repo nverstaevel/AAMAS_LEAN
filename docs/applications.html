@@ -159,7 +159,7 @@ td.c { text-align: center; }
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
-    <h1>Dix applications, et ce qu'elles apprennent à la théorie</h1>
+    <h1>Onze applications, et ce qu'elles apprennent à la théorie</h1>
     <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous instancie ce cadre sur un système concret, prouve en Lean des propriétés de ce système, et le compare en simulation à une autre approche. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
@@ -236,6 +236,12 @@ td.c { text-align: center; }
         <p>Chaque agent contexte porte un processus gaussien local, face au rBCM, à SGPR, à LGPR et à XCSF.</p>
         <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Simulation →</a><a href="#app-10">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ContextesGP.lean" target="_blank" rel="noopener">ContextesGP.lean</a></span>
       </li>
+      <li class="quick-card">
+        <span class="num">11</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé (démonstration phare)</a>
+        <p>Seize robots qui ne se percutent jamais, face à PIBT, avec pannes et surcharge certifiée.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Simulation →</a><a href="#app-11">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Entrepot.lean" target="_blank" rel="noopener">Entrepot.lean</a></span>
+      </li>
     </ul>
   </section>
 
@@ -272,6 +278,7 @@ td.c { text-align: center; }
           <tr><th scope="row">Classifieur</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> K4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> K1 à K3, toute forme de zone</td><td><span class="mark m-sim">Limite</span> croissance sous bruit</td></tr>
           <tr><th scope="row">GP locaux</th><td><span class="mark m-new">Nouveau</span> G3, agents créés et supprimés</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> G1, G2 pour tout modèle local</td><td class="dash">–</td></tr>
           <tr><th scope="row">Tarification</th><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
+          <tr><th scope="row">Entrepôt</th><td class="dash">non : les commandes ne s'arrêtent pas</td><td><span class="mark m-neg">Certificat</span> W4, chiffré</td><td><span class="mark m-inst">Instance</span> W3 ; <span class="mark m-new">Nouveau</span> W6, vivacité du plus critique</td><td><span class="mark m-inst">Oui</span> W1, W2, W5 pour toute flotte</td><td><span class="mark m-sim">Règle</span> suivi interdit, gel en surcharge</td></tr>
         </tbody>
       </table>
     </div>
@@ -514,6 +521,31 @@ td.c { text-align: center; }
         </div>
       </article>
 
+      <article class="app" id="app-11">
+        <div class="app-head"><span class="num">11</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé</a></h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-new">Nouveau</span><span class="mark m-neg">Certificat</span></span></div>
+        <div class="col">
+          <p>Démonstration phare. Seize robots préparent des commandes dans un entrepôt aux allées d'une case de large. La criticité d'un robot est l'ancienneté de sa commande ; un robot qui en gêne un plus critique hérite de sa criticité et s'écarte. Comparé à PIBT, la référence actuelle de la planification multi-robot décentralisée, et à des robots sans coopération, avec ou sans le moniteur tiré des preuves.</p>
+          <span class="label">Prouvé (AMAS/Entrepot.lean)</span>
+          <ul class="thms">
+            <li><b>W1</b><span>Jamais deux robots sur une case, jamais de collision de face, pour toute flotte.</span></li>
+            <li><b>W2</b><span>Un robot en panne reste immobile et les autres restent sûrs, quel que soit le nombre de pannes.</span></li>
+            <li><b>W3</b><span>Si la commande la plus ancienne est servie en au plus D cycles, aucune n'attend n × D cycles.</span></li>
+            <li><b>W4</b><span>Si le travail dépasse ce que la flotte peut fournir, aucune organisation ne suffit : il faut des robots.</span></li>
+            <li><b>W5</b><span>Avancer en file (entrer dans une case que son occupant quitte) reste sans collision ni échange.</span></li>
+            <li><b>W6</b><span>Tant qu'une file mène à une case libre, le robot le plus critique la pousse et atteint son but en au plus d cycles.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>La règle « aider le plus critique » devient une <strong>garantie de vivacité</strong> (W6) : le plus critique avance à chaque cycle, même quand d'autres robots lui barrent la route, sous une hypothèse de connexité explicite. Dans la patrouille, P3 garantit seulement qu'un robot n'attend que derrière un robot prioritaire qui avance ; W6 fait coopérer toute une file pour ouvrir le passage au plus critique.</p>
+            <p>Deux fois, une <strong>preuve a remplacé une heuristique</strong> : la règle avec suivi (W5) a rattrapé PIBT lors des pics, et la poussée (W6) a suffi à empêcher le gel en surcharge, là où un pas de côté simplement mesuré était nécessaire.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Jeu égal avec PIBT en régime normal et lors du pic (595 commandes chacun), avantage sous pannes (330 contre 312). PIBT reste devant en surcharge (671 contre 633), où l'AMAS certifie qu'il manque un robot. L'absence d'interblocage pour tous les robots à la fois reste mesurée.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Entrepot.lean" target="_blank" rel="noopener">Entrepot.lean</a></div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -523,17 +555,17 @@ td.c { text-align: center; }
       <li>
         <h3>Deux régimes : converger ou rester borné</h3>
         <p>La théorie était pensée pour des systèmes qui atteignent un état coopératif. Les systèmes permanents (patrouille, feux, PMA) n'y arrivent jamais. La criticité bornée (T3) donne le pendant de la convergence pour ces systèmes.</p>
-        <span class="src">Feux (T3), Patrouille (P4, avec délai), Secours (S3)</span>
+        <span class="src">Feux (T3), Patrouille (P4, avec délai), Secours (S3), Entrepôt (W3, W6)</span>
       </li>
       <li>
         <h3>L'impossibilité devient un signal</h3>
-        <p>Le résultat négatif « sans état coopératif, aucune criticité n'est compétente » apparaît dans quatre applications. Il fournit à chaque fois un certificat que l'AMAS peut calculer, et dans la symbiose une quantité : ce qu'il faut ajouter de l'extérieur. C'est l'appel à l'évolution du système, que la théorie annonçait sans le formaliser.</p>
-        <span class="src">E4, T4, C4, S4 ; R3 sous une autre forme</span>
+        <p>Le résultat négatif « sans état coopératif, aucune criticité n'est compétente » apparaît dans sept applications. Il fournit à chaque fois un certificat que l'AMAS peut calculer, et dans la symbiose une quantité : ce qu'il faut ajouter de l'extérieur. C'est l'appel à l'évolution du système, que la théorie annonçait sans le formaliser.</p>
+        <span class="src">E4, T4, C4, S4, K4, B4, W4 ; R3 sous une autre forme</span>
       </li>
       <li>
         <h3>Sûreté et efficacité se séparent</h3>
         <p>Les garanties de sûreté (contraintes, capacités, conservation) tiennent pour toute heuristique de priorité. La criticité ne sert qu'à l'efficacité. On peut donc améliorer un agent sans refaire les preuves de sûreté.</p>
-        <span class="src">C1, C2, S2, T1, E1</span>
+        <span class="src">C1, C2, S2, T1, E1, W1, W5</span>
       </li>
       <li>
         <h3>La règle d'aide au plus critique est parfois trop stricte</h3>
@@ -542,8 +574,8 @@ td.c { text-align: center; }
       </li>
       <li>
         <h3>La simulation réfute des hypothèses</h3>
-        <p>Trois fois, la simulation a montré qu'une hypothèse ou une règle formalisée ne tenait pas : véhicules condamnés servis en priorité, criticité bloquante, équipes sans repli. La théorie est réfutable, et la formalisation rend les hypothèses assez précises pour être mises en défaut.</p>
-        <span class="src">Recharge, Emploi du temps, Secours</span>
+        <p>Plusieurs fois, la simulation a montré qu'une hypothèse ou une règle formalisée ne tenait pas : véhicules condamnés servis en priorité, criticité bloquante, équipes sans repli, règle de déplacement trop stricte et gel des robots en surcharge. Dans l'entrepôt, chaque défaut a été corrigé par une nouvelle preuve (W5, W6). La théorie est réfutable, et la formalisation rend les hypothèses assez précises pour être mises en défaut.</p>
+        <span class="src">Recharge, Emploi du temps, Secours, Entrepôt</span>
       </li>
       <li>
         <h3>L'AMAS n'est pas toujours le meilleur, mais il est garanti</h3>
@@ -560,6 +592,7 @@ td.c { text-align: center; }
       <li>Prouver en Lean la marge de repli des secours (qu'une case autorisée voisine existe toujours).</li>
       <li>Relier les garanties prouvées aux simulations réglées : plusieurs criticités ont été ajustées par essais, alors que les preuves valent pour toute mesure d'un type donné.</li>
       <li>Formaliser l'évolution (ajouter des agents ou des liens) que les certificats d'impossibilité réclament. Les processus gaussiens locaux en donnent un premier cas (création et suppression d'agents, G3), mais pas encore dans le cadre général.</li>
+      <li>Entrepôt : prouver l'absence d'interblocage pour tous les robots à la fois, et caractériser quand l'hypothèse de W6 (une file mène à une case libre) tient, par exemple par la connexité de la grille privée des robots en panne.</li>
       <li>Données réelles : toutes les simulations reposent sur des données synthétiques ou fictives.</li>
     </ul>
   </section>

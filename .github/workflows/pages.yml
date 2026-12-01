@@ -22,14 +22,15 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Deux tâches : la construction téléverse l'artefact, le déploiement le lit
+# une fois la première terminée (l'artefact est alors finalisé). Le
+# déploiement est retenté une fois après 30 s : GitHub renvoie parfois
+# « No artifacts named github-pages » de façon passagère.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Construire
         run: |
@@ -59,11 +60,27 @@ jobs:
           envelopper docs/contextes-gp.html _site/contextes-gp.html
           envelopper docs/entrepot.html _site/entrepot.html
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Attendre avant une seconde tentative
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5

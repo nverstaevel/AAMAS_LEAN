@@ -555,9 +555,19 @@ robots simultanément reste mesurée, pas prouvée.
   Graja, Migeon, Maurel, Gleizes, Hadj Kacem, *A Stepwise Refinement based
   Development of Self-Organizing Multi-Agent Systems: Application to the
   Foraging Ants*, IJAOSE, 2016
-  ([hal-01726402](https://hal.science/hal-01726402)). Développement par
-  raffinement en Event-B, convergence et résilience exprimées en TLA, modèle
-  par modèle.
+  ([hal-01726402](https://hal.science/hal-01726402)) ; Laibinis,
+  Troubitsyna, Graja, Migeon, Hadj Kacem, *Formal Modelling and Verification
+  of Cooperative Ant Behaviour in Event-B*, SEFM 2014
+  ([doi](https://doi.org/10.1007/978-3-319-10431-7_29)). Développement par
+  raffinement en Event-B (propriétés locales vérifiées avec Rodin) ;
+  convergence et résilience établies avec les règles de TLA sous hypothèses
+  d'équité, sur le fourragement de fourmis, avec des variants propres au cas
+  d'étude. La criticité n'y intervient pas, et l'adéquation est définie
+  comme l'absence d'agent en SNC, c'est-à-dire la réciproque que
+  `reciproque_naive_fausse` montre fausse sans couplage.
+* **Origine du théorème** : Camps, *Vers une théorie de l'auto-organisation
+  dans les systèmes multi-agents basée sur la coopération*, thèse, Université
+  Paul Sabatier, 1998.
 * **Outils** : Dershowitz, Manna, *Proving Termination with Multiset
   Orderings*, CACM 22(8), 1979
   ([doi](https://doi.org/10.1145/359138.359142)) ; de Moura, Ullrich, *The

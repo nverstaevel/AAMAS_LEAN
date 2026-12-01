@@ -226,7 +226,7 @@ td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anyw
       <svg id="chart" role="img" aria-label="Courbe de l'oisiveté des deux approches sur les 300 derniers cycles"></svg>
       <div class="tip" id="tip" hidden></div>
     </div>
-    <p class="idle-note">Les 300 derniers cycles. L'oisiveté maximale est la grandeur visée par la propriété P4 (oisiveté bornée), qui n'est pas encore démontrée : la courbe est une mesure, pas une garantie.</p>
+    <p class="idle-note">Les 300 derniers cycles. L'oisiveté maximale est la grandeur de la propriété P4 (oisiveté bornée). P4 est prouvée sous une hypothèse de service (la case la plus oisive est atteinte en au plus D cycles) que les robots simulés ne garantissent pas : la courbe est une mesure, pas une garantie.</p>
   </section>
 
   <section class="props" aria-labelledby="props-title">
@@ -240,7 +240,7 @@ td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anyw
           <tr><td>P2. Deux robots qui se voient ne visent pas la même case</td><td class="lean">non_redondance</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span></td><td>Sans objet (pas de cible)</td></tr>
           <tr><td>P2. Aucune paire de robots ne vise la même case, si la visée est limitée à ρ/2</td><td class="lean">non_redondance_globale</td><td><span class="badge b-proved">Prouvé</span> si « Viser à ≤ ρ/2 »</td><td><span class="badge b-none">Non garanti</span></td><td>Sans objet</td></tr>
           <tr><td>P3. Le pas suivant d'un robot n'est jamais occupé par un robot</td><td class="lean">case_suivante_libre, absence_blocage</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span></td><td><span class="badge b-none">Non garanti</span></td></tr>
-          <tr><td>P4. Oisiveté bornée</td><td class="lean">OisiveteBornee (ouvert)</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+          <tr><td>P4. Oisiveté bornée : si la case la plus oisive est toujours atteinte en au plus D cycles, aucune case n'atteint (n + 1) × D ; sans couverture, aucune borne</td><td class="lean">oisivete_bornee, sans_couverture_non_bornee</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
         </tbody>
       </table>
     </div>

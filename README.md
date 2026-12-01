@@ -71,7 +71,8 @@ secondes.
 | `AMAS/Exemples/Consensus.lean` | Consensus : oscillation synchrone, convergence asynchrone |
 | `AMAS/Exemples/Conflit.lean` | Conflit irréductible : aucun état coopératif |
 | `AMAS/Exemples/Cerf.lean` | Chasse au cerf : minimum local |
-| `AMAS/Patrouille.lean` | Application : patrouille multi-robot (sûreté, non-redondance, absence de blocage) |
+| `AMAS/Bornitude.lean` | Criticité bornée avec délai de service (généralise T3) |
+| `AMAS/Patrouille.lean` | Application : patrouille multi-robot (sûreté, non-redondance, absence de blocage, oisiveté bornée) |
 | `AMAS/Recharge.lean` | Application : recharge de véhicules électriques sous contrainte réseau (congestion, coupure par criticité) |
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
@@ -185,9 +186,16 @@ haut rang si elle est libre.
   derrière un robot prioritaire qui avance.
 * `grille_metrique` : la grille sans obstacle, avec la distance de
   Manhattan, satisfait les hypothèses de métrique.
-* **Ouvert** : P4, oisiveté bornée (`OisiveteBornee`). La patrouille ne
-  converge pas, l'oisiveté remonte sans cesse : il faut passer de la
-  convergence à la bornitude.
+* `oisivete_bornee` (P4) : si, à chaque décision, une case d'oisiveté
+  maximale est atteinte en au plus `D` cycles (règle de service : « aider le
+  plus critique » au niveau de la flotte), aucune case n'atteint l'oisiveté
+  `(n + 1) × D` sur un terrain de `n` cases. Instance de
+  `Bornitude.criticite_bornee_delai`, qui généralise T3 des feux à un service
+  en `D` pas.
+* `sans_couverture_non_bornee` : sans couverture (une case jamais visitée),
+  aucune borne n'existe. La règle de service n'est pas dérivée du protocole
+  local (perception de rayon `ρ`) : c'est l'hypothèse qui reste à établir à
+  partir de P1 à P3.
 
 ### 8. Application : recharge de véhicules électriques (`Recharge`)
 

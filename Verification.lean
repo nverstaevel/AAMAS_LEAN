@@ -63,3 +63,6 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Secours.aucune_victime_perdue
 #print axioms AMAS.Secours.attente_bornee
 #print axioms AMAS.Secours.debordement_sans_competence
+#print axioms AMAS.Bornitude.criticite_bornee_delai
+#print axioms AMAS.Patrouille.oisivete_bornee
+#print axioms AMAS.Patrouille.sans_couverture_non_bornee

@@ -1,4 +1,5 @@
 import AMAS.Outils
+import AMAS.Bornitude
 
 /-! # Patrouille multi-robot
 
@@ -30,9 +31,12 @@ Propriétés démontrées :
   (`absence_blocage`). Un robot ne peut attendre que derrière un robot
   prioritaire qui avance.
 
-Propriété ouverte :
-* **P4 oisiveté bornée** (`OisiveteBornee`) : définie ici, non démontrée.
-  Elle demande d'étendre le cadre de la convergence vers la bornitude.
+* **P4 oisiveté bornée** (`oisivete_bornee`) : si, à chaque décision, la
+  case la plus oisive est atteinte en au plus `D` cycles (hypothèse de
+  service : la règle « aider le plus critique » au niveau de la flotte), alors
+  aucune case n'atteint l'oisiveté `(n + 1) × D`, pour `n` cases. Instance de
+  `Bornitude.criticite_bornee_delai`. Sans couverture, aucune borne n'existe
+  (`sans_couverture_non_bornee`).
 -/
 
 namespace AMAS
@@ -232,11 +236,120 @@ noncomputable def majOisivete (pos : F.Robot → T.Case) (ois : T.Case → Nat) 
     T.Case → Nat :=
   fun c => if ∃ r, pos r = c then 0 else ois c + 1
 
-/-- **P4 (objectif)** : le long d'une exécution, aucune case ne dépasse
-l'oisiveté `B`. Ce n'est plus une convergence mais une bornitude : c'est
-l'extension du cadre à mener ensuite. -/
+/-- **P4 (énoncé)** : le long d'une exécution, aucune case ne dépasse
+l'oisiveté `B`. Ce n'est plus une convergence mais une bornitude. -/
 def OisiveteBornee (exec : Nat → Etat F) (B : Nat) : Prop :=
   ∀ t c, (exec t).ois c ≤ B
+
+/-! ## P4 : preuve sous hypothèse de service
+
+Une exécution : l'oisiveté suit `majOisivete` à chaque cycle. On ne fixe pas
+la façon dont les robots choisissent leurs pas (P1 à P3 la contraignent) ; on
+suppose seulement la **règle de service** : à des instants de décision
+`s 0 = 0 < s 1 < …`, espacés d'au plus `D` cycles, une case d'oisiveté
+maximale à la décision `k` est occupée à la décision `k + 1`. -/
+
+section P4
+
+variable (exec : Nat → Etat F)
+  (hmaj : ∀ t, (exec (t + 1)).ois = majOisivete F (exec (t + 1)).pos (exec t).ois)
+
+include hmaj in
+/-- Une case gagne au plus un d'oisiveté par cycle. -/
+theorem croissance_oisivete (t d : Nat) (c : T.Case) :
+    (exec (t + d)).ois c ≤ (exec t).ois c + d := by
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    rw [← Nat.add_assoc, hmaj]
+    unfold majOisivete
+    split <;> omega
+
+include hmaj in
+/-- Une case occupée a une oisiveté nulle. -/
+theorem occupee_nulle (t : Nat) (r : F.Robot) (c : T.Case)
+    (h : (exec (t + 1)).pos r = c) : (exec (t + 1)).ois c = 0 := by
+  rw [hmaj]
+  unfold majOisivete
+  simp only [show ∃ r, (exec (t + 1)).pos r = c from ⟨r, h⟩, ite_true]
+
+/-- Tout instant tombe entre deux décisions successives. -/
+theorem entre_decisions (s : Nat → Nat) (hs0 : s 0 = 0) (hs : ∀ k, s k < s (k + 1)) :
+    ∀ t, ∃ k, s k ≤ t ∧ t < s (k + 1) := by
+  intro t
+  induction t with
+  | zero => exact ⟨0, by omega, by have := hs 0; omega⟩
+  | succ t ih =>
+    obtain ⟨k, h1, h2⟩ := ih
+    by_cases h : t + 1 < s (k + 1)
+    · exact ⟨k, by omega, h⟩
+    · exact ⟨k + 1, by omega, by have := hs (k + 1); omega⟩
+
+include hmaj in
+/-- **P4 (oisiveté bornée)** : sur un terrain de `n` cases, si à chaque
+décision une case d'oisiveté maximale est atteinte avant la décision
+suivante, au plus `D` cycles plus tard, aucune case n'atteint jamais
+l'oisiveté `(n + 1) × D`. -/
+theorem oisivete_bornee (cases : List T.Case) (hc : ∀ c, c ∈ cases)
+    (h0 : ∀ c, (exec 0).ois c = 0)
+    (D : Nat) (hD : 0 < D) (s : Nat → Nat) (hs0 : s 0 = 0)
+    (hs : ∀ k, s k < s (k + 1) ∧ s (k + 1) ≤ s k + D)
+    (hserv : ∀ k, ∃ c, (∀ c', (exec (s k)).ois c' ≤ (exec (s k)).ois c) ∧
+      ∃ r, (exec (s (k + 1))).pos r = c) :
+    OisiveteBornee F exec (cases.length * D + D) := by
+  -- l'oisiveté aux instants de décision vérifie le service avec délai
+  have hw : ∀ k, ∀ c ∈ cases, (exec (s k)).ois c < cases.length * D := by
+    apply Bornitude.criticite_bornee_delai cases D hD (fun k => (exec (s k)).ois)
+    · funext c; rw [hs0]; exact h0 c
+    · intro k
+      obtain ⟨c, hmax, r, hr⟩ := hserv k
+      obtain ⟨hlt, hle⟩ := hs k
+      refine ⟨c, hc c, fun b _ => hmax b, ?_, ?_⟩
+      · have he : s (k + 1) = (s (k + 1) - 1) + 1 := by omega
+        show (exec (s (k + 1))).ois c = 0
+        rw [he] at hr ⊢
+        exact occupee_nulle F exec hmaj _ r c hr
+      · intro b
+        have := croissance_oisivete F exec hmaj (s k) (s (k + 1) - s k) b
+        rw [show s k + (s (k + 1) - s k) = s (k + 1) by omega] at this
+        show (exec (s (k + 1))).ois b ≤ (exec (s k)).ois b + D
+        omega
+  intro t c
+  obtain ⟨k, h1, h2⟩ := entre_decisions s hs0 (fun k => (hs k).1) t
+  have hg := croissance_oisivete F exec hmaj (s k) (t - s k) c
+  rw [show s k + (t - s k) = t by omega] at hg
+  have := hw k c (hc c)
+  have := (hs k).2
+  omega
+
+include hmaj in
+/-- Une case qu'aucun robot ne visite voit son oisiveté croître d'un par
+cycle. -/
+theorem jamais_visitee (c : T.Case) (hj : ∀ t r, (exec (t + 1)).pos r ≠ c) :
+    ∀ t, (exec t).ois c = (exec 0).ois c + t := by
+  intro t
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    rw [hmaj]
+    unfold majOisivete
+    have : ¬ ∃ r, (exec (t + 1)).pos r = c := fun ⟨r, hr⟩ => hj t r hr
+    simp only [this, ite_false]
+    omega
+
+include hmaj in
+/-- **P4 (négatif)** : sans couverture, aucune borne n'existe. Une case hors
+de portée de tous les robots (par exemple jamais perçue) rend P4 fausse. La
+règle de service n'est donc pas une hypothèse de confort : elle est
+nécessaire sous une forme ou une autre. -/
+theorem sans_couverture_non_bornee (c : T.Case) (hj : ∀ t r, (exec (t + 1)).pos r ≠ c)
+    (B : Nat) : ¬ OisiveteBornee F exec B := by
+  intro hb
+  have h1 := jamais_visitee F exec hmaj c hj (B + 1)
+  have h2 := hb (B + 1) c
+  omega
+
+end P4
 
 end Patrouille
 

@@ -43,6 +43,8 @@ Propriétés démontrées :
   et que chaque robot avance sur un plus court chemin vers sa cible, la case
   la plus oisive est visitée en au plus `ρ` cycles, donc aucune case
   n'atteint l'oisiveté `(n + 1) × ρ`.
+* **P4 avec perception partielle** : voir `AMAS/PatrouillePartielle.lean`
+  (`oisivete_bornee_partielle`).
 -/
 
 namespace AMAS

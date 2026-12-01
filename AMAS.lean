@@ -16,3 +16,4 @@ import AMAS.Feux
 import AMAS.Symbiose
 import AMAS.Secours
 import AMAS.Bornitude
+import AMAS.PatrouillePartielle

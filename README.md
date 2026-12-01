@@ -73,6 +73,7 @@ secondes.
 | `AMAS/Exemples/Cerf.lean` | Chasse au cerf : minimum local |
 | `AMAS/Bornitude.lean` | Criticité bornée avec délai de service (généralise T3) |
 | `AMAS/Patrouille.lean` | Application : patrouille multi-robot (sûreté, non-redondance, absence de blocage, oisiveté bornée) |
+| `AMAS/PatrouillePartielle.lean` | Oisiveté bornée avec perception partielle (périodicité, couverture) |
 | `AMAS/Recharge.lean` | Application : recharge de véhicules électriques sous contrainte réseau (congestion, coupure par criticité) |
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
@@ -203,8 +204,18 @@ haut rang si elle est libre.
   case la plus oisive le reste jusqu'à sa visite ; le robot le mieux placé en
   est responsable et la vise ; par P3, la distance minimale d'un robot à cette
   case baisse d'un par cycle. Elle est visitée en au plus `ρ` cycles, et aucune
-  case n'atteint l'oisiveté `(n + 1) × ρ`. Reste ouvert : le cas d'une
-  perception partielle (`ρ` plus petit que le terrain).
+  case n'atteint l'oisiveté `(n + 1) × ρ`.
+* `oisivete_bornee_partielle` (`PatrouillePartielle`) : P4 avec une
+  **perception partielle** (`ρ` quelconque). Hypothèses : connexité du
+  terrain à l'échelle de `ρ`, décision **ordinale** (les robots ne
+  comparent que des oisivetés), départage par une priorité injective des
+  cases, pas sur un plus court chemin. Preuve en trois temps :
+  `positions_periodiques` (l'état observable est fini et déterministe, donc
+  les positions deviennent périodiques, par le principe des tiroirs),
+  `couverture` (dans ce régime, une case jamais visitée finirait perçue puis
+  atteinte : une mesure lexicographique décroît strictement), puis la borne.
+  La borne existe mais n'est pas explicite : elle dépend du début et de la
+  période du régime, au pire de l'ordre du nombre d'états observables.
 
 ### 8. Application : recharge de véhicules électriques (`Recharge`)
 

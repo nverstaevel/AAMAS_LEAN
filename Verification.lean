@@ -68,3 +68,6 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Patrouille.sans_couverture_non_bornee
 #print axioms AMAS.Patrouille.service_local
 #print axioms AMAS.Patrouille.oisivete_bornee_locale
+#print axioms AMAS.Patrouille.positions_periodiques
+#print axioms AMAS.Patrouille.couverture
+#print axioms AMAS.Patrouille.oisivete_bornee_partielle

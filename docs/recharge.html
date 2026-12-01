@@ -143,6 +143,32 @@ td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anyw
 }
 </style>
 
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html" aria-current="page">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>

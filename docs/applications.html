@@ -79,6 +79,16 @@ td.c { text-align: center; }
 .m-sim { color: var(--contra); background: var(--contra-soft); }
 .m-open { color: var(--muted); border: 1px dashed var(--muted); }
 .dash { color: var(--muted); }
+.quick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.quick-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.quick-card .num { font-family: var(--font-mono); color: var(--muted); font-size: 0.8rem; }
+.quick-title { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--fg); text-decoration: none; }
+.quick-title:hover { text-decoration: underline; }
+.quick-card p { color: var(--muted); font-size: 0.88rem; }
+.quick-links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; margin-top: auto; padding-top: 4px; }
+.app { scroll-margin-top: 56px; }
+.app-head h3 a { color: inherit; text-decoration: none; }
+.app-head h3 a:hover { text-decoration: underline; }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
 
 /* Fiches */
@@ -111,8 +121,36 @@ td.c { text-align: center; }
   .app-head .tags { margin-left: 0; }
   .lessons { grid-template-columns: 1fr; }
 }
+@media (max-width: 900px) { .quick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .quick { grid-template-columns: 1fr; } }
 </style>
 
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html" aria-current="page">Applications</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
@@ -123,6 +161,48 @@ td.c { text-align: center; }
       <a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean (GitHub)</a>
     </div>
   </header>
+
+  <section aria-labelledby="quick-title">
+    <h2 id="quick-title">Accès direct aux applications</h2>
+    <ul class="quick">
+      <li class="quick-card">
+        <span class="num">1</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille multi-robot</a>
+        <p>Des robots gardent un terrain sans se gêner ni oublier de case.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Simulation →</a><a href="#app-1">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Patrouille.lean</a></span>
+      </li>
+      <li class="quick-card">
+        <span class="num">2</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules électriques</a>
+        <p>Couper en priorité les véhicules qui ont le plus de marge.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Simulation →</a><a href="#app-2">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Recharge.lean" target="_blank" rel="noopener">Recharge.lean</a></span>
+      </li>
+      <li class="quick-card">
+        <span class="num">3</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+        <p>Des cours qui se placent et se cèdent leur place sans jamais violer une contrainte.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Simulation →</a><a href="#app-3">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/EmploiDuTemps.lean" target="_blank" rel="noopener">EmploiDuTemps.lean</a></span>
+      </li>
+      <li class="quick-card">
+        <span class="num">4</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux sur les boulevards de Toulouse</a>
+        <p>Six carrefours qui servent la file la plus en attente.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Simulation →</a><a href="#app-4">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Feux.lean" target="_blank" rel="noopener">Feux.lean</a></span>
+      </li>
+      <li class="quick-card">
+        <span class="num">5</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle</a>
+        <p>Des sous-produits qui trouvent preneur plutôt que l'enfouissement.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Simulation →</a><a href="#app-5">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Symbiose.lean" target="_blank" rel="noopener">Symbiose.lean</a></span>
+      </li>
+      <li class="quick-card">
+        <span class="num">6</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie</a>
+        <p>Équipes et ambulances coordonnées par l'urgence des victimes.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Simulation →</a><a href="#app-6">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Secours.lean</a></span>
+      </li>
+    </ul>
+  </section>
 
   <section aria-labelledby="matrix-title">
     <h2 id="matrix-title">Vue d'ensemble</h2>
@@ -162,8 +242,8 @@ td.c { text-align: center; }
     <h2 id="apps-title">Les applications</h2>
     <div class="apps">
 
-      <article class="app">
-        <div class="app-head"><span class="num">1</span><h3>Patrouille multi-robot</h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-new">Nouveau</span></span></div>
+      <article class="app" id="app-1">
+        <div class="app-head"><span class="num">1</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille multi-robot</a></h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-new">Nouveau</span></span></div>
         <div class="col">
           <p>Des robots patrouillent une grille et visent les cases les plus oisives (depuis longtemps non visitées), en ne percevant que leur voisinage. Un robot ne se tient responsable que des cases pour lesquelles il est mieux placé que les robots qu'il perçoit.</p>
           <span class="label">Prouvé (AMAS/Patrouille.lean)</span>
@@ -183,12 +263,12 @@ td.c { text-align: center; }
             <p>Avec une perception partielle, la preuve change de nature : comme les robots ne comparent que des oisivetés, l'état observable est fini, donc la patrouille devient périodique ; une case oubliée par ce cycle finirait perçue puis atteinte. La borne existe, mais n'est pas explicite : c'est la limite de ce type d'argument.</p>
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Aucune violation de P1 à P3 sur 162 configurations ; comparaison avec un glouton et une marche aléatoire.</p>
-          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Patrouille.lean</a></div>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Patrouille.lean</a></div>
         </div>
       </article>
 
-      <article class="app">
-        <div class="app-head"><span class="num">2</span><h3>Recharge de véhicules électriques</h3><span class="tags"><span class="mark m-neg">Certificat</span><span class="mark m-sim">Règle corrigée</span></span></div>
+      <article class="app" id="app-2">
+        <div class="app-head"><span class="num">2</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules électriques</a></h3><span class="tags"><span class="mark m-neg">Certificat</span><span class="mark m-sim">Règle corrigée</span></span></div>
         <div class="col">
           <p>Système publié (Le Guern-Dall'o et al., SGE 2025) : des véhicules apprennent leurs créneaux de recharge par bandits ; en congestion, l'agrégateur coupe des véhicules tirés au hasard. Variante AMAS : couper d'abord les véhicules les moins critiques (la plus grande marge de temps).</p>
           <span class="label">Prouvé (AMAS/Recharge.lean)</span>
@@ -205,12 +285,12 @@ td.c { text-align: center; }
             <p>La simulation a corrigé la règle : servir un véhicule déjà condamné prive les autres. La définition Lean de la coupure critique a été modifiée pour qu'il cède sa place.</p>
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Scénario tendu (transformateur de 128 kW) : 0 % d'échecs avec l'AMAS, 5,7 % avec la coupure aléatoire.</p>
-          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Recharge.lean" target="_blank" rel="noopener">Recharge.lean</a></div>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Recharge.lean" target="_blank" rel="noopener">Recharge.lean</a></div>
         </div>
       </article>
 
-      <article class="app">
-        <div class="app-head"><span class="num">3</span><h3>Emploi du temps</h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-neg">Certificat</span><span class="mark m-sim">Criticité revue</span></span></div>
+      <article class="app" id="app-3">
+        <div class="app-head"><span class="num">3</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a></h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-neg">Certificat</span><span class="mark m-sim">Criticité revue</span></span></div>
         <div class="col">
           <p>Chaque cours est un agent qui cherche un créneau et une salle sous contraintes dures (enseignants, groupes, capacités, indisponibilités). Un cours placé peut céder sa place à un cours plus critique s'il peut se reloger.</p>
           <span class="label">Prouvé (AMAS/EmploiDuTemps.lean)</span>
@@ -229,12 +309,12 @@ td.c { text-align: center; }
             <p>La simulation a mis en défaut la première criticité : quand tous les agents sont à peu près aussi critiques, la règle « aider le plus critique sans rendre personne aussi critique » bloque tout. Il a fallu y ajouter la pression globale. La règle est trop stricte quand les criticités sont proches.</p>
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Instance serrée : AMAS complet 5 fois sur 8, min-conflicts 6 fois sur 8, mais l'AMAS ne viole jamais de contrainte et s'arrête toujours ; sur une instance impossible, min-conflicts ne s'arrête jamais.</p>
-          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/EmploiDuTemps.lean" target="_blank" rel="noopener">EmploiDuTemps.lean</a></div>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/EmploiDuTemps.lean" target="_blank" rel="noopener">EmploiDuTemps.lean</a></div>
         </div>
       </article>
 
-      <article class="app">
-        <div class="app-head"><span class="num">4</span><h3>Feux sur les boulevards de Toulouse</h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-neg">Certificat</span></span></div>
+      <article class="app" id="app-4">
+        <div class="app-head"><span class="num">4</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux sur les boulevards de Toulouse</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-neg">Certificat</span></span></div>
         <div class="col">
           <p>Six carrefours de Compans-Caffarelli au Palais-de-Justice ; chaque carrefour choisit sa phase en ne voyant que ses files. La criticité d'une voie est son attente au rouge.</p>
           <span class="label">Prouvé (AMAS/Feux.lean)</span>
@@ -252,12 +332,12 @@ td.c { text-align: center; }
             <p>La théorie se dédouble ainsi : convergence pour les problèmes à résoudre une fois, bornitude pour les systèmes en régime permanent.</p>
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Attente maximale au rouge toujours la plus faible avec l'AMAS ; voie neutralisée : retard moyen 19 s contre 45 s pour max-pressure. En saturation, max-pressure a un meilleur retard moyen (91 s contre 146 s), au prix d'attentes de plus de 2 minutes.</p>
-          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Feux.lean" target="_blank" rel="noopener">Feux.lean</a></div>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Feux.lean" target="_blank" rel="noopener">Feux.lean</a></div>
         </div>
       </article>
 
-      <article class="app">
-        <div class="app-head"><span class="num">5</span><h3>Symbiose industrielle</h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-inst">Instance</span><span class="mark m-neg">Certificat chiffré</span></span></div>
+      <article class="app" id="app-5">
+        <div class="app-head"><span class="num">5</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-inst">Instance</span><span class="mark m-neg">Certificat chiffré</span></span></div>
         <div class="col">
           <p>Dix-huit entreprises échangent leurs sous-produits (solvants, bois, plastiques, biodéchets). Chaque tonne a une qualité ; après usage, elle repart vers un usage de qualité plus faible (cascade).</p>
           <span class="label">Prouvé (AMAS/Symbiose.lean)</span>
@@ -275,12 +355,12 @@ td.c { text-align: center; }
             <p>C3 utilise un potentiel « naturel » du domaine (la qualité de la matière) plutôt qu'une criticité construite. C4 rend le résultat d'impossibilité <strong>quantitatif</strong> : il ne dit pas seulement « impossible », il chiffre l'apport minimal de matière neuve.</p>
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Régime normal : 25 t enfouies avec l'AMAS, 112 t avec le plan centralisé, 44 t avec la bourse aux déchets ; le plan centralisé transporte moins. Après une fermeture d'entreprise, l'AMAS se réorganise sans attendre de replanification.</p>
-          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Symbiose.lean" target="_blank" rel="noopener">Symbiose.lean</a></div>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Symbiose.lean" target="_blank" rel="noopener">Symbiose.lean</a></div>
         </div>
       </article>
 
-      <article class="app">
-        <div class="app-head"><span class="num">6</span><h3>Secours sur un incendie</h3><span class="tags"><span class="mark m-inst">Réutilise</span><span class="mark m-neg">Certificat</span><span class="mark m-sim">Hypothèse revue</span></span></div>
+      <article class="app" id="app-6">
+        <div class="app-head"><span class="num">6</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie</a></h3><span class="tags"><span class="mark m-inst">Réutilise</span><span class="mark m-neg">Certificat</span><span class="mark m-sim">Hypothèse revue</span></span></div>
         <div class="col">
           <p>Des équipes extraient les victimes d'un entrepôt en feu vers un poste médical avancé ; des ambulances les évacuent vers des hôpitaux de niveaux différents. La criticité d'une victime est son urgence.</p>
           <span class="label">Prouvé (AMAS/Secours.lean)</span>
@@ -298,7 +378,7 @@ td.c { text-align: center; }
             <p>La simulation a montré que l'hypothèse de S1 (pouvoir toujours rester dans la zone sûre) peut être intenable : une équipe acculée entre deux fronts n'a plus de case sûre. Il a fallu une condition supplémentaire, la marge de repli, dont la preuve en Lean reste à faire. Le résultat d'impossibilité (S4) devient ici une décision opérationnelle : déclencher les renforts.</p>
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Incendie d'entrepôt : 1,4 décès avec l'AMAS, 4,0 au plus proche, 4,3 par secteurs ; en afflux massif, 5,5 contre 11,9 et 13,6. Aucune équipe jamais dans le feu, quelle que soit la stratégie.</p>
-          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Secours.lean</a></div>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Secours.lean</a></div>
         </div>
       </article>
 

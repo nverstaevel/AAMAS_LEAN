@@ -1,0 +1,739 @@
+<title>Symbiose industrielle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : réglages, une carte de la zone (stratégie au choix), trois colonnes d'indicateurs,
+   courbes communes, puis ce qui est mesuré et ce qui est prouvé. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* plan centralisé */
+  --series-3: #1baf7a;   /* bourse */
+  --m-solv: #6250d6; --m-bois: #eda100; --m-plast: #e87ba4; --m-orga: #008300;
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --m-solv: #9085e9; --m-bois: #c98500; --m-plast: #d55181; --m-orga: #0ca30c; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --m-solv: #9085e9; --m-bois: #c98500; --m-plast: #d55181; --m-orga: #0ca30c; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.map-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-checked="true"] { background: var(--neutral-soft); font-weight: 600; }
+.seg i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.map-scroll { overflow-x: auto; }
+.map-wrap { position: relative; min-width: 640px; }
+#map { display: block; width: 100%; }
+#map .co-label { font: 500 12px var(--font-body); fill: var(--fg); }
+#map .co { cursor: default; }
+svg.chart .refline { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.legend i.dash { height: 0; border-top: 2px dashed var(--muted); background: none; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Symbiose industrielle sur une zone d'activités</h1>
+    <p class="lede">Dix-huit entreprises fictives échangent leurs sous-produits : solvants, bois, plastiques, biodéchets. Chaque tonne a une qualité de 1 à 3 ; chaque preneur exige une qualité minimale et a un besoin quotidien. Après usage, une partie de la matière repart, de qualité plus faible, vers un nouvel usage : c'est la cascade. Ce qui n'est pas couvert par de la matière recyclée est acheté neuf ; ce qui déborde des stocks est enfoui. Les trois stratégies reçoivent exactement la même production, pendant 120 jours.</p>
+    <div class="links">
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Symbiose.lean" target="_blank" rel="noopener">Code Lean : AMAS/Symbiose.lean</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/" target="_blank" rel="noopener">Chaîne de preuve</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="end" type="button">Aller au jour 120</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autre tirage</button>
+    </div>
+    <div class="ctl">
+      <label for="kind">Scénario</label>
+      <select id="kind">
+        <option value="normal">Régime normal</option>
+        <option value="fermeture">La cimenterie ferme au jour 45</option>
+        <option value="penurie">Méthaniseur et chaufferie agrandis : gisement insuffisant</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">4</output> jours/s</label>
+      <input id="speed" type="range" min="1" max="30" value="4">
+    </div>
+    <span class="iter" id="clock">jour 0</span>
+  </section>
+
+  <div id="cert-box" hidden></div>
+
+  <section class="map-panel">
+    <div class="map-head">
+      <h2>Échanges des 5 derniers jours</h2>
+      <div class="seg" role="radiogroup" aria-label="Stratégie affichée sur la carte">
+        <button type="button" role="radio" data-s="amas" aria-checked="true"><i style="background:var(--series-1)"></i>AMAS</button>
+        <button type="button" role="radio" data-s="central" aria-checked="false"><i style="background:var(--series-2)"></i>Plan centralisé</button>
+        <button type="button" role="radio" data-s="bourse" aria-checked="false"><i style="background:var(--series-3)"></i>Bourse aux déchets</button>
+      </div>
+    </div>
+    <div class="legend" id="mat-legend"></div>
+    <div class="map-scroll"><div class="map-wrap"><svg id="map" role="img" aria-label="Carte de la zone d'activités : entreprises, stocks et échanges de sous-produits"></svg><div class="tip" hidden></div></div></div>
+    <p class="note">Épaisseur d'un trait : tonnes échangées sur les 5 derniers jours. Barre sous une entreprise : remplissage de son stock (14 t). Survolez une entreprise pour le détail.</p>
+  </section>
+
+  <section class="sims">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
+      <p class="sim-desc">Les tonnes les plus critiques (stock presque plein, âge, faible qualité) choisissent d'abord. Chacune va au preneur le plus exigeant qu'elle satisfait, puis au plus en manque, puis au plus proche. Une tonne de haute qualité attend quelques jours un preneur exigeant plutôt que d'être dégradée, tant que son stock n'est pas critique.</p>
+      <div class="metrics" id="met-amas"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>Plan centralisé</h2></div>
+      <p class="sim-desc">Un planificateur calcule des contrats à partir des débits moyens : la meilleure qualité vers le seuil le plus haut, puis au plus proche, cascade comprise. Le plan est recalculé tous les 30 jours. Entre deux calculs, il ne voit ni les fluctuations quotidiennes ni les fermetures.</p>
+      <div class="metrics" id="met-central"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-3)"></span><h2>Bourse aux déchets</h2></div>
+      <p class="sim-desc">Premier arrivé, premier servi : les entreprises publient leurs tonnes dans un ordre fixe, et chaque tonne part au preneur compatible le plus proche qui a encore un besoin.</p>
+      <div class="metrics" id="met-bourse"></div>
+    </article>
+  </section>
+
+  <section class="charts">
+    <div class="chart-panel">
+      <h2>Tonnes enfouies (cumul)</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Plan centralisé</span><span><i style="background:var(--series-3)"></i>Bourse aux déchets</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-b" role="img" aria-label="Tonnes enfouies cumulées au fil des jours"></svg><div class="tip" hidden></div></div>
+      <p class="note">Matière qui déborde des stocks faute de preneur.</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Matière neuve achetée (cumul)</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Plan centralisé</span><span><i style="background:var(--series-3)"></i>Bourse aux déchets</span><span id="lg-min" hidden><i class="dash"></i>Minimum certifié (C4)</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-v" role="img" aria-label="Tonnes de matière neuve achetées cumulées au fil des jours"></svg><div class="tip" hidden></div></div>
+      <p class="note">Besoins que la matière recyclée n'a pas couverts.</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Moyennes sur 8 tirages de 120 jours. Ces chiffres sont mesurés, pas prouvés.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Scénario</th><th scope="col">AMAS</th><th scope="col">Plan centralisé</th><th scope="col">Bourse aux déchets</th></tr></thead>
+        <tbody>
+          <tr><td>Régime normal</td><td>enfoui 25 t · neuf 815 t · 19 800 t·km</td><td>enfoui 112 t · neuf 942 t · 17 400 t·km</td><td>enfoui 44 t · neuf 949 t · 19 000 t·km</td></tr>
+          <tr><td>La cimenterie ferme au jour 45</td><td>enfoui 164 t · neuf 613 t</td><td>enfoui 263 t · neuf 743 t</td><td>enfoui 202 t · neuf 737 t</td></tr>
+          <tr><td>Gisement insuffisant (minimum certifié : 1 080 t de matière neuve)</td><td>enfoui 0 t · neuf 2 696 t</td><td>enfoui 43 t · neuf 2 802 t</td><td>enfoui 2 t · neuf 2 828 t</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS</th><th scope="col">Plan centralisé</th><th scope="col">Bourse</th></tr></thead>
+        <tbody>
+          <tr><td>C1. Toute la matière produite est livrée, en stock ou enfouie : rien n'est créé ni perdu</td><td class="lean">conservation</td><td colspan="3"><span class="badge b-proved">Prouvé</span> pour toute priorité entre tonnes et entre preneurs, donc pour les trois stratégies ; le bilan est vérifié chaque jour</td></tr>
+          <tr><td>C2. Aucune livraison sous la qualité exigée ; aucun preneur au-delà de son besoin</td><td class="lean">livraison_qualite, capacite_respectee</td><td colspan="3"><span class="badge b-proved">Prouvé</span> même remarque : la garantie ne dépend pas de l'heuristique</td></tr>
+          <tr><td>C3. Une tonne de qualité q connaît au plus q usages successifs ; aucune cascade n'est infinie</td><td class="lean">cascade_bornee, cascade_terminaison (instance de terminaison)</td><td colspan="3"><span class="badge b-proved">Prouvé</span> propriété des usages, vraie pour les trois stratégies</td></tr>
+          <tr><td>C4. Si les besoins dépassent ce que le gisement peut couvrir, aucun état coopératif n'existe, et toute répartition laisse au moins la différence à acheter neuf</td><td class="lean">circularite_sans_competence (instance de sans_etat_cooperatif), apport_neuf_minimal</td><td><span class="badge b-proved">Prouvé</span> le manque est certifié et chiffré</td><td><span class="badge b-none">Non détecté</span></td><td><span class="badge b-none">Non détecté</span></td></tr>
+          <tr><td>Tonnes enfouies, matière neuve, transport</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Fidélité au modèle Lean, et ce qui est simplifié</h3>
+      <ul>
+        <li>Chaque journée est une attribution au sens de <code>attribuer</code> : les tonnes sont traitées dans un ordre de priorité, chacune va au premier preneur compatible de sa liste de préférence. Les trois stratégies ne diffèrent que par ces deux ordres, d'où C1 et C2 pour toutes. Différence avec le modèle : une tonne sans preneur reste en stock au lieu d'être enfouie ; elle n'est enfouie que si le stock déborde.</li>
+        <li>Le certificat de C4 combine C3 et C4 : une tonne de qualité q sert au plus q usages, donc le gisement d'une matière couvre au plus Σ q × production par jour. Si les besoins dépassent cette borne, la différence doit être achetée neuve, quelle que soit la stratégie.</li>
+        <li>Les entreprises, les débits, les qualités et les distances sont fictifs (ordres de grandeur plausibles, non vérifiés). Une tonne qui sort d'un usage le fait avec un rendement de 70 %.</li>
+        <li>Le plan centralisé est un algorithme glouton sur les débits moyens, pas un vrai solveur de programmation linéaire. Recalculé chaque jour avec des données exactes, il serait plus proche de l'optimum ; il transporte déjà moins (t·km) que les deux autres.</li>
+        <li>Le comportement « attendre un preneur exigeant plutôt que dégrader » de l'AMAS est une heuristique, pas un théorème : il réduit la matière neuve achetée, mais rien ne prouve qu'il soit optimal.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="symbiose-core">
+/* ---------- Cœur de simulation (pur, testable sans affichage) ---------- */
+const DAYS = 120;
+const MATS = [
+  { id: 'solv', name: 'Solvants' },
+  { id: 'bois', name: 'Bois' },
+  { id: 'plast', name: 'Plastiques' },
+  { id: 'orga', name: 'Biodéchets' },
+];
+const NM = MATS.length;
+const STOCK_CAP = 14;     // tonnes stockables par site
+const YIELD = 0.7;        // part de la matière qui ressort d'un usage pour l'usage suivant
+const REPLAN = 30;        // période de replanification du plan centralisé (jours)
+const CLOSE_DAY = 45;
+// prod : [matière, qualité, t/jour] ; need : [matière, seuil, t/jour, qualité après usage]
+const COS = [
+  { name: 'Imprimerie', x: 1.2, y: 1.0, prod: [[0, 2, 2]], need: [] },
+  { name: 'Carrosserie', x: 3.0, y: 0.6, prod: [[0, 2, 2]], need: [[0, 2, 2, 1]] },
+  { name: 'Laboratoire', x: 5.2, y: 0.8, prod: [[0, 3, 2]], need: [] },
+  { name: 'Peinture ind.', x: 7.4, y: 1.0, prod: [], need: [[0, 3, 2, 2]] },
+  { name: 'Cimenterie', x: 9.2, y: 2.2, prod: [], need: [[0, 1, 3, 0], [2, 1, 2, 0]] },
+  { name: 'Logisticien', x: 1.0, y: 3.2, prod: [[1, 3, 4], [2, 2, 2]], need: [] },
+  { name: 'Menuiserie', x: 3.0, y: 2.6, prod: [[1, 2, 3]], need: [[1, 2, 3, 1]] },
+  { name: 'Chantier BTP', x: 5.0, y: 2.8, prod: [[1, 1, 3]], need: [] },
+  { name: 'Atelier palettes', x: 2.2, y: 4.6, prod: [], need: [[1, 3, 3, 2]] },
+  { name: 'Chaufferie bois', x: 7.2, y: 3.4, prod: [], need: [[1, 1, 8, 0]] },
+  { name: 'Plasturgie', x: 4.2, y: 4.4, prod: [[2, 3, 2]], need: [[2, 2, 3, 1]] },
+  { name: 'Mobilier urbain', x: 6.0, y: 4.8, prod: [], need: [[2, 1, 3, 0]] },
+  { name: 'Brasserie', x: 0.9, y: 6.0, prod: [[3, 2, 4]], need: [] },
+  { name: 'Agroalimentaire', x: 3.4, y: 6.4, prod: [[3, 1, 4], [2, 1, 3]], need: [] },
+  { name: 'Élevage', x: 5.6, y: 6.6, prod: [], need: [[3, 2, 3, 1]] },
+  { name: 'Méthaniseur', x: 8.0, y: 5.8, prod: [], need: [[3, 1, 7, 0]] },
+  { name: 'Mécanique', x: 8.6, y: 0.4, prod: [], need: [[0, 1, 2, 0]] },
+  { name: 'Valorisation CSR', x: 9.6, y: 6.8, prod: [], need: [[0, 1, 2, 0], [1, 1, 2, 0], [2, 1, 2, 0]] },
+];
+const NC = COS.length;
+const dist = (a, b) => Math.hypot(COS[a].x - COS[b].x, COS[a].y - COS[b].y);
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function poisson(rng, l) { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rng(); } while (p > L); return k - 1; }
+
+function scenario(kind) {
+  const needMul = {}, closed = {};
+  if (kind === 'fermeture') closed[4] = CLOSE_DAY; // la cimenterie ferme
+  if (kind === 'penurie') { needMul['15:3'] = 2.4; needMul['9:1'] = 1.8; } // méthaniseur et chaufferie agrandis
+  return { kind, needMul, closed };
+}
+function needOf(sc, c, nd) { return Math.round(nd[2] * (sc.needMul[c + ':' + nd[0]] || 1)); }
+
+/* Certificat de C4, avec la borne de C3 : une tonne de qualité q sert au plus
+   q usages. Si les besoins quotidiens dépassent Σ q × production, il faut au
+   moins la différence en matière neuve, quelle que soit la stratégie. */
+function certificate(kind) {
+  const sc = scenario(kind), out = [];
+  for (let m = 0; m < NM; m++) {
+    let cap = 0, need = 0;
+    for (let c = 0; c < NC; c++) {
+      for (const p of COS[c].prod) if (p[0] === m) cap += p[1] * p[2];
+      for (const nd of COS[c].need) if (nd[0] === m) need += needOf(sc, c, nd);
+    }
+    if (need > cap) out.push({ m, need, cap });
+  }
+  return out;
+}
+
+/* Production commune aux trois stratégies. */
+function genProduction(kind, seed) {
+  const rng = mulberry32(seed * 9973 + 5);
+  const days = [];
+  for (let d = 0; d < DAYS; d++) {
+    const list = [];
+    for (let c = 0; c < NC; c++) for (const p of COS[c].prod) { const n = poisson(rng, p[2]); for (let i = 0; i < n; i++) list.push({ c, m: p[0], q: p[1] }); }
+    days.push(list);
+  }
+  return { kind, seed, sc: scenario(kind), days };
+}
+
+function createSim(P, strat) {
+  const S = {
+    P, strat, day: 0,
+    stock: Array.from({ length: NC }, () => []),
+    carry: Array.from({ length: NC }, () => new Array(NM).fill(0)), // reliquat de rendement
+    created: 0, delivered: 0, buried: 0, virgin: 0, tkm: 0, primary: 0,
+    qualViol: 0, capViol: 0, maxUses: 0, chainViol: 0,
+    flows: [], recent: [], plan: null, uid: 0,
+    hist: { buried: [], virgin: [] },
+  };
+  return S;
+}
+const isClosed = (S, c) => S.P.sc.closed[c] != null && S.day >= S.P.sc.closed[c];
+function stockFill(S, c) { return S.stock[c].length / STOCK_CAP; }
+
+/* Plan centralisé : contrats calculés sur les débits nominaux (et les fermetures
+   connues au moment du calcul), qualité la plus haute vers le seuil le plus haut
+   compatible, puis par distance. */
+function makePlan(S) {
+  const sc = S.P.sc;
+  const capLeft = COS.map((co, c) => co.need.map((nd) => (isClosed(S, c) ? 0 : needOf(sc, c, nd))));
+  // flux nominaux, cascade comprise (on itère : une sortie de cascade devient un flux)
+  let flows = [];
+  for (let c = 0; c < NC; c++) for (const p of COS[c].prod) flows.push({ c, m: p[0], q: p[1], r: p[2] });
+  const plan = {}; // plan[c|m|q] = liste de preneurs
+  for (let iter = 0; iter < 4 && flows.length; iter++) {
+    flows.sort((a, b) => b.q - a.q);
+    const next = [];
+    for (const f of flows) {
+      const key = f.c + '|' + f.m + '|' + f.q;
+      const cands = [];
+      for (let c = 0; c < NC; c++) COS[c].need.forEach((nd, j) => { if (nd[0] === f.m && nd[1] <= f.q && c !== f.c) cands.push({ c, j, nd }); });
+      cands.sort((a, b) => (b.nd[1] - a.nd[1]) || (dist(f.c, a.c) - dist(f.c, b.c)));
+      let r = f.r;
+      plan[key] = plan[key] || [];
+      for (const k of cands) {
+        if (r <= 0) break;
+        const take = Math.min(r, capLeft[k.c][k.j]);
+        if (take > 0) {
+          capLeft[k.c][k.j] -= take; r -= take;
+          if (!plan[key].includes(k.c)) plan[key].push(k.c);
+          if (k.nd[3] > 0) next.push({ c: k.c, m: f.m, q: k.nd[3], r: take * YIELD });
+        }
+      }
+    }
+    flows = next;
+  }
+  return plan;
+}
+
+/* Une journée : production, attribution selon la stratégie, usages, cascade. */
+function step(S) {
+  const sc = S.P.sc, d = S.day;
+  S.flows = [];
+  // 1. production primaire
+  for (const u of S.P.days[d]) {
+    if (isClosed(S, u.c)) continue;
+    S.stock[u.c].push({ id: S.uid++, m: u.m, q: u.q, q0: u.q, uses: 0, age: 0 });
+    S.created++; S.primary++;
+  }
+  if (S.strat === 'central' && (S.plan == null || d % REPLAN === 0)) S.plan = makePlan(S);
+  // 2. besoins du jour
+  const cap = COS.map((co, c) => co.need.map((nd) => (isClosed(S, c) ? 0 : needOf(sc, c, nd))));
+  const used = COS.map((co) => co.need.map(() => []));
+  // 3. attribution
+  const units = [];
+  for (let c = 0; c < NC; c++) for (const u of S.stock[c]) units.push({ c, u });
+  const prefsOf = (c, u) => {
+    const out = [];
+    for (let p = 0; p < NC; p++) if (p !== c) COS[p].need.forEach((nd, j) => { if (nd[0] === u.m) out.push({ p, j, nd }); });
+    return out;
+  };
+  const tryGive = (c, u, k) => {
+    if (cap[k.p][k.j] <= 0) return false;
+    // C2 vérifié à l'exécution : qualité et capacité
+    if (k.nd[1] > u.q) { S.qualViol++; }
+    cap[k.p][k.j]--;
+    used[k.p][k.j].push(u);
+    S.stock[c].splice(S.stock[c].indexOf(u), 1);
+    S.delivered++; S.tkm += dist(c, k.p);
+    S.flows.push({ from: c, to: k.p, m: u.m });
+    return true;
+  };
+  if (S.strat === 'amas') {
+    // criticité d'une tonne : remplissage du stock de son site, âge, peu d'options
+    const crit = (x) => 10 * stockFill(S, x.c) + x.u.age / 4 + (x.u.q === 1 ? 2 : 0);
+    units.sort((a, b) => crit(b) - crit(a));
+    for (const x of units) {
+      const ks = prefsOf(x.c, x.u).filter((k) => k.nd[1] <= x.u.q && cap[k.p][k.j] > 0);
+      if (!ks.length) continue;
+      // éviter le décyclage : seuil le plus haut compatible ; puis preneur le plus en manque ; puis distance
+      const crP = (k) => cap[k.p][k.j] / Math.max(1, needOf(sc, k.p, k.nd));
+      ks.sort((a, b) => (b.nd[1] - a.nd[1]) || (crP(b) - crP(a)) || (dist(x.c, a.p) - dist(x.c, b.p)));
+      const best = ks[0];
+      // un lot de haute qualité attend un preneur exigeant plutôt que d'être dégradé, tant que son stock n'est pas critique
+      const ideal = prefsOf(x.c, x.u).some((k) => k.nd[1] === x.u.q && !isClosed(S, k.p));
+      if (ideal && best.nd[1] < x.u.q && stockFill(S, x.c) < 0.6 && x.u.age < 6) continue;
+      tryGive(x.c, x.u, best);
+    }
+  } else if (S.strat === 'bourse') {
+    // premier arrivé, premier servi : sites dans l'ordre, preneur compatible le plus proche
+    for (const x of units) {
+      const ks = prefsOf(x.c, x.u).filter((k) => k.nd[1] <= x.u.q && cap[k.p][k.j] > 0);
+      if (!ks.length) continue;
+      ks.sort((a, b) => dist(x.c, a.p) - dist(x.c, b.p));
+      tryGive(x.c, x.u, ks[0]);
+    }
+  } else {
+    // plan centralisé : chaque tonne suit son contrat ; sinon elle attend en stock
+    for (const x of units) {
+      const list = S.plan[x.c + '|' + x.u.m + '|' + x.u.q] || [];
+      for (const p of list) {
+        const j = COS[p].need.findIndex((nd) => nd[0] === x.u.m && nd[1] <= x.u.q);
+        if (j >= 0 && tryGive(x.c, x.u, { p, j, nd: COS[p].need[j] })) break;
+      }
+    }
+  }
+  // 4. besoins non couverts : matière neuve ; usages et cascade
+  for (let c = 0; c < NC; c++) COS[c].need.forEach((nd, j) => {
+    const want = isClosed(S, c) ? 0 : needOf(sc, c, nd);
+    if (used[c][j].length > want) S.capViol++;
+    S.virgin += Math.max(0, want - used[c][j].length);
+    for (const u of used[c][j]) {
+      const uses = u.uses + 1;
+      S.maxUses = Math.max(S.maxUses, uses);
+      if (uses > u.q0) S.chainViol++;
+      if (nd[3] > 0) {
+        S.carry[c][nd[0]] += YIELD;
+        if (S.carry[c][nd[0]] >= 1) {
+          S.carry[c][nd[0]] -= 1;
+          S.stock[c].push({ id: S.uid++, m: nd[0], q: nd[3], q0: u.q0, uses, age: 0 });
+          S.created++;
+        }
+      }
+    }
+  });
+  // 5. stocks : vieillissement, débordement vers l'enfouissement
+  for (let c = 0; c < NC; c++) {
+    for (const u of S.stock[c]) u.age++;
+    const lim = isClosed(S, c) ? 0 : STOCK_CAP;
+    while (S.stock[c].length > lim) {
+      // on enfouit la tonne de plus faible qualité, la plus ancienne
+      let w = 0;
+      for (let i = 1; i < S.stock[c].length; i++) { const a = S.stock[c][i], b = S.stock[c][w]; if (a.q < b.q || (a.q === b.q && a.age > b.age)) w = i; }
+      S.stock[c].splice(w, 1); S.buried++;
+    }
+  }
+  S.recent.push(S.flows); if (S.recent.length > 5) S.recent.shift();
+  S.day++;
+  S.hist.buried.push(S.buried); S.hist.virgin.push(S.virgin);
+}
+
+function inStock(S) { let n = 0; for (const s of S.stock) n += s.length; return n; }
+function stats(S) {
+  return {
+    created: S.created, delivered: S.delivered, buried: S.buried, stock: inStock(S),
+    conserv: S.created === S.delivered + S.buried + inStock(S),
+    virgin: S.virgin, tkm: S.tkm, primary: S.primary,
+    qualViol: S.qualViol, capViol: S.capViol, maxUses: S.maxUses, chainViol: S.chainViol,
+    valo: S.primary ? 1 - S.buried / S.primary : 0,
+  };
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STRATS = [
+    { id: 'amas', name: 'AMAS', color: '--series-1' },
+    { id: 'central', name: 'Plan centralisé', color: '--series-2' },
+    { id: 'bourse', name: 'Bourse', color: '--series-3' },
+  ];
+  const MAT_COLOR = ['--m-solv', '--m-bois', '--m-plast', '--m-orga'];
+  const cfg = { kind: 'normal', speed: 4, show: 'amas' };
+  let seed = 1, P, sims = {}, playing = true;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  const fmt = (v) => Math.round(v).toLocaleString('fr-FR');
+  const now = () => sims.amas.day;
+
+  function reset(prerun) {
+    P = genProduction(cfg.kind, seed);
+    for (const s of STRATS) sims[s.id] = createSim(P, s.id);
+    for (let i = 0; i < (prerun || 0); i++) tickAll();
+    buildCert();
+    render();
+  }
+  function tickAll() { for (const s of STRATS) if (sims[s.id].day < DAYS) step(sims[s.id]); }
+
+  let certMin = 0;
+  function buildCert() {
+    const box = $('cert-box'), cert = certificate(cfg.kind);
+    certMin = cert.reduce((a, c) => a + (c.need - c.cap), 0);
+    $('lg-min').hidden = !cert.length;
+    if (!cert.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false; box.className = 'cert';
+    box.innerHTML = '<strong>Gisement insuffisant, certifié (C3 et C4).</strong> ' + cert.map((c) => MATS[c.m].name + ' : besoins de ' + c.need + ' t par jour, alors qu’en comptant chaque tonne autant de fois que sa qualité le permet, la zone en couvre au plus ' + c.cap + ' t').join(' ; ') +
+      '. Aucune réorganisation des échanges ne ferme la boucle : il faut au moins ' + fmt(certMin) + ' t de matière neuve par jour, soit ' + fmt(certMin * DAYS) + ' t sur 120 jours, quelle que soit la stratégie.';
+  }
+
+  /* ----- Indicateurs ----- */
+  function metricsHtml(id) {
+    const s = stats(sims[id]);
+    const row = (label, value, badge, bad) => '<div class="metric"><span class="label">' + label + '</span><span class="value' + (bad ? ' bad' : '') + '">' + value + '</span>' + (badge || '') + '</div>';
+    const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>';
+    const meas = '<span class="badge b-measured">Mesuré</span>';
+    let h = '';
+    h += row('Bilan : produit = livré + en stock + enfoui', (s.conserv ? '✓ ' : '✗ ') + fmt(s.created) + ' t', proved('C1'), !s.conserv);
+    h += row('Livraisons sous la qualité exigée', fmt(s.qualViol + s.capViol), proved('C2'), s.qualViol + s.capViol > 0);
+    h += row('Usages successifs d’une même tonne (max)', fmt(s.maxUses) + ' ≤ 3', proved('C3'), s.chainViol > 0);
+    h += row('Tonnes enfouies', fmt(s.buried) + ' t', meas);
+    h += row('Matière neuve achetée', fmt(s.virgin) + ' t', meas);
+    h += row('Transport', fmt(s.tkm) + ' t·km', meas);
+    return h;
+  }
+
+  /* ----- Carte ----- */
+  const NSV = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) { const e = document.createElementNS(NSV, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  const MW = 1000, MH = 470, mx = (x) => 50 + x * 88, my = (y) => 30 + y * 58;
+  function drawMap() {
+    const S = sims[cfg.show], svg = $('map');
+    svg.setAttribute('viewBox', '0 0 ' + MW + ' ' + MH);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    // flux agrégés des 5 derniers jours
+    const agg = {};
+    for (const day of S.recent) for (const f of day) { const k = f.from + '|' + f.to + '|' + f.m; agg[k] = (agg[k] || 0) + 1; }
+    const keys = Object.keys(agg).sort();
+    for (const k of keys) {
+      const [a, b, m] = k.split('|').map(Number);
+      const off = (m - 1.5) * 3; // décale les matières pour qu'elles ne se recouvrent pas
+      const dx = mx(COS[b].x) - mx(COS[a].x), dy = my(COS[b].y) - my(COS[a].y), L = Math.hypot(dx, dy) || 1;
+      const nx = -dy / L * off, ny = dx / L * off;
+      el('line', { x1: mx(COS[a].x) + nx, y1: my(COS[a].y) + ny, x2: mx(COS[b].x) + nx, y2: my(COS[b].y) + ny, stroke: tok(MAT_COLOR[m]), 'stroke-width': Math.min(7, 1 + agg[k] / 3), 'stroke-linecap': 'round', opacity: 0.85 }, svg);
+    }
+    const cSurf = tok('--surface'), cFg = tok('--fg'), cMuted = tok('--muted'), cLine = tok('--line'), cRed = tok('--contra');
+    for (let c = 0; c < NC; c++) {
+      const x = mx(COS[c].x), y = my(COS[c].y), closed = isClosed(S, c);
+      const g = el('g', { 'data-c': c, class: 'co' }, svg);
+      el('circle', { cx: x, cy: y, r: 16, fill: 'transparent' }, g); // cible de survol
+      el('circle', { cx: x, cy: y, r: 8, fill: cSurf, stroke: closed ? cRed : cFg, 'stroke-width': 2 }, g);
+      if (closed) { el('line', { x1: x - 5, y1: y - 5, x2: x + 5, y2: y + 5, stroke: cRed, 'stroke-width': 2 }, g); el('line', { x1: x + 5, y1: y - 5, x2: x - 5, y2: y + 5, stroke: cRed, 'stroke-width': 2 }, g); }
+      // jauge de stock
+      const fill = Math.min(1, S.stock[c].length / STOCK_CAP);
+      el('rect', { x: x - 16, y: y + 12, width: 32, height: 4, rx: 2, fill: cLine }, g);
+      if (fill > 0) el('rect', { x: x - 16, y: y + 12, width: 32 * fill, height: 4, rx: 2, fill: fill >= 0.85 ? cRed : cMuted }, g);
+      const right = COS[c].x > 7.8; const t = el('text', { x: right ? x - 13 : x + 13, y: y - 6, 'text-anchor': right ? 'end' : 'start', class: 'co-label' }, g); t.textContent = COS[c].name + (closed ? ' (fermée)' : '');
+    }
+  }
+  function companyTip(c) {
+    const S = sims[cfg.show], co = COS[c];
+    const bym = new Array(NM).fill(0); for (const u of S.stock[c]) bym[u.m]++;
+    let h = '<b>' + co.name + '</b>' + (isClosed(S, c) ? ' · fermée' : '');
+    if (co.prod.length) h += '<br>Produit : ' + co.prod.map((p) => MATS[p[0]].name.toLowerCase() + ' q' + p[1] + ' (' + p[2] + ' t/j)').join(', ');
+    if (co.need.length) h += '<br>Utilise : ' + co.need.map((n) => MATS[n[0]].name.toLowerCase() + ' qualité ≥ ' + n[1] + ' (' + needOf(P.sc, c, n) + ' t/j)').join(', ');
+    h += '<br>Stock : ' + S.stock[c].length + ' t' + (S.stock[c].length ? ' (' + bym.map((n, m) => n ? n + ' ' + MATS[m].name.toLowerCase() : '').filter(Boolean).join(', ') + ')' : '');
+    return h;
+  }
+  (function bindMap() {
+    const svg = $('map'), tip = svg.parentElement.querySelector('.tip');
+    svg.addEventListener('pointermove', (e) => {
+      const g = e.target.closest('.co');
+      if (!g) { tip.hidden = true; return; }
+      tip.innerHTML = companyTip(+g.getAttribute('data-c')); tip.hidden = false;
+      const r = svg.parentElement.getBoundingClientRect();
+      let left = e.clientX - r.left + 14; if (left + tip.offsetWidth > r.width) left = e.clientX - r.left - tip.offsetWidth - 14;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 10) + 'px';
+    });
+    svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+  })();
+  $('mat-legend').innerHTML = MATS.map((m, i) => '<span><i style="background:var(' + MAT_COLOR[i] + ')"></i>' + m.name + '</span>').join('');
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    cfg.show = b.dataset.s;
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    drawMap();
+  }));
+
+  /* ----- Courbes ----- */
+  function niceMax(v) { const st = Math.max(1, v / 4); const p = Math.pow(10, Math.floor(Math.log10(st))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= st && Number.isInteger(m * p)) return 4 * m * p; return 40 * p; }
+  const charts = {};
+  function lineChart(id, series, ref) {
+    const svg = $(id);
+    const W = svg.clientWidth || 500, H = 220;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length));
+    const m = { l: 48, r: 130, t: 10, b: 24 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const yMax = niceMax(Math.max(1, ...series.flatMap((s) => s.values), ref ? ref * n : 0));
+    const x = (i) => m.l + ((i + 1) / DAYS) * iw, y = (v) => m.t + ih - (v / yMax) * ih;
+    for (let j = 0; j <= 4; j++) { const v = (yMax / 4) * j; el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); const tt = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg); tt.textContent = fmt(v); }
+    for (const d of (iw < 380 ? [0, 60, 120] : [0, 30, 60, 90, 120])) { const tx = el('text', { x: m.l + (d / DAYS) * iw, y: H - 6, 'text-anchor': d === 0 ? 'start' : d === DAYS ? 'end' : 'middle', class: 'axis' }, svg); tx.textContent = 'jour ' + d; }
+    if (ref && n) el('line', { x1: m.l, y1: y(0), x2: x(n - 1), y2: y(ref * n), class: 'refline' }, svg);
+    const bg = tok('--surface');
+    for (const s of series) if (s.values.length) el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); const tt = el('text', { x: x(L) + 8, y: e.yy + 4, class: 'endlabel' }, svg); tt.textContent = e.s.name + ' ' + fmt(e.s.values[L]); }
+    charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, W, series, ref });
+    if (charts[id].hover != null) hover(id, charts[id].hover);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = 'Jour <b>' + (i + 1) + '</b>';
+    for (const s of c.series) { if (i >= s.values.length) continue; el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); html += '<br>' + s.name + ' : <b>' + fmt(s.values[i]) + ' t</b>'; }
+    if (c.ref) html += '<br>Minimum certifié : <b>' + fmt(c.ref * (i + 1)) + ' t</b>';
+    tip.innerHTML = html; tip.hidden = false;
+    const rect = svg.getBoundingClientRect(), sc = rect.width / c.W;
+    let left = xi * sc + 12; if (left + tip.offsetWidth > rect.width) left = xi * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+  }
+  function bindHover(id) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c || c.n < 1) return; const rect = svg.getBoundingClientRect(); const px = (e.clientX - rect.left) * (c.W / rect.width); c.hover = Math.max(0, Math.min(c.n - 1, Math.round(((px - c.m.l) / c.iw) * DAYS) - 1)); drawCharts(); });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() {
+    const ser = (key) => STRATS.slice().reverse().map((s) => ({ name: s.name, color: tok(s.color), values: sims[s.id].hist[key] }));
+    lineChart('ch-b', ser('buried'), 0);
+    lineChart('ch-v', ser('virgin'), certMin);
+  }
+  bindHover('ch-b'); bindHover('ch-v');
+
+  function render() {
+    drawMap();
+    for (const s of STRATS) $('met-' + s.id).innerHTML = metricsHtml(s.id);
+    const S = sims.amas;
+    const closedNow = Object.keys(P.sc.closed).filter((c) => isClosed(S, +c)).map((c) => COS[c].name);
+    $('clock').textContent = 'jour ' + now() + ' / ' + DAYS + (closedNow.length ? ' · ' + closedNow.join(', ') + ' fermée' : '');
+    drawCharts();
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(250, ts - last); last = ts;
+    if (playing && now() < DAYS) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 30 && now() < DAYS) { tickAll(); acc -= 1; k++; }
+      if (k) render();
+    }
+    if (playing && now() >= DAYS) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (now() >= DAYS) reset(0); setPlaying(!playing); });
+  $('end').addEventListener('click', () => { while (now() < DAYS) tickAll(); setPlaying(false); render(); });
+  $('reset').addEventListener('click', () => { reset(0); setPlaying(true); });
+  $('reseed').addEventListener('click', () => { seed++; reset(0); setPlaying(true); });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(0); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(10);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

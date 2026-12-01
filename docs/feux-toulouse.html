@@ -1,0 +1,695 @@
+<title>Feux coopératifs Toulouse</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : réglages, trois plans du même corridor côte à côte (même demande), courbes communes,
+   puis ce qui est mesuré et ce qui est prouvé. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* max-pressure */
+  --series-3: #1baf7a;   /* plan fixe */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.map-wrap { position: relative; }
+canvas.map { width: 100%; display: block; }
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.map-key span { display: inline-flex; align-items: center; gap: 6px; }
+.map-key i { display: inline-block; }
+.k-green { width: 10px; height: 4px; background: var(--good); }
+.k-red { width: 10px; height: 4px; background: var(--contra); }
+.k-car { width: 5px; height: 5px; background: var(--fg); }
+.k-full { width: 16px; height: 7px; border-radius: 4px; background: var(--contra-soft); }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Feux coopératifs sur les boulevards de Toulouse</h1>
+    <p class="lede">Six carrefours des boulevards, de Compans-Caffarelli au Palais-de-Justice, chacun traversé par une rue transversale. Chaque carrefour choisit seul sa phase de feux (boulevard ou transversale), en ne voyant que ses files et les voies qui le touchent. Les trois contrôleurs reçoivent exactement les mêmes véhicules, aux mêmes instants, pendant l'heure de pointe du matin (7 h 00 à 9 h 30).</p>
+    <div class="links">
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Feux.lean" target="_blank" rel="noopener">Code Lean : AMAS/Feux.lean</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/" target="_blank" rel="noopener">Chaîne de preuve</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="end" type="button">Aller à 9 h 30</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autre tirage</button>
+    </div>
+    <div class="ctl">
+      <label for="kind">Scénario</label>
+      <select id="kind">
+        <option value="pointe">Pointe du matin</option>
+        <option value="rocade">Afflux de la rocade par Compans</option>
+        <option value="incident">Voie neutralisée avant Jean-Jaurès</option>
+        <option value="saturation">Demande supérieure à la capacité à Jean-Jaurès</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">40</output> pas/s</label>
+      <input id="speed" type="range" min="2" max="200" value="40">
+    </div>
+    <span class="iter" id="clock">7 h 00</span>
+  </section>
+
+  <div id="cert-box" hidden></div>
+
+  <section class="sims">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
+      <p class="sim-desc">Chaque voie a une criticité : l'attente de sa tête au feu rouge, plus sa file, plus une alerte quand elle se remplit. Le carrefour donne le vert à la phase qui contient la voie la plus critique. Une voie dont l'aval est presque plein cède : elle n'est pas servie.</p>
+      <div class="map-wrap"><canvas class="map" id="cv-amas" aria-label="Plan du réseau piloté par l'AMAS"></canvas></div>
+      <div class="metrics" id="met-amas"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>Max-pressure</h2></div>
+      <p class="sim-desc">Régulation adaptative décentralisée de référence (Varaiya, 2013). La pression d'une phase est la file en amont moins l'occupation en aval ; le carrefour sert la phase de plus forte pression.</p>
+      <div class="map-wrap"><canvas class="map" id="cv-mp" aria-label="Plan du réseau piloté par max-pressure"></canvas></div>
+      <div class="metrics" id="met-mp"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-3)"></span><h2>Plan fixe</h2></div>
+      <p class="sim-desc">Cycle de 2 min : 64 s de vert pour le boulevard, 48 s pour la transversale, 4 s de rouge intégral à chaque changement. Les départs sont décalés pour former une onde verte vers le sud.</p>
+      <div class="map-wrap"><canvas class="map" id="cv-fixe" aria-label="Plan du réseau en plan de feux fixe"></canvas></div>
+      <div class="metrics" id="met-fixe"></div>
+    </article>
+  </section>
+  <p class="note map-key"><span><i class="k-green"></i>feu vert</span><span><i class="k-red"></i>feu rouge</span><span><i class="k-car"></i>véhicule</span><span><i class="k-full"></i>voie pleine : remontée de file</span>Plan schématique, distances non respectées.</p>
+
+  <section class="charts">
+    <div class="chart-panel">
+      <h2>Véhicules en attente</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Max-pressure</span><span><i style="background:var(--series-3)"></i>Plan fixe</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-q" role="img" aria-label="Véhicules dans le réseau ou bloqués à son entrée, au fil de la matinée"></svg><div class="tip" hidden></div></div>
+      <p class="note">Véhicules dans le réseau, plus ceux qui ne peuvent pas y entrer parce que leur voie d'entrée est pleine.</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Plus longue attente au feu rouge</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Max-pressure</span><span><i style="background:var(--series-3)"></i>Plan fixe</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-r" role="img" aria-label="Plus longue attente en secondes d'une file arrêtée au rouge sur les 5 dernières minutes, au fil de la matinée"></svg><div class="tip" hidden></div></div>
+      <p class="note">Sur les 5 dernières minutes, la plus longue attente d'une file arrêtée au rouge, en secondes. C'est la grandeur que borne le théorème T3.</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Moyennes sur 8 tirages de 7 h 00 à 9 h 30 (retard moyen par véhicule ; attente au rouge : maximum sur les 8 tirages). Ces chiffres sont mesurés, pas prouvés.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Scénario</th><th scope="col">AMAS</th><th scope="col">Max-pressure</th><th scope="col">Plan fixe</th></tr></thead>
+        <tbody>
+          <tr><td>Pointe du matin</td><td>retard 14 s · rouge max 26 s</td><td>retard 14 s · rouge max 52 s</td><td>retard 29 s · rouge max 70 s</td></tr>
+          <tr><td>Afflux de la rocade par Compans</td><td>retard 29 s · rouge max 38 s</td><td>retard 30 s · rouge max 48 s</td><td>retard 30 s · rouge max 72 s</td></tr>
+          <tr><td>Voie neutralisée avant Jean-Jaurès</td><td>retard 19 s · rouge max 42 s · vert perdu 84 s</td><td>retard 45 s · rouge max 106 s · vert perdu 1 223 s</td><td>retard 37 s · rouge max 70 s · vert perdu 697 s</td></tr>
+          <tr><td>Demande supérieure à la capacité</td><td>retard 146 s · rouge max 58 s</td><td>retard 91 s · rouge max 142 s</td><td>retard 261 s · rouge max 72 s</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS</th><th scope="col">Max-pressure</th><th scope="col">Plan fixe</th></tr></thead>
+        <tbody>
+          <tr><td>T1. Jamais deux mouvements incompatibles au vert ; la voie la plus critique est au vert ; aucun vert n'est gaspillé sur une voie compatible</td><td class="lean">phase_sure, plus_critique_au_vert, phase_maximale</td><td><span class="badge b-proved">Prouvé</span></td><td>Sûr par construction (deux phases)</td><td>Sûr par construction</td></tr>
+          <tr><td>T2. Aucun véhicule créé ni perdu ; aucune voie au-delà de sa capacité (on ne s'engage pas sur une voie pleine)</td><td class="lean">conservation, capacite_respectee</td><td colspan="3"><span class="badge b-proved">Prouvé</span> propriété du réseau, vraie pour les trois contrôleurs ; le bilan est vérifié à chaque pas</td></tr>
+          <tr><td>T3. Si l'on sert à chaque décision la voie la plus critique, l'attente de toute voie reste inférieure au nombre de voies : pas de famine</td><td class="lean">criticite_bornee, absence_famine</td><td><span class="badge b-proved">Prouvé</span> pour la règle ; mesuré ici avec vert minimal et rouge intégral</td><td><span class="badge b-none">Non garanti</span> une voie peu chargée peut attendre longtemps</td><td>Borné par le cycle, sans adaptation</td></tr>
+          <tr><td>T4. Si la demande d'un groupe de mouvements conflictuels dépasse ce que le carrefour écoule en un cycle, aucun partage du vert n'est coopératif : il faut changer la structure (capacité, itinéraire, report)</td><td class="lean">saturation_sans_competence (instance de sans_etat_cooperatif)</td><td><span class="badge b-proved">Prouvé</span> la saturation est signalée</td><td><span class="badge b-none">Non détecté</span></td><td><span class="badge b-none">Non détecté</span></td></tr>
+          <tr><td>Retard moyen, files, vert perdu</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Fidélité au modèle Lean, et ce qui est simplifié</h3>
+      <ul>
+        <li>Un pas dure 2 s. Chaque sens du boulevard et de chaque transversale est une voie équivalente qui écoule un véhicule par pas au vert (1 800 véhicules par heure). Les véhicules vont tout droit ; à chaque carrefour, 15 % des véhicules du boulevard le quittent après l'avoir traversé (tourne-à-droite sans conflit). Les tourne-à-gauche ne sont pas modélisés.</li>
+        <li>La demande est synthétique : une pointe vers 8 h 15, tirée au hasard avec la même graine pour les trois contrôleurs. Ce ne sont pas des comptages réels de Toulouse Métropole.</li>
+        <li>Les mouvements élémentaires du simulateur sont ceux du type <code>Mouv</code> : arrivée sur une voie d'entrée non pleine, passage d'une voie à la suivante si elle a de la place, sortie. Le compteur « Bilan » vérifie à chaque pas l'égalité de <code>conservation</code>.</li>
+        <li>T3 est prouvé pour la règle pure : à chaque décision, la voie la plus critique passe au vert. Le simulateur ajoute un vert minimal de 10 s et 4 s de rouge intégral à chaque changement, et sa criticité inclut la file : la borne prouvée (le nombre de voies) ne s'applique donc pas telle quelle, mais l'attente reste bornée, comme le montre la courbe. T3 suppose aussi que la sortie des voies servies n'est pas bloquée : c'est pourquoi une voie dont l'aval est presque plein cède son tour.</li>
+        <li>Max-pressure est optimal en débit sous des hypothèses de file illimitée ; il ne garantit pas d'attente bornée. Avec des voies de capacité finie, il donne le vert à des voies dont l'aval est plein (« vert perdu »).</li>
+        <li>Le certificat de T4 compare, au pic, le vert nécessaire au boulevard et à la transversale avec le temps disponible. S'il dépasse 100 %, aucun plan de feux ne peut écouler la demande : l'AMAS le signale au lieu de chercher sans fin.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="feux-core">
+/* ---------- Cœur de simulation (pur, testable sans affichage) ---------- */
+const NODES = ['Compans-Caffarelli', 'Jeanne-d’Arc', 'Jean-Jaurès', 'François-Verdier', 'Grand-Rond', 'Palais-de-Justice'];
+const N = NODES.length;
+const SEC = 2;            // secondes par pas
+const T_END = 4500;       // 7 h 00 → 9 h 30
+const TT = 6;             // pas de parcours d'un tronçon de boulevard
+const TX = 3;             // pas de parcours d'une voie d'entrée
+const CAPB = 14, CAPE = 20, CAPX = 10;
+const GMIN = 5, LOST = 2;
+const P_OFF = 0.15;       // part des véhicules du boulevard qui le quittent à chaque carrefour
+// Voies d'approche d'un carrefour : 0 = vers le sud, 1 = vers le nord, 2 = vers l'ouest, 3 = vers l'est
+const PHASES = [[0, 1], [2, 3]];
+const PH_OF = [0, 0, 1, 1];
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hourOf(t) { return 7 + (t * SEC) / 3600; }
+function shape(t) { const h = hourOf(t); return 0.35 + 0.65 * Math.exp(-Math.pow((h - 8.25) / 0.45, 2)); }
+
+/* Débits de pointe (véhicules par pas de 2 s ; 1 = capacité d'une voie au vert) */
+function scenarioRates(kind) {
+  const r = { S: 0.42, Nn: 0.32, E: new Array(N).fill(0.16), W: new Array(N).fill(0.16), incident: -1 };
+  r.W[0] = 0.22;
+  if (kind === 'rocade') { r.S = 0.46; r.W[0] = 0.40; r.E[0] = 0.20; }
+  if (kind === 'incident') { r.incident = 2; }
+  if (kind === 'saturation') { r.S = 0.50; r.E[2] = 0.7; r.W[2] = 0.7; }
+  return r;
+}
+
+/* Certificat de T4 : au pic, le vert nécessaire au boulevard plus le vert nécessaire
+   à la transversale dépasse le temps disponible (même sans temps perdu). */
+function certificate(kind) {
+  const r = scenarioRates(kind);
+  const out = [];
+  for (let k = 0; k < N; k++) {
+    const s = r.S * Math.pow(1 - P_OFF, k), n = r.Nn * Math.pow(1 - P_OFF, N - 1 - k);
+    const need = Math.max(s, n) * (k === r.incident ? 2 : 1) + Math.max(r.E[k], r.W[k]);
+    if (need > 1) out.push({ k, need, bd: Math.max(s, n), cross: Math.max(r.E[k], r.W[k]) });
+  }
+  return out;
+}
+
+/* Demande commune aux trois contrôleurs : mêmes véhicules, mêmes instants. */
+function genDemand(kind, seed) {
+  const rng = mulberry32(seed * 7919 + 17);
+  const r = scenarioRates(kind);
+  const arr = []; // arr[t] = liste de {entry, off}
+  for (let t = 0; t < T_END; t++) {
+    const f = shape(t), list = [];
+    const draw = (entry, rate, bd) => {
+      if (rng() < rate * f) {
+        let off = -1;
+        if (bd) { for (let j = 0; j < N; j++) if (rng() < P_OFF) { off = j; break; } }
+        list.push({ entry, off });
+      }
+    };
+    draw('S', r.S, true); draw('N', r.Nn, true);
+    for (let k = 0; k < N; k++) { draw('E' + k, r.E[k], false); draw('W' + k, r.W[k], false); }
+    arr.push(list);
+  }
+  return { kind, seed, arr, incident: r.incident };
+}
+
+function createSim(dem, ctrl) {
+  const lanes = [];
+  for (let k = 0; k < N; k++) {
+    const row = [];
+    row.push({ k, d: 0, q: [], cap: k === 0 ? CAPE : CAPB, lastDis: 0, slow: dem.incident === k });
+    row.push({ k, d: 1, q: [], cap: k === N - 1 ? CAPE : CAPB, lastDis: 0, slow: false });
+    row.push({ k, d: 2, q: [], cap: CAPX, lastDis: 0, slow: false });
+    row.push({ k, d: 3, q: [], cap: CAPX, lastDis: 0, slow: false });
+    lanes.push(row);
+  }
+  if (dem.incident >= 0) lanes[dem.incident][0].cap = 9; // une voie neutralisée en amont
+  const buf = {}; // véhicules en attente hors réseau, par entrée
+  buf.S = []; buf.N = [];
+  for (let k = 0; k < N; k++) { buf['E' + k] = []; buf['W' + k] = []; }
+  const sig = [];
+  for (let k = 0; k < N; k++) sig.push({ phase: 0, since: 0, clear: 0, next: 0 });
+  return {
+    dem, ctrl, lanes, buf, sig, t: 0,
+    entered: 0, exited: 0, delaySum: 0, conflicts: 0, wasted: 0,
+    maxRed: 0, curMaxRed: 0, maxBuf: 0, spill: 0, blockRed: 0, blocks: [],
+    hist: { queued: [], red: [], exited: [] },
+  };
+}
+
+function laneOfEntry(S, e) {
+  if (e === 'S') return S.lanes[0][0];
+  if (e === 'N') return S.lanes[N - 1][1];
+  const k = +e.slice(1);
+  return S.lanes[k][e[0] === 'E' ? 2 : 3];
+}
+function dest(S, L) { // voie aval, ou null pour une sortie
+  if (L.d === 0) return L.k + 1 < N ? S.lanes[L.k + 1][0] : null;
+  if (L.d === 1) return L.k - 1 >= 0 ? S.lanes[L.k - 1][1] : null;
+  return null;
+}
+function headReady(S, L) { return L.q.length > 0 && L.q[0].ready <= S.t; }
+function headWait(S, L) { return headReady(S, L) ? S.t - Math.max(L.q[0].ready, L.lastDis) : 0; }
+function present(S) { let n = 0; for (const row of S.lanes) for (const L of row) n += L.q.length; return n; }
+function buffered(S) { let n = 0; for (const e in S.buf) n += S.buf[e].length; return n; }
+
+/* ----- Contrôleurs : chacun ne regarde que son carrefour et les voies qui le touchent ----- */
+const FIX_C = 60, FIX_G0 = 32;
+function fixedPhase(k, t) {
+  const u = ((t - k * TT) % FIX_C + FIX_C) % FIX_C;
+  if (u < FIX_G0) return 0;
+  if (u < FIX_G0 + LOST) return -1;
+  if (u < FIX_C - LOST) return 1;
+  return -1;
+}
+function pressure(S, k, p) {
+  let P = 0;
+  for (const d of PHASES[p]) {
+    const L = S.lanes[k][d];
+    let qin = 0; for (const v of L.q) if (v.ready <= S.t) qin++;
+    const D = dest(S, L);
+    P += qin - (D ? D.q.length : 0);
+  }
+  return P;
+}
+/* Criticité AMAS d'une voie : attente de sa tête au rouge, plus une alerte de remontée
+   de file quand la voie se remplit. Une voie qu'on ne peut pas écouler (aval presque
+   plein) cède : criticité nulle. */
+function servable(S, L) {
+  if (!headReady(S, L)) return false;
+  const D = dest(S, L);
+  return !D || D.q.length < Math.floor(0.9 * D.cap);
+}
+function crit(S, L) {
+  if (!servable(S, L)) return 0;
+  const fill = L.q.length / L.cap;
+  let qr = 0; for (const v of L.q) if (v.ready <= S.t) qr++;
+  return 1 + headWait(S, L) + 2 * qr + (fill > 0.6 ? Math.round(10 * (fill - 0.6) / 0.4) : 0);
+}
+function phaseCrit(S, k, p) { let m = 0; for (const d of PHASES[p]) m = Math.max(m, crit(S, S.lanes[k][d])); return m; }
+
+function decide(S) {
+  for (let k = 0; k < N; k++) {
+    const g = S.sig[k];
+    if (S.ctrl === 'fixe') {
+      const p = fixedPhase(k, S.t);
+      if (p < 0) { g.clear = 1; } else { g.clear = 0; if (p !== g.phase) { g.phase = p; g.since = 0; } }
+      continue;
+    }
+    if (g.clear > 0) { g.clear--; if (g.clear === 0) { g.phase = g.next; g.since = 0; } continue; }
+    if (g.since < GMIN) continue;
+    const cur = g.phase, oth = 1 - cur;
+    let sw;
+    if (S.ctrl === 'mp') sw = pressure(S, k, oth) > pressure(S, k, cur);
+    else sw = phaseCrit(S, k, oth) > phaseCrit(S, k, cur);
+    if (sw) { g.clear = LOST; g.next = oth; }
+  }
+}
+
+function step(S) {
+  const t = S.t;
+  // 1. arrivées
+  if (t < T_END) for (const v of S.dem.arr[t]) { S.buf[v.entry].push({ t0: t, off: v.off, links: 0, entry: v.entry }); S.entered++; }
+  for (const e in S.buf) {
+    const L = laneOfEntry(S, e), B = S.buf[e];
+    while (B.length && L.q.length < L.cap) { const v = B.shift(); v.ready = t + TX; v.links++; L.q.push(v); }
+  }
+  // 2. feux
+  decide(S);
+  // 3. écoulement (au plus un véhicule par voie verte et par pas)
+  for (let k = 0; k < N; k++) {
+    const g = S.sig[k];
+    if (g.clear > 0) continue;
+    // sûreté (T1) : la phase verte ne contient que des mouvements compatibles
+    const green = PHASES[g.phase];
+    for (const a of green) for (const b of green) if (PH_OF[a] !== PH_OF[b]) S.conflicts++;
+    g.since++;
+    for (const d of green) {
+      const L = S.lanes[k][d];
+      if (!headReady(S, L)) continue;
+      if (L.slow && (t % 2)) continue; // voie neutralisée : débit moitié
+      const v = L.q[0];
+      const D = dest(S, L);
+      const leaves = !D || v.off === k;
+      if (!leaves && D.q.length >= D.cap) { S.wasted++; continue; } // vert perdu : aval plein
+      L.q.shift(); L.lastDis = t;
+      if (leaves) {
+        S.exited++;
+        const free = TX + (v.links - 1) * TT + 1;
+        S.delaySum += Math.max(0, t + 1 - v.t0 - free);
+      } else { v.ready = t + TT; v.links++; D.q.push(v); }
+    }
+  }
+  // 4. mesures
+  let red = 0, full = 0;
+  for (const row of S.lanes) for (const L of row) { red = Math.max(red, headWait(S, L)); if (L.q.length >= L.cap) full++; }
+  S.curMaxRed = red; S.maxRed = Math.max(S.maxRed, red); S.spill = full;
+  S.blockRed = Math.max(S.blockRed, red);
+  S.maxBuf = Math.max(S.maxBuf, buffered(S));
+  S.t++;
+  if (S.t % 10 === 0 || S.t === 1) {
+    S.hist.queued.push(present(S) + buffered(S));
+    S.blocks.push(S.blockRed); S.blockRed = 0;
+    if (S.blocks.length > 15) S.blocks.shift();
+    S.hist.red.push(Math.max(...S.blocks) * SEC); // plus longue attente sur les 5 dernières minutes
+    S.hist.exited.push(S.exited);
+  }
+}
+
+function stats(S) {
+  return {
+    entered: S.entered, exited: S.exited, present: present(S), buffered: buffered(S),
+    conserv: S.entered === S.exited + present(S) + buffered(S),
+    meanDelay: S.exited ? (S.delaySum / S.exited) * SEC : 0,
+    maxRed: S.maxRed * SEC, conflicts: S.conflicts, wasted: S.wasted * SEC, maxBuf: S.maxBuf,
+  };
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const CTRLS = [
+    { id: 'amas', name: 'AMAS', color: '--series-1' },
+    { id: 'mp', name: 'Max-pressure', color: '--series-2' },
+    { id: 'fixe', name: 'Plan fixe', color: '--series-3' },
+  ];
+  const cfg = { kind: 'pointe', speed: 40 };
+  let seed = 1, dem, sims = {}, playing = true;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  function clockOf(t) { const s = 7 * 3600 + t * SEC; const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return h + ' h ' + String(m).padStart(2, '0'); }
+  const fmt = (v) => Math.round(v).toLocaleString('fr-FR');
+
+  function reset(prerun) {
+    dem = genDemand(cfg.kind, seed);
+    for (const c of CTRLS) sims[c.id] = createSim(dem, c.id);
+    for (let i = 0; i < (prerun || 0); i++) tickAll();
+    buildCert();
+    render();
+  }
+  function tickAll() { for (const c of CTRLS) if (sims[c.id].t < T_END) step(sims[c.id]); }
+  function now() { return sims.amas.t; }
+
+  function buildCert() {
+    const box = $('cert-box'), cert = certificate(cfg.kind);
+    if (!cert.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false; box.className = 'cert';
+    box.innerHTML = cert.map((c) => '<strong>Saturation certifiée (T4) à ' + NODES[c.k] + '.</strong> Au pic, le boulevard demande ' + Math.round(c.bd * 100) + ' % du temps de vert et la transversale ' + Math.round(c.cross * 100) + ' % : ' + Math.round(c.need * 100) + ' % au total, sans compter le rouge intégral. Aucun partage du vert n’écoule cette demande : l’AMAS signale le conflit, qu’aucune réorganisation des feux ne peut résoudre (il faut de la capacité, un itinéraire de report ou moins de demande).').join('<br>');
+  }
+
+  /* ----- Indicateurs ----- */
+  function metricsHtml(id) {
+    const s = stats(sims[id]);
+    const row = (label, value, badge, bad) => '<div class="metric"><span class="label">' + label + '</span><span class="value' + (bad ? ' bad' : '') + '">' + value + '</span>' + (badge || '') + '</div>';
+    const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>';
+    const meas = '<span class="badge b-measured">Mesuré</span>';
+    let h = '';
+    h += row('Mouvements incompatibles au vert', fmt(s.conflicts), id === 'amas' ? proved('T1') : '<span class="badge b-measured">Par construction</span>', s.conflicts > 0);
+    h += row('Bilan : entrés = présents + bloqués + sortis', (s.conserv ? '✓ ' : '✗ ') + fmt(s.entered), proved('T2'), !s.conserv);
+    h += row('Plus longue attente au rouge', fmt(s.maxRed) + ' s', id === 'amas' ? '<span class="badge b-proved">Borné <span class="mono">T3</span></span>' : meas);
+    h += row('Retard moyen par véhicule', fmt(s.meanDelay) + ' s', meas);
+    h += row('Vert perdu (aval plein)', fmt(s.wasted) + ' s', meas);
+    h += row('Bloqués à l’entrée (max)', fmt(s.maxBuf), meas);
+    return h;
+  }
+
+  /* ----- Plan ----- */
+  function drawMap(id) {
+    const S = sims[id], cv = $('cv-' + id);
+    const W = cv.clientWidth || 340, H = 540, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const cLine = tok('--line'), cFg = tok('--fg'), cMuted = tok('--muted'), cGood = tok('--good'), cRed = tok('--contra'), cFull = tok('--contra-soft'), cSurf = tok('--surface');
+    const top = 46, bot = 46, gap = (H - top - bot) / (N - 1);
+    const cx = Math.round(W * 0.62), lenX = Math.min(90, W - cx - 14), half = 7;
+    const yk = (k) => top + k * gap;
+    const t = S.t;
+    // segment d'une voie : (x0,y0) → (x1,y1), le feu est en (x1,y1)
+    function lane(L, x0, y0, x1, y1, travel) {
+      const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+      const full = L.q.length >= L.cap;
+      g.strokeStyle = full ? cFull : cLine; g.lineWidth = full ? 7 : 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      const cell = Math.max(3, Math.min(7, (len - 4) / L.cap));
+      g.fillStyle = cFg;
+      for (let i = 0; i < L.q.length; i++) {
+        const v = L.q[i];
+        let d = i * cell + 2;
+        if (v.ready > t) d = Math.max(d, ((v.ready - t) / travel) * len);
+        d = Math.min(d, len - 2);
+        const px = x1 - ux * d, py = y1 - uy * d, sz = Math.max(2.5, cell - 1.5);
+        g.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+      }
+    }
+    function light(x, y, horiz, on) {
+      g.fillStyle = on ? cGood : cRed;
+      if (horiz) g.fillRect(x - 5, y - 2, 10, 4); else g.fillRect(x - 2, y - 5, 4, 10);
+    }
+    for (let k = 0; k < N; k++) {
+      const y = yk(k), sg = S.sig[k];
+      const greenBd = sg.clear === 0 && sg.phase === 0, greenX = sg.clear === 0 && sg.phase === 1;
+      // vers le sud (voie gauche du boulevard), en amont du carrefour k
+      const yPrevS = k === 0 ? 8 : yk(k - 1) + half + 2;
+      lane(S.lanes[k][0], cx - 5, yPrevS, cx - 5, y - half - 3, k === 0 ? TX : TT);
+      // vers le nord (voie droite), en amont = carrefour k + 1
+      const yPrevN = k === N - 1 ? H - 8 : yk(k + 1) - half - 2;
+      lane(S.lanes[k][1], cx + 5, yPrevN, cx + 5, y + half + 3, k === N - 1 ? TX : TT);
+      // transversales
+      lane(S.lanes[k][2], cx + half + 3 + lenX, y - 4, cx + half + 3, y - 4, TX);
+      lane(S.lanes[k][3], cx - half - 3 - lenX, y + 4, cx - half - 3, y + 4, TX);
+      // carrefour
+      g.fillStyle = cSurf; g.strokeStyle = cMuted; g.lineWidth = 1;
+      g.fillRect(cx - half, y - half, half * 2, half * 2); g.strokeRect(cx - half + 0.5, y - half + 0.5, half * 2 - 1, half * 2 - 1);
+      light(cx - 5, y - half - 1, true, greenBd); light(cx + 5, y + half + 1, true, greenBd);
+      light(cx + half + 1, y - 4, false, greenX); light(cx - half - 1, y + 4, false, greenX);
+      // nom
+      g.fillStyle = cMuted; g.font = '500 11px ' + tok('--font-body'); g.textAlign = 'left';
+      g.fillText(NODES[k], 4, y - 10);
+    }
+  }
+
+  /* ----- Courbes ----- */
+  const NSV = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) { const e = document.createElementNS(NSV, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceMax(v) { const st = Math.max(1, v / 4); const p = Math.pow(10, Math.floor(Math.log10(st))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= st && Number.isInteger(m * p)) return 4 * m * p; return 40 * p; }
+  const charts = {};
+  const NPTS = Math.floor(T_END / 10) + 1;
+  const tOf = (i) => (i === 0 ? 1 : i * 10);
+  function lineChart(id, series, unit) {
+    const svg = $(id);
+    const W = svg.clientWidth || 500, H = 220;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length));
+    const m = { l: 44, r: 118, t: 10, b: 24 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const yMax = niceMax(Math.max(1, ...series.flatMap((s) => s.values)));
+    const x = (i) => m.l + (i / (NPTS - 1)) * iw, y = (v) => m.t + ih - (v / yMax) * ih;
+    for (let j = 0; j <= 4; j++) { const v = (yMax / 4) * j; el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); const tt = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg); tt.textContent = fmt(v); }
+    const ticks = iw < 380 ? [['7 h 00', 0], ['8 h 15', 2250], ['9 h 30', 4500]] : [['7 h 00', 0], ['7 h 30', 900], ['8 h 00', 1800], ['8 h 30', 2700], ['9 h 00', 3600], ['9 h 30', 4500]];
+    for (const [lab, tt0] of ticks) {
+      const i = tt0 / 10; const tx = el('text', { x: x(i), y: H - 6, 'text-anchor': i === 0 ? 'start' : i === NPTS - 1 ? 'end' : 'middle', class: 'axis' }, svg); tx.textContent = lab;
+    }
+    const bg = tok('--surface');
+    for (const s of series) if (s.values.length) el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); const tt = el('text', { x: x(L) + 8, y: e.yy + 4, class: 'endlabel' }, svg); tt.textContent = e.s.name + ' ' + fmt(e.s.values[L]); }
+    charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, W, series, unit });
+    if (charts[id].hover != null) hover(id, charts[id].hover);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = '<b>' + clockOf(tOf(i)) + '</b>';
+    for (const s of c.series) { if (i >= s.values.length) continue; el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); html += '<br>' + s.name + ' : <b>' + fmt(s.values[i]) + c.unit + '</b>'; }
+    tip.innerHTML = html; tip.hidden = false;
+    const rect = svg.getBoundingClientRect(), sc = rect.width / c.W;
+    let left = xi * sc + 12; if (left + tip.offsetWidth > rect.width) left = xi * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+  }
+  function bindHover(id) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c || c.n < 2) return; const rect = svg.getBoundingClientRect(); const px = (e.clientX - rect.left) * (c.W / rect.width); c.hover = Math.max(0, Math.min(c.n - 1, Math.round(((px - c.m.l) / c.iw) * (NPTS - 1)))); drawCharts(); });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() {
+    const ser = (key) => CTRLS.slice().reverse().map((c) => ({ name: c.name, color: tok(c.color), values: sims[c.id].hist[key] }));
+    lineChart('ch-q', ser('queued'), '');
+    lineChart('ch-r', ser('red'), ' s');
+  }
+  bindHover('ch-q'); bindHover('ch-r');
+
+  function render() {
+    for (const c of CTRLS) { drawMap(c.id); $('met-' + c.id).innerHTML = metricsHtml(c.id); }
+    $('clock').textContent = clockOf(now()) + (now() >= T_END ? ' · terminé' : '');
+    drawCharts();
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(250, ts - last); last = ts;
+    if (playing && now() < T_END) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 60 && now() < T_END) { tickAll(); acc -= 1; k++; }
+      if (k) render();
+    }
+    if (playing && now() >= T_END) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (now() >= T_END) reset(0); setPlaying(!playing); });
+  $('end').addEventListener('click', () => { while (now() < T_END) tickAll(); setPlaying(false); render(); });
+  $('reset').addEventListener('click', () => { reset(0); setPlaying(true); });
+  $('reseed').addEventListener('click', () => { seed++; reset(0); setPlaying(true); });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(0); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(600);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

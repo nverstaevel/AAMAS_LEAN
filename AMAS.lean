@@ -11,3 +11,6 @@ import AMAS.Exemples.Conflit
 import AMAS.Exemples.Cerf
 import AMAS.Patrouille
 import AMAS.Recharge
+import AMAS.EmploiDuTemps
+import AMAS.Feux
+import AMAS.Symbiose

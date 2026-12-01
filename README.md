@@ -20,7 +20,21 @@ l'article comparée à la coupure AMAS par criticité) :
 <https://nverstaevel.github.io/AAMAS_LEAN/recharge.html> (source :
 `docs/recharge.html`).
 
-Les trois pages sont publiées par `.github/workflows/pages.yml`.
+**Simulation de l'emploi du temps** (AMAS comparé à min-conflicts) :
+<https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html> (source :
+`docs/emploi-du-temps.html`).
+
+**Simulation des feux sur les boulevards de Toulouse** (AMAS comparé à
+max-pressure et à un plan fixe) :
+<https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html> (source :
+`docs/feux-toulouse.html`).
+
+**Simulation de la symbiose industrielle** (AMAS comparé à un plan centralisé
+et à une bourse aux déchets) :
+<https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html> (source :
+`docs/symbiose.html`).
+
+Les pages sont publiées par `.github/workflows/pages.yml`.
 
 ## Compiler
 
@@ -50,6 +64,9 @@ secondes.
 | `AMAS/Exemples/Cerf.lean` | Chasse au cerf : minimum local |
 | `AMAS/Patrouille.lean` | Application : patrouille multi-robot (sûreté, non-redondance, absence de blocage) |
 | `AMAS/Recharge.lean` | Application : recharge de véhicules électriques sous contrainte réseau (congestion, coupure par criticité) |
+| `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
+| `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
+| `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
 | `Verification.lean` | `#print axioms` des résultats principaux |
 | `archive/` | Version d'origine en un seul fichier (non compilée par `lake build`) |
 
@@ -182,6 +199,70 @@ nécessaires).
   échec.
 
 Simulation comparative : `docs/recharge.html`.
+
+### 9. Application : emploi du temps (`EmploiDuTemps`)
+
+Un agent par cours, qui cherche un créneau et une salle sous contraintes dures
+(salle, enseignant et groupe uniques par créneau, capacité, disponibilité). Les
+agents ne modifient l'emploi du temps que par pas élémentaires ; un cours placé
+peut céder sa place à un cours plus critique s'il peut se reloger.
+
+* `suite_coherente` (E1) : toute suite de pas élémentaires, cessions comprises,
+  préserve la cohérence : jamais de contrainte violée.
+* `edt_terminaison` (E2) : les réparations coopératives terminent ; instance
+  directe de `potentiel_decroit`.
+* `cession_necessaire` (E3) : un cours peut n'avoir aucun placement direct
+  alors qu'une cession complète l'emploi du temps.
+* `conflit_sans_competence` (E4) : un enseignant avec plus de cours que de
+  créneaux rend tout état coopératif impossible ; instance directe de
+  `sans_etat_cooperatif`.
+
+Simulation comparative avec la recherche locale min-conflicts :
+`docs/emploi-du-temps.html`.
+
+### 10. Application : feux coopératifs (`Feux`)
+
+Six carrefours des boulevards de Toulouse ; chaque carrefour choisit sa phase
+de feux en ne voyant que ses files. La criticité d'une voie est son attente au
+rouge.
+
+* `phase_sure`, `plus_critique_au_vert`, `phase_maximale` (T1) : la phase
+  construite autour de la voie la plus critique ne met jamais au vert deux
+  mouvements incompatibles et ne gaspille aucun vert.
+* `conservation`, `capacite_respectee` (T2) : aucun véhicule créé ni perdu ;
+  aucune voie au-delà de sa capacité.
+* `criticite_bornee`, `absence_famine` (T3) : si l'on sert à chaque décision
+  la voie la plus critique, l'attente de toute voie reste inférieure au nombre
+  de voies. Résultat générique : dans un système qui ne s'arrête jamais, la
+  règle d'aide au plus critique **borne** la criticité au lieu de l'annuler.
+* `saturation_sans_competence` (T4) : si la demande d'un groupe de mouvements
+  conflictuels dépasse la capacité du carrefour, aucun partage du vert n'est
+  coopératif ; instance directe de `sans_etat_cooperatif`.
+
+Simulation comparative avec max-pressure et un plan fixe :
+`docs/feux-toulouse.html`.
+
+### 11. Application : symbiose industrielle (`Symbiose`)
+
+Les sous-produits d'une zone d'activités cherchent un preneur plutôt que
+l'enfouissement. Un preneur exige une qualité minimale ; après usage, la
+matière repart vers un usage de qualité plus faible (cascade).
+
+* `conservation` (C1) : livré + enfoui = produit, pour toute priorité entre
+  lots et entre preneurs.
+* `livraison_qualite`, `capacite_respectee` (C2) : aucune livraison sous la
+  qualité exigée, aucun preneur au-delà de sa capacité, là encore pour toute
+  heuristique de priorité.
+* `cascade_bornee`, `cascade_terminaison` (C3) : une matière de qualité `q`
+  connaît au plus `q` usages ; aucune cascade infinie (instance de
+  `Dynamique.terminaison`, la qualité servant de potentiel).
+* `circularite_sans_competence`, `apport_neuf_minimal` (C4) : si les besoins
+  dépassent le gisement, aucun état coopératif (instance de
+  `sans_etat_cooperatif`) et au moins `besoins - gisement` doit être acheté
+  neuf.
+
+Simulation comparative avec un plan centralisé et une bourse aux déchets :
+`docs/symbiose.html`.
 
 ## Axiomes
 

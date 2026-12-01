@@ -1,0 +1,763 @@
+<title>Emploi du temps coopératif</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : réglages, deux emplois du temps côte à côte (même instance), courbes communes,
+   puis ce qui est prouvé ou mesuré. Grille : salles en lignes, créneaux en colonnes. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* min-conflicts */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 900px) {
+  .sims, .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Construction coopérative d'un emploi du temps</h1>
+    <p class="lede">Une semaine de 5 jours et 4 créneaux, 6 salles de capacités différentes, 10 enseignants avec leurs indisponibilités, 8 groupes d'étudiants. Chaque cours est un agent qui cherche un créneau et une salle. À gauche, l'AMAS : les cours ne se placent que sur des réservations libres, et un cours placé cède sa place à un cours plus critique s'il peut se reloger. À droite, la recherche locale par minimisation des conflits (min-conflicts), qui part d'un emploi du temps complet et corrige ses conflits un par un.</p>
+    <div class="links">
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/EmploiDuTemps.lean" target="_blank" rel="noopener">Code Lean : AMAS/EmploiDuTemps.lean</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/" target="_blank" rel="noopener">Chaîne de preuve</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="step" type="button">Un pas</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autre instance</button>
+    </div>
+    <div class="ctl">
+      <label for="kind">Instance</label>
+      <select id="kind">
+        <option value="serree">Serrée : 88 cours pour 120 réservations</option>
+        <option value="facile">Facile : 56 cours</option>
+        <option value="impossible">Impossible : 56 cours, un enseignant surchargé</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">10</output> pas/s</label>
+      <input id="speed" type="range" min="1" max="60" value="10">
+    </div>
+    <label class="ctl check" for="walk"><input id="walk" type="checkbox" checked> Min-conflicts : 10 % de pas aléatoires</label>
+    <span class="iter" id="iter">pas 0</span>
+  </section>
+
+  <section class="instance" aria-label="Instance">
+    <div class="groups" id="groups"></div>
+    <div id="cert-box" hidden></div>
+  </section>
+
+  <section class="sims">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
+      <p class="sim-desc">Le cours non placé le plus critique (le moins d'options) se place, ou obtient la place d'un cours qui peut se reloger. Une réparation n'est acceptée que si aucun autre cours ne devient aussi critique que lui.</p>
+      <span class="status st-run" id="st-a">En cours</span>
+      <div class="grid-wrap"><canvas class="tt" id="cv-a" aria-label="Emploi du temps construit par l'AMAS"></canvas><div class="tip" hidden></div></div>
+      <div class="unplaced" id="un-a"></div>
+      <div class="metrics" id="met-a"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>Min-conflicts</h2></div>
+      <p class="sim-desc">Tous les cours sont placés au départ, au hasard. À chaque pas, un cours en conflit se déplace vers la réservation qui minimise ses conflits (avec, en option, 10 % de pas aléatoires pour sortir des minima locaux).</p>
+      <span class="status st-run" id="st-b">En cours</span>
+      <div class="grid-wrap"><canvas class="tt" id="cv-b" aria-label="Emploi du temps construit par min-conflicts"></canvas><div class="tip" hidden></div></div>
+      <div class="unplaced" id="un-b"></div>
+      <div class="metrics" id="met-b"></div>
+    </article>
+  </section>
+
+  <section class="charts">
+    <div class="chart-panel">
+      <h2>Cours correctement placés</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Min-conflicts</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-ok" role="img" aria-label="Nombre de cours placés sans violer aucune contrainte, au fil des pas"></svg><div class="tip" hidden></div></div>
+      <p class="note">Cours placés sans violer aucune contrainte dure, au fil des pas.</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Contraintes violées</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Min-conflicts</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-viol" role="img" aria-label="Nombre de contraintes dures violées au fil des pas"></svg><div class="tip" hidden></div></div>
+      <p class="note">Doubles réservations (salle, enseignant, groupe), salles trop petites, enseignants indisponibles. Pour l'AMAS, la courbe reste à 0 : c'est le théorème E1.</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Les compteurs des deux systèmes correspondent aux lignes de ce tableau. Un compteur « Prouvé » ne peut pas sortir de sa valeur, quelle que soit l'instance.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS</th><th scope="col">Min-conflicts</th></tr></thead>
+        <tbody>
+          <tr><td>E1. L'emploi du temps ne viole jamais une contrainte dure, à aucun moment (cessions comprises)</td><td class="lean">suite_coherente, cession_suite</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span> les conflits sont son point de départ</td></tr>
+          <tr><td>E2. Le processus de réparation s'arrête</td><td class="lean">edt_terminaison (instance de potentiel_decroit)</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span> il tourne sans fin sur une instance impossible</td></tr>
+          <tr><td>E3. Un cours peut n'avoir aucun placement direct alors qu'une cession complète l'emploi du temps</td><td class="lean">cession_necessaire</td><td><span class="badge b-proved">Prouvé</span> d'où les cessions</td><td>Sans objet</td></tr>
+          <tr><td>E4. Si un enseignant a plus de cours que de créneaux disponibles, aucun état coopératif n'existe : il faut relâcher une contrainte</td><td class="lean">conflit_sans_competence (instance de sans_etat_cooperatif)</td><td><span class="badge b-proved">Prouvé</span> le conflit est signalé</td><td><span class="badge b-none">Non détecté</span></td></tr>
+          <tr><td>Emploi du temps complet atteint</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Fidélité au modèle Lean</h3>
+      <ul>
+        <li>Les réparations de l'AMAS sont des suites de pas élémentaires (<code>Pas</code>) : placer un cours sur une réservation compatible, ou déplacer un cours placé vers une réservation compatible. Une cession est la suite « le cours bloquant se reloge, puis le cours critique prend la place » (<code>cession_suite</code>).</li>
+        <li>Criticité d'un cours non placé : 9 × (nombre de cours encore à placer) + sa difficulté propre, de 0 à 8, qui vaut ⌊log₂(120 / options)⌋ selon le nombre de réservations encore compatibles (8 s'il n'en reste aucune). Un cours placé a une criticité nulle. C'est le paramètre <code>diff</code> du modèle : la terminaison vaut pour toute mesure de ce type. Avec cette mesure, placer un cours fait baisser la pression globale de tous les autres plus que leur difficulté ne peut monter : toute réparation qui place un cours respecte la règle, et c'est la difficulté qui décide quel cours est aidé en premier.</li>
+        <li>Règle de coopération (<code>ReparationCoop</code>) : la réparation fait baisser la criticité du cours aidé, et tout autre cours dont la criticité monte reste strictement moins critique que lui. L'implémentation vérifie la règle avant chaque réparation.</li>
+        <li>L'AMAS explore les placements directs, puis les cessions à un seul cours bloquant (au plus 12 relogements essayés par réservation). Quand plus aucune réparation n'est possible, il s'arrête : soit l'emploi du temps est complet, soit il reste des cours bloqués. Dans ce cas, un conflit irréductible n'est signalé que si le certificat de E4 existe ; sinon l'arrêt est un minimum local.</li>
+        <li>Min-conflicts est la recherche locale classique pour la satisfaction de contraintes : elle compte les violations et déplace un cours en conflit vers la réservation qui en minimise le nombre.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="edt-core">
+/* ---------- Cœur (aucun accès au DOM) ---------- */
+const NS = 20, NR = 6, NT = 10, NG = 8, K = NS * NR;
+const ROOMS = [25, 30, 35, 40, 60, 120];
+const ROOM_NAMES = ['A', 'B', 'C', 'D', 'E', 'Amphi'];
+const GROUPS = [24, 28, 30, 35, 38, 45, 55, 110];
+const DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function genInstance(kind, seed) {
+  const rng = mulberry32(seed);
+  const perGroup = kind === 'serree' ? 11 : 7;
+  const nUnav = kind === 'serree' ? 10 : 6;
+  const courses = [];
+  // chaque groupe a perGroup cours, enseignants répartis
+  const tLoad = new Array(NT).fill(0);
+  for (let g = 0; g < NG; g++) {
+    for (let k = 0; k < perGroup; k++) {
+      let t = Math.floor(rng() * NT);
+      for (let tries = 0; tries < 4 && tLoad[t] > (NG * perGroup) / NT + 1; tries++) t = Math.floor(rng() * NT);
+      tLoad[t]++;
+      courses.push({ t, g, size: GROUPS[g] });
+    }
+  }
+  const unav = new Uint8Array(NT * NS);
+  for (let t = 0; t < NT; t++) {
+    let n = 0;
+    while (n < nUnav) { const s = Math.floor(rng() * NS); if (!unav[t * NS + s]) { unav[t * NS + s] = 1; n++; } }
+  }
+  if (kind === 'impossible') {
+    // l'enseignant 0 n'est disponible que sur 4 créneaux mais a au moins 6 cours
+    for (let s = 0; s < NS; s++) unav[s] = 1;
+    for (const s of [1, 6, 11, 16]) unav[s] = 0;
+    let have = courses.filter((c) => c.t === 0).length;
+    for (const c of courses) { if (have >= 6) break; if (c.t !== 0) { c.t = 0; have++; } }
+  }
+  return { courses, unav, cert: certificate(courses, unav) };
+}
+
+/* Certificat de conflit irréductible (E4) : plus de cours que de créneaux disponibles. */
+function certificate(courses, unav) {
+  for (let t = 0; t < NT; t++) {
+    const n = courses.filter((c) => c.t === t).length;
+    let avail = 0; for (let s = 0; s < NS; s++) if (!unav[t * NS + s]) avail++;
+    if (n > avail) return { kind: 'enseignant', who: t, n, avail };
+  }
+  for (let g = 0; g < NG; g++) {
+    const n = courses.filter((c) => c.g === g).length;
+    if (n > NS) return { kind: 'groupe', who: g, n, avail: NS };
+  }
+  return null;
+}
+
+/* Criticité d'un cours non placé, selon son nombre d'options (réservations compatibles) :
+   1 + ⌊log2(120 / options)⌋, et 9 s'il n'a plus aucune option. Un cours placé a une criticité nulle. */
+function critOf(opts) { return opts <= 0 ? 9 : 1 + Math.floor(Math.log2(K / opts)); }
+
+/* ----- État cohérent partiel (AMAS) ----- */
+function newState(inst) {
+  const N = inst.courses.length;
+  return {
+    slot: new Int16Array(N).fill(-1), room: new Int16Array(N).fill(-1),
+    roomOcc: new Int16Array(NS * NR).fill(-1), tAt: new Int16Array(NS * NT).fill(-1), gAt: new Int16Array(NS * NG).fill(-1),
+  };
+}
+function admissible(inst, c, s, r) { const C = inst.courses[c]; return ROOMS[r] >= C.size && !inst.unav[C.t * NS + s]; }
+function compatible(inst, st, c, s, r) {
+  const C = inst.courses[c];
+  return admissible(inst, c, s, r) && st.roomOcc[s * NR + r] === -1 && st.tAt[s * NT + C.t] === -1 && st.gAt[s * NG + C.g] === -1;
+}
+function place(inst, st, c, s, r) {
+  const C = inst.courses[c];
+  st.slot[c] = s; st.room[c] = r; st.roomOcc[s * NR + r] = c; st.tAt[s * NT + C.t] = c; st.gAt[s * NG + C.g] = c;
+}
+function unplace(inst, st, c) {
+  const s = st.slot[c], r = st.room[c]; if (s < 0) return;
+  const C = inst.courses[c];
+  st.roomOcc[s * NR + r] = -1; st.tAt[s * NT + C.t] = -1; st.gAt[s * NG + C.g] = -1; st.slot[c] = -1; st.room[c] = -1;
+}
+function optsAtSlot(inst, st, c, s) { let n = 0; for (let r = 0; r < NR; r++) if (compatible(inst, st, c, s, r)) n++; return n; }
+function isCoherent(inst, st) {
+  // vérification indépendante (sert de test)
+  const N = inst.courses.length; let v = 0;
+  for (let c = 0; c < N; c++) {
+    if (st.slot[c] < 0) continue;
+    if (!admissible(inst, c, st.slot[c], st.room[c])) v++;
+    for (let d = c + 1; d < N; d++) {
+      if (st.slot[d] !== st.slot[c]) continue;
+      const A = inst.courses[c], B = inst.courses[d];
+      if (st.room[d] === st.room[c]) v++;
+      if (A.t === B.t) v++;
+      if (A.g === B.g) v++;
+    }
+  }
+  return v;
+}
+
+function createAmas(inst, seed) {
+  return { inst, st: newState(inst), rng: mulberry32(seed ^ 0xa11ce), steps: 0, repairs: 0, cessions: 0, rejected: 0, stable: false, hist: { ok: [], viol: [] } };
+}
+
+/* Une réparation coopérative de l'AMAS. Renvoie false si aucune n'est possible. */
+function amasStep(A) {
+  const inst = A.inst, st = A.st, N = inst.courses.length, rng = A.rng;
+  if (A.stable) return false;
+  const un = [];
+  for (let c = 0; c < N; c++) if (st.slot[c] < 0) un.push(c);
+  if (!un.length) { A.stable = true; return false; }
+  // options par créneau, dans l'état courant
+  const per = new Map();
+  const cnt = new Map();
+  for (const e of un) {
+    const a = new Int16Array(NS); let tot = 0;
+    for (let s = 0; s < NS; s++) { a[s] = optsAtSlot(inst, st, e, s); tot += a[s]; }
+    per.set(e, a); cnt.set(e, tot);
+  }
+  // criticité : pression globale (cours restant à placer) puis difficulté propre
+  const U = un.length, L = 9;
+  const crit = (e) => U * L + (critOf(cnt.get(e)) - 1);
+  const key = new Map(un.map((e) => [e, rng()]));
+  const order = un.slice().sort((x, y) => crit(y) - crit(x) || key.get(x) - key.get(y));
+  // évalue la règle après une modification qui touche les créneaux `aff`
+  const evaluate = (c, aff) => {
+    const kc = crit(c);
+    let harm = 0;
+    for (const e of un) {
+      if (e === c) continue;
+      let n = cnt.get(e);
+      for (const s of aff) n += optsAtSlot(inst, st, e, s) - per.get(e)[s];
+      const k2 = (U - 1) * L + (critOf(n) - 1), k1 = crit(e);
+      if (k2 > k1 && k2 >= kc) return -1;
+      harm += Math.max(0, critOf(n) - critOf(cnt.get(e)));
+    }
+    return harm;
+  };
+  for (const c of order) {
+    // 1) placements directs
+    let best = null, tried = 0;
+    for (let s = 0; s < NS; s++) for (let r = 0; r < NR; r++) {
+      if (!compatible(inst, st, c, s, r)) continue;
+      tried++;
+      place(inst, st, c, s, r);
+      const h = evaluate(c, [s]);
+      unplace(inst, st, c);
+      if (h < 0) { A.rejected++; continue; }
+      const waste = ROOMS[r] - inst.courses[c].size;
+      if (!best || h < best.h || (h === best.h && waste < best.waste)) best = { s, r, h, waste };
+    }
+    if (best) { place(inst, st, c, best.s, best.r); A.repairs++; A.steps++; return true; }
+    // 2) cessions : un seul cours bloquant, qui se reloge
+    let bestC = null;
+    for (let s = 0; s < NS; s++) for (let r = 0; r < NR; r++) {
+      if (!admissible(inst, c, s, r)) continue;
+      const C = inst.courses[c];
+      const bl = new Set();
+      for (const b of [st.roomOcc[s * NR + r], st.tAt[s * NT + C.t], st.gAt[s * NG + C.g]]) if (b >= 0) bl.add(b);
+      if (bl.size !== 1) continue;
+      const d = [...bl][0];
+      const s0 = st.slot[d], r0 = st.room[d];
+      unplace(inst, st, d);
+      if (!compatible(inst, st, c, s, r)) { place(inst, st, d, s0, r0); continue; }
+      place(inst, st, c, s, r);
+      const opts = [];
+      for (let s1 = 0; s1 < NS; s1++) for (let r1 = 0; r1 < NR; r1++) if ((s1 !== s0 || r1 !== r0) && compatible(inst, st, d, s1, r1)) opts.push([s1, r1]);
+      for (let k = opts.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [opts[k], opts[j]] = [opts[j], opts[k]]; }
+      for (const [s1, r1] of opts.slice(0, 12)) {
+        place(inst, st, d, s1, r1);
+        const h = evaluate(c, [...new Set([s, s0, s1])]);
+        unplace(inst, st, d);
+        if (h < 0) { A.rejected++; continue; }
+        if (!bestC || h < bestC.h) bestC = { s, r, d, s0, r0, s1, r1, h };
+      }
+      unplace(inst, st, c);
+      place(inst, st, d, s0, r0);
+    }
+    if (bestC) {
+      // suite de pas élémentaires : le bloquant se reloge, puis c prend la place
+      unplace(inst, st, bestC.d);
+      place(inst, st, bestC.d, bestC.s1, bestC.r1);
+      place(inst, st, c, bestC.s, bestC.r);
+      A.repairs++; A.cessions++; A.steps++;
+      return true;
+    }
+  }
+  A.stable = true;
+  return false;
+}
+
+/* ----- Min-conflicts (état complet, conflits permis) ----- */
+function createMC(inst, seed, walk) {
+  const rng = mulberry32(seed ^ 0xb0b);
+  const N = inst.courses.length;
+  const slot = new Int16Array(N), room = new Int16Array(N);
+  for (let c = 0; c < N; c++) { slot[c] = Math.floor(rng() * NS); room[c] = Math.floor(rng() * NR); }
+  return { inst, slot, room, rng, walk, steps: 0, solved: false, hist: { ok: [], viol: [] } };
+}
+function mcCost(M, c, s, r) {
+  const inst = M.inst, C = inst.courses[c], N = inst.courses.length;
+  let v = 0;
+  if (ROOMS[r] < C.size) v++;
+  if (inst.unav[C.t * NS + s]) v++;
+  for (let d = 0; d < N; d++) {
+    if (d === c || M.slot[d] !== s) continue;
+    const D = inst.courses[d];
+    if (M.room[d] === r) v++;
+    if (D.t === C.t) v++;
+    if (D.g === C.g) v++;
+  }
+  return v;
+}
+function mcStats(M) {
+  const N = M.inst.courses.length; let ok = 0, pair = 0, unary = 0;
+  for (let c = 0; c < N; c++) {
+    const v = mcCost(M, c, M.slot[c], M.room[c]);
+    if (v === 0) ok++;
+    const C = M.inst.courses[c];
+    const u = (ROOMS[M.room[c]] < C.size ? 1 : 0) + (M.inst.unav[C.t * NS + M.slot[c]] ? 1 : 0);
+    unary += u; pair += v - u;
+  }
+  return { ok, viol: unary + pair / 2 };
+}
+function mcStep(M) {
+  if (M.solved) return false;
+  const N = M.inst.courses.length, rng = M.rng;
+  const conf = [];
+  for (let c = 0; c < N; c++) if (mcCost(M, c, M.slot[c], M.room[c]) > 0) conf.push(c);
+  if (!conf.length) { M.solved = true; return false; }
+  const c = conf[Math.floor(rng() * conf.length)];
+  if (M.walk && rng() < 0.1) {
+    M.slot[c] = Math.floor(rng() * NS); M.room[c] = Math.floor(rng() * NR);
+  } else {
+    let best = Infinity, cand = [];
+    for (let s = 0; s < NS; s++) for (let r = 0; r < NR; r++) {
+      const v = mcCost(M, c, s, r);
+      if (v < best) { best = v; cand = [[s, r]]; } else if (v === best) cand.push([s, r]);
+    }
+    const [s, r] = cand[Math.floor(rng() * cand.length)];
+    M.slot[c] = s; M.room[c] = r;
+  }
+  M.steps++;
+  return true;
+}
+
+/* ----- Un pas pour les deux systèmes ----- */
+function amasStats(A) {
+  const N = A.inst.courses.length; let ok = 0;
+  for (let c = 0; c < N; c++) if (A.st.slot[c] >= 0) ok++;
+  return { ok, viol: isCoherent(A.inst, A.st) };
+}
+function tick(A, M) {
+  amasStep(A); mcStep(M);
+  const a = amasStats(A), m = mcStats(M);
+  A.hist.ok.push(a.ok); A.hist.viol.push(a.viol); A.cur = a;
+  M.hist.ok.push(m.ok); M.hist.viol.push(m.viol); M.cur = m;
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const cfg = { kind: 'serree', speed: 10, walk: true };
+  let seed = 1, inst, A, M, playing = true, t = 0;
+  const MAX = 3000;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function reset(prerun) {
+    inst = genInstance(cfg.kind, seed);
+    A = createAmas(inst, seed);
+    M = createMC(inst, seed, cfg.walk);
+    t = 0;
+    const a = amasStats(A), m = mcStats(M);
+    A.cur = a; M.cur = m;
+    A.hist.ok.push(a.ok); A.hist.viol.push(a.viol); M.hist.ok.push(m.ok); M.hist.viol.push(m.viol);
+    for (let i = 0; i < (prerun || 0); i++) { tick(A, M); t++; }
+    buildStatic();
+    render();
+  }
+
+  function buildStatic() {
+    $('groups').innerHTML = GROUPS.map((n, g) => '<span><i style="background:var(--g' + (g + 1) + ')"></i>Groupe ' + (g + 1) + ' (' + n + ')</span>').join('') +
+      '<span>Chiffre dans une case : numéro de l’enseignant</span>';
+    const box = $('cert-box');
+    if (inst.cert) {
+      box.hidden = false;
+      box.className = 'cert';
+      box.innerHTML = '<strong>Conflit irréductible (E4).</strong> ' + (inst.cert.kind === 'enseignant' ? 'L’enseignant ' + (inst.cert.who + 1) : 'Le groupe ' + (inst.cert.who + 1)) +
+        ' a ' + inst.cert.n + ' cours pour ' + inst.cert.avail + ' créneaux disponibles. Aucun emploi du temps complet n’existe : il faut relâcher une contrainte.';
+    } else box.hidden = true;
+    const rows = {
+      a: [
+        { key: 'placed', label: 'Cours placés', badge: ['b-measured', 'Mesuré', null] },
+        { key: 'viol', label: 'Contraintes violées', badge: ['b-proved', 'Prouvé à 0', 'suite_coherente'], flag: true },
+        { key: 'repairs', label: 'Réparations (dont cessions)', badge: ['b-proved', 'Terminent', 'edt_terminaison'] },
+      ],
+      b: [
+        { key: 'placed', label: 'Cours placés sans conflit', badge: ['b-measured', 'Mesuré', null] },
+        { key: 'viol', label: 'Contraintes violées', badge: ['b-none', 'Non garanti', null] },
+        { key: 'repairs', label: 'Déplacements', badge: ['b-none', 'Sans garantie d’arrêt', null] },
+      ],
+    };
+    for (const id of ['a', 'b']) {
+      const box2 = $('met-' + id); box2.innerHTML = '';
+      for (const row of rows[id]) {
+        const el = document.createElement('div');
+        el.className = 'metric';
+        el.innerHTML = '<span class="label"></span><span class="value" id="v-' + id + '-' + row.key + '">0</span><span class="badge ' + row.badge[0] + '"></span>';
+        el.querySelector('.label').textContent = row.label;
+        el.querySelector('.badge').innerHTML = row.badge[1] + (row.badge[2] ? ' · <span class="mono">' + row.badge[2] + '</span>' : '');
+        el.dataset.flag = row.flag ? '1' : '0';
+        box2.appendChild(el);
+      }
+    }
+  }
+
+  function setStatus(id, cls, text) { const e = $('st-' + id); e.className = 'status ' + cls; e.textContent = text; }
+  function updatePanels() {
+    const N = inst.courses.length;
+    $('v-a-placed').textContent = A.cur.ok + ' / ' + N;
+    $('v-a-viol').textContent = A.cur.viol;
+    $('v-a-viol').classList.toggle('bad', A.cur.viol > 0);
+    $('v-a-repairs').textContent = A.repairs + ' (' + A.cessions + ')';
+    $('v-b-placed').textContent = M.cur.ok + ' / ' + N;
+    $('v-b-viol').textContent = M.cur.viol;
+    $('v-b-repairs').textContent = M.steps;
+    if (!A.stable) setStatus('a', 'st-run', 'En cours');
+    else if (A.cur.ok === N) setStatus('a', 'st-ok', 'Arrêté : emploi du temps complet');
+    else if (inst.cert) setStatus('a', 'st-stuck', 'Arrêté : ' + (N - A.cur.ok) + ' cours non placés, conflit irréductible signalé');
+    else setStatus('a', 'st-stuck', 'Arrêté : ' + (N - A.cur.ok) + ' cours bloqués (minimum local)');
+    if (M.solved) setStatus('b', 'st-ok', 'Résolu : aucun conflit');
+    else setStatus('b', 'st-run', t >= MAX ? 'Arrêté après ' + MAX + ' pas, conflits restants' : 'En cours : conflits restants');
+    // non placés (AMAS) / en conflit (MC)
+    const unA = []; for (let c = 0; c < N; c++) if (A.st.slot[c] < 0) unA.push(c);
+    $('un-a').innerHTML = unA.length ? 'Non placés : ' + unA.map((c) => chip(c)).join('') : 'Tous les cours sont placés.';
+    const confB = []; for (let c = 0; c < N; c++) if (mcCost(M, c, M.slot[c], M.room[c]) > 0) confB.push(c);
+    $('un-b').innerHTML = confB.length ? 'En conflit : ' + confB.length + ' cours' : 'Aucun cours en conflit.';
+    $('iter').textContent = 'pas ' + t;
+  }
+  function chip(c) { const C = inst.courses[c]; return '<b style="background:var(--g' + (C.g + 1) + ')" title="Cours ' + (c + 1) + ', groupe ' + (C.g + 1) + ', enseignant ' + (C.t + 1) + '">E' + (C.t + 1) + '</b>'; }
+
+  /* ----- Grilles ----- */
+  const cellInfo = { a: null, b: null };
+  function drawGrid(id, slotOf, roomOf, conflicted) {
+    const cv = $('cv-' + id), N = inst.courses.length;
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth; if (!w) return;
+    const labW = 44, topH = 30;
+    const cw = (w - labW) / NS, ch = Math.max(18, Math.min(30, cw * 1.05));
+    const h = topH + ch * NR;
+    cv.style.height = h + 'px';
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = tok('--surface'); ctx.fillRect(0, 0, w, h);
+    const fg = tok('--fg'), muted = tok('--muted'), cell = tok('--cell'), surf = tok('--surface');
+    ctx.font = '500 11px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = muted; ctx.textAlign = 'center';
+    for (let d = 0; d < 5; d++) ctx.fillText(DAYS[d], labW + (d * 4 + 2) * cw, 9);
+    for (let s = 0; s < NS; s++) { ctx.fillText(String((s % 4) + 1), labW + (s + 0.5) * cw, 22); }
+    ctx.textAlign = 'right';
+    for (let r = 0; r < NR; r++) ctx.fillText(ROOM_NAMES[r], labW - 6, topH + (r + 0.5) * ch);
+    // contenu
+    const occ = new Map();
+    for (let c = 0; c < N; c++) { const s = slotOf(c); if (s < 0) continue; const k = s * NR + roomOf(c); if (!occ.has(k)) occ.set(k, []); occ.get(k).push(c); }
+    cellInfo[id] = { labW, topH, cw, ch, occ };
+    const gap = 1.5;
+    for (let s = 0; s < NS; s++) for (let r = 0; r < NR; r++) {
+      const x = labW + s * cw + (s % 4 === 0 && s ? 2 : 0) * 0 + gap / 2, y = topH + r * ch + gap / 2;
+      const list = occ.get(s * NR + r);
+      if (!list) { ctx.fillStyle = cell; ctx.fillRect(x, y, cw - gap, ch - gap); continue; }
+      const c = list[0], C = inst.courses[c];
+      ctx.fillStyle = tok('--g' + (C.g + 1));
+      ctx.fillRect(x, y, cw - gap, ch - gap);
+      const bad = list.length > 1 || list.some((k) => conflicted(k));
+      if (bad) {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, cw - gap, ch - gap); ctx.clip();
+        ctx.strokeStyle = surf; ctx.lineWidth = 2; ctx.beginPath();
+        for (let o = -ch; o < cw; o += 6) { ctx.moveTo(x + o, y + ch); ctx.lineTo(x + o + ch, y); }
+        ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.strokeRect(x + 1, y + 1, cw - gap - 2, ch - gap - 2);
+      }
+      if (cw >= 18) {
+        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+        ctx.font = '600 10px "IBM Plex Sans", system-ui, sans-serif';
+        ctx.fillText(list.length > 1 ? '×' + list.length : String(C.t + 1), x + (cw - gap) / 2, y + (ch - gap) / 2 + 0.5);
+      }
+    }
+    // séparateurs de jours
+    ctx.strokeStyle = muted; ctx.lineWidth = 1;
+    for (let d = 1; d < 5; d++) { const x = labW + d * 4 * cw; ctx.beginPath(); ctx.moveTo(x, topH - 4); ctx.lineTo(x, h); ctx.stroke(); }
+  }
+  function bindGridHover(id, describe) {
+    const cv = $('cv-' + id), tip = cv.parentElement.querySelector('.tip');
+    cv.addEventListener('pointermove', (e) => {
+      const info = cellInfo[id]; if (!info) return;
+      const rect = cv.getBoundingClientRect();
+      const px = e.clientX - rect.left, py = e.clientY - rect.top;
+      const s = Math.floor((px - info.labW) / info.cw), r = Math.floor((py - info.topH) / info.ch);
+      if (s < 0 || s >= NS || r < 0 || r >= NR) { tip.hidden = true; return; }
+      const list = info.occ.get(s * NR + r) || [];
+      tip.innerHTML = DAYS[Math.floor(s / 4)] + ', créneau ' + ((s % 4) + 1) + ', salle ' + ROOM_NAMES[r] + ' (' + ROOMS[r] + ' places)' +
+        (list.length ? list.map((c) => '<br>' + describe(c)).join('') : '<br>Libre');
+      tip.hidden = false;
+      let left = px + 12; if (left + tip.offsetWidth > rect.width) left = px - tip.offsetWidth - 12;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, py - 10) + 'px';
+    });
+    cv.addEventListener('pointerleave', () => { tip.hidden = true; });
+  }
+  const desc = (c) => { const C = inst.courses[c]; return 'Cours ' + (c + 1) + ' : groupe ' + (C.g + 1) + ' (' + C.size + '), enseignant ' + (C.t + 1); };
+  bindGridHover('a', desc);
+  bindGridHover('b', (c) => desc(c) + (mcCost(M, c, M.slot[c], M.room[c]) ? ' · <b>' + mcCost(M, c, M.slot[c], M.room[c]) + ' conflit(s)</b>' : ''));
+
+  /* ----- Courbes ----- */
+  const NSV = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) { const e = document.createElementNS(NSV, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceMax(v) { if (v <= 5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; return 10 * p; }
+  const charts = {};
+  function lineChart(id, series, yMax) {
+    const svg = $(id);
+    const W = svg.clientWidth || 500, H = 220;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length));
+    const m = { l: 40, r: 110, t: 10, b: 24 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    if (yMax == null) yMax = niceMax(Math.max(1, ...series.flatMap((s) => s.values)));
+    const x = (i) => m.l + (n <= 1 ? 0 : (i / (n - 1)) * iw), y = (v) => m.t + ih - (v / yMax) * ih;
+    for (let j = 0; j <= 4; j++) { const v = (yMax / 4) * j; el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); const tt = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg); tt.textContent = Math.round(v); }
+    if (n > 1) for (const f of [0, 0.5, 1]) { const i = Math.round(f * (n - 1)); const tt = el('text', { x: x(i), y: H - 6, 'text-anchor': f === 0 ? 'start' : f === 1 ? 'end' : 'middle', class: 'axis' }, svg); tt.textContent = 'pas ' + i; }
+    const bg = tok('--surface');
+    for (const s of series) { el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg); }
+    const ends = series.map((s) => ({ s, yy: y(s.values[s.values.length - 1]) }));
+    if (ends.length === 2 && Math.abs(ends[0].yy - ends[1].yy) < 14) { const up = ends[0].yy <= ends[1].yy ? 0 : 1; ends[up].yy -= 7; ends[1 - up].yy += 7; }
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); const tt = el('text', { x: x(L) + 8, y: e.yy + 4, class: 'endlabel' }, svg); tt.textContent = e.s.name + ' ' + e.s.values[L]; }
+    charts[id] = { x, y, n, m, iw, ih, W, series };
+    const hv = charts[id].hover;
+    if (hv != null) hover(id, hv);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = 'Pas <b>' + i + '</b>';
+    for (const s of c.series) { el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); html += '<br>' + s.name + ' : <b>' + s.values[i] + '</b>'; }
+    tip.innerHTML = html; tip.hidden = false;
+    const rect = svg.getBoundingClientRect(), sc = rect.width / c.W;
+    let left = xi * sc + 12; if (left + tip.offsetWidth > rect.width) left = xi * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+  }
+  function bindHover(id) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c || c.n < 2) return; const rect = svg.getBoundingClientRect(); const px = (e.clientX - rect.left) * (c.W / rect.width); c.hover = Math.max(0, Math.min(c.n - 1, Math.round(((px - c.m.l) / c.iw) * (c.n - 1)))); drawCharts(); });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() {
+    const s1 = tok('--series-1'), s2 = tok('--series-2');
+    lineChart('ch-ok', [{ name: 'Min-conflicts', color: s2, values: M.hist.ok }, { name: 'AMAS', color: s1, values: A.hist.ok }], niceMax(inst.courses.length));
+    lineChart('ch-viol', [{ name: 'Min-conflicts', color: s2, values: M.hist.viol }, { name: 'AMAS', color: s1, values: A.hist.viol }]);
+  }
+  bindHover('ch-ok'); bindHover('ch-viol');
+
+  function render() {
+    updatePanels();
+    drawGrid('a', (c) => A.st.slot[c], (c) => A.st.room[c], () => false);
+    drawGrid('b', (c) => M.slot[c], (c) => M.room[c], (c) => mcCost(M, c, M.slot[c], M.room[c]) > 0);
+    drawCharts();
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min(250, now - last); last = now;
+    const done = (A.stable && M.solved) || t >= MAX;
+    if (playing && !done) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 20 && t < MAX && !(A.stable && M.solved)) { tick(A, M); t++; acc -= 1; k++; }
+      if (k) render();
+    }
+    if (playing && ((A.stable && M.solved) || t >= MAX)) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  $('step').addEventListener('click', () => { setPlaying(false); if (t < MAX) { tick(A, M); t++; } render(); });
+  $('reset').addEventListener('click', () => { reset(0); setPlaying(true); });
+  $('reseed').addEventListener('click', () => { seed++; reset(0); setPlaying(true); });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(0); setPlaying(true); });
+  $('walk').addEventListener('change', (e) => { cfg.walk = e.target.checked; reset(0); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(15);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

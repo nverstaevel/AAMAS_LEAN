@@ -1,0 +1,53 @@
+name: GitHub Pages
+
+# Publie docs/chaine-de-preuve.html comme page d'accueil du site.
+# Le fichier source est un fragment HTML (sans <!doctype>, <html>, <head>) ;
+# l'étape « Construire » l'enveloppe dans un document complet.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construire
+        run: |
+          mkdir -p _site
+          {
+            printf '%s\n' \
+              '<!doctype html>' \
+              '<html lang="fr">' \
+              '<meta charset="utf-8">' \
+              '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' \
+              '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
+            cat docs/chaine-de-preuve.html
+          } > _site/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

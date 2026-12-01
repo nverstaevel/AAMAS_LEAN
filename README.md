@@ -6,6 +6,10 @@ d'une dynamique d'auto-organisation fondée sur la criticité.
 
 Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 
+**Représentation graphique de la preuve** :
+<https://nverstaevel.github.io/AAMAS_LEAN/> (source :
+`docs/chaine-de-preuve.html`, publiée par `.github/workflows/pages.yml`).
+
 ## Compiler
 
 ```bash

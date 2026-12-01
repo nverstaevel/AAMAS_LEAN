@@ -8,7 +8,14 @@ Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 
 **Représentation graphique de la preuve** :
 <https://nverstaevel.github.io/AAMAS_LEAN/> (source :
-`docs/chaine-de-preuve.html`, publiée par `.github/workflows/pages.yml`).
+`docs/chaine-de-preuve.html`).
+
+**Simulation de la patrouille multi-robot** (AMAS comparé à un glouton et à
+une marche aléatoire, propriétés prouvées affichées en direct) :
+<https://nverstaevel.github.io/AAMAS_LEAN/simulation.html> (source :
+`docs/simulation.html`).
+
+Les deux pages sont publiées par `.github/workflows/pages.yml`.
 
 ## Compiler
 

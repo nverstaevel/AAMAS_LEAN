@@ -1,8 +1,9 @@
 name: GitHub Pages
 
-# Publie docs/chaine-de-preuve.html comme page d'accueil du site.
-# Le fichier source est un fragment HTML (sans <!doctype>, <html>, <head>) ;
-# l'étape « Construire » l'enveloppe dans un document complet.
+# Publie docs/chaine-de-preuve.html comme page d'accueil du site et
+# docs/simulation.html sous /simulation.html.
+# Les fichiers sources sont des fragments HTML (sans <!doctype>, <html>,
+# <head>) ; l'étape « Construire » les enveloppe dans des documents complets.
 
 on:
   push:
@@ -33,15 +34,19 @@ jobs:
       - name: Construire
         run: |
           mkdir -p _site
-          {
-            printf '%s\n' \
-              '<!doctype html>' \
-              '<html lang="fr">' \
-              '<meta charset="utf-8">' \
-              '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' \
-              '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
-            cat docs/chaine-de-preuve.html
-          } > _site/index.html
+          envelopper() {
+            {
+              printf '%s\n' \
+                '<!doctype html>' \
+                '<html lang="fr">' \
+                '<meta charset="utf-8">' \
+                '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' \
+                '<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>'
+              cat "$1"
+            } > "$2"
+          }
+          envelopper docs/chaine-de-preuve.html _site/index.html
+          envelopper docs/simulation.html _site/simulation.html
 
       - uses: actions/configure-pages@v5
 

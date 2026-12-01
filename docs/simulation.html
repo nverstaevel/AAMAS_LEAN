@@ -1,0 +1,794 @@
+<title>Patrouille coopérative</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : barre de réglages, puis deux simulations côte à côte (même carte, mêmes départs),
+   courbe d'oisiveté commune, et tableau des propriétés prouvées / mesurées. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS coopératif */
+  --series-2: #eb6834;   /* approche comparée */
+  --on-series: #ffffff;
+  --heat-lo: #eef0f4;
+  --heat-hi: #3a3550;
+  --wall: #9aa1ae;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+    --heat-lo: #1f2532; --heat-hi: #d9d2f0; --wall: #4a5263;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+  --heat-lo: #1f2532; --heat-hi: #d9d2f0; --wall: #4a5263;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 78ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+/* Réglages */
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.cycle { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Simulations */
+.sims { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); min-height: 2.6em; }
+canvas.grid { width: 100%; aspect-ratio: 24 / 16; display: block; border-radius: 6px; background: var(--bg); }
+.idle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.idle div { background: var(--neutral-soft); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.idle span { font-size: 0.72rem; color: var(--muted); }
+.idle strong { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+.idle-note { font-size: 0.78rem; color: var(--muted); }
+
+/* Courbe */
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; }
+.seg button[aria-pressed="true"] { background: var(--neutral-soft); font-weight: 600; }
+.chart-wrap { position: relative; }
+#chart { display: block; width: 100%; height: 240px; }
+#chart .gridline { stroke: var(--line); stroke-width: 1; }
+#chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+#chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+#chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+
+/* Tableau des propriétés */
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 80ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 820px) {
+  .sims { grid-template-columns: 1fr; }
+  .cycle { margin-left: 0; }
+}
+@media (max-width: 420px) {
+  .idle strong { font-size: 1.05rem; }
+}
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Patrouille multi-robot coopérative</h1>
+    <p class="lede">Une flotte de robots patrouille une grille. Chaque case affiche son oisiveté, le nombre de cycles depuis le dernier passage d'un robot (plus la case est sombre, plus elle est délaissée). À gauche, l'implémentation du modèle AMAS formalisé en Lean ; à droite, une autre approche, sur la même carte et avec les mêmes positions de départ.</p>
+    <div class="links">
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/" target="_blank" rel="noopener">Chaîne de preuve</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Code Lean : AMAS/Patrouille.lean</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages de la simulation">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="step" type="button">Un cycle</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autres départs</button>
+    </div>
+    <div class="ctl">
+      <label for="map">Carte</label>
+      <select id="map">
+        <option value="batiment">Bâtiment (pièces et portes)</option>
+        <option value="couloirs">Couloirs étroits</option>
+        <option value="ouvert">Espace ouvert</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="comp">Approche comparée</label>
+      <select id="comp">
+        <option value="glouton">Glouton sans coopération</option>
+        <option value="aleatoire">Marche aléatoire</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="nrob">Robots <output id="nrob-out">6</output></label>
+      <input id="nrob" type="range" min="2" max="12" value="6">
+    </div>
+    <div class="ctl">
+      <label for="rho">Perception ρ <output id="rho-out">6</output></label>
+      <input id="rho" type="range" min="2" max="12" value="6">
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">8</output> cycles/s</label>
+      <input id="speed" type="range" min="1" max="40" value="8">
+    </div>
+    <label class="ctl check" for="demi"><input id="demi" type="checkbox" checked> Viser à ≤ ρ/2</label>
+    <label class="ctl check" for="overlay"><input id="overlay" type="checkbox"> Perception du robot 1</label>
+    <span class="cycle" id="cycle">cycle 0</span>
+  </section>
+
+  <section class="sims">
+    <article class="sim" id="sim-a">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
+      <p class="sim-desc">Chaque robot vise la case la plus oisive dont il est le mieux placé parmi les robots qu'il perçoit (hypothèse de coopération).</p>
+      <canvas class="grid" id="cv-a" aria-label="Grille de la simulation AMAS coopérative"></canvas>
+      <div class="idle" id="idle-a"></div>
+      <div class="metrics" id="met-a"></div>
+    </article>
+    <article class="sim" id="sim-b">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2 id="name-b">Glouton sans coopération</h2></div>
+      <p class="sim-desc" id="desc-b"></p>
+      <canvas class="grid" id="cv-b" aria-label="Grille de la simulation comparée"></canvas>
+      <div class="idle" id="idle-b"></div>
+      <div class="metrics" id="met-b"></div>
+    </article>
+  </section>
+
+  <section class="chart-panel" aria-labelledby="chart-title">
+    <div class="chart-head">
+      <h2 id="chart-title">Oisiveté au fil des cycles</h2>
+      <div class="seg" role="group" aria-label="Mesure affichée">
+        <button type="button" id="m-max" aria-pressed="true">Oisiveté max</button>
+        <button type="button" id="m-mean" aria-pressed="false">Oisiveté moyenne</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="chart-wrap">
+      <svg id="chart" role="img" aria-label="Courbe de l'oisiveté des deux approches sur les 300 derniers cycles"></svg>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <p class="idle-note">Les 300 derniers cycles. L'oisiveté maximale est la grandeur visée par la propriété P4 (oisiveté bornée), qui n'est pas encore démontrée : la courbe est une mesure, pas une garantie.</p>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Les compteurs des deux simulations ci-dessus correspondent aux lignes de ce tableau. Pour l'approche AMAS, un compteur « Prouvé » doit rester à 0 quelle que soit la carte ou le réglage : c'est ce que garantit le théorème Lean correspondant.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS coopératif</th><th scope="col">Glouton sans coopération</th><th scope="col">Marche aléatoire</th></tr></thead>
+        <tbody>
+          <tr><td>P1. Jamais deux robots sur la même case</td><td class="lean">surete</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-proved">Prouvé</span> même arbitrage</td><td><span class="badge b-proved">Prouvé</span> même arbitrage</td></tr>
+          <tr><td>P2. Deux robots qui se voient ne visent pas la même case</td><td class="lean">non_redondance</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span></td><td>Sans objet (pas de cible)</td></tr>
+          <tr><td>P2. Aucune paire de robots ne vise la même case, si la visée est limitée à ρ/2</td><td class="lean">non_redondance_globale</td><td><span class="badge b-proved">Prouvé</span> si « Viser à ≤ ρ/2 »</td><td><span class="badge b-none">Non garanti</span></td><td>Sans objet</td></tr>
+          <tr><td>P3. Le pas suivant d'un robot n'est jamais occupé par un robot</td><td class="lean">case_suivante_libre, absence_blocage</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span></td><td><span class="badge b-none">Non garanti</span></td></tr>
+          <tr><td>P4. Oisiveté bornée</td><td class="lean">OisiveteBornee (ouvert)</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Fidélité au modèle Lean</h3>
+      <ul>
+        <li>La distance est celle du plus court chemin dans la grille, murs compris. C'est une métrique, ce qu'exige <code>non_redondance_globale</code> ; en Lean, la seule instance prouvée est la grille sans obstacle (<code>grille_metrique</code>). P1, la forme locale de P2 et P3 ne demandent aucune propriété de la distance.</li>
+        <li>Responsabilité : un robot est responsable d'une case s'il en est strictement plus proche que chaque robot perçu, ou à égale distance avec un numéro plus petit (<code>MieuxPlace</code>).</li>
+        <li>Cible : la case la plus oisive dont il est responsable, dans son rayon de visée (ρ, ou ρ/2 si l'option est cochée). Pas suivant : une case voisine sur un plus court chemin vers la cible. Un robot sans cible reste sur place.</li>
+        <li>Arbitrage synchrone, identique pour toutes les approches : un robot entre dans la case proposée si elle est libre et s'il est le robot de plus grand numéro à la demander (<code>Avance</code>).</li>
+        <li>L'approche gloutonne est la même que l'AMAS, sans l'hypothèse de coopération : chaque robot vise la case la plus oisive qu'il perçoit, sans tenir compte des autres.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="sim-core">
+/* ---------- Cœur de la simulation (aucun accès au DOM) ---------- */
+const INF = 32767;
+const GW = 24, GH = 16;
+
+function buildMap(kind) {
+  const W = GW, H = GH, n = W * H;
+  const wall = new Uint8Array(n);
+  const set = (x, y) => { wall[y * W + x] = 1; };
+  if (kind === 'batiment') {
+    for (let y = 0; y < H; y++) {
+      if (y !== 3 && y !== 12) set(8, y);
+      if (y !== 4 && y !== 11) set(16, y);
+    }
+    for (let x = 0; x < W; x++) if (x !== 4 && x !== 12 && x !== 20) set(x, 8);
+  } else if (kind === 'couloirs') {
+    for (let k = 0, y = 2; y < H; y += 2, k++) {
+      for (let x = 0; x < W; x++) {
+        const gap = (k % 2 === 0) ? (x === W - 1) : (x === 0 || x === 12);
+        if (!gap) set(x, y);
+      }
+    }
+  }
+  const free = [];
+  const neigh = [];
+  for (let i = 0; i < n; i++) {
+    neigh.push([]);
+    if (!wall[i]) free.push(i);
+  }
+  for (const i of free) {
+    const x = i % W, y = (i / W) | 0;
+    const cand = [[x, y - 1], [x + 1, y], [x, y + 1], [x - 1, y]];
+    for (const [a, b] of cand) {
+      if (a >= 0 && a < W && b >= 0 && b < H && !wall[b * W + a]) neigh[i].push(b * W + a);
+    }
+  }
+  const D = new Int16Array(n * n).fill(INF);
+  const queue = new Int32Array(n);
+  for (const s of free) {
+    const base = s * n;
+    D[base + s] = 0;
+    let head = 0, tail = 0;
+    queue[tail++] = s;
+    while (head < tail) {
+      const u = queue[head++];
+      const du = D[base + u];
+      for (const v of neigh[u]) {
+        if (D[base + v] === INF) { D[base + v] = du + 1; queue[tail++] = v; }
+      }
+    }
+  }
+  return { W, H, n, wall, free, neigh, D };
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function chooseStart(map, N, seed) {
+  const rng = mulberry32(seed);
+  const pool = map.free.slice();
+  const out = [];
+  for (let r = 0; r < N && pool.length; r++) {
+    const j = Math.floor(rng() * pool.length);
+    out.push(pool[j]);
+    pool.splice(j, 1);
+  }
+  return out;
+}
+
+function createSim(map, cfg, strategy, start, seed) {
+  return {
+    map, cfg, strategy,
+    pos: start.slice(),
+    ois: new Int32Array(map.n),
+    rng: mulberry32(seed ^ 0x9e3779b9),
+    t: 0,
+    targets: new Array(start.length).fill(-1),
+    redundant: new Array(start.length).fill(false),
+    cum: { coll: 0, redL: 0, redG: 0, bloc: 0, att: 0 },
+    cur: { max: 0, mean: 0 },
+    worst: 0,
+    hist: { max: [], mean: [] },
+  };
+}
+
+function decide(sim) {
+  const M = sim.map, D = M.D, n = M.n, pos = sim.pos, N = pos.length, cfg = sim.cfg;
+  const k = cfg.demi ? Math.floor(cfg.rho / 2) : cfg.rho;
+  const targets = new Array(N).fill(-1), props = new Array(N);
+  for (let r = 0; r < N; r++) {
+    const p = pos[r];
+    if (sim.strategy === 'aleatoire') {
+      const nb = M.neigh[p];
+      props[r] = nb.length ? nb[Math.floor(sim.rng() * nb.length)] : p;
+      continue;
+    }
+    const perceived = [];
+    for (let r2 = 0; r2 < N; r2++) if (r2 !== r && D[p * n + pos[r2]] <= cfg.rho) perceived.push(r2);
+    let best = -1, bo = -1, bd = 0;
+    for (const c of M.free) {
+      const dc = D[p * n + c];
+      if (dc === 0 || dc > k) continue;
+      const o = sim.ois[c];
+      if (o <= 0) continue;
+      if (sim.strategy === 'amas') {
+        let responsable = true;
+        for (const r2 of perceived) {
+          const d2 = D[pos[r2] * n + c];
+          if (!(dc < d2 || (dc === d2 && r < r2))) { responsable = false; break; }
+        }
+        if (!responsable) continue;
+      }
+      if (o > bo || (o === bo && (dc < bd || (dc === bd && c < best)))) { best = c; bo = o; bd = dc; }
+    }
+    targets[r] = best;
+    if (best < 0) { props[r] = p; continue; }
+    const dt = D[p * n + best];
+    let nx = -1, no = -1;
+    for (const q of M.neigh[p]) {
+      if (D[q * n + best] === dt - 1) {
+        const o = sim.ois[q];
+        if (o > no || (o === no && q < nx)) { nx = q; no = o; }
+      }
+    }
+    props[r] = nx >= 0 ? nx : p;
+  }
+  return { targets, props };
+}
+
+function step(sim) {
+  const M = sim.map, D = M.D, n = M.n, pos = sim.pos, N = pos.length, cfg = sim.cfg;
+  const occ = new Int16Array(n).fill(-1);
+  for (let r = 0; r < N; r++) occ[pos[r]] = r;
+  const { targets, props } = decide(sim);
+
+  // P2 : cibles en double
+  let redL = 0, redG = 0;
+  const redundant = new Array(N).fill(false);
+  for (let r = 0; r < N; r++) for (let r2 = r + 1; r2 < N; r2++) {
+    if (targets[r] >= 0 && targets[r] === targets[r2]) {
+      redG++;
+      redundant[r] = redundant[r2] = true;
+      if (D[pos[r] * n + pos[r2]] <= cfg.rho) redL++;
+    }
+  }
+  // P3 : pas suivant occupé par un robot
+  let bloc = 0;
+  for (let r = 0; r < N; r++) if (props[r] !== pos[r] && occ[props[r]] !== -1) bloc++;
+
+  // Arbitrage (Avance) : case libre et plus grand numéro parmi les demandeurs
+  const win = new Map();
+  for (let r = 0; r < N; r++) {
+    const c = props[r];
+    if (!win.has(c) || r > win.get(c)) win.set(c, r);
+  }
+  const next = new Array(N);
+  let att = 0;
+  for (let r = 0; r < N; r++) {
+    const c = props[r];
+    const libre = occ[c] === -1;
+    if (c !== pos[r] && libre && win.get(c) === r) next[r] = c;
+    else {
+      next[r] = pos[r];
+      if (c !== pos[r] && libre) att++;
+    }
+  }
+  // P1 : collisions
+  let coll = 0;
+  const seen = new Set();
+  for (let r = 0; r < N; r++) { if (seen.has(next[r])) coll++; else seen.add(next[r]); }
+
+  // Oisiveté
+  const occNext = new Uint8Array(n);
+  for (let r = 0; r < N; r++) occNext[next[r]] = 1;
+  let mx = 0, sum = 0;
+  for (const c of M.free) {
+    sim.ois[c] = occNext[c] ? 0 : sim.ois[c] + 1;
+    if (sim.ois[c] > mx) mx = sim.ois[c];
+    sum += sim.ois[c];
+  }
+  const mean = sum / M.free.length;
+
+  sim.pos = next;
+  sim.targets = targets;
+  sim.redundant = redundant;
+  sim.t++;
+  sim.cum.coll += coll; sim.cum.redL += redL; sim.cum.redG += redG; sim.cum.bloc += bloc; sim.cum.att += att;
+  sim.cur = { max: mx, mean };
+  if (mx > sim.worst) sim.worst = mx;
+  sim.hist.max.push(mx);
+  sim.hist.mean.push(mean);
+  if (sim.hist.max.length > 300) { sim.hist.max.shift(); sim.hist.mean.shift(); }
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const cfg = { map: 'batiment', comp: 'glouton', N: 6, rho: 6, demi: true, speed: 8, overlay: false };
+  let seed = 7;
+  let simA, simB, playing = true, metric = 'max';
+  const maps = {};
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const COMP = {
+    glouton: { name: 'Glouton sans coopération', desc: 'Chaque robot vise la case la plus oisive qu’il perçoit, sans tenir compte des autres robots. Même rayon de visée, même arbitrage.' },
+    aleatoire: { name: 'Marche aléatoire', desc: 'Chaque robot se déplace vers une case voisine tirée au hasard. Même arbitrage que l’AMAS.' },
+  };
+
+  function mapOf(kind) { return maps[kind] || (maps[kind] = buildMap(kind)); }
+
+  function reset(prerun) {
+    const map = mapOf(cfg.map);
+    const start = chooseStart(map, cfg.N, seed);
+    simA = createSim(map, cfg, 'amas', start, seed);
+    simB = createSim(map, cfg, cfg.comp, start, seed);
+    for (let i = 0; i < (prerun || 0); i++) { step(simA); step(simB); }
+    $('name-b').textContent = COMP[cfg.comp].name;
+    $('desc-b').textContent = COMP[cfg.comp].desc;
+    buildMetrics();
+    render();
+  }
+
+  /* ----- Métriques ----- */
+  const ROWS = [
+    { key: 'coll', label: 'Collisions (deux robots sur une case)' },
+    { key: 'redL', label: 'Cibles en double, robots qui se voient' },
+    { key: 'redG', label: 'Cibles en double, toutes paires' },
+    { key: 'bloc', label: 'Pas bloqués par un robot' },
+    { key: 'att', label: 'Attentes d’arbitrage (un prioritaire passe)' },
+  ];
+  function badgeFor(strategy, key) {
+    const P = (lean) => ['b-proved', 'Prouvé', lean];
+    const NG = ['b-none', 'Non garanti', null];
+    if (key === 'coll') return strategy === 'amas' ? P('surete') : ['b-proved', 'Prouvé (même arbitrage)', 'surete'];
+    if (key === 'att') return ['b-measured', 'Autorisé', strategy === 'amas' ? 'progres_local' : null];
+    if (strategy === 'aleatoire' && (key === 'redL' || key === 'redG')) return ['b-measured', 'Sans objet', null];
+    if (strategy !== 'amas') return NG;
+    if (key === 'redL') return P('non_redondance');
+    if (key === 'redG') return cfg.demi ? P('non_redondance_globale') : ['b-none', 'Non garanti (visée > ρ/2)', null];
+    if (key === 'bloc') return P('case_suivante_libre');
+    return NG;
+  }
+  function buildMetrics() {
+    for (const [id, sim] of [['a', simA], ['b', simB]]) {
+      const box = $('met-' + id);
+      box.innerHTML = '';
+      for (const row of ROWS) {
+        const [cls, txt, lean] = badgeFor(sim.strategy, row.key);
+        const el = document.createElement('div');
+        el.className = 'metric';
+        el.innerHTML = '<span class="label"></span><span class="value" id="v-' + id + '-' + row.key + '">0</span><span class="badge ' + cls + '"></span>';
+        el.querySelector('.label').textContent = row.label;
+        el.querySelector('.badge').innerHTML = txt + (lean ? ' · <span class="mono">' + lean + '</span>' : '');
+        el.dataset.proved = cls === 'b-proved' ? '1' : '0';
+        box.appendChild(el);
+      }
+      const idle = $('idle-' + id);
+      idle.innerHTML = '<div><span>Oisiveté max</span><strong id="i-' + id + '-max">0</strong></div>' +
+        '<div><span>Pire observée</span><strong id="i-' + id + '-worst">0</strong></div>' +
+        '<div><span>Moyenne</span><strong id="i-' + id + '-mean">0</strong></div>';
+    }
+  }
+  function updateMetrics() {
+    for (const [id, sim] of [['a', simA], ['b', simB]]) {
+      for (const row of ROWS) {
+        const v = $('v-' + id + '-' + row.key);
+        const val = sim.cum[row.key];
+        v.textContent = val;
+        const proved = v.parentElement.dataset.proved === '1';
+        v.classList.toggle('bad', !proved && val > 0 && row.key !== 'att');
+      }
+      $('i-' + id + '-max').textContent = sim.cur.max;
+      $('i-' + id + '-worst').textContent = sim.worst;
+      $('i-' + id + '-mean').textContent = sim.cur.mean.toFixed(1);
+    }
+    $('cycle').textContent = 'cycle ' + simA.t;
+  }
+
+  /* ----- Couleurs du thème ----- */
+  function tok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function hex(h) {
+    h = h.replace('#', '');
+    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    const v = parseInt(h, 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function palette() {
+    return {
+      lo: hex(tok('--heat-lo')), hi: hex(tok('--heat-hi')), wall: tok('--wall'), bg: tok('--bg'),
+      s1: tok('--series-1'), s2: tok('--series-2'), on: tok('--on-series'), contra: tok('--contra'),
+      fg: tok('--fg'), muted: tok('--muted'), line: tok('--line'),
+    };
+  }
+
+  /* ----- Grilles ----- */
+  function drawGrid(canvas, sim, color, scale, pal) {
+    const M = sim.map, n = M.n, D = M.D;
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    if (!w) return;
+    const cs = w / M.W, h = cs * M.H;
+    const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+    const gap = cs > 12 ? 1 : 0.5;
+    for (let i = 0; i < n; i++) {
+      const x = (i % M.W) * cs, y = ((i / M.W) | 0) * cs;
+      if (M.wall[i]) {
+        ctx.fillStyle = pal.wall; ctx.fillRect(x, y, cs, cs);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, cs, cs); ctx.clip();
+        ctx.strokeStyle = pal.bg; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let d = -cs; d < cs; d += cs / 3) { ctx.moveTo(x + d, y + cs); ctx.lineTo(x + d + cs, y); }
+        ctx.stroke();
+        ctx.restore();
+        continue;
+      }
+      const f = Math.min(1, sim.ois[i] / scale);
+      const c = [0, 1, 2].map((j) => Math.round(pal.lo[j] + (pal.hi[j] - pal.lo[j]) * f));
+      ctx.fillStyle = 'rgb(' + c.join(',') + ')';
+      ctx.fillRect(x + gap / 2, y + gap / 2, cs - gap, cs - gap);
+    }
+    const center = (i) => [(i % M.W) * cs + cs / 2, ((i / M.W) | 0) * cs + cs / 2];
+
+    // Perception du robot 1
+    if (cfg.overlay && sim.pos.length) {
+      const p = sim.pos[0];
+      const k = cfg.demi ? Math.floor(cfg.rho / 2) : cfg.rho;
+      ctx.save();
+      for (const c of M.free) {
+        const d = D[p * n + c];
+        if (d <= cfg.rho) {
+          const x = (c % M.W) * cs, y = ((c / M.W) | 0) * cs;
+          ctx.globalAlpha = d <= k ? 0.28 : 0.12;
+          ctx.fillStyle = color;
+          ctx.fillRect(x, y, cs, cs);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Cibles
+    ctx.lineWidth = Math.max(1.5, cs * 0.08);
+    for (let r = 0; r < sim.pos.length; r++) {
+      const t = sim.targets[r];
+      if (t < 0) continue;
+      const [x0, y0] = center(sim.pos[r]);
+      const [x1, y1] = center(t);
+      const red = sim.redundant[r];
+      ctx.strokeStyle = red ? pal.contra : color;
+      ctx.setLineDash(red ? [] : [cs * 0.25, cs * 0.2]);
+      ctx.globalAlpha = red ? 0.95 : 0.7;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(x1, y1, cs * 0.28, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Robots
+    const rad = cs * 0.4;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 ' + Math.max(8, Math.round(cs * 0.45)) + 'px "IBM Plex Sans", system-ui, sans-serif';
+    for (let r = 0; r < sim.pos.length; r++) {
+      const [x, y] = center(sim.pos[r]);
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = pal.bg; ctx.stroke();
+      if (cs >= 14) { ctx.fillStyle = pal.on; ctx.fillText(String(r + 1), x, y + 0.5); }
+    }
+  }
+
+  /* ----- Courbe ----- */
+  const svgNS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) {
+    const e = document.createElementNS(svgNS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function niceMax(v) {
+    if (v <= 10) return 10;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+    return 10 * p;
+  }
+  let chartGeom = null;
+  function drawChart(pal) {
+    const svg = $('chart');
+    const W = svg.clientWidth || 600, H = 240;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const A = simA.hist[metric], B = simB.hist[metric];
+    const len = Math.max(A.length, B.length);
+    const m = { l: 40, r: 96, t: 12, b: 26 };
+    const iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const ymax = niceMax(Math.max(1, ...A, ...B));
+    const x = (i) => m.l + (len <= 1 ? 0 : (i / 299) * iw);
+    const y = (v) => m.t + ih - (v / ymax) * ih;
+    for (let j = 0; j <= 4; j++) {
+      const v = (ymax / 4) * j;
+      el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg);
+      const t = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg);
+      t.textContent = Number.isInteger(v) ? v : v.toFixed(1);
+    }
+    const t0 = simA.t - len + 1;
+    for (const frac of [0, 0.5, 1]) {
+      const i = Math.round(frac * 299);
+      const t = el('text', { x: x(i), y: H - 6, 'text-anchor': frac === 0 ? 'start' : frac === 1 ? 'end' : 'middle', class: 'axis' }, svg);
+      t.textContent = 'cycle ' + Math.max(0, t0 + i);
+    }
+    const path = (arr) => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+    if (len) {
+      el('path', { d: path(B), fill: 'none', stroke: pal.s2, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+      el('path', { d: path(A), fill: 'none', stroke: pal.s1, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+      // étiquettes de fin
+      let ya = y(A[A.length - 1]), yb = y(B[B.length - 1]);
+      if (Math.abs(ya - yb) < 14) { if (ya <= yb) { ya -= 7; yb += 7; } else { ya += 7; yb -= 7; } }
+      const xe = x(len - 1);
+      el('circle', { cx: xe, cy: y(A[A.length - 1]), r: 4, fill: pal.s1, stroke: pal.bg, 'stroke-width': 2 }, svg);
+      el('circle', { cx: xe, cy: y(B[B.length - 1]), r: 4, fill: pal.s2, stroke: pal.bg, 'stroke-width': 2 }, svg);
+      const la = el('text', { x: xe + 8, y: ya + 4, class: 'endlabel' }, svg); la.textContent = 'AMAS ' + fmt(A[A.length - 1]);
+      const lb = el('text', { x: xe + 8, y: yb + 4, class: 'endlabel' }, svg); lb.textContent = shortName() + ' ' + fmt(B[B.length - 1]);
+    }
+    chartGeom = { x, y, len, t0, m, iw, A, B };
+    if (hoverIdx != null) drawCross(svg, pal);
+  }
+  function fmt(v) { return metric === 'max' ? String(v) : v.toFixed(1); }
+  function shortName() { return cfg.comp === 'glouton' ? 'Glouton' : 'Aléatoire'; }
+  let hoverIdx = null;
+  function drawCross(svg, pal) {
+    const g = chartGeom;
+    if (!g || hoverIdx == null || hoverIdx >= g.len) { $('tip').hidden = true; return; }
+    const xi = g.x(hoverIdx);
+    el('line', { x1: xi, x2: xi, y1: g.m.t, y2: g.m.t + 240 - g.m.t - g.m.b, class: 'cross' }, svg);
+    el('circle', { cx: xi, cy: g.y(g.A[hoverIdx]), r: 4, fill: pal.s1, stroke: pal.bg, 'stroke-width': 2 }, svg);
+    el('circle', { cx: xi, cy: g.y(g.B[hoverIdx]), r: 4, fill: pal.s2, stroke: pal.bg, 'stroke-width': 2 }, svg);
+    const tip = $('tip');
+    tip.innerHTML = 'Cycle <b>' + (g.t0 + hoverIdx) + '</b><br>AMAS : <b>' + fmt(g.A[hoverIdx]) + '</b><br>' + COMP[cfg.comp].name + ' : <b>' + fmt(g.B[hoverIdx]) + '</b>';
+    tip.hidden = false;
+    const wrap = $('chart').getBoundingClientRect();
+    const scale = wrap.width / ($('chart').viewBox.baseVal.width || wrap.width);
+    let left = xi * scale + 12;
+    if (left + tip.offsetWidth > wrap.width) left = xi * scale - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px';
+    tip.style.top = '8px';
+  }
+  $('chart').addEventListener('pointermove', (e) => {
+    const g = chartGeom; if (!g || !g.len) return;
+    const rect = $('chart').getBoundingClientRect();
+    const scale = ($('chart').viewBox.baseVal.width || rect.width) / rect.width;
+    const px = (e.clientX - rect.left) * scale;
+    const i = Math.round(((px - g.m.l) / g.iw) * 299);
+    hoverIdx = Math.max(0, Math.min(g.len - 1, i));
+    drawChart(palette());
+  });
+  $('chart').addEventListener('pointerleave', () => { hoverIdx = null; $('tip').hidden = true; drawChart(palette()); });
+
+  function legend(pal) {
+    $('legend').innerHTML = '<span><i style="background:var(--series-1)"></i>AMAS coopératif</span><span><i style="background:var(--series-2)"></i>' + COMP[cfg.comp].name + '</span>';
+  }
+
+  /* ----- Rendu ----- */
+  function render() {
+    const pal = palette();
+    const scale = Math.max(30, simA.cur.max, simB.cur.max);
+    drawGrid($('cv-a'), simA, pal.s1, scale, pal);
+    drawGrid($('cv-b'), simB, pal.s2, scale, pal);
+    updateMetrics();
+    legend(pal);
+    drawChart(pal);
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min(250, now - last); last = now;
+    if (playing) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 20) { step(simA); step(simB); acc -= 1; k++; }
+      if (k) render();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  /* ----- Contrôles ----- */
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => setPlaying(!playing));
+  $('step').addEventListener('click', () => { setPlaying(false); step(simA); step(simB); render(); });
+  $('reset').addEventListener('click', () => reset(0));
+  $('reseed').addEventListener('click', () => { seed++; reset(0); });
+  $('map').addEventListener('change', (e) => { cfg.map = e.target.value; reset(0); });
+  $('comp').addEventListener('change', (e) => { cfg.comp = e.target.value; reset(0); });
+  const bindRange = (id, key, live) => {
+    const inp = $(id);
+    inp.addEventListener('input', () => {
+      cfg[key] = +inp.value; $(id + '-out').textContent = inp.value;
+      if (!live) reset(0);
+    });
+  };
+  bindRange('nrob', 'N', false);
+  bindRange('rho', 'rho', false);
+  bindRange('speed', 'speed', true);
+  $('demi').addEventListener('change', (e) => { cfg.demi = e.target.checked; reset(0); });
+  $('overlay').addEventListener('change', (e) => { cfg.overlay = e.target.checked; render(); });
+  for (const [id, val] of [['m-max', 'max'], ['m-mean', 'mean']]) {
+    $(id).addEventListener('click', () => {
+      metric = val;
+      $('m-max').setAttribute('aria-pressed', String(val === 'max'));
+      $('m-mean').setAttribute('aria-pressed', String(val === 'mean'));
+      drawChart(palette());
+    });
+  }
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(150);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

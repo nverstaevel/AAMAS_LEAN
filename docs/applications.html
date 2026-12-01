@@ -157,7 +157,7 @@ td.c { text-align: center; }
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
-    <h1>Huit applications, et ce qu'elles apprennent à la théorie</h1>
+    <h1>Neuf applications, et ce qu'elles apprennent à la théorie</h1>
     <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous instancie ce cadre sur un système concret, prouve en Lean des propriétés de ce système, et le compare en simulation à une autre approche. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
@@ -216,6 +216,12 @@ td.c { text-align: center; }
         <p>Des agents qui se partagent une régression, chacun avec son processus gaussien.</p>
         <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Simulation →</a><a href="#app-8">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ExpertsLocaux.lean" target="_blank" rel="noopener">ExpertsLocaux.lean</a></span>
       </li>
+      <li class="quick-card">
+        <span class="num">9</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur par agents contexte</a>
+        <p>Des agents contexte qui se répartissent l'espace pour classer, face à XCSF.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Simulation →</a><a href="#app-9">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Classifieur.lean" target="_blank" rel="noopener">Classifieur.lean</a></span>
+      </li>
     </ul>
   </section>
 
@@ -248,6 +254,7 @@ td.c { text-align: center; }
           <tr><th scope="row">Feux</th><td class="dash">non : le trafic ne s'arrête pas</td><td><span class="mark m-neg">Certificat</span> T4</td><td><span class="mark m-new">Nouveau</span> T3</td><td><span class="mark m-inst">Oui</span> T1, T2</td><td class="dash">–</td></tr>
           <tr><th scope="row">Symbiose</th><td><span class="mark m-inst">Instance</span> C3</td><td><span class="mark m-neg">Certificat</span> C4, chiffré</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> C1, C2</td><td><span class="mark m-sim">Données</span> gisement déséquilibré</td></tr>
           <tr><th scope="row">Secours</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> S4</td><td><span class="mark m-inst">Réutilise</span> T3 → S3</td><td><span class="mark m-inst">Réutilise</span> C2 → S2</td><td><span class="mark m-sim">Hypothèse</span> repli de S1</td></tr>
+          <tr><th scope="row">Classifieur</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> K4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> K1 à K3, toute forme de zone</td><td><span class="mark m-sim">Limite</span> croissance sous bruit</td></tr>
           <tr><th scope="row">GP locaux</th><td><span class="mark m-new">Nouveau</span> G3, agents créés et supprimés</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> G1, G2 pour tout modèle local</td><td class="dash">–</td></tr>
           <tr><th scope="row">Tarification</th><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
         </tbody>
@@ -443,6 +450,29 @@ td.c { text-align: center; }
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Environ 15 fois moins de calcul à 300 points. Incertitude nettement meilleure quand le bruit varie (log-vraisemblance −0,70 contre −0,30). Mais le GP global reste plus précis sur une fonction de même régime partout (erreur 0,017 contre 0,030), et les deux font jeu égal sur une fonction non stationnaire.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ExpertsLocaux.lean" target="_blank" rel="noopener">ExpertsLocaux.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app" id="app-9">
+        <div class="app-head"><span class="num">9</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur par agents contexte</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-neg">Certificat</span><span class="mark m-sim">Limite mesurée</span></span></div>
+        <div class="col">
+          <p>Inspiré d'AMOEBA et d'ALEX : des agents contexte se répartissent l'espace d'entrée. Chacun porte une zone de validité, une classe et la mémoire de ses contre-exemples ; il se rétracte en cas de conflit, s'étend ou est créé en cas d'incompétence, disparaît si sa zone devient vide. Comparé à XCSF (Wilson, 2002).</p>
+          <span class="label">Prouvé (AMAS/Classifieur.lean)</span>
+          <ul class="thms">
+            <li><b>K1</b><span>Juste après avoir appris un exemple, le système le classe correctement.</span></li>
+            <li><b>K2</b><span>Un agent ne recouvre jamais un contre-exemple qu'il a mémorisé.</span></li>
+            <li><b>K3</b><span>Un agent se rétracte au plus une fois par exemple : pas d'oscillation sans fin.</span></li>
+            <li><b>K4</b><span>Des données contradictoires rendent impossible tout état qui les classe toutes.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Les preuves portent sur des zones de forme quelconque : la garantie ne dépend ni de la géométrie (rectangles, boules…) ni de l'heuristique de rétractation ou d'extension. K3 répond à une crainte classique des systèmes à agents contexte : l'alternance sans fin entre extension et rétractation est impossible, grâce à la mémoire locale des contre-exemples.</p>
+            <p>Le résultat le plus instructif est une limite : K1, qui fait la force de l'AMAS sur des données propres, l'oblige à apprendre aussi les exemples faux ; K4 dit qu'aucun état ne peut alors tout satisfaire. Sous bruit d'étiquettes, le nombre d'agents croît sans fin. La théorie prédit ici son propre point faible.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Sans bruit, l'AMAS est plus précis que XCSF (spirales 96,1 % contre 90,2 %, damier 96,3 % contre 95,9 %) avec moins de règles (39 agents pour un damier de 16 cases). Avec 5 % d'étiquettes fausses, XCSF fait mieux et reste compact, tandis que l'AMAS dépasse 3 000 agents après 80 000 exemples.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Classifieur.lean" target="_blank" rel="noopener">Classifieur.lean</a></div>
         </div>
       </article>
 

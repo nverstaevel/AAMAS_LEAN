@@ -10,7 +10,7 @@ Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 <https://nverstaevel.github.io/AAMAS_LEAN/> (source :
 `docs/chaine-de-preuve.html`).
 
-**Présentation des huit applications et de leur apport à la théorie** :
+**Présentation des neuf applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -53,6 +53,10 @@ processus gaussien global) :
 <https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html> (source :
 `docs/processus-gaussiens.html`).
 
+**Simulation du classifieur par agents contexte** (comparé à XCSF) :
+<https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html> (source :
+`docs/classifieur.html`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`.
 
 ## Compiler
@@ -88,6 +92,7 @@ secondes.
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
+| `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
 | `AMAS/Tarification.lean` | Application : tarification B2B (grille cohérente, plancher de marge, réparation minimale, corridor vide) |
 | `AMAS/Secours.lean` | Application : secours sur incendie (préservation des secouristes, orientation, pas d'abandon, renforts) |
@@ -379,6 +384,26 @@ sous-chargés (au plus `N / 2` points à eux deux) fusionnent.
 
 Simulation comparative avec un processus gaussien global :
 `docs/processus-gaussiens.html`.
+
+### 15. Application : classifieur par agents contexte (`Classifieur`)
+
+Inspiré d'AMOEBA et d'ALEX. Chaque agent contexte porte une zone de validité
+(de forme quelconque dans le modèle, un rectangle dans la simulation), une
+classe et la mémoire de ses contre-exemples. En cas de conflit, un agent se
+rétracte pour exclure l'exemple ; en cas d'incompétence, un agent de la bonne
+classe s'étend (sans recouvrir ses contre-exemples) ou un agent est créé.
+
+* `apprentissage_immediat` (K1) : juste après l'apprentissage de `(x, c)`, le
+  système prédit `c` en `x`.
+* `sain_conserve` (K2) : un agent ne recouvre jamais un contre-exemple
+  mémorisé.
+* `retractations_bornees`, `suivi_borne` (K3) : un agent se rétracte au plus
+  `|D|` fois sur des exemples tirés de `D` : pas d'oscillation sans fin.
+* `donnees_contradictoires` (K4) : un même point avec deux classes rend tout
+  état incorrect quelque part.
+
+Simulation comparative avec XCSF : `docs/classifieur.html`. Sous bruit
+d'étiquettes, K1 et K4 expliquent la croissance sans fin du nombre d'agents.
 
 ## Axiomes
 

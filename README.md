@@ -36,6 +36,7 @@ secondes.
 | `AMAS/Exemples/Consensus.lean` | Consensus : oscillation synchrone, convergence asynchrone |
 | `AMAS/Exemples/Conflit.lean` | Conflit irréductible : aucun état coopératif |
 | `AMAS/Exemples/Cerf.lean` | Chasse au cerf : minimum local |
+| `AMAS/Patrouille.lean` | Application : patrouille multi-robot (sûreté, non-redondance, absence de blocage) |
 | `Verification.lean` | `#print axioms` des résultats principaux |
 | `archive/` | Version d'origine en un seul fichier (non compilée par `lake build`) |
 
@@ -123,6 +124,30 @@ compétence individuelle  ⊊  compétence collective  ⊊  existence d'un état
 > l'inclusion découlerait d'un analogue collectif de
 > `competence_etat_cooperatif`, et la stricte d'un contre-exemple : ni l'une
 > ni l'autre ne sont encore formalisées (voir « Pistes »).
+
+### 7. Application : patrouille multi-robot (`Patrouille`)
+
+Une flotte de robots patrouille une grille ; chaque case porte son oisiveté
+(cycles depuis le dernier passage), un seul robot par case, perception de
+rayon `ρ`. Hypothèse de coopération : un robot ne se considère responsable
+que des cases pour lesquelles il est mieux placé (plus proche, puis rang)
+que tous les robots qu'il perçoit, et vise la plus oisive d'entre elles.
+Déplacements synchrones ; une case proposée est attribuée au robot de plus
+haut rang si elle est libre.
+
+* `surete` (P1) : jamais deux robots sur la même case.
+* `non_redondance` (P2) : deux robots qui se perçoivent ne visent jamais la
+  même case. `non_redondance_globale` : si chaque robot ne vise que des cases
+  à distance au plus `ρ/2`, c'est vrai pour toute paire de robots.
+* `case_suivante_libre`, `absence_blocage` (P3) : le pas suivant d'un robot
+  vers sa cible, sur un plus court chemin, n'est jamais occupé, et la case
+  est effectivement prise au cycle suivant. Un robot ne peut attendre que
+  derrière un robot prioritaire qui avance.
+* `grille_metrique` : la grille sans obstacle, avec la distance de
+  Manhattan, satisfait les hypothèses de métrique.
+* **Ouvert** : P4, oisiveté bornée (`OisiveteBornee`). La patrouille ne
+  converge pas, l'oisiveté remonte sans cesse : il faut passer de la
+  convergence à la bornitude.
 
 ## Axiomes
 

@@ -28,3 +28,8 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.cerf_minimum_local
 #print axioms AMAS.cerf_non_competent
 #print axioms AMAS.cerf_competent_collectif
+#print axioms AMAS.Patrouille.surete
+#print axioms AMAS.Patrouille.non_redondance
+#print axioms AMAS.Patrouille.non_redondance_globale
+#print axioms AMAS.Patrouille.absence_blocage
+#print axioms AMAS.Patrouille.grille_metrique

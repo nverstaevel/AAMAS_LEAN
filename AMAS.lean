@@ -9,3 +9,4 @@ import AMAS.Coalitions
 import AMAS.Exemples.Consensus
 import AMAS.Exemples.Conflit
 import AMAS.Exemples.Cerf
+import AMAS.Patrouille

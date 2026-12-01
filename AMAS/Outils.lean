@@ -71,4 +71,34 @@ theorem existe_max {α β : Type} (l : List α) (hne : l ≠ [])
         · obtain ⟨a, ha, hfa⟩ := hmax g' hg'
           exact ⟨a, ha, by omega⟩
 
+/-- Variante : maximum d'une mesure parmi les éléments d'une liste qui
+vérifient un prédicat (dès qu'il y en a un). -/
+theorem existe_max_sous {α : Type} (l : List α) (Q : α → Prop) (f : α → Nat)
+    (h : ∃ g ∈ l, Q g) : ∃ g0 ∈ l, Q g0 ∧ ∀ g ∈ l, Q g → f g ≤ f g0 := by
+  induction l with
+  | nil =>
+    obtain ⟨g, hg, _⟩ := h
+    cases hg
+  | cons a l ih =>
+    by_cases hl : ∃ g ∈ l, Q g
+    · obtain ⟨g1, hg1, hq1, hm1⟩ := ih hl
+      by_cases hqa : Q a ∧ f g1 < f a
+      · refine ⟨a, List.mem_cons_self .., hqa.1, fun g hg hq => ?_⟩
+        rcases List.mem_cons.mp hg with rfl | hg
+        · exact Nat.le_refl _
+        · have := hm1 g hg hq
+          omega
+      · refine ⟨g1, List.mem_cons_of_mem _ hg1, hq1, fun g hg hq => ?_⟩
+        rcases List.mem_cons.mp hg with rfl | hg
+        · have : ¬ f g1 < f g := fun hlt => hqa ⟨hq, hlt⟩
+          omega
+        · exact hm1 g hg hq
+    · obtain ⟨g, hg, hq⟩ := h
+      rcases List.mem_cons.mp hg with rfl | hg
+      · refine ⟨g, List.mem_cons_self .., hq, fun g' hg' hq' => ?_⟩
+        rcases List.mem_cons.mp hg' with rfl | hg'
+        · exact Nat.le_refl _
+        · exact absurd ⟨g', hg', hq'⟩ hl
+      · exact absurd ⟨g, hg, hq⟩ hl
+
 end AMAS

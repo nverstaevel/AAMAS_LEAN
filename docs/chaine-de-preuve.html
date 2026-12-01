@@ -202,7 +202,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation Lean 4</span>
     <h1>De l'adéquation fonctionnelle à l'auto-organisation prouvée</h1>
-    <p class="lede">Les étapes successives de la démonstration, depuis le théorème de l'adéquation fonctionnelle jusqu'à la convergence par criticité. Chaque élément indique s'il reprend la théorie existante, s'il démontre une affirmation qu'elle faisait sans preuve, ou s'il est nouveau.</p>
+    <p class="lede">Les étapes successives de la démonstration, depuis le théorème de l'adéquation fonctionnelle jusqu'à la convergence par criticité. Chaque élément indique s'il reprend la théorie existante, s'il vérifie ou précise une affirmation de la théorie, ou s'il est nouveau. La théorie de référence est la thèse de V. Camps (1998), qui énonce et démontre sur papier le théorème de l'adéquation fonctionnelle, et sa présentation par Capera et al. (2003) ; <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html#ref-title">voir les références</a>.</p>
     <p><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html"><strong>Nouveau venu ? La théorie et la démarche en une page</strong></a></p>
     <p><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html"><strong>Les onze applications et ce qu'elles apportent à la théorie</strong></a></p>
     <p><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html" target="_blank" rel="noopener">Voir l'application à la patrouille multi-robot, en simulation</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html" target="_blank" rel="noopener">Voir l'application à la recharge de véhicules électriques</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html" target="_blank" rel="noopener">Voir l'application à l'emploi du temps</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html" target="_blank" rel="noopener">Voir l'application aux feux des boulevards de Toulouse</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html" target="_blank" rel="noopener">Voir l'application à la symbiose industrielle</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html" target="_blank" rel="noopener">Voir l'application aux secours sur incendie</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html" target="_blank" rel="noopener">Voir l'application à la tarification B2B</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html" target="_blank" rel="noopener">Voir l'application aux processus gaussiens locaux</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html" target="_blank" rel="noopener">Voir l'application au classifieur par agents contexte</a> · <a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html" target="_blank" rel="noopener">Voir l'application aux agents contexte à processus gaussien local</a></p>
@@ -347,10 +347,10 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <div class="step-head"><h3>Le théorème de l'adéquation fonctionnelle</h3><span class="module">AMAS/Statique.lean</span></div>
         <div class="cols">
           <div class="col before"><h4>Théorie existante</h4>
-            <p>Énoncé informel : tout système fonctionnellement adéquat admet un système à milieu intérieur coopératif de fonction équivalente.</p></div>
+            <p>Tout système fonctionnellement adéquat admet un système à milieu intérieur coopératif de fonction équivalente. Énoncé et démontré sur papier par V. Camps (1998), en quatre lemmes, dans un formalisme d'états du monde.</p></div>
           <div class="col after"><h4>Apport</h4>
             <ul><li>Définitions explicites : SNC, milieu coopératif, adéquation, équivalence.</li>
-              <li>Preuve sans aucun axiome.</li>
+              <li>Preuve vérifiée par machine, sans aucun axiome.</li>
               <li>Constat : le témoin est un système à un seul agent, donc l'énoncé est presque vide.</li></ul></div>
         </div>
         <div class="chips"><a class="chip" href="#e-adequation-fonctionnelle">adequation_fonctionnelle</a><a class="chip" href="#e-temoin-cooperatif">temoin_cooperatif</a><a class="chip" href="#e-temoin-non-cooperatif">temoin_non_cooperatif</a></div>
@@ -363,10 +363,10 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <div class="step-head"><h3>La réciproque et le couplage</h3><span class="module">AMAS/Reciproque.lean</span></div>
         <div class="cols">
           <div class="col before"><h4>Théorie existante</h4>
-            <p>Postulat implicite : un système dont les parties coopèrent est fonctionnellement adéquat.</p></div>
+            <p>Chez Camps (1998), une partie est coopérative si ses interactions avec l'environnement du système le sont : « milieu coopératif ⇒ adéquat » y est vrai par construction. En pratique, la coopération se détecte par les SNC de chaque agent, sans référence au jugement de l'environnement.</p></div>
           <div class="col after"><h4>Apport</h4>
-            <ul><li class="contra-line">Réciproque naïve réfutée : un système vide est coopératif mais non adéquat.</li>
-              <li>Hypothèse manquante identifiée : le couplage à l'environnement.</li>
+            <ul><li class="contra-line">Avec la définition par les SNC, la réciproque est fausse : un système vide est coopératif mais non adéquat.</li>
+              <li>Le couplage à l'environnement est l'hypothèse qui relie les deux définitions.</li>
               <li>Caractérisation : adéquat ⇔ il existe un système couplé coopératif équivalent.</li></ul></div>
         </div>
         <div class="chips"><a class="chip" href="#e-reciproque-naive-fausse">reciproque_naive_fausse</a><a class="chip" href="#e-reciproque">reciproque</a><a class="chip" href="#e-caracterisation">caracterisation</a></div>
@@ -379,9 +379,9 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <div class="step-head"><h3>La dynamique d'auto-organisation</h3><span class="module">AMAS/Dynamique.lean</span></div>
         <div class="cols">
           <div class="col before"><h4>Théorie existante</h4>
-            <p>Les agents traitent localement leurs SNC, et le système tend vers l'adéquation. Affirmé, sans preuve.</p></div>
+            <p>Les agents traitent localement leurs SNC, et le système tend vers l'adéquation. Chez Camps (1998), le processus termine en supposant qu'une réparation ne crée jamais de nouvelle SNC et que les états sont en nombre fini.</p></div>
           <div class="col after"><h4>Apport</h4>
-            <ul><li>Terminaison et convergence démontrées sous l'hypothèse d'un potentiel.</li>
+            <ul><li>Terminaison et convergence démontrées sous l'hypothèse d'un potentiel, qui remplace l'hypothèse « aucune nouvelle SNC ».</li>
               <li class="contra-line">Consensus synchrone : localité et progrès sont vérifiés, mais le système oscille. Aucun potentiel n'existe.</li>
               <li>Le même système converge en asynchrone : l'ordonnancement compte.</li></ul></div>
         </div>
@@ -483,7 +483,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
           <tr id="e-temoin-cooperatif"><td class="name">temoin_cooperatif</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Le système à un seul agent construit à partir d'un S adéquat a un milieu intérieur coopératif.</td></tr>
           <tr id="e-temoin-non-cooperatif"><td class="name">temoin_non_cooperatif</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Si S n'est pas adéquat, ce même témoin est en SNC (son action est inutile).</td></tr>
           <tr><th colspan="3" scope="rowgroup">AMAS/Reciproque.lean</th></tr>
-          <tr id="e-reciproque-naive-fausse"><td class="name">reciproque_naive_fausse</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>« Milieu coopératif ⇒ adéquat » est faux : un système vide est coopératif dans un environnement qui ne juge rien adéquat.</td></tr>
+          <tr id="e-reciproque-naive-fausse"><td class="name">reciproque_naive_fausse</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Avec la définition par les SNC, « milieu coopératif ⇒ adéquat » est faux : un système vide est coopératif dans un environnement qui ne juge rien adéquat.</td></tr>
           <tr id="e-reciproque"><td class="name">reciproque</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Un système couplé à milieu intérieur coopératif est fonctionnellement adéquat.</td></tr>
           <tr id="e-temoin-couple"><td class="name">temoin_couple</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Le témoin du théorème d'adéquation fonctionnelle est couplé.</td></tr>
           <tr id="e-caracterisation"><td class="name">caracterisation</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>S est adéquat si et seulement s'il existe un système couplé, à milieu coopératif, de fonction équivalente.</td></tr>

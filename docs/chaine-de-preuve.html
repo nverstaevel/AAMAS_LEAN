@@ -126,6 +126,39 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
 .panel ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
 .formula { font-family: var(--font-mono); font-size: 0.9rem; background: var(--new-soft); color: var(--fg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; }
 
+
+/* Rappel et index */
+.rappel { display: flex; flex-direction: column; gap: 18px; }
+.rappel > p { max-width: 75ch; color: var(--muted); }
+.group-title { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 0; }
+.notions { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.notion { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.notion-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.notion h3 { font-size: 1rem; }
+.notion p { font-size: 0.92rem; }
+.notion .lean { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+.origin { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.origin.exist { color: var(--exist); background: var(--exist-soft); }
+.origin.new { color: var(--new); background: var(--new-soft); }
+a.chip { text-decoration: none; }
+a.chip:hover, a.chip:focus-visible { color: var(--new); border-color: var(--new); }
+a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
+.index { display: flex; flex-direction: column; gap: 14px; }
+.index > p { max-width: 75ch; color: var(--muted); }
+.index table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.9rem; background: var(--surface); }
+.index th, .index td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+.index thead th { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.index tbody th[colspan] { background: var(--bg); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; color: var(--muted); padding-top: 14px; }
+.index td.name { font-family: var(--font-mono); font-size: 0.8rem; overflow-wrap: anywhere; width: 30%; }
+.index td.kind { white-space: nowrap; width: 1%; }
+.index tr:target td { background: var(--new-soft); }
+.kindtag { font-size: 0.72rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; }
+.kindtag.th { color: var(--new); background: var(--new-soft); }
+.kindtag.le { color: var(--exist); background: var(--exist-soft); }
+.kindtag.cx { color: var(--contra); background: var(--contra-soft); }
+.kindtag.ex { color: var(--proved); background: var(--proved-soft); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+
 @media (max-width: 720px) {
   .cols, .summary { grid-template-columns: 1fr; }
   .step { grid-template-columns: 1fr; }
@@ -138,6 +171,49 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
     <h1>De l'adéquation fonctionnelle à l'auto-organisation prouvée</h1>
     <p class="lede">Les étapes successives de la démonstration, depuis le théorème de l'adéquation fonctionnelle jusqu'à la convergence par criticité. Chaque élément indique s'il reprend la théorie existante, s'il démontre une affirmation qu'elle faisait sans preuve, ou s'il est nouveau.</p>
   </header>
+
+  <section class="rappel" aria-labelledby="r-title">
+    <h2 id="r-title">Rappel de la théorie</h2>
+    <p>Les notions utilisées dans la preuve. Les notions marquées « Théorie AMAS » existent dans la théorie et sont seulement rendues précises ici. Celles marquées « Formalisation » ont été introduites pour mener la preuve. Le <a href="#index-title">répertoire des énoncés</a>, en fin de page, explique chaque théorème et lemme cité.</p>
+    <h3 class="group-title">Le système et son environnement</h3>
+    <div class="notions">
+      <div class="notion"><div class="notion-head"><h3>Environnement</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Ce qui entoure le système. Il observe la fonction que le système réalise et juge si elle lui est utile.</p><span class="lean">Environnement · adequat</span></div>
+      <div class="notion"><div class="notion-head"><h3>Système multi-agent</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Un ensemble d'agents qui perçoivent des signaux, décident et agissent. Ensemble, ils réalisent une fonction.</p><span class="lean">Systeme</span></div>
+      <div class="notion"><div class="notion-head"><h3>Critères de coopération</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Pour chaque signal perçu, l'agent doit le comprendre (perception), en tirer une conclusion (décision), et agir utilement (action).</p><span class="lean">comprend · conclut · actionUtile</span></div>
+      <div class="notion"><div class="notion-head"><h3>Situation non coopérative (SNC)</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Un signal perçu pour lequel un des trois critères échoue : incompréhension, improductivité, inutilité…</p><span class="lean">SNC</span></div>
+      <div class="notion"><div class="notion-head"><h3>Milieu intérieur coopératif</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Aucun agent du système n'est en situation non coopérative.</p><span class="lean">MilieuInterieurCooperatif</span></div>
+      <div class="notion"><div class="notion-head"><h3>Adéquation fonctionnelle</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>L'environnement juge adéquate la fonction réalisée par le système.</p><span class="lean">FonctionnellementAdequat</span></div>
+      <div class="notion"><div class="notion-head"><h3>Fonction équivalente</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Deux systèmes réalisent la même fonction dans le même environnement.</p><span class="lean">FonctionEquivalente</span></div>
+      <div class="notion"><div class="notion-head"><h3>Couplage</h3><span class="origin new">Formalisation</span></div>
+        <p>Au moins un agent perçoit le retour de l'environnement, et son action est utile exactement quand l'environnement juge la fonction adéquate.</p><span class="lean">Couple</span></div>
+    </div>
+    <h3 class="group-title">La dynamique d'auto-organisation</h3>
+    <div class="notions">
+      <div class="notion"><div class="notion-head"><h3>Auto-organisation</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Les agents modifient leur état pour traiter leurs SNC. Ici : l'état global est l'état local de chaque agent, et une réparation fait passer d'un état à un autre.</p><span class="lean">Dynamique · pas · Atteint</span></div>
+      <div class="notion"><div class="notion-head"><h3>Localité</h3><span class="origin new">Formalisation</span></div>
+        <p>Seul un agent en SNC modifie son propre état.</p><span class="lean">Locale</span></div>
+      <div class="notion"><div class="notion-head"><h3>Progrès</h3><span class="origin new">Formalisation</span></div>
+        <p>Tant qu'il reste une SNC, au moins une réparation est possible.</p><span class="lean">Progres</span></div>
+      <div class="notion"><div class="notion-head"><h3>Potentiel</h3><span class="origin new">Formalisation</span></div>
+        <p>Une mesure entière qui baisse strictement à chaque réparation. Elle interdit les suites infinies de réparations.</p><span class="lean">Potentiel</span></div>
+      <div class="notion"><div class="notion-head"><h3>Criticité</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Le degré d'urgence de chaque agent. Elle vaut 0 exactement quand l'agent n'est en aucune SNC.</p><span class="lean">Criticite · cr</span></div>
+      <div class="notion"><div class="notion-head"><h3>Aider le plus critique</h3><span class="origin exist">Théorie AMAS</span></div>
+        <p>Règle de coopération : l'agent aidé voit sa criticité baisser strictement, et aucun autre agent ne devient aussi critique que lui.</p><span class="lean">AideCritique · AideLePlusCritiqueDuVoisinage</span></div>
+      <div class="notion"><div class="notion-head"><h3>Voisinage et zone d'influence</h3><span class="origin new">Formalisation</span></div>
+        <p>b est voisin de c si la criticité de b dépend de l'état de c. Des acteurs sont indépendants si aucun agent n'est voisin de deux d'entre eux.</p><span class="lean">voisin · Criticite.Locale · Independants</span></div>
+      <div class="notion"><div class="notion-head"><h3>Compétence</h3><span class="origin new">Formalisation</span></div>
+        <p>Un agent critique, le plus critique de sa zone, peut être aidé par un voisin (compétence individuelle) ou par une coalition de voisins (compétence collective).</p><span class="lean">Competence · CompetenceCollective</span></div>
+    </div>
+  </section>
 
   <section class="figure" aria-labelledby="g-title">
     <h2 id="g-title">Vue d'ensemble : la chaîne prouvée</h2>
@@ -235,7 +311,7 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
               <li>Preuve sans aucun axiome.</li>
               <li>Constat : le témoin est un système à un seul agent, donc l'énoncé est presque vide.</li></ul></div>
         </div>
-        <div class="chips"><span class="chip">adequation_fonctionnelle</span><span class="chip">temoin_cooperatif</span><span class="chip">temoin_non_cooperatif</span></div>
+        <div class="chips"><a class="chip" href="#e-adequation-fonctionnelle">adequation_fonctionnelle</a><a class="chip" href="#e-temoin-cooperatif">temoin_cooperatif</a><a class="chip" href="#e-temoin-non-cooperatif">temoin_non_cooperatif</a></div>
       </div>
     </article>
 
@@ -251,7 +327,7 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
               <li>Hypothèse manquante identifiée : le couplage à l'environnement.</li>
               <li>Caractérisation : adéquat ⇔ il existe un système couplé coopératif équivalent.</li></ul></div>
         </div>
-        <div class="chips"><span class="chip">reciproque_naive_fausse</span><span class="chip">reciproque</span><span class="chip">caracterisation</span></div>
+        <div class="chips"><a class="chip" href="#e-reciproque-naive-fausse">reciproque_naive_fausse</a><a class="chip" href="#e-reciproque">reciproque</a><a class="chip" href="#e-caracterisation">caracterisation</a></div>
       </div>
     </article>
 
@@ -267,7 +343,7 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
               <li class="contra-line">Consensus synchrone : localité et progrès sont vérifiés, mais le système oscille. Aucun potentiel n'existe.</li>
               <li>Le même système converge en asynchrone : l'ordonnancement compte.</li></ul></div>
         </div>
-        <div class="chips"><span class="chip">terminaison</span><span class="chip">convergence</span><span class="chip">convergence_adequation</span><span class="chip">sync_sans_potentiel</span></div>
+        <div class="chips"><a class="chip" href="#e-terminaison">terminaison</a><a class="chip" href="#e-convergence">convergence</a><a class="chip" href="#e-convergence-adequation">convergence_adequation</a><a class="chip" href="#e-sync-sans-potentiel">sync_sans_potentiel</a></div>
       </div>
     </article>
 
@@ -283,7 +359,7 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
               <li>La forme locale de la règle implique sa forme globale.</li>
               <li>Ce qui compte vraiment : l'agent aidé descend et aucune hausse n'atteint son niveau.</li></ul></div>
         </div>
-        <div class="chips"><span class="chip">potentiel_decroit</span><span class="chip">locale_globale</span><span class="chip">Criticite.convergence</span></div>
+        <div class="chips"><a class="chip" href="#e-potentiel-decroit">potentiel_decroit</a><a class="chip" href="#e-locale-globale">locale_globale</a><a class="chip" href="#e-criticite-convergence">Criticite.convergence</a></div>
       </div>
     </article>
 
@@ -298,7 +374,7 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
             <ul><li>Des réparations à zones d'influence disjointes respectent ensemble la règle de criticité.</li>
               <li>Diagnostic du consensus : chaque réparation est coopérative seule, mais les zones se chevauchent.</li></ul></div>
         </div>
-        <div class="chips"><span class="chip">parallele_coop</span><span class="chip">convergence_parallele</span><span class="chip">sync_non_independant</span></div>
+        <div class="chips"><a class="chip" href="#e-parallele-coop">parallele_coop</a><a class="chip" href="#e-convergence-parallele">convergence_parallele</a><a class="chip" href="#e-sync-non-independant">sync_non_independant</a></div>
       </div>
     </article>
 
@@ -314,7 +390,7 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
               <li>Sans état coopératif, aucune criticité n'est compétente.</li>
               <li class="contra-line">Conflit irréductible : seule l'évolution peut aider, ce qui la justifie formellement.</li></ul></div>
         </div>
-        <div class="chips"><span class="chip">progres_par_competence</span><span class="chip">adequation_locale</span><span class="chip">sans_etat_cooperatif</span><span class="chip">conflit_sans_competence</span></div>
+        <div class="chips"><a class="chip" href="#e-progres-par-competence">progres_par_competence</a><a class="chip" href="#e-adequation-locale">adequation_locale</a><a class="chip" href="#e-sans-etat-cooperatif">sans_etat_cooperatif</a><a class="chip" href="#e-conflit-sans-competence">conflit_sans_competence</a></div>
       </div>
     </article>
 
@@ -329,7 +405,7 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
             <ul><li class="contra-line">Chasse au cerf : un état coopératif existe, mais aucune réparation individuelle ne respecte la règle.</li>
               <li>Compétence collective : une coalition de voisins agit de concert ; elle suffit à la convergence et résout l'exemple.</li></ul></div>
         </div>
-        <div class="chips"><span class="chip">cerf_minimum_local</span><span class="chip">cerf_non_competent</span><span class="chip">convergence_collective</span><span class="chip">cerf_competent_collectif</span></div>
+        <div class="chips"><a class="chip" href="#e-cerf-minimum-local">cerf_minimum_local</a><a class="chip" href="#e-cerf-non-competent">cerf_non_competent</a><a class="chip" href="#e-convergence-collective">convergence_collective</a><a class="chip" href="#e-cerf-competent-collectif">cerf_competent_collectif</a></div>
       </div>
     </article>
   </section>
@@ -353,4 +429,64 @@ header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
       </ul>
     </div>
   </section>
+<section class="index" aria-labelledby="index-title">
+    <h2 id="index-title">Répertoire des énoncés</h2>
+    <p>Chaque théorème et lemme cité, avec son nom dans le code Lean et son énoncé en clair. Les puces des étapes renvoient ici.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Nom Lean</th><th scope="col">Nature</th><th scope="col">Énoncé</th></tr></thead>
+        <tbody>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Statique.lean</th></tr>
+          <tr id="e-adequation-fonctionnelle"><td class="name">adequation_fonctionnelle</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si S est fonctionnellement adéquat, il existe un système S' à milieu intérieur coopératif, de fonction équivalente et adéquat.</td></tr>
+          <tr id="e-temoin-cooperatif"><td class="name">temoin_cooperatif</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Le système à un seul agent construit à partir d'un S adéquat a un milieu intérieur coopératif.</td></tr>
+          <tr id="e-temoin-non-cooperatif"><td class="name">temoin_non_cooperatif</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Si S n'est pas adéquat, ce même témoin est en SNC (son action est inutile).</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Reciproque.lean</th></tr>
+          <tr id="e-reciproque-naive-fausse"><td class="name">reciproque_naive_fausse</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>« Milieu coopératif ⇒ adéquat » est faux : un système vide est coopératif dans un environnement qui ne juge rien adéquat.</td></tr>
+          <tr id="e-reciproque"><td class="name">reciproque</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Un système couplé à milieu intérieur coopératif est fonctionnellement adéquat.</td></tr>
+          <tr id="e-temoin-couple"><td class="name">temoin_couple</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Le témoin du théorème d'adéquation fonctionnelle est couplé.</td></tr>
+          <tr id="e-caracterisation"><td class="name">caracterisation</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>S est adéquat si et seulement s'il existe un système couplé, à milieu coopératif, de fonction équivalente.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Dynamique.lean</th></tr>
+          <tr id="e-terminaison"><td class="name">terminaison</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>S'il existe un potentiel, aucune suite infinie de réparations n'est possible.</td></tr>
+          <tr id="e-stable-cooperatif"><td class="name">stable_cooperatif</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Avec le progrès, un état où plus aucune réparation n'est possible a un milieu coopératif.</td></tr>
+          <tr id="e-convergence"><td class="name">convergence</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Progrès + potentiel : depuis tout état, une suite finie de réparations mène à un milieu coopératif.</td></tr>
+          <tr id="e-convergence-adequation"><td class="name">convergence_adequation</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si de plus chaque configuration est couplée, cette suite mène à un état fonctionnellement adéquat.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Outils.lean</th></tr>
+          <tr id="e-somme-echange"><td class="name">somme_echange</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Si un élément d'une liste perd Q et que chacun gagne au plus P, la somme totale augmente d'au plus n·P − Q.</td></tr>
+          <tr id="e-existe-max"><td class="name">existe_max</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Dans une liste non vide, on peut choisir l'élément qui maximise une mesure donnée.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Criticite.lean</th></tr>
+          <tr id="e-locale-globale"><td class="name">locale_globale</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>La forme locale de la règle (aider le plus critique du voisinage) implique sa forme globale.</td></tr>
+          <tr id="e-potentiel-decroit"><td class="name">potentiel_decroit</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Toute réparation conforme à la règle fait baisser strictement le potentiel Σ (n+1)^criticité.</td></tr>
+          <tr id="e-criticite-convergence"><td class="name">Criticite.convergence</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Progrès + règle de criticité : on atteint un état où toutes les criticités sont nulles.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Parallele.lean</th></tr>
+          <tr id="e-dans-zone"><td class="name">dans_zone</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Dans la zone d'un acteur, la réparation parallèle a le même effet que la réparation de cet acteur seul (hors_zone et aucune_zone traitent les autres cas).</td></tr>
+          <tr id="e-parallele-coop"><td class="name">parallele_coop</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Des réparations individuellement conformes à la règle, à zones d'influence disjointes, forment une réparation parallèle conforme.</td></tr>
+          <tr id="e-convergence-parallele"><td class="name">convergence_parallele</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Progrès + réparations parallèles indépendantes et conformes : toutes les criticités deviennent nulles.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Progres.lean</th></tr>
+          <tr id="e-competence-mouvement"><td class="name">competence_mouvement</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Avec la compétence, tout état non coopératif admet une réparation individuelle conforme (on aide l'agent le plus critique du système).</td></tr>
+          <tr id="e-progres-par-competence"><td class="name">progres_par_competence</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Compétence locale ⇒ progrès, si la dynamique autorise les réparations conformes.</td></tr>
+          <tr id="e-convergence-locale"><td class="name">convergence_locale</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Compétence + dynamique conforme : toutes les criticités deviennent nulles, depuis tout état.</td></tr>
+          <tr id="e-adequation-locale"><td class="name">adequation_locale</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>La même chose avec le couplage : un état fonctionnellement adéquat est atteint.</td></tr>
+          <tr id="e-competence-etat-cooperatif"><td class="name">competence_etat_cooperatif</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>La compétence garantit l'existence d'un état coopératif.</td></tr>
+          <tr id="e-sans-etat-cooperatif"><td class="name">sans_etat_cooperatif</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>S'il n'existe aucun état coopératif, aucune criticité n'est compétente.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Coalitions.lean</th></tr>
+          <tr id="e-competence-collective"><td class="name">competence_collective</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>La compétence individuelle est un cas particulier de la compétence collective (coalition d'un agent).</td></tr>
+          <tr id="e-agent-max"><td class="name">agent_max</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Dans un état non coopératif, il existe un agent de criticité maximale, et elle est strictement positive.</td></tr>
+          <tr id="e-progres-collectif"><td class="name">progres_collectif</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Compétence collective ⇒ progrès.</td></tr>
+          <tr id="e-convergence-collective"><td class="name">convergence_collective</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Compétence collective + règle de criticité : toutes les criticités deviennent nulles.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Exemples</th></tr>
+          <tr id="e-async-converge"><td class="name">async_converge</td><td class="kind"><span class="kindtag ex">Exemple</span></td><td>Consensus asynchrone : depuis tout état, on atteint un milieu coopératif.</td></tr>
+          <tr id="e-sync-sans-potentiel"><td class="name">sync_sans_potentiel</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Consensus synchrone : localité et progrès sont vérifiés, un état coopératif existe, mais le système oscille sans fin ; aucun potentiel n'existe.</td></tr>
+          <tr id="e-sync-sans-criticite"><td class="name">sync_sans_criticite</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Aucune criticité ne rend le consensus synchrone conforme à la règle.</td></tr>
+          <tr id="e-sync-mouvement-individuel-coop"><td class="name">sync_mouvement_individuel_coop</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Chaque réparation du consensus synchrone, prise seule, est conforme à la règle.</td></tr>
+          <tr id="e-sync-non-independant"><td class="name">sync_non_independant</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Les deux acteurs du consensus synchrone ne sont pas indépendants : leurs zones se chevauchent.</td></tr>
+          <tr id="e-consensus-competent"><td class="name">consensus_competent</td><td class="kind"><span class="kindtag ex">Exemple</span></td><td>Le consensus est compétent : l'agent critique se répare en adoptant la valeur de l'autre.</td></tr>
+          <tr id="e-conflit-sans-competence"><td class="name">conflit_sans_competence</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Conflit irréductible : aucun état n'est coopératif, donc aucune criticité n'est compétente.</td></tr>
+          <tr id="e-cerf-minimum-local"><td class="name">cerf_minimum_local</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Chasse au cerf : depuis (false, false), aucune réparation individuelle n'est conforme, alors que (true, true) est coopératif.</td></tr>
+          <tr id="e-cerf-non-competent"><td class="name">cerf_non_competent</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>La chasse au cerf n'est pas compétente individuellement, quel que soit le voisinage.</td></tr>
+          <tr id="e-cerf-competent-collectif"><td class="name">cerf_competent_collectif</td><td class="kind"><span class="kindtag ex">Exemple</span></td><td>La chasse au cerf est compétente collectivement : les deux agents passent ensemble à true.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 </div>
+

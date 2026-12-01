@@ -6,6 +6,10 @@ d'une dynamique d'auto-organisation fondée sur la criticité.
 
 Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 
+**Présentation de la théorie et de la démarche** (pour une première lecture) :
+<https://nverstaevel.github.io/AAMAS_LEAN/presentation.html> (source :
+`docs/presentation.html`).
+
 **Représentation graphique de la preuve** :
 <https://nverstaevel.github.io/AAMAS_LEAN/> (source :
 `docs/chaine-de-preuve.html`).
@@ -67,7 +71,8 @@ rBCM, à SGPR/SVGP, à LGPR et à XCSF) :
 <https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html> (source :
 `docs/contextes-gp.html`).
 
-Les pages sont publiées par `.github/workflows/pages.yml`.
+Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
+est inséré par `python3 scripts/menu.py` (liste des pages dans le script).
 
 ## Compiler
 

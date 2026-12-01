@@ -1,0 +1,372 @@
+<title>Théorie et démarche AMAS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : une page de lecture. La théorie, ce que Lean y a changé (avant / après),
+   la boucle de travail en six étapes, un exemple déroulé (l'entrepôt), puis les
+   règles d'honnêteté et ce que la vérification couvre. Mêmes jetons que le site. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d6dbe4;
+  --line-strong: #8792a6;
+  --new: #2a55c9;        --new-soft: #e7eefc;
+  --proved: #a8650f;     --proved-soft: #fbf0dc;
+  --exist: #4f6159;      --exist-soft: #eceff0;
+  --contra: #b5362a;     --contra-soft: #fbe6e3;
+  --good: #2f7a4d;       --good-soft: #e3f2e8;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5;
+    --line: #2d3545; --line-strong: #6b768b;
+    --new: #7fa2ff; --new-soft: #1e2a47;
+    --proved: #e0a64e; --proved-soft: #3a2c15;
+    --exist: #9fb3a9; --exist-soft: #232b2b;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --good: #6fcf97; --good-soft: #17301f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5;
+  --line: #2d3545; --line-strong: #6b768b;
+  --new: #7fa2ff; --new-soft: #1e2a47;
+  --proved: #e0a64e; --proved-soft: #3a2c15;
+  --exist: #9fb3a9; --exist-soft: #232b2b;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --good: #6fcf97; --good-soft: #17301f;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.page {
+  max-width: 1000px; margin: 0 auto;
+  padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 56px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.75rem, 4.2vw, 2.4rem); line-height: 1.15; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.06rem; }
+p { margin: 0; }
+a { color: var(--new); }
+a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+.muted { color: var(--muted); }
+
+header { display: flex; flex-direction: column; gap: 14px; max-width: 72ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); font-size: 1.04rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--muted); }
+.facts b { font-family: var(--font-mono); font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+
+section { display: flex; flex-direction: column; gap: 18px; }
+.intro { max-width: 72ch; color: var(--muted); }
+
+/* La théorie en trois idées */
+.ideas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.idea { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.idea .k { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--exist); }
+.idea p { font-size: 0.93rem; }
+.idea .lean { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Avant / après */
+.ba { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.ba-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.ba-row + .ba-row { border-top: 1px solid var(--line); }
+.ba-row > div { padding: 14px 18px; min-width: 0; display: flex; flex-direction: column; gap: 6px; font-size: 0.93rem; }
+.ba-head > div { padding-block: 10px; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+.ba-head .before { color: var(--exist); }
+.ba-head .after { color: var(--new); }
+.ba-row .claim { background: var(--exist-soft); }
+.verdict { display: inline-flex; align-self: flex-start; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.v-ok { color: var(--good); background: var(--good-soft); }
+.v-cond { color: var(--proved); background: var(--proved-soft); }
+.v-no { color: var(--contra); background: var(--contra-soft); }
+.thm { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+.hier { font-family: var(--font-mono); font-size: 0.85rem; background: var(--new-soft); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; }
+
+/* La boucle */
+.loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; counter-reset: s; }
+.loop li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; counter-increment: s; position: relative; }
+.loop li::before { content: counter(s); font-family: var(--font-display); font-size: 1.5rem; line-height: 1; color: var(--muted); }
+.loop li.back { border-color: var(--proved); background: var(--proved-soft); }
+.loop li.back::before { color: var(--proved); }
+.loop p { font-size: 0.92rem; }
+.loop .out { font-size: 0.8rem; color: var(--muted); }
+.loop-note { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; color: var(--muted); max-width: 80ch; }
+.loop-note svg { flex: none; margin-top: 2px; }
+.loop-note svg path { fill: none; stroke: var(--proved); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Exemple déroulé */
+.story { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.story li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+.story li:last-child { border-bottom: 1px solid var(--line); }
+.story .st { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.badge { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.b-proved { color: var(--proved); background: var(--proved-soft); }
+.b-measured { color: var(--exist); background: var(--exist-soft); }
+.b-open { color: var(--contra); background: var(--contra-soft); }
+.story .tag { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.story h3 { font-size: 1rem; }
+.story p { font-size: 0.93rem; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9em; }
+
+/* Règles et garanties */
+.rules { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.rules li::marker { color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel h3 { display: flex; align-items: center; gap: 8px; }
+.panel ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 7px; font-size: 0.93rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--good); }
+.dot.no { background: var(--contra); }
+.cmd { font-family: var(--font-mono); font-size: 0.84rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; }
+
+/* Suite */
+.next { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.next a { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: var(--fg); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.next a:hover { border-color: var(--new); }
+.next a strong { font-family: var(--font-display); font-weight: 600; color: var(--new); }
+.next a span { font-size: 0.88rem; color: var(--muted); }
+
+@media (max-width: 820px) {
+  .ideas, .loop { grid-template-columns: 1fr; }
+  .next { grid-template-columns: 1fr 1fr; }
+  .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .ba-row { grid-template-columns: 1fr; }
+  .ba-head .before { display: none; }
+  .ba-head .after { display: none; }
+  .ba-head { display: none; }
+  .story li { grid-template-columns: 1fr; }
+  .next { grid-template-columns: 1fr; }
+}
+</style>
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html" aria-current="page">Présentation</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
+    <h1>Prouver ce que garantit un système multi-agent adaptatif</h1>
+    <p class="lede">La théorie des AMAS dit qu'un système dont les agents restent coopératifs s'organise de lui-même pour remplir sa fonction. Ce projet traduit cette théorie en énoncés mathématiques vérifiés par Lean, puis la met à l'épreuve sur des applications simulées et comparées à l'état de l'art. Cette page présente la théorie, ce que la preuve y a changé, et la méthode de travail.</p>
+    <ul class="facts" aria-label="Le projet en chiffres">
+      <li><b>24</b> modules Lean</li>
+      <li><b>250+</b> théorèmes</li>
+      <li><b>0</b> <code>sorry</code></li>
+      <li><b>3</b> axiomes, les standard</li>
+      <li><b>11</b> applications simulées</li>
+    </ul>
+  </header>
+
+  <section aria-labelledby="t-title">
+    <h2 id="t-title">La théorie en trois idées</h2>
+    <div class="ideas">
+      <div class="idea">
+        <span class="k">Coopération</span>
+        <h3>Un agent doit comprendre, conclure, agir utilement</h3>
+        <p>Chaque agent perçoit des signaux, décide et agit. S'il ne comprend pas un signal, n'en tire rien, ou agit inutilement, il est en <strong>situation non coopérative</strong> (SNC). Un système dont aucun agent n'est en SNC a un milieu intérieur coopératif.</p>
+        <span class="lean">SNC · MilieuInterieurCooperatif</span>
+      </div>
+      <div class="idea">
+        <span class="k">Adéquation fonctionnelle</span>
+        <h3>La coopération suffit à faire ce qu'il faut</h3>
+        <p>Le théorème central relie l'intérieur et l'extérieur : un système qui réalise une fonction jugée adéquate par son environnement peut l'être par un système à milieu coopératif. On cherche donc la coopération locale plutôt que la fonction globale.</p>
+        <span class="lean">adequation_fonctionnelle</span>
+      </div>
+      <div class="idea">
+        <span class="k">Auto-organisation</span>
+        <h3>Chacun répare ses SNC, en aidant le plus critique</h3>
+        <p>Chaque agent mesure son urgence par une <strong>criticité</strong>. Quand il détecte une SNC, il modifie son état ou aide un voisin, en priorité le plus critique. La théorie affirme que ce processus mène le système vers un état coopératif.</p>
+        <span class="lean">Criticite · AideLePlusCritiqueDuVoisinage</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="c-title">
+    <h2 id="c-title">Ce que la formalisation a changé</h2>
+    <p class="intro">Écrire la théorie en Lean oblige à préciser chaque hypothèse. Certaines affirmations se sont révélées vraies, d'autres seulement sous condition, une fausse. À gauche, ce que disait la théorie ; à droite, ce qui est maintenant démontré.</p>
+    <div class="ba" role="table" aria-label="Affirmations de la théorie et résultats prouvés">
+      <div class="ba-row ba-head" role="row"><div class="before" role="columnheader">La théorie affirmait</div><div class="after" role="columnheader">Lean a établi</div></div>
+      <div class="ba-row" role="row">
+        <div class="claim" role="cell">Tout système adéquat a un équivalent à milieu coopératif.</div>
+        <div role="cell"><span class="verdict v-ok">Vrai</span><p>Mais le témoin construit est un système à un seul agent : le théorème établit la cohérence des notions, pas l'intérêt de découper en agents.</p><span class="thm">adequation_fonctionnelle</span></div>
+      </div>
+      <div class="ba-row" role="row">
+        <div class="claim" role="cell">Un milieu coopératif rend le système adéquat.</div>
+        <div role="cell"><span class="verdict v-no">Faux en général</span><p>Un système vide dans un environnement hostile est un contre-exemple. L'énoncé devient vrai sous une hypothèse nouvelle, le <strong>couplage</strong> : un agent perçoit le retour de l'environnement, et son action est utile exactement quand l'environnement est satisfait.</p><span class="thm">reciproque_naive_fausse · reciproque · caracterisation</span></div>
+      </div>
+      <div class="ba-row" role="row">
+        <div class="claim" role="cell">Des agents qui réparent localement leurs SNC finissent par coopérer.</div>
+        <div role="cell"><span class="verdict v-cond">Sous condition</span><p>Localité et progrès ne suffisent pas : un consensus synchrone oscille sans fin, alors que le même système converge en asynchrone. Il faut une mesure qui baisse à chaque réparation, un <strong>potentiel</strong>.</p><span class="thm">sync_sans_potentiel · terminaison · convergence</span></div>
+      </div>
+      <div class="ba-row" role="row">
+        <div class="claim" role="cell">Aider le plus critique fait converger.</div>
+        <div role="cell"><span class="verdict v-ok">Vrai, et précisé</span><p>La règle fournit un potentiel (un ordre multi-ensemble sur les criticités). Il suffit en fait que l'agent aidé descende et qu'aucun autre ne monte jusqu'à son niveau ; choisir le plus critique est une façon locale de le garantir.</p><span class="thm">potentiel_decroit · locale_globale</span></div>
+      </div>
+      <div class="ba-row" role="row">
+        <div class="claim" role="cell">La coopération locale suffit toujours.</div>
+        <div role="cell"><span class="verdict v-cond">Hiérarchie stricte</span><p>Certains systèmes ont un état coopératif qu'aucun agent seul ne sait atteindre (minimum local) : il faut des coalitions. Et sans état coopératif, aucune criticité n'aide : seule une évolution du système (nouveaux agents, nouveaux liens) le peut.</p>
+          <div class="hier">compétence individuelle  ⊊  compétence collective  ⊊  état coopératif</div>
+          <span class="thm">cerf_non_competent · convergence_collective · sans_etat_cooperatif</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="m-title">
+    <h2 id="m-title">La démarche : prouver, simuler, confronter</h2>
+    <p class="intro">Chaque application suit la même boucle. La preuve donne des garanties valables pour toute exécution ; la simulation mesure ce que la preuve ne couvre pas, et cherche les hypothèses qui ne tiennent pas.</p>
+    <ol class="loop">
+      <li>
+        <h3>Formaliser l'application</h3>
+        <p>Agents, situations non coopératives, criticité et règle de décision sont écrits en Lean, en réutilisant les définitions du cadre.</p>
+        <span class="out">Produit : un module <code>AMAS/….lean</code></span>
+      </li>
+      <li>
+        <h3>Prouver les garanties</h3>
+        <p>Sûreté valable pour toute heuristique, terminaison par potentiel, criticité bornée, ou certificat d'impossibilité. Souvent, c'est une instance directe d'un théorème du cadre.</p>
+        <span class="out">Produit : des théorèmes nommés, sans <code>sorry</code></span>
+      </li>
+      <li>
+        <h3>Simuler avec la même règle</h3>
+        <p>Une page web rejoue l'application. Un moniteur tiré des preuves vérifie à chaque pas l'invariant démontré et compte toute violation.</p>
+        <span class="out">Produit : une simulation interactive</span>
+      </li>
+      <li>
+        <h3>Comparer à l'état de l'art</h3>
+        <p>La référence est implémentée d'après ses articles et reçoit exactement les mêmes entrées. Les réglages sont choisis sur des tirages distincts de ceux qui servent à l'évaluation.</p>
+        <span class="out">Produit : un tableau de résultats mesurés</span>
+      </li>
+      <li class="back">
+        <h3>Confronter et corriger</h3>
+        <p>Quand la simulation met une hypothèse ou une règle en défaut, on la corrige, puis on prouve la nouvelle version. On revient alors à l'étape 2.</p>
+        <span class="out">Produit : une règle plus juste, prouvée</span>
+      </li>
+      <li>
+        <h3>Publier et vérifier</h3>
+        <p>La page sépare ce qui est prouvé de ce qui est mesuré ou ouvert. À chaque envoi du code, un serveur recompile toutes les preuves et audite leurs axiomes.</p>
+        <span class="out">Produit : une page publique, une vérification continue</span>
+      </li>
+    </ol>
+    <p class="loop-note"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M17 6.5A7.5 7.5 0 1 0 18.5 13"/><path d="M17.5 2.5v4.5H13"/></svg><span>L'étape 5 est celle qui apprend le plus. Dans plusieurs applications, la simulation a réfuté une règle formalisée : véhicules condamnés servis en priorité dans la recharge, criticité qui bloquait l'emploi du temps, équipes de secours sans repli, robots qui gelaient dans l'entrepôt.</span></p>
+  </section>
+
+  <section aria-labelledby="e-title">
+    <h2 id="e-title">La boucle sur un exemple : l'entrepôt robotisé</h2>
+    <p class="intro">Seize robots livrent des commandes dans des allées d'une case de large, face à PIBT, la référence de la planification multi-robot décentralisée. Les chiffres sont des commandes livrées en 1 500 cycles, moyennes sur 5 tirages réservés à l'évaluation.</p>
+    <ol class="story">
+      <li>
+        <div class="st"><span class="badge b-proved">Prouvé</span><span class="tag">W1</span></div>
+        <div><h3>Une règle de déplacement sûre</h3><p>Un robot n'entre que dans une case libre. Démontré : jamais deux robots sur une case, jamais de collision de face, pour toute flotte.</p></div>
+      </li>
+      <li>
+        <div class="st"><span class="badge b-measured">Mesuré</span><span class="tag">défaut</span></div>
+        <div><h3>Trop prudente lors des pics</h3><p>En file, seul le premier robot avance : <span class="num">513</span> commandes contre <span class="num">595</span> pour PIBT, qui laisse un robot suivre celui qui libère sa case.</p></div>
+      </li>
+      <li>
+        <div class="st"><span class="badge b-proved">Prouvé</span><span class="tag">W5</span></div>
+        <div><h3>Une règle qui autorise le suivi</h3><p>Entrer dans une case que son occupant quitte au même cycle reste sans collision ni échange. Branchée dans la simulation, elle rattrape PIBT : <span class="num">595</span> commandes chacun.</p></div>
+      </li>
+      <li>
+        <div class="st"><span class="badge b-measured">Mesuré</span><span class="tag">défaut</span></div>
+        <div><h3>Un gel complet en surcharge</h3><p>Les seize robots se bloquent mutuellement. Un pas de côté après 6 cycles d'immobilité règle le problème, mais ce n'est qu'une rustine mesurée.</p></div>
+      </li>
+      <li>
+        <div class="st"><span class="badge b-proved">Prouvé</span><span class="tag">W6</span></div>
+        <div><h3>La vivacité du plus critique</h3><p>Le robot le plus critique pousse devant lui une file jusqu'à une case libre, et atteint son but en au plus <em>d</em> cycles. Seule, sans pas de côté, la poussée empêche le gel : <span class="num">604</span> commandes contre <span class="num">315</span>.</p></div>
+      </li>
+      <li>
+        <div class="st"><span class="badge b-open">Ouvert</span><span class="tag">suite</span></div>
+        <div><h3>L'absence d'interblocage pour tous</h3><p>W6 garantit l'arrivée du plus critique, sous une hypothèse que des pannes peuvent briser. Garantir l'arrivée de tous les robots reste à prouver ; PIBT garde l'avantage en surcharge (<span class="num">671</span> contre <span class="num">633</span>).</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="r-title">
+    <h2 id="r-title">Les règles qu'on s'impose</h2>
+    <ul class="rules">
+      <li><strong>Distinguer prouvé, mesuré et ouvert.</strong> Les pages séparent ces trois statuts, et les tableaux de résultats rappellent que leurs chiffres sont mesurés, pas prouvés.</li>
+      <li><strong>Évaluer sur des tirages réservés.</strong> Les réglages sont choisis sur certains tirages, les résultats publiés viennent d'autres, et le réglage est décrit. Cette règle est appliquée depuis la tarification ; les pages antérieures (patrouille, recharge, emploi du temps, feux, symbiose, secours) ne séparent pas encore les tirages.</li>
+      <li><strong>Donner sa chance à la référence.</strong> Quand l'AMAS gagnait trop facilement, la référence a été renforcée, par exemple un concurrent plus agressif en tarification.</li>
+      <li><strong>Dire où l'AMAS perd.</strong> Min-conflicts complète plus d'emplois du temps serrés, max-pressure a un meilleur retard moyen en saturation, PIBT livre plus en surcharge. Les pages le disent.</li>
+      <li><strong>Signaler les défauts du modèle.</strong> Quand une erreur de simulation est trouvée, elle est corrigée, décrite sur la page, et tous les chiffres concernés sont recalculés.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="v-title">
+    <h2 id="v-title">Ce que la vérification couvre</h2>
+    <div class="two">
+      <div class="panel">
+        <h3><span class="dot ok" aria-hidden="true"></span>Garanti par Lean</h3>
+        <ul>
+          <li>Chaque preuve est vérifiée par le noyau de Lean 4, sans bibliothèque externe (pas de Mathlib).</li>
+          <li>Aucun <code>sorry</code> : la compilation échoue sur tout avertissement.</li>
+          <li>Les résultats principaux n'utilisent que les trois axiomes standard : <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</li>
+          <li>Ces deux contrôles tournent automatiquement à chaque envoi du code.</li>
+        </ul>
+        <div class="cmd">lake build --wfail
+./scripts/verifier-axiomes.sh</div>
+      </div>
+      <div class="panel">
+        <h3><span class="dot no" aria-hidden="true"></span>Non couvert</h3>
+        <ul>
+          <li>La fidélité du modèle : les définitions viennent du principe général de la théorie, pas d'un article de référence unique.</li>
+          <li>Le code des simulations : rien ne prouve qu'il implémente la règle démontrée. Les moniteurs le vérifient à l'exécution, pas en général.</li>
+          <li>Les performances : débits, attentes et erreurs sont mesurés, sur des données synthétiques.</li>
+          <li>Le passage au réel : capteurs imparfaits, temps continu, communication non fiable.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="n-title">
+    <h2 id="n-title">Pour aller plus loin</h2>
+    <div class="next">
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/"><strong>Chaîne de preuve</strong><span>Les étapes de la démonstration du cadre, une par une, avec tous les énoncés.</span></a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html"><strong>Applications</strong><span>Les onze applications et ce que chacune apporte à la théorie.</span></a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html"><strong>Démo : entrepôt</strong><span>La boucle complète, en simulation interactive.</span></a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener"><strong>Code Lean ↗</strong><span>Les modules, le README et le script de vérification.</span></a>
+    </div>
+  </section>
+</div>

@@ -10,7 +10,7 @@ Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 <https://nverstaevel.github.io/AAMAS_LEAN/> (source :
 `docs/chaine-de-preuve.html`).
 
-**Présentation des six applications et de leur apport à la théorie** :
+**Présentation des huit applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -42,6 +42,16 @@ et à une bourse aux déchets) :
 à une affectation au plus proche et à un plan par secteurs) :
 <https://nverstaevel.github.io/AAMAS_LEAN/secours.html> (source :
 `docs/secours.html`).
+
+**Simulation de la tarification B2B** (AMAS comparé au Thompson sampling
+logistique avec programme linéaire de capacité) :
+<https://nverstaevel.github.io/AAMAS_LEAN/pricing.html> (source :
+`docs/pricing.html`).
+
+**Simulation des processus gaussiens locaux** (AMAS de GP locaux comparé à un
+processus gaussien global) :
+<https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html> (source :
+`docs/processus-gaussiens.html`).
 
 Les pages sont publiées par `.github/workflows/pages.yml`.
 
@@ -78,6 +88,8 @@ secondes.
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
+| `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
+| `AMAS/Tarification.lean` | Application : tarification B2B (grille cohérente, plancher de marge, réparation minimale, corridor vide) |
 | `AMAS/Secours.lean` | Application : secours sur incendie (préservation des secouristes, orientation, pas d'abandon, renforts) |
 | `Verification.lean` | `#print axioms` des résultats principaux |
 | `archive/` | Version d'origine en un seul fichier (non compilée par `lake build`) |
@@ -324,6 +336,49 @@ La criticité d'une victime est son urgence.
 
 S2 et S3 réutilisent des résultats d'autres applications : le cadre commence
 à se composer. Simulation comparative : `docs/secours.html`.
+
+### 13. Application : tarification B2B (`Tarification`)
+
+Une grille de prix par produit et segment, à plusieurs paliers de volume ;
+chaque prix est un agent qui apprend la demande. Une grille est cohérente si
+chaque prix reste entre le plancher (coût plus marge minimale) et le plafond
+(prix catalogue), et si un plus gros volume ne paie jamais plus cher.
+
+* `hausse_coherente`, `baisse_coherente` (B1) : un ajustement propagé aux
+  paliers voisins (une hausse entraîne les petits volumes, une baisse les gros)
+  garde la grille cohérente ; il suffit de vérifier le corridor des paliers
+  entraînés.
+* `sous_plancher_impossible` (B2) : aucune vente sous le plancher.
+* `reparation_terminaison`, `reparation_minimale` (B3) : après une hausse des
+  coûts, la réparation termine (instance de `Dynamique.terminaison`) sur une
+  grille cohérente située sous toute grille cohérente qui majore la grille de
+  départ : les prix montent juste ce qu'il faut.
+* `corridor_vide_sans_competence` (B4) : un plancher au-dessus d'un plafond
+  rend toute grille cohérente impossible ; instance de `sans_etat_cooperatif`.
+
+Simulation comparative avec le Thompson sampling logistique et programme
+linéaire de capacité (Ferreira, Simchi-Levi, Wang 2018) : `docs/pricing.html`.
+
+### 14. Application : processus gaussiens locaux (`ExpertsLocaux`)
+
+Des agents se partagent l'espace d'entrée d'une régression ; chacun ajuste
+un modèle local (un processus gaussien) sur les données de son intervalle. Un
+agent surchargé (plus de `N` points) se coupe en deux ; deux voisins
+sous-chargés (au plus `N / 2` points à eux deux) fusionnent.
+
+* `pas_valide`, `pas_conserve` (G1) : les zones restent une partition du
+  domaine et aucune donnée n'est perdue ni dupliquée.
+* `interpolation_conservee`, `un_agent_exact` (G2) : si le modèle local
+  interpole ses données, l'AMAS interpole toutes les données ; avec un seul
+  agent, l'AMAS est exactement le modèle global.
+* `auto_organisation_termine` (G3) : coupes et fusions terminent, pour
+  `N ≥ 1` ; potentiel `2 × Σ surcharge + nombre d'agents`. Premier résultat du
+  projet où des agents sont créés et supprimés.
+* `stable_charge_bornee` (G4) : à l'arrêt, chaque agent porte au plus `N`
+  points (ou une seule abscisse) : coût en `N³` et non `n³`.
+
+Simulation comparative avec un processus gaussien global :
+`docs/processus-gaussiens.html`.
 
 ## Axiomes
 

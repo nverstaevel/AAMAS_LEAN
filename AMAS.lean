@@ -17,3 +17,6 @@ import AMAS.Symbiose
 import AMAS.Secours
 import AMAS.Bornitude
 import AMAS.PatrouillePartielle
+import AMAS.Tarification
+import AMAS.ExpertsLocaux
+import AMAS.Classifieur

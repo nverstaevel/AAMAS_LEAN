@@ -53,6 +53,9 @@ jobs:
           envelopper docs/symbiose.html _site/symbiose.html
           envelopper docs/secours.html _site/secours.html
           envelopper docs/applications.html _site/applications.html
+          envelopper docs/pricing.html _site/pricing.html
+          envelopper docs/processus-gaussiens.html _site/processus-gaussiens.html
+          envelopper docs/classifieur.html _site/classifieur.html
 
       - uses: actions/configure-pages@v5
 

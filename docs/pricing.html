@@ -1,0 +1,835 @@
+<title>Tarification B2B coopérative</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : réglages, grilles de prix du produit choisi (AMAS / état de l'art côte à côte),
+   indicateurs, courbes communes, puis ce qui est mesuré et ce qui est prouvé. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* état de l'art */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 900px) {
+  .sims, .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.grids-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; padding: 6px 12px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-checked="true"] { background: var(--neutral-soft); font-weight: 600; }
+.grids { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-box { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+table.pgrid { min-width: 420px; }
+.pgrid td { font-family: var(--font-mono); font-size: 0.85rem; white-space: nowrap; }
+.pgrid td b { font-weight: 500; }
+.pgrid .opt { color: var(--muted); font-size: 0.78rem; }
+.pgrid td.bad { background: var(--contra-soft); }
+.pgrid td.na { color: var(--muted); font-family: var(--font-body); }
+.flag { color: var(--contra); font-weight: 600; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+.legend i.dash { height: 0; border-top: 2px dashed var(--muted); background: none; }
+svg.chart .shock { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+@media (max-width: 900px) { .grids { grid-template-columns: 1fr; } }
+</style>
+
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html" aria-current="page">Tarification</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Tarification B2B coopérative</h1>
+    <p class="lede">Un fournisseur industriel répond chaque jour à une trentaine de demandes de devis : 3 produits, 3 segments de clients (PME, ETI, grands comptes), 3 paliers de volume. Chacun des 27 prix doit trouver le bon niveau sans connaître le consentement à payer des clients, sous trois contraintes : un plancher (coût plus 10 % de marge), un plafond (prix catalogue), et des capacités de production hebdomadaires. Une grille de prix B2B doit aussi rester cohérente : un client qui commande plus ne doit jamais payer plus cher à l'unité. Les deux approches reçoivent exactement les mêmes demandes de devis, pendant 180 jours.</p>
+    <div class="links">
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Tarification.lean" target="_blank" rel="noopener">Code Lean : AMAS/Tarification.lean</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="end" type="button">Aller au jour 180</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autre tirage</button>
+    </div>
+    <div class="ctl">
+      <label for="kind">Scénario (choc au jour 60)</label>
+      <select id="kind">
+        <option value="stationnaire">Marché stable</option>
+        <option value="concurrent">Un concurrent casse les prix des roulements</option>
+        <option value="couts">L'acier renchérit : visserie +40 % de coût</option>
+        <option value="corridor">Pénurie : coût de la visserie doublé</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">4</output> jours/s</label>
+      <input id="speed" type="range" min="1" max="30" value="4">
+    </div>
+    <span class="iter" id="clock">jour 0</span>
+  </section>
+
+  <div id="cert-box" hidden></div>
+
+  <section class="grids-panel">
+    <div class="map-head">
+      <h2>Grilles de prix du jour</h2>
+      <div class="seg" role="radiogroup" aria-label="Produit affiché">
+        <button type="button" role="radio" data-p="0" aria-checked="true">Roulements</button>
+        <button type="button" role="radio" data-p="1" aria-checked="false">Vérins</button>
+        <button type="button" role="radio" data-p="2" aria-checked="false">Visserie</button>
+      </div>
+    </div>
+    <p class="note" id="corridor-note"></p>
+    <div class="grids">
+      <div class="grid-box">
+        <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h3>AMAS coopératif</h3></div>
+        <div class="table-wrap"><table class="pgrid" id="g-amas"></table></div>
+      </div>
+      <div class="grid-box">
+        <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h3>Thompson sampling + programme linéaire</h3></div>
+        <div class="table-wrap"><table class="pgrid" id="g-ts"></table></div>
+      </div>
+    </div>
+    <p class="note">Prix unitaire en euros. Entre parenthèses : le prix fixe optimal, calculé par un oracle qui connaît la vraie demande. <span class="flag">▲ incohérent</span> : ce palier coûte plus cher à l'unité que le palier de plus petit volume, à sa gauche.</p>
+  </section>
+
+  <section class="sims">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
+      <p class="sim-desc">Un agent par prix apprend sa propre courbe de réponse à partir de ses seules affaires, et en déduit son prix préféré. Un agent de capacité par produit publie un coût fictif qui monte quand les ventes approchent de la capacité. Chaque jour, un prix se rapproche de son prix préféré d'au plus 6 %, et l'ajustement entraîne les paliers voisins si besoin : la grille reste cohérente à chaque étape.</p>
+      <div class="metrics" id="met-amas"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>État de l'art</h2></div>
+      <p class="sim-desc">Une courbe de réponse logistique par prix, apprise de façon bayésienne avec oubli progressif ; chaque jour, des courbes sont tirées au hasard dans leur loi a posteriori (Thompson sampling) et un programme linéaire choisit les prix qui maximisent la marge sous les capacités (Ferreira, Simchi-Levi et Wang, 2018). Variante lissée : un prix bouge d'au plus 6 % par jour, comme pour l'AMAS.</p>
+      <div class="metrics" id="met-ts"></div>
+    </article>
+  </section>
+
+  <section class="charts">
+    <div class="chart-panel">
+      <h2>Marge cumulée</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>État de l'art</span><span><i class="dash"></i>Oracle (marge espérée optimale)</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-m" role="img" aria-label="Marge cumulée en milliers d'euros, comparée à l'oracle"></svg><div class="tip" hidden></div></div>
+      <p class="note">En milliers d'euros, pénalités de capacité déduites. L'oracle connaît la vraie demande et fixe les meilleurs prix fixes.</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Prix incohérents dans la grille</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>État de l'art</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-i" role="img" aria-label="Nombre de prix incohérents dans la grille, chaque jour"></svg><div class="tip" hidden></div></div>
+      <p class="note">Prix d'un palier plus cher à l'unité que le palier de plus petit volume, ou hors corridor, sur les 27 prix. Pour l'AMAS, la courbe reste à 0 : c'est le théorème B1.</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Moyennes sur 8 tirages de 180 jours (tirages 5 à 12). Les réglages de l'AMAS et de la référence ont été choisis sur d'autres tirages (1 à 4). Ces chiffres sont mesurés, pas prouvés.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Scénario</th><th scope="col">AMAS</th><th scope="col">État de l'art</th></tr></thead>
+        <tbody>
+          <tr><td>Marché stable</td><td>77 % de l'oracle · 0 incohérence · 127 commandes refusées</td><td>68 % · 1 318 incohérences · 59 refusées</td></tr>
+          <tr><td>Un concurrent casse les prix des roulements</td><td>69 % · 0 · 95</td><td>59 % · 1 397 · 41</td></tr>
+          <tr><td>Visserie +40 % de coût</td><td>77 % · 0 · 116</td><td>69 % · 1 363 · 49</td></tr>
+          <tr><td>Coût de la visserie doublé (corridor vide)</td><td>76 % · 0 · 123</td><td>67 % · 1 044 · 45</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS</th><th scope="col">État de l'art</th></tr></thead>
+        <tbody>
+          <tr><td>B1. Un ajustement propagé aux paliers voisins garde la grille cohérente, dès que le nouveau prix respecte le corridor des seuls paliers entraînés</td><td class="lean">hausse_coherente, baisse_coherente</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span> chaque prix est optimisé séparément</td></tr>
+          <tr><td>B2. Aucune vente sous le plancher de marge</td><td class="lean">sous_plancher_impossible</td><td><span class="badge b-proved">Prouvé</span></td><td>Respecté par construction (prix choisis dans le corridor)</td></tr>
+          <tr><td>B3. Après une hausse des coûts, la réparation termine sur une grille cohérente, sous toute autre grille cohérente : les prix montent juste ce qu'il faut</td><td class="lean">reparation_terminaison (instance de terminaison), reparation_minimale</td><td><span class="badge b-proved">Prouvé</span></td><td>Sans objet : les prix sont recalculés</td></tr>
+          <tr><td>B4. Si le plancher dépasse le plafond, aucune grille n'est cohérente : il faut renégocier le corridor</td><td class="lean">corridor_vide_sans_competence (instance de sans_etat_cooperatif)</td><td><span class="badge b-proved">Prouvé</span> signalé</td><td><span class="badge b-none">Non détecté</span> le produit cesse simplement d'être coté</td></tr>
+          <tr><td>Marge, taux de gain, refus de capacité, stabilité des prix</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>D'où vient l'écart, et ce qui est simplifié</h3>
+      <ul>
+        <li>Les deux approches apprennent avec le même modèle (une courbe de réponse logistique par prix, mêmes priors, même oubli). Elles ne diffèrent que par la coordination : coût fictif de capacité décentralisé et ajustements propagés pour l'AMAS ; programme linéaire central et prix indépendants pour la référence.</li>
+        <li>L'essentiel de l'écart de marge vient de la capacité. Résolu sur des courbes encore incertaines, le programme linéaire est prudent : il fixe des prix hauts pour ne jamais dépasser la capacité. Les agents de capacité de l'AMAS réagissent au rythme réel des ventes : ils vendent plus, au prix de plus de commandes refusées, pénalisées à 30 % de leur valeur. Sur les tirages de réglage (1 à 4, marché stable), la référence brute, sans lissage, obtient 58 % de l'oracle ; lissée mais sans programme linéaire, 66 %, avec 450 commandes refusées ; la version retenue, lissée avec programme linéaire, 64 %.</li>
+        <li>L'AMAS a plus de réglages (gain et cible des agents de capacité, pas de 6 %) que la référence (oubli). Ils ont été choisis sur les tirages 1 à 4 ; l'évaluation porte sur d'autres tirages, mais l'écart dépend de ces réglages. Une première version de l'AMAS, où les paliers en conflit formaient une coalition à prix commun, faisait environ 3 points de moins : elle a été abandonnée.</li>
+        <li>Les grilles incohérentes de la référence ne coûtent rien dans ce modèle, alors qu'en pratique elles créent de l'arbitrage (un client fractionne ou regroupe ses commandes) et des litiges. Le compteur les mesure sans les pénaliser.</li>
+        <li>Le marché est simulé : consentement à payer log-normal autour d'une valeur par produit, segment et palier ; demandes de devis poissoniennes ; capacités hebdomadaires. Les produits, coûts et volumes sont fictifs.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="pricing-core">
+/* ---------- Cœur de simulation (pur, testable sans affichage) ---------- */
+const DAYS = 180;
+const SHOCK_DAY = 60;
+const PRODS = [
+  { name: 'Roulements standard', cost: 40, list: 100, cap: 2600, scale: 1 },
+  { name: 'Vérins premium', cost: 120, list: 300, cap: 420, scale: 0.2 },
+  { name: 'Visserie', cost: 8, list: 16, cap: 26000, scale: 10 },
+];
+const SEGS = [
+  { name: 'PME', wtp: 0.86, rate: 6, tiers: [0.65, 0.3, 0.05] },
+  { name: 'ETI', wtp: 0.79, rate: 3, tiers: [0.25, 0.5, 0.25] },
+  { name: 'Grands comptes', wtp: 0.72, rate: 1.2, tiers: [0.05, 0.3, 0.65] },
+];
+const TIERS = [
+  { name: 'petit volume', q: 20, f: 1 },
+  { name: 'volume moyen', q: 100, f: 0.94 },
+  { name: 'gros volume', q: 400, f: 0.88 },
+];
+const NP = PRODS.length, NS = SEGS.length, NT = TIERS.length;
+const MIN_MARGIN = 0.10;
+const PENALTY = 0.30;      // commande gagnée mais refusée faute de capacité : 30 % de sa valeur
+const SIGMA = 0.13;
+const cid = (p, s, t) => (p * NS + s) * NT + t;
+const NC = NP * NS * NT;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng) { let u = 0, v = 0; while (u === 0) u = rng(); v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function poisson(rng, l) { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rng(); } while (p > L); return k - 1; }
+function erf(x) { const s = Math.sign(x); x = Math.abs(x); const t = 1 / (1 + 0.3275911 * x); const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return s * y; }
+const Phi = (z) => 0.5 * (1 + erf(z / Math.SQRT2));
+
+/* Le marché : coûts, prix catalogue et consentement à payer, avant et après le choc. */
+function market(kind, day) {
+  const after = day >= SHOCK_DAY;
+  const cost = PRODS.map((p) => p.cost), wtpMul = PRODS.map(() => 1);
+  if (after && kind === 'concurrent') wtpMul[0] = 0.85;      // un concurrent casse les prix des roulements
+  if (after && kind === 'couts') cost[2] = 8 * 1.4;           // l'acier renchérit la visserie
+  if (after && kind === 'corridor') cost[2] = 8 * 2;          // pénurie : coût doublé, plancher au-dessus du catalogue
+  return {
+    cost, wtpMul,
+    floor: (p) => cost[p] * (1 + MIN_MARGIN),
+    ceil: (p) => PRODS[p].list,
+    value: (p, s, t) => PRODS[p].list * SEGS[s].wtp * TIERS[t].f * wtpMul[p],
+  };
+}
+/* Probabilité de gain d'une affaire au prix x (consentement à payer log-normal). */
+function winProb(M, p, s, t, x) { return 1 - Phi(Math.log(x / M.value(p, s, t)) / SIGMA); }
+
+/* Demandes de prix : communes aux deux stratégies. */
+function genRFQ(kind, seed) {
+  const rng = mulberry32(seed * 31337 + 11);
+  const days = [];
+  for (let d = 0; d < DAYS; d++) {
+    const M = market(kind, d), list = [];
+    for (let p = 0; p < NP; p++) for (let s = 0; s < NS; s++) {
+      const n = poisson(rng, SEGS[s].rate);
+      for (let i = 0; i < n; i++) {
+        const r = rng(); let t = 0, acc = SEGS[s].tiers[0];
+        while (r > acc && t < NT - 1) { t++; acc += SEGS[s].tiers[t]; }
+        const q = Math.max(1, Math.round(TIERS[t].q * PRODS[p].scale * (0.8 + 0.4 * rng())));
+        const wtp = M.value(p, s, t) * Math.exp(SIGMA * gauss(rng));
+        list.push({ p, s, t, q, wtp, u: rng() });
+      }
+    }
+    days.push(list);
+  }
+  return { kind, seed, days };
+}
+function expQ(p, t) { return TIERS[t].q * PRODS[p].scale; }
+function rateOf(s, t) { return SEGS[s].rate * SEGS[s].tiers[t]; }
+
+/* Oracle : prix fixes optimaux par cellule, connaissant la demande réelle, sous contrainte
+   de capacité (relaxation lagrangienne). Sert d'étalon : marge espérée par jour. */
+function oracle(kind, day) {
+  const M = market(kind, day);
+  let total = 0;
+  const prices = new Array(NC).fill(NaN);
+  for (let p = 0; p < NP; p++) {
+    const lo = M.floor(p), hi = M.ceil(p);
+    if (lo > hi) continue;
+    const grid = []; for (let i = 0; i <= 120; i++) grid.push(lo + (hi - lo) * i / 120);
+    const solve = (mu) => {
+      let use = 0, marg = 0; const pr = [];
+      for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) {
+        const lam = rateOf(s, t) * expQ(p, t);
+        let best = null, bv = 0;
+        for (const x of grid) { const w = winProb(M, p, s, t, x); const v = lam * w * (x - M.cost[p] - mu); if (v > bv) { bv = v; best = x; } }
+        if (best !== null) { const w = winProb(M, p, s, t, best); use += lam * w; marg += lam * w * (best - M.cost[p]); }
+        pr.push(best);
+      }
+      return { use, marg, pr };
+    };
+    let r = solve(0);
+    const capD = PRODS[p].cap / 7;
+    if (r.use > capD) {
+      let a = 0, b = hi;
+      for (let it = 0; it < 40; it++) { const m = (a + b) / 2; if (solve(m).use > capD) a = m; else b = m; }
+      r = solve(b);
+    }
+    total += r.marg;
+    let k = 0; for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) prices[cid(p, s, t)] = r.pr[k++];
+  }
+  return { total, prices };
+}
+
+/* ----- État commun ----- */
+function createSim(R, strat) {
+  return {
+    R, strat, day: 0, rng: mulberry32(R.seed * 7 + (strat === 'amas' ? 1 : 2)),
+    margin: 0, penalty: 0, vol: 0, volN: 0, prevPrice: null, won: 0, quotes: 0, lostCap: 0, belowFloor: 0, capOver: 0,
+    incoh: 0, incohDays: 0, repairs: 0, refused: 0, certificate: null,
+    hist: { margin: [], oracle: [], incoh: [] }, oracleCum: 0,
+    price: new Array(NC).fill(0),
+    amas: strat === 'amas' ? initAmas(R) : null,
+    ts: strat === 'ts' ? initTS(R) : null,
+  };
+}
+
+/* ----- AMAS -----
+   Agents de prix (un par produit × segment × palier) : chacun apprend sa propre courbe de
+   réponse à partir de ses seules affaires et en tire son prix préféré (échantillonnage de sa
+   courbe, qui sert aussi d'exploration).
+   Agents de capacité (un par produit) : un prix fictif qui monte quand le rythme des ventes
+   dépasse la capacité, et que les agents de prix ajoutent à leur coût.
+   Cohérence et stabilité : chaque jour, un agent rapproche son prix de son prix préféré d'au
+   plus STEP, par un ajustement propagé à ses voisins (B1) : une hausse entraîne les petits
+   volumes, une baisse les gros volumes. La grille reste cohérente à chaque étape. */
+const STEP = 0.06;
+let CAP_GAIN = 2, CAP_TARGET = 0.92;
+function initAmas(R) {
+  const M = market(R.kind, 0);
+  const A = { p: new Array(NC), obs: Array.from({ length: NC }, () => []), lam: new Array(NP).fill(0), pace: new Array(NP).fill(0) };
+  for (let p = 0; p < NP; p++) for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) A.p[cid(p, s, t)] = Math.max(M.floor(p), 0.9 * M.ceil(p));
+  return A;
+}
+function coherent(prices, M) {
+  let bad = 0;
+  for (let p = 0; p < NP; p++) for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) {
+    const x = prices[cid(p, s, t)];
+    if (isNaN(x)) continue;
+    if (x < M.floor(p) - 1e-9 || x > M.ceil(p) + 1e-9) bad++;
+    if (t + 1 < NT && prices[cid(p, s, t + 1)] > x + 1e-9) bad++;
+  }
+  return bad;
+}
+/* B1 : ajustement propagé (hausse : les petits volumes suivent ; baisse : les gros volumes suivent). */
+function ajuste(A, M, p, s, t, v) {
+  v = Math.min(M.ceil(p), Math.max(M.floor(p), v));
+  const cur = A.p[cid(p, s, t)];
+  if (v > cur) { for (let j = 0; j <= t; j++) A.p[cid(p, s, j)] = Math.max(A.p[cid(p, s, j)], v); }
+  else { for (let j = t; j < NT; j++) A.p[cid(p, s, j)] = Math.min(A.p[cid(p, s, j)], v); }
+}
+function amasDaily(S, M, d) {
+  const A = S.amas;
+  // agents de capacité
+  for (let p = 0; p < NP; p++) {
+    const ratio = A.pace[p] / (PRODS[p].cap / 7);
+    A.lam[p] = Math.max(0, A.lam[p] + CAP_GAIN * (ratio - CAP_TARGET) * M.cost[p] * 0.2);
+  }
+  // B3 : réparation après un choc de coûts
+  for (let p = 0; p < NP; p++) {
+    if (M.floor(p) > M.ceil(p)) continue;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) {
+        const c = cid(p, s, t);
+        if (A.p[c] < M.floor(p) - 1e-9) { A.p[c] = M.floor(p); changed = true; S.repairs++; }
+        if (t + 1 < NT && A.p[cid(p, s, t + 1)] > A.p[c] + 1e-9) { A.p[c] = A.p[cid(p, s, t + 1)]; changed = true; S.repairs++; }
+      }
+    }
+  }
+  for (let p = 0; p < NP; p++) {
+    const lo = M.floor(p), hi = M.ceil(p);
+    if (lo > hi) continue;
+    const grid = []; for (let i = 0; i < NGRID; i++) grid.push(lo + (hi - lo) * i / (NGRID - 1));
+    for (let s = 0; s < NS; s++) {
+      // prix préféré de chaque agent (sa courbe échantillonnée, coût augmenté du prix de capacité)
+      const pref = [];
+      for (let t = 0; t < NT; t++) {
+        const c = cid(p, s, t);
+        if (A.obs[c].length > 400) A.obs[c] = A.obs[c].slice(-400);
+        const th = sampleLogit(S.rng, fitLogit(A.obs[c], PRODS[p].list, d));
+        let best = hi, bv = -Infinity;
+        for (const x of grid) { const w = 1 / (1 + Math.exp(-(th.a + th.b * (x / PRODS[p].list - 1)))); const v = w * (x - M.cost[p] - A.lam[p]); if (v > bv) { bv = v; best = x; } }
+        pref.push(best);
+      }
+      const target = pref;
+      // ajustements bornés, propagés : la grille reste cohérente à chaque étape (B1)
+      for (let t = 0; t < NT; t++) {
+        const c = cid(p, s, t), cur = A.p[c];
+        const v = Math.min(cur * (1 + STEP), Math.max(cur * (1 - STEP), target[t]));
+        ajuste(A, M, p, s, t, v);
+      }
+    }
+  }
+}
+function amasPrice(S, M, rq) { return { y: S.amas.p[cid(rq.p, rq.s, rq.t)], j: 0 }; }
+function amasLearn(S, rq, y, win, d) { S.amas.obs[cid(rq.p, rq.s, rq.t)].push([y, win, d]); }
+
+/* ----- État de l'art : Thompson sampling sur une courbe de réponse logistique
+   (bid-response curve, Phillips 2005), un modèle par cellule appris de façon bayésienne
+   (approximation de Laplace), oubli exponentiel pour suivre le marché, et programme
+   linéaire de capacité résolu par relaxation lagrangienne (Ferreira, Simchi-Levi, Wang 2018). ----- */
+const NGRID = 40;
+let TS_GAMMA = 0.985;
+let TS_SMOOTH = true;   // variante lissée : un prix bouge d'au plus STEP par jour (meilleure que la version brute)
+let TS_LP = true;                 // poids d'une observation de la veille
+const PRIOR_A = [0, 9], PRIOR_B = [-8, 64]; // moyenne, variance
+function initTS(R) { return { obs: Array.from({ length: NC }, () => []), choice: new Array(NC).fill(NaN) }; }
+/* MAP et covariance de Laplace d'une régression logistique pondérée à deux paramètres */
+function fitLogit(obs, ref, day) {
+  let a = PRIOR_A[0], b = PRIOR_B[0];
+  let H = null;
+  for (let it = 0; it < 12; it++) {
+    let ga = -(a - PRIOR_A[0]) / PRIOR_A[1], gb = -(b - PRIOR_B[0]) / PRIOR_B[1];
+    let haa = 1 / PRIOR_A[1], hbb = 1 / PRIOR_B[1], hab = 0;
+    for (const [x, win, d] of obs) {
+      const w = Math.pow(TS_GAMMA, day - d), z = x / ref - 1;
+      const pr = 1 / (1 + Math.exp(-(a + b * z)));
+      ga += w * ((win ? 1 : 0) - pr); gb += w * ((win ? 1 : 0) - pr) * z;
+      const v = w * pr * (1 - pr); haa += v; hab += v * z; hbb += v * z * z;
+    }
+    const det = haa * hbb - hab * hab;
+    a += (hbb * ga - hab * gb) / det; b += (haa * gb - hab * ga) / det;
+    H = [haa, hab, hbb, det];
+  }
+  // covariance = H^-1
+  const [haa, hab, hbb, det] = H;
+  return { a, b, caa: hbb / det, cab: -hab / det, cbb: haa / det };
+}
+function sampleLogit(rng, f) {
+  const l11 = Math.sqrt(Math.max(1e-12, f.caa)), l21 = f.cab / l11, l22 = Math.sqrt(Math.max(1e-12, f.cbb - l21 * l21));
+  const z1 = gauss(rng), z2 = gauss(rng);
+  return { a: f.a + l11 * z1, b: f.b + l21 * z1 + l22 * z2 };
+}
+function tsDaily(S, M, d) {
+  const T = S.ts;
+  for (let p = 0; p < NP; p++) {
+    const lo = M.floor(p), hi = M.ceil(p);
+    if (lo > hi) { for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) T.choice[cid(p, s, t)] = NaN; continue; }
+    const grid = []; for (let i = 0; i < NGRID; i++) grid.push(lo + (hi - lo) * i / (NGRID - 1));
+    const curves = [];
+    for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) {
+      const c = cid(p, s, t);
+      if (T.obs[c].length > 400) T.obs[c] = T.obs[c].slice(-400);
+      const th = sampleLogit(S.rng, fitLogit(T.obs[c], PRODS[p].list, d));
+      curves.push({ c, s, t, th, lam: rateOf(s, t) * expQ(p, t) });
+    }
+    const solve = (mu) => {
+      let use = 0; const ch = [];
+      for (const cv of curves) {
+        let best = hi, bv = -Infinity, bw = 0;
+        for (const x of grid) {
+          const w = 1 / (1 + Math.exp(-(cv.th.a + cv.th.b * (x / PRODS[p].list - 1))));
+          const v = cv.lam * w * (x - M.cost[p] - mu);
+          if (v > bv) { bv = v; best = x; bw = w; }
+        }
+        use += cv.lam * bw; ch.push(best);
+      }
+      return { use, ch };
+    };
+    let r = solve(0);
+    const capD = PRODS[p].cap / 7;
+    if (TS_LP && r.use > capD) { let a = 0, b = hi; for (let it = 0; it < 30; it++) { const m = (a + b) / 2; if (solve(m).use > capD) a = m; else b = m; } r = solve(b); }
+    curves.forEach((cv, i) => {
+      const prev = T.choice[cv.c];
+      T.choice[cv.c] = (TS_SMOOTH && !isNaN(prev) && prev >= lo && prev <= hi) ? Math.min(prev * (1 + STEP), Math.max(prev * (1 - STEP), r.ch[i])) : r.ch[i];
+    });
+  }
+}
+function tsPrice(S, M, rq) { const y = S.ts.choice[cid(rq.p, rq.s, rq.t)]; return isNaN(y) ? null : { y, k: 0 }; }
+
+/* ----- Une journée ----- */
+function step(S) {
+  const d = S.day, M = market(S.R.kind, d);
+  if (S.strat === 'amas') amasDaily(S, M, d); else tsDaily(S, M, d);
+  // B4 : corridor vide
+  for (let p = 0; p < NP; p++) if (M.floor(p) > M.ceil(p) && !S.certificate) S.certificate = { p, day: d, floor: M.floor(p), ceil: M.ceil(p) };
+  // grille affichée et cohérence
+  for (let p = 0; p < NP; p++) for (let s = 0; s < NS; s++) for (let t = 0; t < NT; t++) {
+    const c = cid(p, s, t);
+    if (M.floor(p) > M.ceil(p)) { S.price[c] = NaN; continue; }
+    S.price[c] = S.strat === 'amas' ? S.amas.p[c] : S.ts.choice[c];
+  }
+  if (S.prevPrice) { let sum = 0, n = 0; for (let c = 0; c < NC; c++) if (!isNaN(S.price[c]) && !isNaN(S.prevPrice[c])) { sum += Math.abs(S.price[c] / S.prevPrice[c] - 1); n++; } if (n) { S.vol += sum / n; S.volN++; } }
+  S.prevPrice = S.price.slice();
+  const inc = coherent(S.price, M);
+  S.incoh += inc; if (inc) S.incohDays++;
+  // capacité hebdomadaire
+  if (d % 7 === 0) S.weekUse = new Array(NP).fill(0);
+  const sold = new Array(NP).fill(0);
+  for (const rq of S.R.days[d]) {
+    if (M.floor(rq.p) > M.ceil(rq.p)) continue; // aucun prix cohérent : on ne cote pas
+    let y, tag;
+    if (S.strat === 'amas') { const o = amasPrice(S, M, rq); y = o.y; tag = o.j; }
+    else { const o = tsPrice(S, M, rq); if (!o) continue; y = o.y; tag = o.k; }
+    S.quotes++;
+    if (y < M.floor(rq.p) - 1e-9) S.belowFloor++;
+    const win = rq.wtp >= y;
+    if (S.strat === 'amas') amasLearn(S, rq, y, win, d); else S.ts.obs[cid(rq.p, rq.s, rq.t)].push([y, win, d]);
+    if (!win) continue;
+    if (S.weekUse[rq.p] + rq.q > PRODS[rq.p].cap) { S.lostCap++; S.penalty += PENALTY * y * rq.q; S.margin -= PENALTY * y * rq.q; continue; }
+    S.weekUse[rq.p] += rq.q; sold[rq.p] += rq.q;
+    if (S.weekUse[rq.p] > PRODS[rq.p].cap) S.capOver++;
+    S.won++; S.margin += (y - M.cost[rq.p]) * rq.q;
+  }
+  if (S.strat === 'amas') for (let p = 0; p < NP; p++) S.amas.pace[p] = 0.7 * S.amas.pace[p] + 0.3 * sold[p];
+  const o = oracleCache(S.R.kind, d);
+  S.oracleCum += o.total;
+  S.hist.margin.push(S.margin); S.hist.oracle.push(S.oracleCum); S.hist.incoh.push(inc);
+  S.day++;
+}
+const OC = {};
+function oracleCache(kind, d) { const k = kind + (d >= SHOCK_DAY ? 1 : 0); if (!OC[k]) OC[k] = oracle(kind, d); return OC[k]; }
+function stats(S) {
+  return {
+    margin: S.margin, pct: S.oracleCum ? S.margin / S.oracleCum : 0, win: S.quotes ? S.won / S.quotes : 0,
+    incoh: S.incoh, incohDays: S.incohDays, belowFloor: S.belowFloor, capOver: S.capOver, lostCap: S.lostCap,
+    repairs: S.repairs, refused: S.refused, certificate: S.certificate,
+    vol: S.volN ? S.vol / S.volN : 0, penalty: S.penalty,
+  };
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STRATS = [
+    { id: 'amas', name: 'AMAS', color: '--series-1' },
+    { id: 'ts', name: 'État de l’art', color: '--series-2' },
+  ];
+  const cfg = { kind: 'stationnaire', speed: 4, prod: 0 };
+  let seed = 5, R, sims = {}, playing = true;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  const fmt = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const now = () => sims.amas.day;
+
+  function reset(prerun) {
+    R = genRFQ(cfg.kind, seed);
+    for (const s of STRATS) sims[s.id] = createSim(R, s.id);
+    for (let i = 0; i < (prerun || 0); i++) tickAll();
+    render();
+  }
+  function tickAll() { for (const s of STRATS) if (sims[s.id].day < DAYS) step(sims[s.id]); }
+
+  function certHtml() {
+    const d = Math.max(0, now() - 1), M = market(cfg.kind, d);
+    const box = $('cert-box');
+    const bad = [];
+    for (let p = 0; p < NP; p++) if (M.floor(p) > M.ceil(p)) bad.push(p);
+    if (bad.length) {
+      box.hidden = false; box.className = 'cert';
+      box.innerHTML = bad.map((p) => '<strong>Corridor vide, certifié (B4) : ' + PRODS[p].name.toLowerCase() + '.</strong> Le plancher (coût ' + fmt(M.cost[p], 2) + ' € plus 10 % de marge, soit ' + fmt(M.floor(p), 2) + ' €) dépasse le prix catalogue (' + fmt(M.ceil(p), 2) + ' €). Aucune grille ne peut être cohérente : l’AMAS le signale et demande de renégocier le corridor (prix catalogue, coûts ou marge minimale). La référence cesse simplement de coter ce produit.').join('<br>');
+    } else if (cfg.kind !== 'stationnaire' && d >= SHOCK_DAY) {
+      box.hidden = false; box.className = 'cert info';
+      box.innerHTML = cfg.kind === 'concurrent'
+        ? '<strong>Jour 60 : un concurrent casse les prix des roulements.</strong> Le consentement à payer des clients baisse de 15 %. Les deux approches doivent le découvrir à partir de leurs affaires perdues.'
+        : '<strong>Jour 60 : le coût de la visserie augmente de 40 %.</strong> Le plancher passe de ' + fmt(8 * 1.1, 2) + ' € à ' + fmt(M.floor(2), 2) + ' €. Les prix de l’AMAS en dessous remontent par réparation (B3), juste au niveau nécessaire, sans casser la cohérence.';
+    } else { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  /* ----- Grilles ----- */
+  function drawGrid(id) {
+    const S = sims[id], p = cfg.prod, d = Math.max(0, now() - 1), M = market(cfg.kind, d), o = oracleCache(cfg.kind, d);
+    let h = '<thead><tr><th scope="col">Segment</th>' + TIERS.map((t) => '<th scope="col">' + t.name + '</th>').join('') + '</tr></thead><tbody>';
+    for (let s = 0; s < NS; s++) {
+      h += '<tr><th scope="row">' + SEGS[s].name + '</th>';
+      for (let t = 0; t < NT; t++) {
+        const c = cid(p, s, t), x = S.price[c];
+        if (isNaN(x)) { h += '<td class="na">non coté</td>'; continue; }
+        const bad = (t > 0 && x > S.price[cid(p, s, t - 1)] + 1e-9) || x < M.floor(p) - 1e-9 || x > M.ceil(p) + 1e-9;
+        const opt = o.prices[c];
+        h += '<td' + (bad ? ' class="bad"' : '') + '><b>' + fmt(x, 2) + '</b>' + (isNaN(opt) || opt == null ? '' : ' <span class="opt">(' + fmt(opt, 2) + ')</span>') + (bad ? ' <span class="flag">▲</span>' : '') + '</td>';
+      }
+      h += '</tr>';
+    }
+    $('g-' + id).innerHTML = h + '</tbody>';
+  }
+  function corridorNote() {
+    const p = cfg.prod, M = market(cfg.kind, Math.max(0, now() - 1));
+    $('corridor-note').textContent = PRODS[p].name + ' : coût ' + fmt(M.cost[p], 2) + ' €, plancher ' + fmt(M.floor(p), 2) + ' €, prix catalogue ' + fmt(M.ceil(p), 2) + ' €, capacité ' + fmt(PRODS[p].cap) + ' unités par semaine.';
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    cfg.prod = +b.dataset.p;
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    render();
+  }));
+
+  /* ----- Indicateurs ----- */
+  function metricsHtml(id) {
+    const S = sims[id], s = stats(S);
+    const row = (label, value, badge, bad) => '<div class="metric"><span class="label">' + label + '</span><span class="value' + (bad ? ' bad' : '') + '">' + value + '</span>' + (badge || '') + '</div>';
+    const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>';
+    const meas = '<span class="badge b-measured">Mesuré</span>';
+    let h = '';
+    h += row('Marge cumulée', fmt(s.margin / 1000) + ' k€', meas);
+    h += row('Part de la marge de l’oracle', fmt(s.pct * 100, 1) + ' %', meas);
+    h += row('Prix incohérents (cumul jour × prix)', fmt(s.incoh), id === 'amas' ? proved('B1') : '<span class="badge b-none">Non garanti</span>', s.incoh > 0);
+    h += row('Ventes sous le plancher', fmt(s.belowFloor), id === 'amas' ? proved('B2') : '<span class="badge b-measured">Par construction</span>', s.belowFloor > 0);
+    h += row('Taux de gain des devis', fmt(s.win * 100, 0) + ' %', meas);
+    h += row('Commandes refusées (capacité)', fmt(s.lostCap), meas);
+    h += row('Variation moyenne des prix', fmt(s.vol * 100, 1) + ' % / jour', meas);
+    if (id === 'amas') h += row('Réparations après choc', fmt(s.repairs), proved('B3'));
+    return h;
+  }
+
+  /* ----- Courbes ----- */
+  const NSV = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) { const e = document.createElementNS(NSV, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceMax(v) { const st = Math.max(1, v / 4); const p = Math.pow(10, Math.floor(Math.log10(st))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= st && Number.isInteger(m * p)) return 4 * m * p; return 40 * p; }
+  const charts = {};
+  function lineChart(id, series, unit) {
+    const svg = $(id);
+    const W = svg.clientWidth || 500, H = 220;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length));
+    const m = { l: 48, r: 132, t: 10, b: 24 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const yMax = niceMax(Math.max(1, ...series.flatMap((s) => s.values)));
+    const x = (i) => m.l + ((i + 1) / DAYS) * iw, y = (v) => m.t + ih - (v / yMax) * ih;
+    for (let j = 0; j <= 4; j++) { const v = (yMax / 4) * j; el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); const tt = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg); tt.textContent = fmt(v); }
+    for (const d of (iw < 380 ? [0, 90, 180] : [0, 30, 60, 90, 120, 150, 180])) { const tx = el('text', { x: m.l + (d / DAYS) * iw, y: H - 6, 'text-anchor': d === 0 ? 'start' : d === DAYS ? 'end' : 'middle', class: 'axis' }, svg); tx.textContent = 'jour ' + d; }
+    if (cfg.kind !== 'stationnaire') { const xs = m.l + (SHOCK_DAY / DAYS) * iw; el('line', { x1: xs, x2: xs, y1: m.t, y2: m.t + ih, class: 'shock' }, svg); const tt = el('text', { x: xs + 4, y: m.t + 10, class: 'axis' }, svg); tt.textContent = 'choc'; }
+    const bg = tok('--surface');
+    for (const s of series) if (s.values.length) el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-dasharray': s.dash ? '5 4' : 'none' }, svg);
+    const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); const tt = el('text', { x: x(L) + 8, y: e.yy + 4, class: 'endlabel' }, svg); tt.textContent = e.s.name + ' ' + fmt(e.s.values[L]); }
+    charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, W, series, unit });
+    if (charts[id].hover != null) hover(id, charts[id].hover);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = 'Jour <b>' + (i + 1) + '</b>';
+    for (const s of c.series) { if (i >= s.values.length) continue; el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); html += '<br>' + s.name + ' : <b>' + fmt(s.values[i]) + c.unit + '</b>'; }
+    tip.innerHTML = html; tip.hidden = false;
+    const rect = svg.getBoundingClientRect(), sc = rect.width / c.W;
+    let left = xi * sc + 12; if (left + tip.offsetWidth > rect.width) left = xi * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+  }
+  function bindHover(id) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c || c.n < 1) return; const rect = svg.getBoundingClientRect(); const px = (e.clientX - rect.left) * (c.W / rect.width); c.hover = Math.max(0, Math.min(c.n - 1, Math.round(((px - c.m.l) / c.iw) * DAYS) - 1)); drawCharts(); });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() {
+    const k = (v) => v / 1000;
+    lineChart('ch-m', [
+      { name: 'Oracle', color: tok('--muted'), values: sims.amas.hist.oracle.map(k), dash: true },
+      { name: 'État de l’art', color: tok('--series-2'), values: sims.ts.hist.margin.map(k) },
+      { name: 'AMAS', color: tok('--series-1'), values: sims.amas.hist.margin.map(k) },
+    ], ' k€');
+    lineChart('ch-i', [
+      { name: 'État de l’art', color: tok('--series-2'), values: sims.ts.hist.incoh },
+      { name: 'AMAS', color: tok('--series-1'), values: sims.amas.hist.incoh },
+    ], '');
+  }
+  bindHover('ch-m'); bindHover('ch-i');
+
+  function render() {
+    certHtml(); corridorNote();
+    for (const s of STRATS) { drawGrid(s.id); $('met-' + s.id).innerHTML = metricsHtml(s.id); }
+    $('clock').textContent = 'jour ' + now() + ' / ' + DAYS + (now() >= DAYS ? ' · terminé' : '');
+    drawCharts();
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(250, ts - last); last = ts;
+    if (playing && now() < DAYS) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 10 && now() < DAYS) { tickAll(); acc -= 1; k++; }
+      if (k) render();
+    }
+    if (playing && now() >= DAYS) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (now() >= DAYS) reset(0); setPlaying(!playing); });
+  $('end').addEventListener('click', () => { while (now() < DAYS) tickAll(); setPlaying(false); render(); });
+  $('reset').addEventListener('click', () => { reset(0); setPlaying(true); });
+  $('reseed').addEventListener('click', () => { seed++; reset(0); setPlaying(true); });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(0); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(5);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

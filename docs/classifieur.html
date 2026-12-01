@@ -1,0 +1,685 @@
+<title>Classifieur agents contexte</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : réglages, deux cartes de décision côte à côte (AMAS / XCSF, mêmes exemples),
+   courbes communes, puis ce qui est mesuré et ce qui est prouvé. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* XCSF */
+  --on-series: #ffffff;
+  --c0: #1baf7a; --c1: #6250d6;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+    --c0: #199e70; --c1: #9085e9; --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+  --c0: #199e70; --c1: #9085e9; --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 900px) {
+  .sims, .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.plot-wrap { position: relative; }
+canvas.plot { width: 100%; display: block; }
+.plot-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.plot-key span { display: inline-flex; align-items: center; gap: 6px; }
+.plot-key i { display: inline-block; }
+.k-c0 { width: 14px; height: 10px; border: 1.5px solid var(--c0); background: color-mix(in srgb, var(--c0) 22%, transparent); }
+.k-c1 { width: 14px; height: 10px; border: 1.5px solid var(--c1); background: color-mix(in srgb, var(--c1) 22%, transparent); }
+.k-pt { width: 6px; height: 6px; border-radius: 50%; background: var(--fg); }
+canvas.plot { width: auto; max-width: 100%; margin: 0 auto; }
+.tip hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+</style>
+
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html" aria-current="page">Classifieur</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Classification par agents contexte</h1>
+    <p class="lede">Un classifieur apprend, exemple après exemple, à séparer deux classes de points du plan. Dans l'AMAS, inspiré d'AMOEBA et d'ALEX, chaque agent contexte porte une zone de validité (un rectangle), une classe et la mémoire des contre-exemples qui l'ont contredit. Les agents se répartissent l'espace en résolvant leurs situations non coopératives : un agent qui recouvre un exemple d'une autre classe se rétracte (conflit) ; quand aucun agent de la bonne classe ne couvre l'exemple, le plus proche s'étend ou un nouvel agent est créé (incompétence) ; un agent dont la zone devient vide disparaît (inutilité). En face, XCSF (Wilson, 2002), le système de classifieurs de référence : une population de règles à conditions par intervalles, avec une prédiction linéaire, évaluées par leur précision et renouvelées par un algorithme génétique. Les deux reçoivent exactement les mêmes exemples, dans le même ordre.</p>
+    <div class="links">
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Classifieur.lean" target="_blank" rel="noopener">Code Lean : AMAS/Classifieur.lean</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="end" type="button">Aller à 20 000 exemples</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autre tirage</button>
+    </div>
+    <div class="ctl">
+      <label for="kind">Problème</label>
+      <select id="kind">
+        <option value="damier">Damier 4 × 4</option>
+        <option value="cercle">Disque</option>
+        <option value="spirales">Spirales entrelacées</option>
+        <option value="bruit">Damier avec 5 % d'étiquettes fausses</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">200</output> exemples/s</label>
+      <input id="speed" type="range" min="10" max="2000" step="10" value="200">
+    </div>
+    <span class="iter" id="clock">0 exemple</span>
+  </section>
+
+  <section class="sims">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS d'agents contexte</h2></div>
+      <p class="sim-desc">Fond : la classe prédite en chaque point. Rectangles : les zones de validité des agents, de la couleur de leur classe. Survolez un agent pour voir sa confiance et ses contre-exemples.</p>
+      <div class="plot-wrap"><canvas class="plot" id="cv-amas" aria-label="Carte de décision et zones des agents contexte"></canvas><div class="tip" hidden></div></div>
+      <div class="metrics" id="met-amas"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>XCSF</h2></div>
+      <p class="sim-desc">Fond : la classe prédite (moyenne des prédictions des règles qui s'appliquent, pondérée par leur fitness, seuil 0,5). Rectangles : les 40 règles de plus forte fitness, sur une population de 2 000 au plus.</p>
+      <div class="plot-wrap"><canvas class="plot" id="cv-xcsf" aria-label="Carte de décision et meilleures règles de XCSF"></canvas></div>
+      <div class="metrics" id="met-xcsf"></div>
+    </article>
+  </section>
+  <p class="note plot-key"><span><i class="k-c0"></i>classe 0</span><span><i class="k-c1"></i>classe 1</span><span><i class="k-pt"></i>derniers exemples reçus</span></p>
+
+  <section class="charts">
+    <div class="chart-panel">
+      <h2>Précision en test</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>XCSF</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-a" role="img" aria-label="Précision sur 2 500 points de test en fonction du nombre d'exemples appris"></svg><div class="tip" hidden></div></div>
+      <p class="note">Part des 2 500 points d'une grille de test correctement classés (étiquettes sans bruit).</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Nombre de règles</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Agents contexte</span><span><i style="background:var(--series-2)"></i>Règles distinctes de XCSF</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-s" role="img" aria-label="Nombre d'agents contexte et de règles distinctes de XCSF en fonction du nombre d'exemples"></svg><div class="tip" hidden></div></div>
+      <p class="note">Pour XCSF : règles distinctes (macroclassifieurs), la population totale étant plafonnée à 2 000.</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Moyennes sur 5 tirages de 20 000 exemples (tirages 4 à 8). Les réglages des deux approches ont été choisis sur les tirages 1 et 2 ; XCSF y a gagné environ 3 points en moyenne, l'AMAS moins d'un. Ces chiffres sont mesurés, pas prouvés.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Problème</th><th scope="col">AMAS</th><th scope="col">XCSF</th></tr></thead>
+        <tbody>
+          <tr><td>Disque</td><td><strong>99,2 %</strong> · 124 agents · 97,7 % après 2 000 exemples</td><td>98,1 % · 680 règles · 96,7 %</td></tr>
+          <tr><td>Damier 4 × 4</td><td><strong>96,3 %</strong> · 39 agents · 96,0 %</td><td>95,9 % · 587 règles · 89,4 %</td></tr>
+          <tr><td>Spirales entrelacées</td><td><strong>96,1 %</strong> · 497 agents · 89,0 %</td><td>90,2 % · 686 règles · 81,4 %</td></tr>
+          <tr><td>Damier, 5 % d'étiquettes fausses</td><td>94,9 % · <strong>973 agents</strong>, en croissance continue</td><td><strong>95,2 %</strong> · 672 règles</td></tr>
+          <tr><td>Bruité, 80 000 exemples (tirages 4 et 5)</td><td>93,5 et 94,0 % · 3 100 agents</td><td><strong>96,0 et 94,7 %</strong> · environ 450 règles</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS</th><th scope="col">XCSF</th></tr></thead>
+        <tbody>
+          <tr><td>K1. Juste après avoir appris un exemple, le système le classe correctement : un agent au moins le couvre, et tous ceux qui le couvrent sont de sa classe</td><td class="lean">apprentissage_immediat</td><td><span class="badge b-proved">Prouvé</span> 100 % mesuré</td><td><span class="badge b-none">Non garanti</span> 93 à 99 % mesuré</td></tr>
+          <tr><td>K2. Un agent ne recouvre jamais un contre-exemple qu'il a mémorisé : un conflit résolu ne se reproduit pas pour lui</td><td class="lean">sain_conserve</td><td><span class="badge b-proved">Prouvé</span> vérifié en continu</td><td>Sans objet</td></tr>
+          <tr><td>K3. Un agent se rétracte au plus une fois par exemple du jeu de données : pas d'oscillation sans fin entre extension et rétractation</td><td class="lean">retractations_bornees, suivi_borne</td><td><span class="badge b-proved">Prouvé</span></td><td>Sans objet</td></tr>
+          <tr><td>K4. Si un même point porte deux classes, aucun état ne les classe toutes deux correctement</td><td class="lean">donnees_contradictoires</td><td><span class="badge b-proved">Prouvé</span> explique la croissance sous bruit</td><td>Vrai aussi, sans conséquence : XCSF moyenne</td></tr>
+          <tr><td>Précision, nombre de règles, vitesse d'apprentissage</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Lecture, et ce qui est simplifié</h3>
+      <ul>
+        <li><strong>Où l'AMAS gagne</strong> : il apprend vite (K1 : chaque exemple est intégré immédiatement), garde une partition interprétable avec peu d'agents quand les classes sont propres (39 agents pour un damier de 16 cases), et suit des frontières compliquées (spirales) mieux qu'un algorithme génétique qui doit découvrir les bons intervalles.</li>
+        <li><strong>Où il perd</strong> : sous bruit d'étiquettes. K1 l'oblige à apprendre chaque exemple, y compris faux, et K4 dit qu'aucun état ne peut tout satisfaire : chaque étiquette fausse crée ou découpe des agents, dont le nombre croît sans fin. XCSF, qui moyenne les prédictions et sélectionne les règles précises, absorbe le bruit. La propriété qui fait la force de l'AMAS sur des données propres est exactement celle qui le fragilise sur des données bruitées.</li>
+        <li>Les preuves Lean portent sur des zones quelconques ; la simulation utilise des rectangles. Une rétractation coupe la zone le long de l'axe qui conserve le plus grand rectangle ; une extension prend le plus petit rectangle qui contient l'ancienne zone et l'exemple, et n'a lieu que si elle ne recouvre aucun contre-exemple de l'agent et si l'exemple est à moins de 0,12 de la zone ; sinon un agent de côté 0,16 est créé autour de l'exemple. Les agents ne gardent aucune autre mémoire que leurs contre-exemples.</li>
+        <li>Hors de toute zone, l'AMAS prédit la classe de l'agent le plus proche ; quand plusieurs agents se recouvrent, ils votent, pondérés par leur confiance. Ces deux règles servent la généralisation, pas les preuves.</li>
+        <li>XCSF : population de 2 000 au plus, β = 0,2, ε₀ = 0,1, ν = 5, θ<sub>GA</sub> = 50, χ = 0,8, μ = 0,04, prédiction linéaire mise à jour par moindres carrés normalisés (η = 0,2), subsomption dans l'algorithme génétique, suppression par vote. Il prédit la classe (0 ou 1) comme une valeur réelle, seuillée à 0,5. C'est une implémentation de référence écrite pour cette page, pas une bibliothèque publiée.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="classifieur-core">
+/* ---------- Cœur de simulation (pur, testable sans affichage) ---------- */
+const NTRAIN = 20000;
+const EVAL_EVERY = 500;
+const TEST_SIDE = 50;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Problèmes de classification binaire sur le carré unité */
+const PROBS = {
+  cercle: { label: (x, y) => ((x - 0.5) ** 2 + (y - 0.5) ** 2 < 0.09 ? 1 : 0), noise: 0 },
+  damier: { label: (x, y) => ((Math.floor(x * 4) + Math.floor(y * 4)) % 2), noise: 0 },
+  spirales: {
+    label: (x, y) => {
+      const dx = x - 0.5, dy = y - 0.5, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+      const turns = (r / 0.5) * 2.2 * 2 * Math.PI - th;
+      return Math.floor(((turns % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / Math.PI) % 2;
+    }, noise: 0,
+  },
+  bruit: { label: (x, y) => ((Math.floor(x * 4) + Math.floor(y * 4)) % 2), noise: 0.05 },
+};
+function genData(kind, seed) {
+  const rng = mulberry32(seed * 104729 + 7), P = PROBS[kind], train = [];
+  for (let i = 0; i < NTRAIN; i++) {
+    const x = rng(), y = rng();
+    let c = P.label(x, y);
+    if (rng() < P.noise) c = 1 - c;
+    train.push([x, y, c]);
+  }
+  const test = [];
+  for (let i = 0; i < TEST_SIDE; i++) for (let j = 0; j < TEST_SIDE; j++) { const x = (i + 0.5) / TEST_SIDE, y = (j + 0.5) / TEST_SIDE; test.push([x, y, P.label(x, y)]); }
+  return { kind, seed, train, test };
+}
+
+/* ======================= AMAS : agents contexte ======================= */
+const EPS = 1e-4;          // marge d'exclusion lors d'une rétractation
+let H0 = 0.08;             // demi-côté d'un agent créé
+let REXT = 0.12;           // distance maximale d'extension
+const MINW = 0.004;        // largeur en dessous de laquelle un agent est inutile et disparaît
+
+function inBox(a, x, y) { return a.lo[0] <= x && x <= a.hi[0] && a.lo[1] <= y && y <= a.hi[1]; }
+function boxDist(a, x, y) {
+  const dx = Math.max(a.lo[0] - x, 0, x - a.hi[0]), dy = Math.max(a.lo[1] - y, 0, y - a.hi[1]);
+  return Math.hypot(dx, dy);
+}
+function createAmas(D) { return { D, t: 0, agents: [], uid: 0, created: 0, extended: 0, shrunk: 0, removed: 0, k1: 0, k1n: 0, hist: { acc: [], size: [], t: [] } }; }
+function amasPredict(A, x, y) {
+  let v0 = 0, v1 = 0, best = null, bd = Infinity;
+  for (const a of A.agents) {
+    if (inBox(a, x, y)) { const w = 1 + a.conf; if (a.c) v1 += w; else v0 += w; }
+    else if (v0 + v1 === 0) { const d = boxDist(a, x, y); if (d < bd) { bd = d; best = a; } }
+  }
+  if (v0 + v1 > 0) return v1 > v0 ? 1 : 0;
+  return best ? best.c : 0;
+}
+function amasLearn(A) {
+  const [x, y, c] = A.D.train[A.t++];
+  const pt = [x, y];
+  // 1. conflits : les agents valides d'une autre classe se rétractent pour exclure x
+  const keep = [];
+  for (const a of A.agents) {
+    if (inBox(a, x, y) && a.c !== c) {
+      let bestVol = -1, bestCut = null;
+      for (let d = 0; d < 2; d++) {
+        const w = a.hi[d] - a.lo[d], o = a.hi[1 - d] - a.lo[1 - d];
+        const left = (pt[d] - EPS - a.lo[d]) * o, right = (a.hi[d] - pt[d] - EPS) * o;
+        if (left > bestVol) { bestVol = left; bestCut = [d, 'hi', pt[d] - EPS]; }
+        if (right > bestVol) { bestVol = right; bestCut = [d, 'lo', pt[d] + EPS]; }
+      }
+      const [d, side, v] = bestCut;
+      if (side === 'hi') a.hi[d] = v; else a.lo[d] = v;
+      a.contre.push(pt); a.conf = Math.max(0, a.conf - 1); A.shrunk++;
+      if (a.hi[0] - a.lo[0] < MINW || a.hi[1] - a.lo[1] < MINW) { A.removed++; continue; } // inutilité : zone vide
+    }
+    keep.push(a);
+  }
+  A.agents = keep;
+  // 2. incompétence : aucun agent de la bonne classe n'est valide en x
+  let ok = false;
+  for (const a of A.agents) if (a.c === c && inBox(a, x, y)) { ok = true; a.conf++; }
+  if (!ok) {
+    let best = null, bd = Infinity;
+    for (const a of A.agents) if (a.c === c) { const d = boxDist(a, x, y); if (d < bd) { bd = d; best = a; } }
+    let done = false;
+    if (best && bd <= REXT) {
+      const lo = [Math.min(best.lo[0], x), Math.min(best.lo[1], y)], hi = [Math.max(best.hi[0], x), Math.max(best.hi[1], y)];
+      // l'agent ne s'étend pas sur ses propres contre-exemples (K2)
+      if (!best.contre.some((p) => lo[0] <= p[0] && p[0] <= hi[0] && lo[1] <= p[1] && p[1] <= hi[1])) {
+        // une extension ne doit pas rendre l'exemple ambigu : les agents d'une autre classe valides en x ont été rétractés
+        best.lo = lo; best.hi = hi; best.conf++; A.extended++; done = true;
+      }
+    }
+    if (!done) {
+      A.agents.push({ id: A.uid++, c, lo: [Math.max(0, x - H0), Math.max(0, y - H0)], hi: [Math.min(1, x + H0), Math.min(1, y + H0)], conf: 1, contre: [] });
+      A.created++;
+      // la création ne doit pas recouvrir x par un agent d'une autre classe : déjà exclu à l'étape 1
+    }
+  }
+  // K1 vérifié : juste après l'apprentissage, l'exemple est bien classé
+  A.k1n++; if (amasPredictStrict(A, x, y) === c) A.k1++;
+}
+/* Prédiction au sens de K1 : tous les agents valides sont d'accord */
+function amasPredictStrict(A, x, y) {
+  let cls = null;
+  for (const a of A.agents) if (inBox(a, x, y)) { if (cls === null) cls = a.c; else if (cls !== a.c) return -1; }
+  return cls === null ? -1 : cls;
+}
+function amasSain(A) { let bad = 0; for (const a of A.agents) for (const p of a.contre) if (inBox(a, p[0], p[1])) bad++; return bad; }
+
+/* ======================= XCSF (Wilson 2002 ; Butz et al.) ======================= */
+const XP = { N: 2000, beta: 0.2, alpha: 0.1, eps0: 0.1, nu: 5, thGA: 50, chi: 0.8, mu: 0.04, thDel: 20, delta: 0.1, thSub: 20, r0: 0.1, m0: 0.05, eta: 0.2 };
+function createXcsf(D, seed) { return { D, t: 0, pop: [], rng: mulberry32(seed * 31 + 5), k1: 0, k1n: 0, ga: 0, hist: { acc: [], size: [], t: [] } }; }
+function clMatch(cl, x, y) { return cl.lo[0] <= x && x <= cl.hi[0] && cl.lo[1] <= y && y <= cl.hi[1]; }
+function clPred(cl, x, y) { const cx = (cl.lo[0] + cl.hi[0]) / 2, cy = (cl.lo[1] + cl.hi[1]) / 2; return cl.w[0] + cl.w[1] * (x - cx) + cl.w[2] * (y - cy); }
+function numerosity(X) { let n = 0; for (const cl of X.pop) n += cl.num; return n; }
+function xcsfPredict(X, x, y) {
+  let s = 0, f = 0;
+  for (const cl of X.pop) if (clMatch(cl, x, y)) { s += cl.F * clPred(cl, x, y); f += cl.F; }
+  if (f === 0) return 0;
+  return s / f >= 0.5 ? 1 : 0;
+}
+function cover(X, x, y) {
+  const r = () => X.rng() * XP.r0;
+  const cl = { lo: [Math.max(0, x - r()), Math.max(0, y - r())], hi: [Math.min(1, x + r()), Math.min(1, y + r())], w: [0.5, 0, 0], err: 0, F: 0.01, exp: 0, as: 1, ts: X.t, num: 1 };
+  return cl;
+}
+function insertCl(X, cl) {
+  for (const o of X.pop) if (o.lo[0] === cl.lo[0] && o.lo[1] === cl.lo[1] && o.hi[0] === cl.hi[0] && o.hi[1] === cl.hi[1]) { o.num++; return; }
+  X.pop.push(cl);
+}
+function deleteCl(X) {
+  while (numerosity(X) > XP.N) {
+    let fsum = 0, nsum = 0; for (const cl of X.pop) { fsum += cl.F; nsum += cl.num; }
+    const favg = fsum / nsum;
+    const votes = X.pop.map((cl) => { let v = cl.as * cl.num; if (cl.exp > XP.thDel && cl.F / cl.num < XP.delta * favg) v *= favg / (cl.F / cl.num); return v; });
+    let tot = 0; for (const v of votes) tot += v;
+    let r = X.rng() * tot, i = 0;
+    for (; i < votes.length - 1; i++) { r -= votes[i]; if (r <= 0) break; }
+    const cl = X.pop[i];
+    if (cl.num > 1) cl.num--; else X.pop.splice(i, 1);
+  }
+}
+function subsumes(a, b) { return a.exp > XP.thSub && a.err < XP.eps0 && a.lo[0] <= b.lo[0] && a.lo[1] <= b.lo[1] && a.hi[0] >= b.hi[0] && a.hi[1] >= b.hi[1]; }
+function xcsfLearn(X) {
+  const [x, y, c] = X.D.train[X.t++];
+  let M = X.pop.filter((cl) => clMatch(cl, x, y));
+  if (!M.length) { const cl = cover(X, x, y); insertCl(X, cl); deleteCl(X); M = X.pop.filter((o) => clMatch(o, x, y)); }
+  // mise à jour des classifieurs de [M]
+  const msize = M.reduce((s, cl) => s + cl.num, 0);
+  let ksum = 0;
+  for (const cl of M) {
+    cl.exp++;
+    const cx = (cl.lo[0] + cl.hi[0]) / 2, cy = (cl.lo[1] + cl.hi[1]) / 2, z = [1, x - cx, y - cy];
+    const p = clPred(cl, x, y), e = c - p, nz = 1 + z[1] * z[1] + z[2] * z[2];
+    for (let k = 0; k < 3; k++) cl.w[k] += (XP.eta / nz) * e * z[k];          // NLMS
+    const ae = Math.abs(c - clPred(cl, x, y));
+    cl.err += cl.exp < 1 / XP.beta ? (ae - cl.err) / cl.exp : XP.beta * (ae - cl.err);
+    cl.as += cl.exp < 1 / XP.beta ? (msize - cl.as) / cl.exp : XP.beta * (msize - cl.as);
+    cl.k = cl.err < XP.eps0 ? 1 : XP.alpha * Math.pow(cl.err / XP.eps0, -XP.nu);
+    ksum += cl.k * cl.num;
+  }
+  for (const cl of M) cl.F += XP.beta * ((cl.k * cl.num) / ksum - cl.F);
+  // algorithme génétique dans [M]
+  let tsum = 0; for (const cl of M) tsum += cl.ts * cl.num;
+  if (X.t - tsum / msize > XP.thGA) {
+    for (const cl of M) cl.ts = X.t;
+    X.ga++;
+    const pick = () => { let fs = 0; for (const cl of M) fs += cl.F; let r = X.rng() * fs; for (const cl of M) { r -= cl.F; if (r <= 0) return cl; } return M[M.length - 1]; };
+    const p1 = pick(), p2 = pick();
+    const kids = [p1, p2].map((p) => ({ lo: p.lo.slice(), hi: p.hi.slice(), w: p.w.slice(), err: p.err, F: p.F / p.num, exp: 0, as: p.as, ts: X.t, num: 1 }));
+    if (X.rng() < XP.chi) {
+      for (let d = 0; d < 2; d++) if (X.rng() < 0.5) { [kids[0].lo[d], kids[1].lo[d]] = [kids[1].lo[d], kids[0].lo[d]]; [kids[0].hi[d], kids[1].hi[d]] = [kids[1].hi[d], kids[0].hi[d]]; }
+      for (const k of kids) { k.w = p1.w.map((v, i) => (v + p2.w[i]) / 2); k.err = (p1.err + p2.err) / 2; k.F = (p1.F / p1.num + p2.F / p2.num) / 2; }
+    }
+    for (const k of kids) {
+      for (let d = 0; d < 2; d++) {
+        if (X.rng() < XP.mu) k.lo[d] += (X.rng() * 2 - 1) * XP.m0;
+        if (X.rng() < XP.mu) k.hi[d] += (X.rng() * 2 - 1) * XP.m0;
+        if (k.lo[d] > k.hi[d]) [k.lo[d], k.hi[d]] = [k.hi[d], k.lo[d]];
+        k.lo[d] = Math.max(0, k.lo[d]); k.hi[d] = Math.min(1, k.hi[d]);
+      }
+      // le parent doit couvrir l'exemple courant pour rester dans [M] ; l'enfant peut l'avoir perdu
+      k.err *= 0.25; k.F *= 0.1;
+      if (subsumes(p1, k)) p1.num++; else if (subsumes(p2, k)) p2.num++; else insertCl(X, k);
+    }
+    deleteCl(X);
+  }
+  X.k1n++; if (xcsfPredict(X, x, y) === c) X.k1++;
+}
+
+/* ======================= Évaluation ======================= */
+function accuracy(M, pred) { let ok = 0; for (const [x, y, c] of M.D.test) if (pred(M, x, y) === c) ok++; return ok / M.D.test.length; }
+function record(M, kind) {
+  const acc = accuracy(M, kind === 'amas' ? amasPredict : xcsfPredict);
+  M.hist.acc.push(acc); M.hist.t.push(M.t); M.hist.size.push(kind === 'amas' ? M.agents.length : M.pop.length);
+  M.lastAcc = acc;
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const cfg = { kind: 'damier', speed: 200 };
+  let seed = 4, D, A, X, playing = true, msA = 0, msX = 0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  const fmt = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+  function reset(prerun) {
+    D = genData(cfg.kind, seed); A = createAmas(D); X = createXcsf(D, seed); msA = 0; msX = 0;
+    record(A, 'amas'); record(X, 'xcsf');
+    for (let i = 0; i < (prerun || 0); i++) tick();
+    render();
+  }
+  function tick() {
+    if (A.t >= NTRAIN) return;
+    let t0 = performance.now(); amasLearn(A); msA += performance.now() - t0;
+    t0 = performance.now(); xcsfLearn(X); msX += performance.now() - t0;
+    if (A.t % EVAL_EVERY === 0) { record(A, 'amas'); record(X, 'xcsf'); }
+  }
+
+  /* ----- Cartes ----- */
+  const RES = 64;
+  function drawMap(id, M, pred, boxes) {
+    const cv = $('cv-' + id), W = Math.min(cv.parentElement.clientWidth || 400, 520), H = W, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const C = [tok('--c0'), tok('--c1')], cell = W / RES;
+    g.fillStyle = tok('--surface'); g.fillRect(0, 0, W, H);
+    g.globalAlpha = 0.22;
+    for (let i = 0; i < RES; i++) for (let j = 0; j < RES; j++) {
+      const x = (i + 0.5) / RES, y = (j + 0.5) / RES;
+      g.fillStyle = C[pred(M, x, y)];
+      const x0 = Math.round(i * cell), x1 = Math.round((i + 1) * cell), y0 = Math.round(H - (j + 1) * cell), y1 = Math.round(H - j * cell);
+      g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    g.globalAlpha = 1;
+    // zones
+    g.lineWidth = 1.2;
+    for (const b of boxes) {
+      g.strokeStyle = C[b.c];
+      g.strokeRect(b.lo[0] * W + 0.5, H - b.hi[1] * H + 0.5, (b.hi[0] - b.lo[0]) * W, (b.hi[1] - b.lo[1]) * H);
+    }
+    // derniers exemples
+    const from = Math.max(0, M.t - 150);
+    for (let k = from; k < M.t; k++) {
+      const [x, y, c] = D.train[k];
+      g.fillStyle = C[c]; g.strokeStyle = tok('--surface'); g.lineWidth = 1;
+      g.beginPath(); g.arc(x * W, H - y * H, 2.6, 0, Math.PI * 2); g.fill(); g.stroke();
+    }
+    g.strokeStyle = tok('--line'); g.lineWidth = 1; g.strokeRect(0.5, 0.5, W - 1, H - 1);
+    cv._W = W;
+  }
+  (function bindTip() {
+    const cv = $('cv-amas'), tip = cv.parentElement.querySelector('.tip');
+    cv.addEventListener('pointermove', (e) => {
+      const W = cv._W; if (!W) return;
+      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / W, y = 1 - (e.clientY - r.top) / W;
+      const hits = A.agents.filter((a) => inBox(a, x, y));
+      if (!hits.length) { tip.hidden = true; return; }
+      tip.innerHTML = hits.slice(0, 3).map((a) => '<b>Agent ' + a.id + '</b> · classe ' + a.c + '<br>Zone [' + fmt(a.lo[0], 2) + ' ; ' + fmt(a.hi[0], 2) + '] × [' + fmt(a.lo[1], 2) + ' ; ' + fmt(a.hi[1], 2) + ']<br>Confiance ' + a.conf + ' · ' + a.contre.length + ' contre-exemple' + (a.contre.length > 1 ? 's' : '') + ' mémorisé' + (a.contre.length > 1 ? 's' : '')).join('<hr>') + (hits.length > 3 ? '<br>… et ' + (hits.length - 3) + ' autres' : '');
+      tip.hidden = false;
+      let left = e.clientX - r.left + 14; if (left + tip.offsetWidth > cv.parentElement.clientWidth) left = e.clientX - r.left - tip.offsetWidth - 14;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, e.clientY - r.top - 10) + 'px';
+    });
+    cv.addEventListener('pointerleave', () => { tip.hidden = true; });
+  })();
+
+  /* ----- Indicateurs ----- */
+  function metricsHtml(id) {
+    const row = (label, value, badge, bad) => '<div class="metric"><span class="label">' + label + '</span><span class="value' + (bad ? ' bad' : '') + '">' + value + '</span>' + (badge || '') + '</div>';
+    const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>';
+    const meas = '<span class="badge b-measured">Mesuré</span>';
+    const M = id === 'amas' ? A : X;
+    let h = '';
+    h += row('Précision en test', fmt((M.lastAcc || 0) * 100, 1) + ' %', meas);
+    h += row('Exemple appris bien classé juste après', M.k1n ? fmt(M.k1 / M.k1n * 100, 1) + ' %' : '–', id === 'amas' ? proved('K1') : '<span class="badge b-none">Non garanti</span>', id === 'amas' && M.k1 < M.k1n);
+    if (id === 'amas') {
+      const bad = amasSain(A);
+      const maxC = A.agents.reduce((m, a) => Math.max(m, a.contre.length), 0);
+      h += row('Contre-exemples recouverts par leur agent', fmt(bad), proved('K2'), bad > 0);
+      h += row('Rétractations maximales d’un agent', fmt(maxC) + ' ≤ ' + fmt(A.t), proved('K3'), maxC > A.t);
+      h += row('Agents · créés, étendus, rétractés', fmt(A.agents.length) + ' · ' + fmt(A.created) + ', ' + fmt(A.extended) + ', ' + fmt(A.shrunk), meas);
+      h += row('Temps de calcul', fmt(msA) + ' ms', meas);
+    } else {
+      h += row('Règles distinctes · population', fmt(X.pop.length) + ' · ' + fmt(numerosity(X)), meas);
+      h += row('Cycles de l’algorithme génétique', fmt(X.ga), meas);
+      h += row('Temps de calcul', fmt(msX) + ' ms', meas);
+    }
+    return h;
+  }
+
+  /* ----- Courbes ----- */
+  const NSV = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) { const e = document.createElementNS(NSV, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceMax(v) { const st = Math.max(1, v / 4); const p = Math.pow(10, Math.floor(Math.log10(st))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= st && Number.isInteger(m * p)) return 4 * m * p; return 40 * p; }
+  const charts = {};
+  function lineChart(id, series, lo, hi, dec, unit) {
+    const svg = $(id);
+    const W = svg.clientWidth || 500, H = 220;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length));
+    const m = { l: 48, r: 130, t: 10, b: 24 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const x = (i) => m.l + (series[0].t[i] / NTRAIN) * iw, y = (v) => m.t + ih - ((v - lo) / (hi - lo)) * ih;
+    for (let j = 0; j <= 4; j++) { const v = lo + (hi - lo) * j / 4; el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); const tt = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg); tt.textContent = fmt(v, dec) + unit; }
+    for (const d of [0, 5000, 10000, 15000, 20000]) { if (iw < 380 && (d === 5000 || d === 15000)) continue; const tx = el('text', { x: m.l + (d / NTRAIN) * iw, y: H - 6, 'text-anchor': d === 0 ? 'start' : d === NTRAIN ? 'end' : 'middle', class: 'axis' }, svg); tx.textContent = fmt(d); }
+    const bg = tok('--surface');
+    for (const s of series) if (s.values.length) el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); const tt = el('text', { x: x(L) + 8, y: e.yy + 4, class: 'endlabel' }, svg); tt.textContent = e.s.name + ' ' + fmt(e.s.values[L], dec) + unit; }
+    charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, W, series, dec, unit });
+    if (charts[id].hover != null) hover(id, charts[id].hover);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = '<b>' + fmt(c.series[0].t[i]) + ' exemples</b>';
+    for (const s of c.series) { if (i >= s.values.length) continue; el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); html += '<br>' + s.name + ' : <b>' + fmt(s.values[i], c.dec) + c.unit + '</b>'; }
+    tip.innerHTML = html; tip.hidden = false;
+    const rect = svg.getBoundingClientRect(), sc = rect.width / c.W;
+    let left = xi * sc + 12; if (left + tip.offsetWidth > rect.width) left = xi * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+  }
+  function bindHover(id) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c || c.n < 1) return; const rect = svg.getBoundingClientRect(); const px = (e.clientX - rect.left) * (c.W / rect.width); const target = ((px - c.m.l) / c.iw) * NTRAIN; let best = 0; c.series[0].t.forEach((v, i) => { if (Math.abs(v - target) < Math.abs(c.series[0].t[best] - target)) best = i; }); c.hover = best; drawCharts(); });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() {
+    const s1 = tok('--series-1'), s2 = tok('--series-2');
+    const accA = A.hist.acc.map((v) => v * 100), accX = X.hist.acc.map((v) => v * 100);
+    const lo = Math.max(0, Math.floor(Math.min(...accA, ...accX) / 20) * 20);
+    lineChart('ch-a', [{ name: 'XCSF', color: s2, values: accX, t: X.hist.t }, { name: 'AMAS', color: s1, values: accA, t: A.hist.t }], lo, 100, 0, ' %');
+    const top = niceMax(Math.max(10, ...A.hist.size, ...X.hist.size));
+    lineChart('ch-s', [{ name: 'XCSF', color: s2, values: X.hist.size, t: X.hist.t }, { name: 'AMAS', color: s1, values: A.hist.size, t: A.hist.t }], 0, top, 0, '');
+  }
+  bindHover('ch-a'); bindHover('ch-s');
+
+  function render() {
+    drawMap('amas', A, amasPredict, A.agents);
+    const top = X.pop.slice().sort((a, b) => b.F - a.F).slice(0, 40).map((cl) => ({ lo: cl.lo, hi: cl.hi, c: clPred(cl, (cl.lo[0] + cl.hi[0]) / 2, (cl.lo[1] + cl.hi[1]) / 2) >= 0.5 ? 1 : 0 }));
+    drawMap('xcsf', X, xcsfPredict, top);
+    $('met-amas').innerHTML = metricsHtml('amas');
+    $('met-xcsf').innerHTML = metricsHtml('xcsf');
+    $('clock').textContent = fmt(A.t) + ' exemple' + (A.t > 1 ? 's' : '') + ' / ' + fmt(NTRAIN) + (A.t >= NTRAIN ? ' · terminé' : '');
+    drawCharts();
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(250, ts - last); last = ts;
+    if (playing && A.t < NTRAIN) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 400 && A.t < NTRAIN) { tick(); acc -= 1; k++; }
+      if (k) { if (A.t % EVAL_EVERY !== 0) { A.lastAcc = accuracy(A, amasPredict); X.lastAcc = accuracy(X, xcsfPredict); } render(); }
+    }
+    if (playing && A.t >= NTRAIN) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (A.t >= NTRAIN) reset(0); setPlaying(!playing); });
+  $('end').addEventListener('click', () => { while (A.t < NTRAIN) tick(); setPlaying(false); render(); });
+  $('reset').addEventListener('click', () => { reset(0); setPlaying(true); });
+  $('reseed').addEventListener('click', () => { seed++; reset(0); setPlaying(true); });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(0); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(100);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

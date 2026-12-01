@@ -149,12 +149,15 @@ td.c { text-align: center; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
-    <h1>Six applications, et ce qu'elles apprennent à la théorie</h1>
+    <h1>Huit applications, et ce qu'elles apprennent à la théorie</h1>
     <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous instancie ce cadre sur un système concret, prouve en Lean des propriétés de ce système, et le compare en simulation à une autre approche. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
@@ -201,6 +204,18 @@ td.c { text-align: center; }
         <p>Équipes et ambulances coordonnées par l'urgence des victimes.</p>
         <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Simulation →</a><a href="#app-6">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Secours.lean</a></span>
       </li>
+      <li class="quick-card">
+        <span class="num">7</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification B2B</a>
+        <p>Vingt-sept prix qui apprennent la demande sans jamais casser la cohérence de la grille.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Simulation →</a><a href="#app-7">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Tarification.lean" target="_blank" rel="noopener">Tarification.lean</a></span>
+      </li>
+      <li class="quick-card">
+        <span class="num">8</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux</a>
+        <p>Des agents qui se partagent une régression, chacun avec son processus gaussien.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Simulation →</a><a href="#app-8">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ExpertsLocaux.lean" target="_blank" rel="noopener">ExpertsLocaux.lean</a></span>
+      </li>
     </ul>
   </section>
 
@@ -233,6 +248,8 @@ td.c { text-align: center; }
           <tr><th scope="row">Feux</th><td class="dash">non : le trafic ne s'arrête pas</td><td><span class="mark m-neg">Certificat</span> T4</td><td><span class="mark m-new">Nouveau</span> T3</td><td><span class="mark m-inst">Oui</span> T1, T2</td><td class="dash">–</td></tr>
           <tr><th scope="row">Symbiose</th><td><span class="mark m-inst">Instance</span> C3</td><td><span class="mark m-neg">Certificat</span> C4, chiffré</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> C1, C2</td><td><span class="mark m-sim">Données</span> gisement déséquilibré</td></tr>
           <tr><th scope="row">Secours</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> S4</td><td><span class="mark m-inst">Réutilise</span> T3 → S3</td><td><span class="mark m-inst">Réutilise</span> C2 → S2</td><td><span class="mark m-sim">Hypothèse</span> repli de S1</td></tr>
+          <tr><th scope="row">GP locaux</th><td><span class="mark m-new">Nouveau</span> G3, agents créés et supprimés</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> G1, G2 pour tout modèle local</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Tarification</th><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
         </tbody>
       </table>
     </div>
@@ -382,6 +399,53 @@ td.c { text-align: center; }
         </div>
       </article>
 
+      <article class="app" id="app-7">
+        <div class="app-head"><span class="num">7</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification B2B</a></h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-neg">Certificat</span></span></div>
+        <div class="col">
+          <p>Un fournisseur industriel fixe 27 prix (3 produits × 3 segments × 3 paliers de volume) sans connaître le consentement à payer de ses clients, sous un corridor (plancher de marge, prix catalogue) et des capacités de production. Chaque prix est un agent qui apprend sa courbe de réponse ; des agents de capacité publient un coût fictif. Comparé à l'état de l'art : Thompson sampling logistique avec programme linéaire de capacité.</p>
+          <span class="label">Prouvé (AMAS/Tarification.lean)</span>
+          <ul class="thms">
+            <li><b>B1</b><span>Un ajustement propagé aux paliers voisins garde la grille cohérente : un gros volume ne paie jamais plus cher qu'un petit.</span></li>
+            <li><b>B2</b><span>Aucune vente sous le plancher de marge.</span></li>
+            <li><b>B3</b><span>Après une hausse des coûts, la réparation termine sur la grille cohérente la plus basse possible.</span></li>
+            <li><b>B4</b><span>Plancher au-dessus du plafond ⇒ aucune grille cohérente : il faut renégocier le corridor.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Première application où les agents <strong>apprennent</strong> leur environnement au lieu de le percevoir. Le cadre ne prouve rien sur l'apprentissage, mais il garantit la cohérence de ce que les agents décident pendant qu'ils apprennent (B1), quelle que soit la qualité de leurs estimations : la séparation entre sûreté et efficacité vaut aussi pour un système qui apprend.</p>
+            <p>B3 donne une forme forte du résultat de terminaison : la réparation n'atteint pas seulement un état coopératif, elle atteint le plus petit, ce qui a un sens économique direct (monter les prix juste ce qu'il faut).</p>
+            <p>La comparaison a exigé de renforcer la référence : la première version de l'état de l'art (prix discrets, loi Beta par prix) apprenait trop lentement pour être un adversaire honnête.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Marché stable : 77 % de la marge de l'oracle pour l'AMAS, 68 % pour l'état de l'art, qui affiche environ 7 prix incohérents par jour sur 27. En contrepartie, l'AMAS refuse plus de commandes faute de capacité (127 contre 59 sur 180 jours).</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Tarification.lean" target="_blank" rel="noopener">Tarification.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app" id="app-8">
+        <div class="app-head"><span class="num">8</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-inst">Instance</span></span></div>
+        <div class="col">
+          <p>Des agents se partagent l'espace d'entrée d'une régression ; chacun ajuste son propre processus gaussien sur les données de son intervalle. Un agent surchargé se coupe en deux, deux voisins sous-chargés et de même régime fusionnent. Comparé à un processus gaussien global.</p>
+          <span class="label">Prouvé (AMAS/ExpertsLocaux.lean)</span>
+          <ul class="thms">
+            <li><b>G1</b><span>Les zones restent une partition du domaine ; aucune donnée perdue ni dupliquée.</span></li>
+            <li><b>G2</b><span>Si le modèle local interpole ses données, l'AMAS les interpole toutes ; un seul agent redonne exactement le GP global.</span></li>
+            <li><b>G3</b><span>L'auto-organisation termine, alors que des agents sont créés et supprimés.</span></li>
+            <li><b>G4</b><span>À l'arrêt, chaque agent porte au plus N points : coût en N³ au lieu de n³.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Premier résultat du projet sur l'<strong>évolution</strong> : le nombre d'agents varie (coupes et fusions), et la terminaison est prouvée avec un potentiel qui compte à la fois la surcharge et le nombre d'agents. Le cadre général, à agents fixes, ne le permettait pas.</p>
+            <p>G2 montre comment une propriété d'un modèle local se transporte au système entier : l'AMAS ne remplace pas le processus gaussien, il le contient (un agent = le GP global) et en garde le cadre bayésien, tout en bornant son coût (G4).</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Environ 15 fois moins de calcul à 300 points. Incertitude nettement meilleure quand le bruit varie (log-vraisemblance −0,70 contre −0,30). Mais le GP global reste plus précis sur une fonction de même régime partout (erreur 0,017 contre 0,030), et les deux font jeu égal sur une fonction non stationnaire.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ExpertsLocaux.lean" target="_blank" rel="noopener">ExpertsLocaux.lean</a></div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -427,7 +491,7 @@ td.c { text-align: center; }
       <li>P4 avec une perception partielle : une borne explicite. La preuve garantit qu'une borne existe, mais elle peut être astronomique ; les simulations montrent des valeurs bien plus faibles.</li>
       <li>Prouver en Lean la marge de repli des secours (qu'une case autorisée voisine existe toujours).</li>
       <li>Relier les garanties prouvées aux simulations réglées : plusieurs criticités ont été ajustées par essais, alors que les preuves valent pour toute mesure d'un type donné.</li>
-      <li>Formaliser l'évolution (ajouter des agents ou des liens) que les certificats d'impossibilité réclament.</li>
+      <li>Formaliser l'évolution (ajouter des agents ou des liens) que les certificats d'impossibilité réclament. Les processus gaussiens locaux en donnent un premier cas (création et suppression d'agents, G3), mais pas encore dans le cadre général.</li>
       <li>Données réelles : toutes les simulations reposent sur des données synthétiques ou fictives.</li>
     </ul>
   </section>

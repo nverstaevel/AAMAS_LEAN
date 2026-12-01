@@ -15,7 +15,12 @@ une marche aléatoire, propriétés prouvées affichées en direct) :
 <https://nverstaevel.github.io/AAMAS_LEAN/simulation.html> (source :
 `docs/simulation.html`).
 
-Les deux pages sont publiées par `.github/workflows/pages.yml`.
+**Simulation de la recharge de véhicules électriques** (coupure aléatoire de
+l'article comparée à la coupure AMAS par criticité) :
+<https://nverstaevel.github.io/AAMAS_LEAN/recharge.html> (source :
+`docs/recharge.html`).
+
+Les trois pages sont publiées par `.github/workflows/pages.yml`.
 
 ## Compiler
 
@@ -44,6 +49,7 @@ secondes.
 | `AMAS/Exemples/Conflit.lean` | Conflit irréductible : aucun état coopératif |
 | `AMAS/Exemples/Cerf.lean` | Chasse au cerf : minimum local |
 | `AMAS/Patrouille.lean` | Application : patrouille multi-robot (sûreté, non-redondance, absence de blocage) |
+| `AMAS/Recharge.lean` | Application : recharge de véhicules électriques sous contrainte réseau (congestion, coupure par criticité) |
 | `Verification.lean` | `#print axioms` des résultats principaux |
 | `archive/` | Version d'origine en un seul fichier (non compilée par `lake build`) |
 
@@ -155,6 +161,27 @@ haut rang si elle est libre.
 * **Ouvert** : P4, oisiveté bornée (`OisiveteBornee`). La patrouille ne
   converge pas, l'oisiveté remonte sans cesse : il faut passer de la
   convergence à la bornitude.
+
+### 8. Application : recharge de véhicules électriques (`Recharge`)
+
+Système de Le Guern-Dall'o et al., « Bandits Multi-Bras Multi-Agent :
+application à la recharge intelligente des véhicules électriques sous
+contraintes réseau », SGE 2025 (hal-05398185). Les véhicules apprennent leurs
+créneaux de recharge par bandits ; en congestion, l'agrégateur coupe des
+véhicules tirés au hasard. Variante AMAS proposée : couper d'abord les
+véhicules à la plus grande laxité (créneaux restants moins créneaux
+nécessaires).
+
+* `coupure_supprime_congestion`, `coupure_minimale` (R1) : la coupure de
+  l'article supprime toujours la congestion, et elle est minimale.
+* `coupure_aleatoire_echec_evitable` (R2) : avec la coupure aléatoire, un
+  véhicule peut échouer alors qu'une autre coupure satisfaisait tout le monde.
+* `coupure_critique_echec_inevitable` (R3) : avec la coupure par criticité,
+  un véhicule n'échoue que si plus de véhicules critiques que de places
+  demandaient au même créneau ; aucune allocation n'aurait alors évité un
+  échec.
+
+Simulation comparative : `docs/recharge.html`.
 
 ## Axiomes
 

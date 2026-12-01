@@ -47,6 +47,7 @@ jobs:
           }
           envelopper docs/chaine-de-preuve.html _site/index.html
           envelopper docs/simulation.html _site/simulation.html
+          envelopper docs/recharge.html _site/recharge.html
 
       - uses: actions/configure-pages@v5
 

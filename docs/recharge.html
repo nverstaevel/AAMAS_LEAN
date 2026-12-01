@@ -1,0 +1,663 @@
+<title>Recharge coopérative</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : réglages, deux systèmes côte à côte (mêmes véhicules, même soleil),
+   courbes communes (journée, apprentissage), puis ce qui est prouvé ou mesuré. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS : coupure par criticité */
+  --series-2: #eb6834;   /* article : coupure aléatoire */
+  --on-series: #ffffff;
+  --sun: #a8650f;        /* production photovoltaïque */
+  --sun-soft: #fbf0dc;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+    --sun: #e0a64e; --sun-soft: #3a2c15;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --on-series: #ffffff;
+  --sun: #e0a64e; --sun-soft: #3a2c15;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.day { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.sims { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpis div { background: var(--neutral-soft); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kpis span { font-size: 0.72rem; color: var(--muted); }
+.kpis strong { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.fleet-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
+.fleet { display: grid; grid-template-columns: repeat(auto-fill, minmax(16px, 1fr)); gap: 3px; }
+.fleet i { aspect-ratio: 1; border-radius: 3px; background: var(--neutral-soft); display: block; }
+.fleet i.ok { background: var(--good); }
+.fleet i.ko { background: var(--contra); }
+.fleet-legend { display: flex; gap: 12px; flex-wrap: wrap; }
+.fleet-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.fleet-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.chart-panel.wide { grid-column: 1 / -1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--fg) 0 4px, transparent 4px 7px); }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 860px) {
+  .sims, .charts { grid-template-columns: 1fr; }
+  .day { margin-left: 0; }
+}
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Recharge de véhicules électriques sous contrainte réseau</h1>
+    <p class="lede">55 véhicules se rechargent sur un parking de travail relié à un transformateur de 128 kW. Chaque véhicule apprend, jour après jour, les créneaux où l'électricité solaire est abondante (échantillonnage de Thompson). Quand la demande dépasse la capacité, l'agrégateur coupe des véhicules. À droite, la coupure aléatoire de l'article ; à gauche, la variante AMAS, qui coupe d'abord les véhicules les moins critiques. Seule la règle de coupure diffère.</p>
+    <div class="links">
+      <a href="https://hal.science/hal-05398185" target="_blank" rel="noopener">Article (SGE 2025)</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Recharge.lean" target="_blank" rel="noopener">Code Lean : AMAS/Recharge.lean</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/" target="_blank" rel="noopener">Chaîne de preuve</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages de la simulation">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="step" type="button">Un jour</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autre tirage</button>
+    </div>
+    <div class="ctl">
+      <label for="scen">Scénario</label>
+      <select id="scen">
+        <option value="tendu">Tendu : arrivées, départs et besoins variés</option>
+        <option value="article">Article : véhicules homogènes, télétravail</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="cap">Transformateur <output id="cap-out">128 kW · 18 VE</output></label>
+      <input id="cap" type="range" min="56" max="210" step="7" value="128">
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">4</output> jours/s</label>
+      <input id="speed" type="range" min="1" max="30" value="4">
+    </div>
+    <span class="day" id="day">jour 0</span>
+  </section>
+
+  <section class="sims">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS : coupure par criticité</h2></div>
+      <p class="sim-desc">En congestion, l'agrégateur coupe d'abord les véhicules à la plus grande laxité (créneaux restants moins créneaux encore nécessaires). Un véhicule à laxité nulle n'est coupé que si la capacité est déjà prise par d'autres véhicules à laxité nulle.</p>
+      <div class="kpis" id="kpi-a"></div>
+      <div class="fleet-head"><span>Véhicules, dernier jour</span><span class="fleet-legend"><span><i style="background:var(--good)"></i>cible atteinte</span><span><i style="background:var(--contra)"></i>sous la cible</span><span><i style="background:var(--neutral-soft)"></i>absent</span></span></div>
+      <div class="fleet" id="fleet-a" aria-label="État des véhicules, système AMAS"></div>
+      <div class="metrics" id="met-a"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>Article : coupure aléatoire</h2></div>
+      <p class="sim-desc">En congestion, l'agrégateur coupe un sous-ensemble de véhicules tiré uniformément au hasard, juste assez grand pour repasser sous la capacité (Le Guern-Dall'o et al., section 2.1).</p>
+      <div class="kpis" id="kpi-b"></div>
+      <div class="fleet-head"><span>Véhicules, dernier jour</span><span class="fleet-legend"><span><i style="background:var(--good)"></i>cible atteinte</span><span><i style="background:var(--contra)"></i>sous la cible</span><span><i style="background:var(--neutral-soft)"></i>absent</span></span></div>
+      <div class="fleet" id="fleet-b" aria-label="État des véhicules, système de l'article"></div>
+      <div class="metrics" id="met-b"></div>
+    </article>
+  </section>
+
+  <section class="charts">
+    <div class="chart-panel wide">
+      <h2>Dernière journée simulée</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Article</span><span><i class="dash"></i>Capacité du transformateur</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-load" role="img" aria-label="Puissance appelée par créneau de 15 minutes pour les deux systèmes, avec la capacité du transformateur"></svg><div class="tip" hidden></div></div>
+      <p class="note">Puissance appelée par les véhicules (kW), par créneau de 15 minutes.</p>
+      <div class="chart-wrap"><svg class="chart" id="ch-sun" role="img" aria-label="Production solaire normalisée au cours de la journée"></svg><div class="tip" hidden></div></div>
+      <p class="note">Production solaire normalisée, qui fixe le prix : c(t) = 1 − PV(t)/P̄. La récompense d'un créneau chargé est 1 − c(t).</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Véhicules à la cible</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Article</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-ok" role="img" aria-label="Pourcentage de véhicules présents ayant atteint leur cible, par jour"></svg><div class="tip" hidden></div></div>
+      <p class="note">Part des véhicules présents qui partent à leur état de charge cible, par jour (moyenne glissante sur 7 jours).</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Récompense moyenne cumulée</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Article</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-rew" role="img" aria-label="Récompense moyenne cumulée par véhicule et par jour"></svg><div class="tip" hidden></div></div>
+      <p class="note">Somme des 1 − c(t) sur les créneaux effectivement chargés, par véhicule présent, moyennée depuis le premier jour (comme la figure 3 de l'article).</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Les compteurs des deux systèmes correspondent aux lignes de ce tableau. Un compteur « Prouvé » à 0 ne peut pas devenir positif, quel que soit le scénario ou la capacité choisie : c'est ce que garantit le théorème Lean.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS (criticité)</th><th scope="col">Article (aléatoire)</th></tr></thead>
+        <tbody>
+          <tr><td>R1. Après coupure, la puissance ne dépasse jamais la capacité</td><td class="lean">coupure_supprime_congestion, coupure_minimale</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-proved">Prouvé</span> c'est l'affirmation « par conception » de l'article</td></tr>
+          <tr><td>R2. Couper un véhicule critique alors que la capacité suffisait pour tous les véhicules critiques</td><td class="lean">coupure_aleatoire_echec_evitable, contre_exemple_coupure_critique</td><td><span class="badge b-proved">Impossible</span></td><td><span class="badge b-none">Possible</span> chaque cas est un échec évitable</td></tr>
+          <tr><td>R3. Un véhicule n'échoue que si plus de véhicules critiques que de places demandaient au même créneau ; aucune allocation n'aurait alors évité un échec</td><td class="lean">coupure_critique_echec_inevitable</td><td><span class="badge b-proved">Prouvé</span></td><td><span class="badge b-none">Non garanti</span></td></tr>
+          <tr><td>Tous les véhicules atteignent leur cible (affirmation de l'article, scénario homogène)</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Fidélité au système de l'article</h3>
+      <ul>
+        <li>Les véhicules apprennent avec l'échantillonnage de Thompson indépendant par créneau (Algorithme 1) : moyenne estimée, variance 1/N, un tirage par jour, re-sélection à chaque créneau des m(t) meilleurs créneaux restants (Éq. 2). Les variantes contextuelles et combinatoires ne sont pas reprises : elles changent le choix des créneaux, pas la règle de coupure, sur laquelle portent les propriétés.</li>
+        <li>Récompense (Éq. 4) : 1 − c(t) si le véhicule charge, 0 s'il est coupé. Puissance 7 kW, batterie 52 kWh, créneaux de 15 minutes (1,75 kWh), transformateur à 7 × 55 / 3 ≈ 128 kW.</li>
+        <li>Scénario « Article » : arrivée 8 h, départ 18 h, état de charge 0,7 → 0,8 (3 créneaux), 80 % des véhicules en télétravail les jours 2 et 4 de chaque semaine. Scénario « Tendu » : arrivées entre 7 h et 10 h, séjours de 3 h à 10 h, état de charge d'arrivée entre 0,45 et 0,7, cible 0,8, pas de télétravail.</li>
+        <li>La production solaire est une courbe en cloche synthétique avec une nébulosité tirée chaque jour, et non la série NREL de l'article. Le MILP omniscient n'est pas simulé.</li>
+        <li>La variante AMAS est une proposition, elle n'est pas dans l'article. Elle ne demande à l'agrégateur qu'une information de plus par véhicule demandeur : sa laxité. Un véhicule qui ne peut plus atteindre sa cible (laxité négative) passe après les autres, comme le permet la règle prouvée.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="ve-core">
+/* ---------- Cœur de la simulation (aucun accès au DOM) ---------- */
+const T = 48;               // créneaux de 15 min, de 7 h à 19 h
+const H0 = 7;               // heure du premier créneau
+const P_KW = 7, E_SLOT = 1.75, EMAX = 52, NVE = 55;
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng) {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/* Production solaire normalisée d'un jour : cloche centrée sur 13 h, nébulosité du jour. */
+function sunDay(rng) {
+  const cloud = 0.45 + 0.55 * rng();
+  const pv = new Float64Array(T);
+  for (let s = 0; s < T; s++) {
+    const h = H0 + s * 0.25 + 0.125;
+    const base = Math.max(0, Math.sin(Math.PI * (h - 6) / 14));
+    const noise = 1 + 0.12 * gauss(rng);
+    pv[s] = Math.min(1, Math.max(0, Math.pow(base, 1.6) * cloud * noise));
+  }
+  return pv;
+}
+
+/* Véhicules : créneau d'arrivée a, de départ b (exclu), besoin m0 en créneaux. */
+function makeFleet(kind, rng) {
+  const fleet = [];
+  for (let i = 0; i < NVE; i++) {
+    if (kind === 'article') {
+      fleet.push({ a: 4, b: 44, m0: Math.ceil((0.8 - 0.7) * EMAX / E_SLOT - 1e-9), tele: i < Math.round(0.8 * NVE) });
+    } else {
+      const a = Math.floor(rng() * 13);                  // 7 h à 10 h
+      const stay = 12 + Math.floor(rng() * 29);          // 3 h à 10 h
+      const b = Math.min(T, a + stay);
+      const soc = 0.45 + 0.25 * rng();
+      const m0 = Math.min(b - a, Math.ceil((0.8 - soc) * EMAX / E_SLOT - 1e-9));
+      fleet.push({ a, b, m0, tele: false });
+    }
+  }
+  return fleet;
+}
+
+function createWorld(kind, capKW, seed) {
+  const rng = mulberry32(seed);
+  return { kind, capKW, C: Math.floor(capKW / P_KW), fleet: makeFleet(kind, rng), sunRng: mulberry32(seed ^ 0x51ed), day: 0 };
+}
+
+function createSystem(world, rule, seed) {
+  return {
+    rule,
+    rng: mulberry32(seed ^ (rule === 'amas' ? 0xa11ce : 0xb0b)),
+    theta: world.fleet.map(() => new Float64Array(T)),
+    cnt: world.fleet.map(() => new Int32Array(T)),
+    cum: { overload: 0, avoidableCuts: 0, critCuts: 0, failures: 0, rewardSum: 0, presentSum: 0 },
+    hist: { ok: [], rew: [] },
+    last: null,
+  };
+}
+
+/* Simule une journée pour un système. */
+function simulateDay(world, sys, pv, presentMask) {
+  const F = world.fleet, C = world.C, rng = sys.rng;
+  const need = F.map((v, i) => (presentMask[i] ? v.m0 : 0));
+  const mu = F.map((v, i) => {
+    const arr = new Float64Array(T);
+    for (let t = 0; t < T; t++) arr[t] = sys.theta[i][t] + gauss(rng) * Math.sqrt(1 / Math.max(1, sys.cnt[i][t]));
+    return arr;
+  });
+  const load = new Float64Array(T);
+  let reward = 0, avoidable = 0, critCuts = 0, overload = 0;
+  for (let t = 0; t < T; t++) {
+    const req = [];
+    for (let i = 0; i < F.length; i++) {
+      if (!presentMask[i] || need[i] <= 0 || t < F[i].a || t >= F[i].b) continue;
+      // t fait partie des need[i] meilleurs créneaux restants (Algorithme 1, ligne 11)
+      let better = 0;
+      for (let u = t + 1; u < F[i].b; u++) if (mu[i][u] > mu[i][t]) better++;
+      if (better < need[i]) req.push(i);
+    }
+    const lax = (i) => (F[i].b - t) - need[i];
+    let served;
+    if (req.length <= C) served = req.slice();
+    else if (sys.rule === 'amas') {
+      const key = new Map(req.map((i) => [i, rng()]));
+      // laxité croissante ; les VE qui ne peuvent plus atteindre leur cible (laxité < 0) cèdent leur place
+      const rank = (i) => (lax(i) < 0 ? 1e6 : lax(i));
+      served = req.slice().sort((x, y) => rank(x) - rank(y) || key.get(x) - key.get(y)).slice(0, C);
+    } else {
+      const pool = req.slice();
+      for (let k = pool.length - 1; k > 0; k--) { const j = Math.floor(rng() * (k + 1)); [pool[k], pool[j]] = [pool[j], pool[k]]; }
+      served = pool.slice(0, C);
+    }
+    const servedSet = new Set(served);
+    // VE « critiques » au sens de Lean (Critique) : laxité ≤ 0, y compris ceux qui ont déjà échoué
+    const critReq = req.filter((i) => lax(i) <= 0).length;
+    for (const i of req) {
+      if (servedSet.has(i)) {
+        need[i]--;
+        reward += pv[t];
+        upd(sys, i, t, pv[t]);
+      } else {
+        upd(sys, i, t, 0);
+        // VE critique qui pouvait encore réussir (laxité nulle) coupé
+        if (lax(i) === 0) { critCuts++; if (critReq <= C) avoidable++; }
+      }
+    }
+    load[t] = served.length * P_KW;
+    if (load[t] > world.capKW) overload++;
+  }
+  let present = 0, ok = 0;
+  const status = F.map((v, i) => {
+    if (!presentMask[i]) return 0;
+    present++;
+    if (need[i] <= 0) { ok++; return 1; }
+    return -1;
+  });
+  return { load, reward, present, ok, status, avoidable, critCuts, overload };
+}
+function upd(sys, i, t, r) {
+  const n = sys.cnt[i][t] + 1;
+  sys.theta[i][t] = (r + (n - 1) * sys.theta[i][t]) / n;
+  sys.cnt[i][t] = n;
+}
+
+/* Un jour pour les deux systèmes : même soleil, mêmes présences. */
+function stepDay(world, sysA, sysB) {
+  const pv = sunDay(world.sunRng);
+  const dow = world.day % 7;
+  const presentMask = world.fleet.map((v) => !(v.tele && (dow === 1 || dow === 3)));
+  for (const sys of [sysA, sysB]) {
+    const r = simulateDay(world, sys, pv, presentMask);
+    sys.last = r;
+    sys.cum.overload += r.overload;
+    sys.cum.avoidableCuts += r.avoidable;
+    sys.cum.critCuts += r.critCuts;
+    sys.cum.failures += r.present - r.ok;
+    sys.cum.rewardSum += r.reward;
+    sys.cum.presentSum += r.present;
+    sys.hist.ok.push(r.present ? r.ok / r.present : 1);
+    sys.hist.rew.push(sys.cum.presentSum ? sys.cum.rewardSum / sys.cum.presentSum : 0);
+  }
+  world.day++;
+  world.lastPv = pv;
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const cfg = { scen: 'tendu', cap: 128, speed: 4 };
+  let seed = 11, world, A, B, playing = true;
+  const MAX_DAYS = 400;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function reset(prerun) {
+    world = createWorld(cfg.scen, cfg.cap, seed);
+    A = createSystem(world, 'amas', seed);
+    B = createSystem(world, 'article', seed);
+    for (let d = 0; d < (prerun || 0); d++) stepDay(world, A, B);
+    buildPanels();
+    render();
+  }
+
+  /* ----- Panneaux ----- */
+  const ROWS = [
+    { key: 'overload', label: 'Créneaux en congestion après coupure' },
+    { key: 'avoidableCuts', label: 'Véhicules critiques coupés alors que la capacité suffisait' },
+    { key: 'critCuts', label: 'Véhicules critiques coupés, en tout' },
+    { key: 'failures', label: 'Départs sous la cible, en tout' },
+  ];
+  function badge(rule, key) {
+    if (key === 'overload') return ['b-proved', 'Prouvé', 'coupure_supprime_congestion'];
+    if (key === 'avoidableCuts') return rule === 'amas' ? ['b-proved', 'Prouvé', 'coupure_critique_echec_inevitable'] : ['b-none', 'Possible', 'coupure_aleatoire_echec_evitable'];
+    if (key === 'critCuts') return rule === 'amas' ? ['b-measured', 'Seulement en surcharge', null] : ['b-measured', 'Mesuré', null];
+    return ['b-measured', 'Mesuré', null];
+  }
+  function buildPanels() {
+    for (const [id, sys] of [['a', A], ['b', B]]) {
+      const box = $('met-' + id);
+      box.innerHTML = '';
+      for (const row of ROWS) {
+        const [cls, txt, lean] = badge(sys.rule, row.key);
+        const el = document.createElement('div');
+        el.className = 'metric';
+        el.innerHTML = '<span class="label"></span><span class="value" id="v-' + id + '-' + row.key + '">0</span><span class="badge ' + cls + '"></span>';
+        el.querySelector('.label').textContent = row.label;
+        el.querySelector('.badge').innerHTML = txt + (lean ? ' · <span class="mono">' + lean + '</span>' : '');
+        el.dataset.flag = row.key === 'avoidableCuts' ? '1' : '0';
+        box.appendChild(el);
+      }
+      $('kpi-' + id).innerHTML =
+        '<div><span>À la cible, dernier jour</span><strong id="k-' + id + '-ok">–</strong></div>' +
+        '<div><span>À la cible, depuis le début</span><strong id="k-' + id + '-okall">–</strong></div>' +
+        '<div><span>Récompense / VE / jour</span><strong id="k-' + id + '-rew">–</strong></div>';
+      const fleet = $('fleet-' + id);
+      fleet.innerHTML = '';
+      for (let i = 0; i < world.fleet.length; i++) fleet.appendChild(document.createElement('i'));
+    }
+  }
+  function updatePanels() {
+    for (const [id, sys] of [['a', A], ['b', B]]) {
+      for (const row of ROWS) {
+        const v = $('v-' + id + '-' + row.key);
+        const val = sys.cum[row.key];
+        v.textContent = val;
+        v.classList.toggle('bad', v.parentElement.dataset.flag === '1' && val > 0);
+      }
+      const r = sys.last;
+      $('k-' + id + '-ok').textContent = r ? Math.round(100 * r.ok / Math.max(1, r.present)) + ' %' : '–';
+      const okAll = sys.cum.presentSum ? 100 * (1 - sys.cum.failures / sys.cum.presentSum) : null;
+      $('k-' + id + '-okall').textContent = okAll == null ? '–' : okAll.toFixed(1) + ' %';
+      $('k-' + id + '-rew').textContent = sys.cum.presentSum ? (sys.cum.rewardSum / sys.cum.presentSum).toFixed(2) : '–';
+      const cells = $('fleet-' + id).children;
+      for (let i = 0; i < cells.length; i++) {
+        const s = r ? r.status[i] : 0;
+        cells[i].className = s === 1 ? 'ok' : s === -1 ? 'ko' : '';
+        cells[i].title = 'Véhicule ' + (i + 1) + ' : ' + (s === 1 ? 'cible atteinte' : s === -1 ? 'sous la cible' : 'absent');
+      }
+    }
+    $('day').textContent = 'jour ' + world.day;
+  }
+
+  /* ----- Graphiques ----- */
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function niceMax(v) {
+    if (v <= 1) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+    return 10 * p;
+  }
+  const charts = {};
+  /* opts : { height, series: [{name, color, values}], xLabel(i), yFmt(v), yMin, yMax, hline: {value, label}, area } */
+  function lineChart(id, opts) {
+    const svg = $(id);
+    const W = svg.clientWidth || 600, H = opts.height;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...opts.series.map((s) => s.values.length), 0);
+    const m = { l: 44, r: opts.endLabels ? 82 : 12, t: 10, b: 24 };
+    const iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const yMin = opts.yMin || 0;
+    let yMax = opts.yMax;
+    if (yMax == null) yMax = niceMax(Math.max(1e-9, ...opts.series.flatMap((s) => Array.from(s.values)), opts.hline ? opts.hline.value : 0));
+    const x = (i) => m.l + (n <= 1 ? 0 : (i / (n - 1)) * iw);
+    const y = (v) => m.t + ih - ((v - yMin) / (yMax - yMin)) * ih;
+    for (let j = 0; j <= 4; j++) {
+      const v = yMin + ((yMax - yMin) / 4) * j;
+      el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg);
+      const t = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg);
+      t.textContent = opts.yFmt(v);
+    }
+    if (n > 1) {
+      for (const frac of [0, 0.5, 1]) {
+        const i = Math.round(frac * (n - 1));
+        const t = el('text', { x: x(i), y: H - 6, 'text-anchor': frac === 0 ? 'start' : frac === 1 ? 'end' : 'middle', class: 'axis' }, svg);
+        t.textContent = opts.xLabel(i);
+      }
+    }
+    if (opts.hline) {
+      el('line', { x1: m.l, x2: m.l + iw, y1: y(opts.hline.value), y2: y(opts.hline.value), stroke: tok('--fg'), 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, svg);
+    }
+    const bg = tok('--surface');
+    for (const s of opts.series) {
+      if (!s.values.length) continue;
+      const d = Array.from(s.values).map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+      if (opts.area) {
+        el('path', { d: d + ' L' + x(s.values.length - 1).toFixed(1) + ' ' + y(yMin) + ' L' + x(0) + ' ' + y(yMin) + ' Z', fill: s.color, 'fill-opacity': 0.15, stroke: 'none' }, svg);
+      }
+      el('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    }
+    if (opts.endLabels && n) {
+      const ends = opts.series.map((s) => ({ s, yy: y(s.values[s.values.length - 1]) }));
+      if (ends.length === 2 && Math.abs(ends[0].yy - ends[1].yy) < 14) {
+        const up = ends[0].yy <= ends[1].yy ? 0 : 1;
+        ends[up].yy -= 7; ends[1 - up].yy += 7;
+      }
+      for (const e of ends) {
+        const last = e.s.values.length - 1;
+        el('circle', { cx: x(last), cy: y(e.s.values[last]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg);
+        const t = el('text', { x: x(last) + 8, y: e.yy + 4, class: 'endlabel' }, svg);
+        t.textContent = e.s.name + ' ' + opts.yFmt(e.s.values[last]);
+      }
+    }
+    charts[id] = { opts, x, y, n, m, iw, ih, W };
+    const hv = charts[id].hover;
+    if (hv != null) drawHover(id, hv);
+  }
+  function drawHover(id, i) {
+    const c = charts[id];
+    const svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = c.opts.xLabel(i, true);
+    for (const s of c.opts.series) {
+      if (i >= s.values.length) continue;
+      el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg);
+      html += '<br>' + s.name + ' : <b>' + c.opts.yFmt(s.values[i], true) + '</b>';
+    }
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const rect = svg.getBoundingClientRect();
+    const scale = rect.width / c.W;
+    let left = xi * scale + 12;
+    if (left + tip.offsetWidth > rect.width) left = xi * scale - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px';
+    tip.style.top = '4px';
+  }
+  function bindHover(id, redraw) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => {
+      const c = charts[id]; if (!c || c.n < 2) return;
+      const rect = svg.getBoundingClientRect();
+      const px = (e.clientX - rect.left) * (c.W / rect.width);
+      c.hover = Math.max(0, Math.min(c.n - 1, Math.round(((px - c.m.l) / c.iw) * (c.n - 1))));
+      redraw();
+    });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; redraw(); });
+  }
+  const hhmm = (s) => { const mins = (H0 * 60) + s * 15; return Math.floor(mins / 60) + ' h ' + String(mins % 60).padStart(2, '0'); };
+  const rolling = (arr, k) => arr.map((_, i) => { const a = arr.slice(Math.max(0, i - k + 1), i + 1); return a.reduce((p, q) => p + q, 0) / a.length; });
+
+  function drawCharts() {
+    const s1 = tok('--series-1'), s2 = tok('--series-2'), sun = tok('--sun');
+    const la = A.last ? A.last.load : [], lb = B.last ? B.last.load : [];
+    lineChart('ch-load', {
+      height: 220, endLabels: false,
+      series: [{ name: 'Article', color: s2, values: lb }, { name: 'AMAS', color: s1, values: la }],
+      xLabel: (i, full) => (full ? 'Créneau ' : '') + hhmm(i),
+      yFmt: (v) => Math.round(v) + ' kW',
+      hline: { value: world.capKW },
+    });
+    lineChart('ch-sun', {
+      height: 120, area: true, yMax: 1,
+      series: [{ name: 'Production', color: sun, values: world.lastPv || [] }],
+      xLabel: (i, full) => (full ? 'Créneau ' : '') + hhmm(i),
+      yFmt: (v, full) => full ? v.toFixed(2) : v.toFixed(2),
+    });
+    const days = (i, full) => (full ? 'Jour ' : 'jour ') + (i + 1);
+    lineChart('ch-ok', {
+      height: 220, endLabels: true, yMin: 0, yMax: 1,
+      series: [{ name: 'Article', color: s2, values: rolling(B.hist.ok, 7) }, { name: 'AMAS', color: s1, values: rolling(A.hist.ok, 7) }],
+      xLabel: days,
+      yFmt: (v) => Math.round(v * 100) + ' %',
+    });
+    lineChart('ch-rew', {
+      height: 220, endLabels: true,
+      series: [{ name: 'Article', color: s2, values: B.hist.rew }, { name: 'AMAS', color: s1, values: A.hist.rew }],
+      xLabel: days,
+      yFmt: (v) => v.toFixed(2),
+    });
+  }
+  bindHover('ch-load', drawCharts);
+  bindHover('ch-sun', drawCharts);
+  bindHover('ch-ok', drawCharts);
+  bindHover('ch-rew', drawCharts);
+
+  function render() { updatePanels(); drawCharts(); }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(now) {
+    const dt = Math.min(250, now - last); last = now;
+    if (playing && world.day < MAX_DAYS) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 10 && world.day < MAX_DAYS) { stepDay(world, A, B); acc -= 1; k++; }
+      if (k) render();
+      if (world.day >= MAX_DAYS) setPlaying(false);
+    }
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (world.day >= MAX_DAYS) reset(0); setPlaying(!playing); });
+  $('step').addEventListener('click', () => { setPlaying(false); stepDay(world, A, B); render(); });
+  $('reset').addEventListener('click', () => reset(0));
+  $('reseed').addEventListener('click', () => { seed++; reset(0); });
+  $('scen').addEventListener('change', (e) => { cfg.scen = e.target.value; reset(0); });
+  $('cap').addEventListener('input', (e) => {
+    cfg.cap = +e.target.value;
+    $('cap-out').textContent = cfg.cap + ' kW · ' + Math.floor(cfg.cap / 7) + ' VE';
+    reset(0);
+  });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => drawCharts());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => drawCharts());
+  new MutationObserver(() => drawCharts()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(30);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

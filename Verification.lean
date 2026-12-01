@@ -33,3 +33,7 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Patrouille.non_redondance_globale
 #print axioms AMAS.Patrouille.absence_blocage
 #print axioms AMAS.Patrouille.grille_metrique
+#print axioms AMAS.Recharge.coupure_supprime_congestion
+#print axioms AMAS.Recharge.coupure_aleatoire_echec_evitable
+#print axioms AMAS.Recharge.coupure_critique_echec_inevitable
+#print axioms AMAS.Recharge.contre_exemple_coupure_critique

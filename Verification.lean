@@ -57,3 +57,9 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Symbiose.circularite_sans_competence
 #print axioms AMAS.Symbiose.apport_neuf_minimal
 #print axioms AMAS.Symbiose.exemple_sans_competence
+#print axioms AMAS.Secours.preservation_secouristes
+#print axioms AMAS.Secours.orientation_adaptee
+#print axioms AMAS.Secours.lits_respectes
+#print axioms AMAS.Secours.aucune_victime_perdue
+#print axioms AMAS.Secours.attente_bornee
+#print axioms AMAS.Secours.debordement_sans_competence

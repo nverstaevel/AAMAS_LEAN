@@ -1,0 +1,918 @@
+<title>Secours sur incendie</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : réglages, plan du site (stratégie au choix), trois colonnes d'indicateurs,
+   courbes communes, puis ce qui est mesuré et ce qui est prouvé. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* au plus proche */
+  --series-3: #1baf7a;   /* plan par secteurs */
+  --ua: #c0352b; --ur: #c98500; --imp: #1d7a46;
+  --fire: #f26b1d; --burnt: #4a4f59; --ban: rgba(242, 107, 29, 0.18); --wall: #3a4150;
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --ua: #f08070; --ur: #e5a44a; --imp: #5cc98a; --fire: #ff7a2e; --burnt: #0b0d12; --ban: rgba(255, 122, 46, 0.2); --wall: #7c8597; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --ua: #f08070; --ur: #e5a44a; --imp: #5cc98a; --fire: #ff7a2e; --burnt: #0b0d12; --ban: rgba(255, 122, 46, 0.2); --wall: #7c8597; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.map-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.map-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-checked="true"] { background: var(--neutral-soft); font-weight: 600; }
+.seg i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.map-scroll { overflow-x: auto; }
+.map-wrap { position: relative; min-width: 640px; }
+#map { display: block; }
+.key i { width: 14px; height: 14px; border-radius: 3px; }
+.key .k-fire { background: var(--fire); }
+.key .k-burnt { background: var(--burnt); }
+.key .k-ban { background: var(--ban); border: 1px solid var(--fire); }
+.key .k-dot { width: 11px; height: 11px; border-radius: 50%; }
+.key .k-team { width: 11px; height: 11px; border-radius: 1px; background: var(--fg); }
+.fleet { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); }
+.fleet b { color: var(--fg); font-weight: 600; }
+svg.chart .refline { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.legend i.dash { height: 0; border-top: 2px dashed var(--muted); background: none; }
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
+    <h1>Coordination des secours sur un incendie d'entrepôt</h1>
+    <p class="lede">Un incendie se déclare dans un entrepôt cloisonné. Six équipes de secours extraient les victimes vers le poste médical avancé (PMA) ; cinq ambulances les évacuent vers trois hôpitaux de niveaux différents. Les victimes sont triées : urgences absolues (UA), urgences relatives (UR) et impliqués. Leur état se dégrade avec le temps, et vite au contact du feu. Les trois stratégies affrontent exactement le même feu et les mêmes victimes, pendant 90 minutes.</p>
+    <div class="links">
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Code Lean : AMAS/Secours.lean</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/" target="_blank" rel="noopener">Chaîne de preuve</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="end" type="button">Aller à 90 min</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="reseed" type="button">Autre tirage</button>
+    </div>
+    <div class="ctl">
+      <label for="kind">Scénario</label>
+      <select id="kind">
+        <option value="normal">Incendie d'entrepôt, 22 victimes</option>
+        <option value="vent">Vent d'ouest : propagation rapide</option>
+        <option value="afflux">Afflux massif : 40 victimes dont 16 UA</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label for="speed">Vitesse <output id="speed-out">12</output> pas/s</label>
+      <input id="speed" type="range" min="1" max="60" value="12">
+    </div>
+    <span class="iter" id="clock">0 min</span>
+  </section>
+
+  <div id="cert-box" hidden></div>
+
+  <section class="map-panel">
+    <div class="map-head">
+      <h2>Le site</h2>
+      <div class="seg" role="radiogroup" aria-label="Stratégie affichée sur le plan">
+        <button type="button" role="radio" data-s="amas" aria-checked="true"><i style="background:var(--series-1)"></i>AMAS</button>
+        <button type="button" role="radio" data-s="proche" aria-checked="false"><i style="background:var(--series-2)"></i>Au plus proche</button>
+        <button type="button" role="radio" data-s="secteurs" aria-checked="false"><i style="background:var(--series-3)"></i>Plan par secteurs</button>
+      </div>
+    </div>
+    <div class="legend key">
+      <span><i class="k-fire"></i>Feu</span><span><i class="k-burnt"></i>Brûlé</span><span><i class="k-ban"></i>Interdit aux équipes (pas de repli sûr)</span>
+      <span><i class="k-dot" style="background:var(--ua)"></i>UA</span><span><i class="k-dot" style="background:var(--ur)"></i>UR</span><span><i class="k-dot" style="background:var(--imp)"></i>Impliqué</span>
+      <span><i class="k-team"></i>Équipe</span><span>✕ Décès</span>
+    </div>
+    <div class="map-scroll"><div class="map-wrap"><canvas id="map" aria-label="Plan de l'entrepôt : feu, victimes et équipes"></canvas><div class="tip" hidden></div></div></div>
+    <div class="fleet" id="fleet"></div>
+  </section>
+
+  <section class="sims">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2>AMAS coopératif</h2></div>
+      <p class="sim-desc">La criticité d'une victime est son urgence : le temps qu'il lui reste, raccourci par la proximité du feu. La victime la plus critique est aidée par l'équipe libre la plus proche ; une victime n'est jamais visée par deux équipes. Au PMA, l'ambulance emmène la victime la plus critique (urgence plus attente) vers l'hôpital compatible le plus proche.</p>
+      <div class="metrics" id="met-amas"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2>Au plus proche</h2></div>
+      <p class="sim-desc">Sans coordination : chaque équipe libre va vers la victime la plus proche d'elle, même si une autre équipe y va déjà. Au PMA, les victimes partent dans l'ordre d'arrivée, vers l'hôpital compatible le plus proche.</p>
+      <div class="metrics" id="met-proche"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-3)"></span><h2>Plan par secteurs</h2></div>
+      <p class="sim-desc">Plan préétabli : le bâtiment est découpé en six secteurs, un par équipe ; une équipe ne sort pas de son secteur. Au PMA, ordre d'arrivée ; les hôpitaux compatibles sont servis à tour de rôle.</p>
+      <div class="metrics" id="met-secteurs"></div>
+    </article>
+  </section>
+
+  <section class="charts">
+    <div class="chart-panel">
+      <h2>Victimes mises en sécurité</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Au plus proche</span><span><i style="background:var(--series-3)"></i>Plan par secteurs</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-s" role="img" aria-label="Victimes arrivées à l'hôpital, ou impliqués arrivés au PMA, au fil des minutes"></svg><div class="tip" hidden></div></div>
+      <p class="note">Victimes arrivées à l'hôpital, et impliqués arrivés au PMA.</p>
+    </div>
+    <div class="chart-panel">
+      <h2>Décès</h2>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Au plus proche</span><span><i style="background:var(--series-3)"></i>Plan par secteurs</span></div>
+      <div class="chart-wrap"><svg class="chart" id="ch-d" role="img" aria-label="Nombre cumulé de décès au fil des minutes"></svg><div class="tip" hidden></div></div>
+      <p class="note">Victimes atteintes par le feu, ou dont l'état s'est trop dégradé avant l'hôpital.</p>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Moyennes sur 8 tirages de 90 minutes. Ces chiffres sont mesurés, pas prouvés.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Scénario</th><th scope="col">AMAS</th><th scope="col">Au plus proche</th><th scope="col">Plan par secteurs</th></tr></thead>
+        <tbody>
+          <tr><td>Incendie d'entrepôt, 22 victimes</td><td>1,4 décès (0,5 UA) · UA à l'hôpital en 30 min · attente PMA max 34 min</td><td>4,0 décès (1,3 UA) · 31 min · 24 min · 43 trajets inutiles</td><td>4,3 décès (1,3 UA) · 42 min · 81 min</td></tr>
+          <tr><td>Vent d'ouest</td><td>4,5 décès (1,5 UA) · 32 min · 31 min</td><td>7,4 décès (2,8 UA) · 29 min · 20 min · 32 trajets inutiles</td><td>7,6 décès (2,3 UA) · 36 min · 27 min</td></tr>
+          <tr><td>Afflux massif (S4 : renforts nécessaires)</td><td>5,5 décès (1,5 UA) · 53 min · 58 min ; 6,5 victimes encore à évacuer à 90 min</td><td>11,9 décès (4,5 UA) · 45 min · 63 min · 64 trajets inutiles</td><td>13,6 décès (4,9 UA) · 44 min · 76 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">AMAS</th><th scope="col">Au plus proche</th><th scope="col">Secteurs</th></tr></thead>
+        <tbody>
+          <tr><td>S1. Préservation des secouristes : si les équipes restent dans la zone sûre (ni en feu, ni à son contact) et que le feu ne progresse que de proche en proche, aucune équipe n'est jamais dans le feu, même pendant sa propagation</td><td class="lean">preservation_secouristes</td><td colspan="3"><span class="badge b-proved">Prouvé</span> règle commune aux trois stratégies ; le compteur est vérifié à chaque pas</td></tr>
+          <tr><td>S2. Orientation adaptée : niveau de soins suffisant, lits respectés, aucune victime perdue (chacune est sur site, au PMA, en transport, à l'hôpital ou décédée)</td><td class="lean">orientation_adaptee, lits_respectes, aucune_victime_perdue (instance de l'attribution de Symbiose)</td><td colspan="3"><span class="badge b-proved">Prouvé</span> pour toute priorité, donc pour les trois stratégies</td></tr>
+          <tr><td>S3. Pas d'abandon au PMA : si chaque départ emmène la victime la plus critique, aucune n'attend autant de départs qu'il y a de victimes</td><td class="lean">attente_bornee (instance de Feux.criticite_bornee)</td><td><span class="badge b-proved">Prouvé</span> pour la règle ; ici la criticité inclut l'attente</td><td>Ordre d'arrivée : borné, sans priorité vitale</td><td>Idem</td></tr>
+          <tr><td>S4. Débordement : plus d'urgences absolues que de places d'évacuation avant leur délai ⇒ aucun état coopératif : il faut des renforts</td><td class="lean">debordement_sans_competence (instance de sans_etat_cooperatif)</td><td><span class="badge b-proved">Prouvé</span> le besoin de renforts est signalé</td><td><span class="badge b-none">Non détecté</span></td><td><span class="badge b-none">Non détecté</span></td></tr>
+          <tr><td>Décès, délais, trajets inutiles</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td><td><span class="badge b-measured">Mesuré</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <h3>Fidélité au modèle Lean, et ce qui est simplifié</h3>
+      <ul>
+        <li>S1 suppose que la règle « rester dans la zone sûre » peut toujours être respectée. Une équipe acculée dans un coin entre deux fronts ne le peut pas : une première version du simulateur le montrait. Les équipes n'entrent donc que dans les cases dont la <em>marge de repli</em> est positive : en suivant le meilleur chemin vers la sortie, à une case par pas, l'équipe quitte chaque case avant que le feu, qui avance d'au plus une case par minute, ne l'atteigne. Une case autorisée voisine existe alors toujours au pas suivant. Cet argument n'est pas encore prouvé en Lean.</li>
+        <li>La propagation est tirée au hasard : chaque minute, une case en feu enflamme chaque voisine avec une certaine probabilité, plus forte vers l'est quand le vent souffle. Elle respecte toujours l'hypothèse de S1 : une case par minute au plus. Les cloisons ne brûlent pas. Une case brûle 12 minutes.</li>
+        <li>Au PMA, l'AMAS fait passer les urgences vitales d'abord : l'attente maximale y est plus longue qu'avec l'ordre d'arrivée, mais bornée (S3), et les UA meurent moins.</li>
+        <li>Un pas dure 10 s. Les équipes avancent d'une case par pas et portent une victime à la fois. Une ambulance emporte une UA, ou deux victimes moins graves allant au même hôpital. Les trajets vers les hôpitaux (8 à 17 minutes) et leurs lits sont fictifs.</li>
+        <li>Certificat de S4 : une ambulance ne peut livrer qu'une UA par rotation, et une rotation vers l'hôpital de niveau ≥ 2 le plus proche dure au moins 2 × 70 pas + chargement. Avant le délai d'une heure, cinq ambulances offrent au plus 10 places pour 16 UA.</li>
+        <li>Les victimes atteintes par le feu avant qu'une équipe puisse les approcher en sécurité meurent dans toutes les stratégies : la règle de préservation a un coût, que le simulateur rend visible.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script id="secours-core">
+/* ---------- Cœur de simulation (pur, testable sans affichage) ---------- */
+const GW = 32, GH = 20;
+const SEC = 10;              // secondes par pas
+const T_END = 540;           // 90 minutes
+const BURN = 70;             // durée de combustion d'une case (pas)
+const FK = 6;                // le feu progresse d'au plus une case par minute (tous les 6 pas)
+const PMA = { x: 28, y: 10 };
+const NTEAMS = 6, NAMB = 5;
+const HOSP = [
+  { name: 'Centre des brûlés (niveau 3)', level: 3, beds: 6, trip: 100 },
+  { name: 'Hôpital général (niveau 2)', level: 2, beds: 10, trip: 70 },
+  { name: 'Clinique (niveau 1)', level: 1, beds: 14, trip: 50 },
+];
+const LOAD = 6;              // pas de chargement / déchargement
+const UA_DEADLINE = 360;     // une urgence absolue doit arriver à l'hôpital en moins d'une heure
+const CAT = { UA: 0, UR: 1, IMP: 2 };
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const idx = (x, y) => y * GW + x;
+const inB = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH;
+
+/* Plan de l'entrepôt : murs extérieurs avec trois portes à l'est, cloisons intérieures. */
+function buildMap() {
+  const wall = new Uint8Array(GW * GH), inside = new Uint8Array(GW * GH);
+  for (let y = 1; y <= 18; y++) for (let x = 1; x <= 21; x++) {
+    const border = x === 1 || x === 21 || y === 1 || y === 18;
+    if (border) wall[idx(x, y)] = 1; else inside[idx(x, y)] = 1;
+  }
+  for (const y of [4, 10, 15]) wall[idx(21, y)] = 0;
+  for (let y = 2; y <= 17; y++) if (![4, 9, 14].includes(y)) wall[idx(12, y)] = 1;
+  for (let x = 2; x <= 20; x++) if (x !== 12 && x !== 6 && x !== 17) wall[idx(x, 9)] = 1;
+  for (let y = 2; y <= 17; y++) for (let x = 2; x <= 20; x++) if (wall[idx(x, y)]) inside[idx(x, y)] = 0;
+  return { wall, inside };
+}
+const MAP = buildMap();
+const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+function scenario(kind) {
+  if (kind === 'vent') return { kind, p: 0.32, wind: 0.40, n: [6, 10, 6] };
+  if (kind === 'afflux') return { kind, p: 0.2, wind: 0.08, n: [16, 14, 10] };
+  return { kind, p: 0.2, wind: 0.08, n: [6, 10, 6] };
+}
+
+/* Le feu et les victimes : communs aux trois stratégies. Le feu ne dépend pas des secours. */
+function genIncident(kind, seed) {
+  const sc = scenario(kind), rng = mulberry32(seed * 7717 + 3);
+  const ign = new Int32Array(GW * GH).fill(-1);
+  const start = idx(5, 13);
+  ign[start] = 0;
+  const burning = (c, t) => ign[c] >= 0 && ign[c] <= t && t < ign[c] + BURN;
+  for (let t = 0; t < T_END; t++) {
+    if (t % FK !== 0) continue; // propagation par paliers d'une minute
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      const c = idx(x, y);
+      if (!burning(c, t)) continue;
+      for (const [dx, dy] of N4) {
+        const nx = x + dx, ny = y + dy; if (!inB(nx, ny)) continue;
+        const n = idx(nx, ny);
+        if (!MAP.inside[n] || ign[n] >= 0) continue;
+        const p = sc.p + (dx === 1 ? sc.wind : 0);
+        if (rng() < p) ign[n] = t + 1;
+      }
+    }
+  }
+  // victimes
+  const cells = [];
+  for (let y = 2; y <= 17; y++) for (let x = 2; x <= 20; x++) { const c = idx(x, y); if (MAP.inside[c] && Math.abs(x - 5) + Math.abs(y - 13) > 3) cells.push(c); }
+  const vict = [];
+  for (let cat = 0; cat < 3; cat++) for (let i = 0; i < sc.n[cat]; i++) {
+    const k = Math.floor(rng() * cells.length); const c = cells.splice(k, 1)[0];
+    const burnt = cat === CAT.UA && rng() < 0.4;
+    vict.push({
+      id: vict.length, cat, burnt, x: c % GW, y: Math.floor(c / GW),
+      h0: cat === CAT.UA ? 55 + rng() * 30 : cat === CAT.UR ? 80 + rng() * 20 : 90 + rng() * 10,
+      need: cat === CAT.UA ? (burnt ? 3 : 2) : cat === CAT.UR ? 1 : 0,
+    });
+  }
+  return { kind, seed, sc, ign, vict };
+}
+function onFire(I, c, t) { return I.ign[c] >= 0 && I.ign[c] <= t && t < I.ign[c] + BURN; }
+function nearFire(I, x, y, t) {
+  for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy; if (inB(nx, ny) && onFire(I, idx(nx, ny), t)) return true; }
+  return false;
+}
+/* Distance de chaque case à la sortie du bâtiment (fixe). */
+const EXIT_D = (function () {
+  const d = new Int32Array(GW * GH).fill(-1), q = [];
+  for (let c = 0; c < GW * GH; c++) if (!MAP.wall[c] && !MAP.inside[c]) { d[c] = 0; q.push(c); }
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % GW, y = (c - x) / GW;
+    for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy; if (!inB(nx, ny)) continue; const n = idx(nx, ny); if (d[n] >= 0 || MAP.wall[n]) continue; d[n] = d[c] + 1; q.push(n); }
+  }
+  return d;
+})();
+/* Distance au feu en nombre de propagations : le feu ne traverse que les cases
+   intérieures qui peuvent encore brûler. */
+function fireDistMap(I, t) {
+  I.fd = I.fd || [];
+  if (I.fd[t]) return I.fd[t];
+  const d = new Int32Array(GW * GH).fill(-1), q = [];
+  for (let c = 0; c < GW * GH; c++) if (onFire(I, c, t)) { d[c] = 0; q.push(c); }
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % GW, y = (c - x) / GW;
+    for (const [dx, dy] of N4) {
+      const nx = x + dx, ny = y + dy; if (!inB(nx, ny)) continue; const n = idx(nx, ny);
+      if (d[n] >= 0 || !MAP.inside[n] || (I.ign[n] >= 0 && I.ign[n] + BURN <= t)) continue;
+      d[n] = d[c] + 1; q.push(n);
+    }
+  }
+  I.fd[t] = d;
+  return d;
+}
+/* Marge de repli, en pas. TA(c) = nombre de pas avant que la case c ne quitte
+   la zone sûre (le feu ne peut l'atteindre qu'aux paliers, d'une case à la fois) :
+   TA = r + (dfeu - 2) × FK, où r est le nombre de pas avant le prochain palier.
+   S(c) = meilleure marge sur les chemins vers la sortie, l'équipe avançant d'une
+   case par pas : S(c) = min(TA(c), max_voisins S(n) - 1), dehors S = ∞.
+   Une équipe en c avec S(c) ≥ 1 peut toujours rester dans la zone sûre au pas
+   suivant : la voisine n du chemin a S(n) ≥ 2, donc encore ≥ 1 un pas plus tard. */
+const INF = 9999;
+function nextTick(t) { let k = 1; while ((t + k) % FK !== 1) k++; return k; }
+function escapeMap(I, t) {
+  I.es = I.es || [];
+  if (I.es[t]) return I.es[t];
+  const fd = fireDistMap(I, t), r = nextTick(t);
+  const S = new Int32Array(GW * GH).fill(-INF);
+  const B = new Map();
+  let top = INF;
+  const push = (c, v) => { S[c] = v; if (!B.has(v)) B.set(v, []); B.get(v).push(c); };
+  for (let c = 0; c < GW * GH; c++) if (!MAP.wall[c] && !MAP.inside[c]) push(c, INF);
+  const keys = () => [...B.keys()].sort((a, b) => b - a);
+  while (B.size) {
+    const v = keys()[0], q = B.get(v); B.delete(v);
+    for (const c of q) {
+      if (S[c] !== v) continue;
+      const x = c % GW, y = (c - x) / GW;
+      for (const [dx, dy] of N4) {
+        const nx = x + dx, ny = y + dy; if (!inB(nx, ny)) continue; const n = idx(nx, ny);
+        if (MAP.wall[n] || !MAP.inside[n]) continue;
+        const ta = fd[n] < 0 ? INF : fd[n] < 2 ? 0 : r + (fd[n] - 2) * FK;
+        const nv = Math.min(ta, v - 1);
+        if (nv > S[n] && nv >= 1) push(n, nv);
+      }
+    }
+  }
+  I.es[t] = S;
+  return S;
+}
+/* Case autorisée pour une équipe : marge de repli ≥ 1 pas. Elle est donc dans la zone
+   sûre de S1 (ni en feu, ni voisine du feu), et d'un pas à l'autre une case
+   autorisée voisine existe toujours (celle du chemin de repli) : la règle de S1
+   peut toujours être respectée. */
+function safe(I, x, y, t) {
+  if (!inB(x, y)) return false;
+  const c = idx(x, y);
+  if (MAP.wall[c]) return false;
+  return escapeMap(I, t)[c] >= 1;
+}
+function decay(v) { return v.cat === CAT.UA ? 0.15 : v.cat === CAT.UR ? 0.05 : 0.02; }
+
+function createSim(I, strat) {
+  const S = {
+    I, strat, t: 0,
+    vict: I.vict.map((v) => ({ ...v, h: v.h0, state: 'site', target: null, pmaSince: -1, hospAt: -1, hosp: -1, waitMax: 0 })),
+    teams: [], amb: [], beds: HOSP.map(() => 0),
+    s1: 0, unsafeStay: 0, s2: 0, arrivals: [], dupTrips: 0,
+    hist: { safe: [], dead: [] },
+  };
+  for (let i = 0; i < NTEAMS; i++) S.teams.push({ id: i, x: PMA.x - 1, y: PMA.y - 2 + i % 5, carry: null, target: null, sector: i });
+  for (let i = 0; i < NAMB; i++) S.amb.push({ id: i, at: 0, busyUntil: 0, load: [], hosp: -1, rr: i });
+  return S;
+}
+
+/* Plus court chemin (en largeur) dans la zone sûre, depuis la case (sx,sy). */
+function bfs(S, sx, sy) {
+  const t = S.t, d = new Int32Array(GW * GH).fill(-1), q = [idx(sx, sy)];
+  d[q[0]] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % GW, y = (c - x) / GW;
+    for (const [dx, dy] of N4) {
+      const nx = x + dx, ny = y + dy; if (!inB(nx, ny)) continue;
+      const n = idx(nx, ny); if (d[n] >= 0 || !safe(S.I, nx, ny, t)) continue;
+      d[n] = d[c] + 1; q.push(n);
+    }
+  }
+  return d;
+}
+/* Distance d'une équipe à une victime : il suffit d'atteindre une case sûre voisine. */
+function reachDist(dist, v) {
+  let best = -1;
+  for (const [dx, dy] of [[0, 0], ...N4]) { const nx = v.x + dx, ny = v.y + dy; if (!inB(nx, ny)) continue; const dd = dist[idx(nx, ny)]; if (dd >= 0 && (best < 0 || dd < best)) best = dd; }
+  return best;
+}
+function stepToward(S, team, goalDist) {
+  // descend le gradient d'une carte de distance calculée depuis la cible
+  let bx = team.x, by = team.y, bd = goalDist[idx(team.x, team.y)];
+  for (const [dx, dy] of N4) {
+    const nx = team.x + dx, ny = team.y + dy; if (!inB(nx, ny)) continue;
+    const dd = goalDist[idx(nx, ny)];
+    if (dd >= 0 && (bd < 0 || dd < bd) && safe(S.I, nx, ny, S.t)) { bx = nx; by = ny; bd = dd; }
+  }
+  team.x = bx; team.y = by;
+}
+/* Criticité d'une victime : temps qu'il lui reste (en pas), raccourci par la proximité du feu. */
+function timeLeft(S, v) {
+  let r = decay(v);
+  if (v.state === 'site' && nearFire(S.I, v.x, v.y, S.t)) r += 1.0;
+  if (v.state === 'pma') r *= 0.5;
+  return v.h / r;
+}
+function fireDist(S, v) {
+  let best = 99;
+  for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const nx = v.x + dx, ny = v.y + dy; if (inB(nx, ny) && onFire(S.I, idx(nx, ny), S.t)) best = Math.min(best, Math.abs(dx) + Math.abs(dy)); }
+  return best;
+}
+function critSite(S, v) { return 1000 / Math.max(1, timeLeft(S, v)) + (v.cat === CAT.IMP ? 0 : 2) + 30 / fireDist(S, v); }
+/* Criticité au PMA : urgence vitale, plus l'attente (garantit qu'aucune victime n'est oubliée : S3). */
+function critPMA(S, v) { return 1000 / Math.max(1, timeLeft(S, v)) + CW_WAIT * (S.t - v.pmaSince); }
+let CW_WAIT = 0.2;
+function sectorOf(v) { return (v.x <= 11 ? 0 : 1) * 3 + (v.y <= 6 ? 0 : v.y <= 12 ? 1 : 2); }
+
+let PMA_DIST = null;
+function step(S) {
+  const I = S.I, t = S.t;
+  // 1. état des victimes sur site : feu, dégradation
+  for (const v of S.vict) {
+    if (v.state === 'mort' || v.state === 'hop') continue;
+    if (v.state === 'site' && onFire(I, idx(v.x, v.y), t)) { v.h = 0; }
+    else if (v.state !== 'amb') {
+      let r = decay(v);
+      if (v.state === 'site' && nearFire(I, v.x, v.y, t)) r += 1.0;
+      if (v.state === 'pma') r *= 0.5;
+      v.h -= r;
+    }
+    if (v.h <= 0) {
+      v.state = 'mort'; v.h = 0;
+      for (const tm of S.teams) { if (tm.target === v) tm.target = null; if (tm.carry === v) tm.carry = null; }
+    }
+  }
+  // 2. équipes : choix des cibles selon la stratégie
+  const free = S.teams.filter((tm) => !tm.carry);
+  const dists = new Map();
+  for (const tm of free) dists.set(tm, bfs(S, tm.x, tm.y));
+  const onSite = S.vict.filter((v) => v.state === 'site');
+  if (S.strat === 'amas') {
+    // la victime la plus critique est aidée par l'équipe libre la plus proche ; pas de doublon
+    for (const tm of free) tm.target = null;
+    const order = onSite.slice().sort((a, b) => critSite(S, b) - critSite(S, a));
+    const avail = new Set(free);
+    for (const v of order) {
+      let best = null, bd = 1e9;
+      for (const tm of avail) { const d = reachDist(dists.get(tm), v); if (d >= 0 && d < bd) { bd = d; best = tm; } }
+      if (best) { best.target = v; avail.delete(best); }
+      if (!avail.size) break;
+    }
+  } else {
+    for (const tm of free) {
+      if (tm.target && tm.target.state !== 'site') { if (S.strat === 'proche') S.dupTrips++; tm.target = null; }
+      if (tm.target) continue;
+      let best = null, bd = 1e9;
+      for (const v of onSite) {
+        if (S.strat === 'secteurs' && sectorOf(v) !== tm.sector) continue;
+        const d = reachDist(dists.get(tm), v); if (d >= 0 && d < bd) { bd = d; best = v; }
+      }
+      tm.target = best;
+    }
+  }
+  // 3. déplacements (une case par pas, toujours vers une case sûre : S1)
+  if (!PMA_DIST || PMA_DIST.t !== t) PMA_DIST = null;
+  for (const tm of S.teams) {
+    if (tm.carry) {
+      const goal = bfsFrom(S, PMA.x, PMA.y);
+      stepToward(S, tm, goal);
+      if (Math.abs(tm.x - PMA.x) + Math.abs(tm.y - PMA.y) <= 1) {
+        const v = tm.carry; v.state = v.cat === CAT.IMP ? 'hop' : 'pma'; v.pmaSince = t; if (v.cat === CAT.IMP) v.saved = t;
+        v.x = PMA.x; v.y = PMA.y; tm.carry = null;
+      } else { tm.carry.x = tm.x; tm.carry.y = tm.y; }
+    } else if (tm.target) {
+      const v = tm.target;
+      if (Math.abs(tm.x - v.x) + Math.abs(tm.y - v.y) <= 1 && v.state === 'site') {
+        v.state = 'porte'; tm.carry = v; tm.target = null;
+        for (const o of S.teams) if (o !== tm && o.target === v) { o.target = null; if (S.strat === 'proche') S.dupTrips++; }
+      } else {
+        const goal = bfsGoalVictim(S, v);
+        stepToward(S, tm, goal);
+      }
+    } else {
+      // sans mission : repli vers le point de regroupement
+      const goal = bfsFrom(S, PMA.x - 1, PMA.y);
+      if (Math.abs(tm.x - PMA.x) > 2) stepToward(S, tm, goal);
+    }
+    // repli si la case n'est plus autorisée (le feu a progressé) : vers la sortie
+    if (!safe(I, tm.x, tm.y, t)) {
+      let best = null;
+      const E = escapeMap(I, t);
+      for (const [dx, dy] of N4) { const nx = tm.x + dx, ny = tm.y + dy; if (safe(I, nx, ny, t) && (!best || E[idx(nx, ny)] > E[idx(best[0], best[1])])) best = [nx, ny]; }
+      if (best) { tm.x = best[0]; tm.y = best[1]; if (tm.carry) { tm.carry.x = tm.x; tm.carry.y = tm.y; } } else S.unsafeStay++;
+    }
+    // S1 vérifié : jamais en feu ni au contact du feu
+    if (fireDistMap(I, t)[idx(tm.x, tm.y)] >= 0 && fireDistMap(I, t)[idx(tm.x, tm.y)] < 2) S.s1zone = (S.s1zone || 0) + 1;
+    if (onFire(I, idx(tm.x, tm.y), t)) S.s1++;
+  }
+  // 4. ambulances
+  for (const a of S.amb) {
+    if (a.busyUntil > t) continue;
+    if (a.load.length) { // arrivée à l'hôpital
+      for (const v of a.load) { v.state = 'hop'; v.saved = t; if (v.need > HOSP[a.hosp].level) S.s2++; S.arrivals.push({ v, t }); }
+      a.busyUntil = t + HOSP[a.hosp].trip; a.load = []; a.returning = true; continue;
+    }
+    a.returning = false;
+    const waiting = S.vict.filter((v) => v.state === 'pma');
+    if (!waiting.length) continue;
+    let order;
+    if (S.strat === 'amas') order = waiting.slice().sort((x, y) => critPMA(S, y) - critPMA(S, x));
+    else order = waiting.slice().sort((x, y) => x.pmaSince - y.pmaSince);
+    const pick = [];
+    for (const v of order) {
+      if (pick.length && (v.cat === CAT.UA || pick[0].cat === CAT.UA)) continue;
+      // hôpital compatible : niveau suffisant et lit libre (S2)
+      let cands = HOSP.map((h, i) => i).filter((i) => HOSP[i].level >= v.need && S.beds[i] + (pick.length && a.hosp === i ? pick.length : 0) < HOSP[i].beds);
+      if (!cands.length) continue;
+      let hi;
+      if (S.strat === 'secteurs') { hi = cands[a.rr % cands.length]; }
+      else if (S.strat === 'amas') { cands.sort((p, q) => HOSP[p].trip - HOSP[q].trip); hi = cands[0]; }
+      else { cands.sort((p, q) => HOSP[p].trip - HOSP[q].trip); hi = cands[0]; }
+      if (pick.length && hi !== a.hosp) continue;
+      pick.push(v); a.hosp = hi;
+      if (pick.length >= (v.cat === CAT.UA ? 1 : 2)) break;
+    }
+    if (!pick.length) continue;
+    if (S.strat === 'secteurs') a.rr++;
+    for (const v of pick) { v.state = 'amb'; S.beds[a.hosp]++; v.hosp = a.hosp; v.waitMax = Math.max(v.waitMax, t - v.pmaSince); }
+    a.load = pick; a.busyUntil = t + LOAD + HOSP[a.hosp].trip;
+  }
+  for (const v of S.vict) if (v.state === 'pma') v.waitMax = Math.max(v.waitMax, t - v.pmaSince);
+  S.t++;
+  const st = stats(S);
+  S.hist.safe.push(st.hop); S.hist.dead.push(st.dead);
+}
+const cacheD = new Map();
+function bfsFrom(S, x, y) { const k = S.I.seed + '|' + S.I.kind + '|' + S.t + '|' + x + '|' + y; if (cacheD.has(k)) return cacheD.get(k); if (cacheD.size > 400) cacheD.clear(); const d = bfs(S, x, y); cacheD.set(k, d); return d; }
+function bfsGoalVictim(S, v) {
+  // distance vers n'importe quelle case sûre voisine de la victime
+  const t = S.t, d = new Int32Array(GW * GH).fill(-1), q = [];
+  for (const [dx, dy] of [[0, 0], ...N4]) { const nx = v.x + dx, ny = v.y + dy; if (safe(S.I, nx, ny, t)) { d[idx(nx, ny)] = 0; q.push(idx(nx, ny)); } }
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % GW, y = (c - x) / GW;
+    for (const [dx, dy] of N4) { const nx = x + dx, ny = y + dy; if (!inB(nx, ny)) continue; const n = idx(nx, ny); if (d[n] >= 0 || !safe(S.I, nx, ny, t)) continue; d[n] = d[c] + 1; q.push(n); }
+  }
+  return d;
+}
+
+function stats(S) {
+  const c = { site: 0, porte: 0, pma: 0, amb: 0, hop: 0, mort: 0 };
+  let deadUA = 0, uaLate = 0, uaArr = 0, uaSum = 0, pmaWait = 0;
+  for (const v of S.vict) {
+    c[v.state]++;
+    if (v.state === 'mort' && v.cat === CAT.UA) deadUA++;
+    if (v.cat === CAT.UA && v.state === 'hop') { uaArr++; uaSum += v.saved; if (v.saved > UA_DEADLINE) uaLate++; }
+    pmaWait = Math.max(pmaWait, v.waitMax);
+  }
+  return {
+    n: S.vict.length, ...c, dead: c.mort, deadUA, hop: c.hop,
+    conserv: c.site + c.porte + c.pma + c.amb + c.hop + c.mort === S.vict.length,
+    uaMean: uaArr ? (uaSum / uaArr) * SEC / 60 : 0, uaLate,
+    pmaWait: pmaWait * SEC / 60, s1: S.s1 + (S.s1zone || 0), s2: S.s2, unsafe: S.unsafeStay, dup: S.dupTrips,
+    bedsOk: S.beds.every((b, i) => b <= HOSP[i].beds),
+  };
+}
+
+/* Certificat de S4 : places d'évacuation des urgences absolues avant le délai.
+   Une ambulance emporte une seule urgence absolue ; elle ne peut pas livrer avant
+   le premier trajet ; une rotation dure au moins 2 × trajet + chargement vers
+   l'hôpital de niveau ≥ 2 le plus proche. */
+function certificate(kind) {
+  const sc = scenario(kind);
+  const ua = sc.n[0];
+  const trip = Math.min(...HOSP.filter((h) => h.level >= 2).map((h) => h.trip));
+  const first = 20; // une victime ne peut pas atteindre le PMA avant 20 pas (sortie du bâtiment)
+  const per = Math.max(0, Math.floor((UA_DEADLINE - first - LOAD - trip) / (2 * trip + LOAD)) + 1);
+  const places = NAMB * per;
+  return ua > places ? { ua, places, per } : null;
+}
+</script>
+
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const STRATS = [
+    { id: 'amas', name: 'AMAS', color: '--series-1' },
+    { id: 'proche', name: 'Au plus proche', color: '--series-2' },
+    { id: 'secteurs', name: 'Secteurs', color: '--series-3' },
+  ];
+  const cfg = { kind: 'normal', speed: 12, show: 'amas' };
+  let seed = 1, I, sims = {}, playing = true;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tok(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+  const fmt = (v, d) => (d ? v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) : Math.round(v).toLocaleString('fr-FR'));
+  const now = () => sims.amas.t;
+  const minOf = (t) => Math.floor((t * SEC) / 60);
+  const CATN = ['UA', 'UR', 'impliqué'];
+  const CATC = ['--ua', '--ur', '--imp'];
+
+  function reset(prerun) {
+    I = genIncident(cfg.kind, seed);
+    for (const s of STRATS) sims[s.id] = createSim(I, s.id);
+    for (let i = 0; i < (prerun || 0); i++) tickAll();
+    buildCert();
+    render();
+  }
+  function tickAll() { for (const s of STRATS) if (sims[s.id].t < T_END) step(sims[s.id]); }
+
+  function buildCert() {
+    const box = $('cert-box'), c = certificate(cfg.kind);
+    if (!c) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false; box.className = 'cert';
+    box.innerHTML = '<strong>Renforts nécessaires, certifié (S4).</strong> ' + c.ua + ' urgences absolues doivent arriver à l’hôpital en moins d’une heure. Une ambulance n’en emporte qu’une par rotation et ne peut pas en livrer plus de ' + c.per + ' avant ce délai : les ' + NAMB + ' ambulances offrent au plus ' + c.places + ' places. Aucune réorganisation des moyens présents ne suffit ; l’AMAS demande des renforts (plan rouge) dès l’évaluation des victimes. Les deux autres stratégies ne le détectent pas.';
+  }
+
+  /* ----- Indicateurs ----- */
+  function metricsHtml(id) {
+    const s = stats(sims[id]);
+    const row = (label, value, badge, bad) => '<div class="metric"><span class="label">' + label + '</span><span class="value' + (bad ? ' bad' : '') + '">' + value + '</span>' + (badge || '') + '</div>';
+    const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>';
+    const meas = '<span class="badge b-measured">Mesuré</span>';
+    let h = '';
+    h += row('Équipes dans le feu ou à son contact', fmt(s.s1), proved('S1'), s.s1 > 0);
+    h += row('Orientations inadaptées ou lits dépassés', fmt(s.s2 + (s.bedsOk ? 0 : 1)), proved('S2'), s.s2 > 0 || !s.bedsOk);
+    h += row('Bilan : toutes les victimes localisées', (s.conserv ? '✓ ' : '✗ ') + s.n, proved('S2'), !s.conserv);
+    h += row('Plus longue attente au PMA', fmt(s.pmaWait) + ' min', id === 'amas' ? '<span class="badge b-proved">Borné <span class="mono">S3</span></span>' : meas);
+    h += row('Décès (dont UA)', fmt(s.dead) + ' (' + fmt(s.deadUA) + ')', meas, false);
+    h += row('UA à l’hôpital : délai moyen', s.uaMean ? fmt(s.uaMean) + ' min' : '–', meas);
+    h += row('Trajets inutiles (victime déjà prise)', fmt(s.dup), meas);
+    return h;
+  }
+
+  /* ----- Plan ----- */
+  let cell = 28;
+  function drawMap() {
+    const S = sims[cfg.show], cv = $('map');
+    const wrapW = cv.parentElement.clientWidth || 900;
+    cell = Math.max(20, Math.floor(wrapW / GW));
+    const W = cell * GW, H = cell * GH, dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const t = Math.max(0, S.t - 1);
+    const C = { bg: tok('--bg'), surf: tok('--surface'), wall: tok('--wall'), fire: tok('--fire'), burnt: tok('--burnt'), ban: tok('--ban'), fg: tok('--fg'), muted: tok('--muted'), line: tok('--line') };
+    const E = escapeMap(I, t);
+    for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+      const c = idx(x, y), px = x * cell, py = y * cell;
+      let col = MAP.inside[c] ? C.surf : C.bg;
+      if (MAP.wall[c]) col = C.wall;
+      else if (onFire(I, c, t)) col = C.fire;
+      else if (I.ign[c] >= 0 && I.ign[c] + BURN <= t) col = C.burnt;
+      g.fillStyle = col; g.fillRect(px, py, cell, cell);
+      if (!MAP.wall[c] && !onFire(I, c, t) && E[c] < 2 && !(I.ign[c] >= 0 && I.ign[c] + BURN <= t)) { g.fillStyle = C.ban; g.fillRect(px, py, cell, cell); }
+    }
+    // grille légère à l'intérieur
+    g.strokeStyle = C.line; g.lineWidth = 0.5; g.globalAlpha = 0.5;
+    for (let x = 1; x <= 21; x++) { g.beginPath(); g.moveTo(x * cell, cell); g.lineTo(x * cell, 19 * cell); g.stroke(); }
+    for (let y = 1; y <= 19; y++) { g.beginPath(); g.moveTo(cell, y * cell); g.lineTo(22 * cell, y * cell); g.stroke(); }
+    g.globalAlpha = 1;
+    // PMA
+    g.strokeStyle = C.muted; g.lineWidth = 1.5; g.setLineDash([4, 3]);
+    g.strokeRect((PMA.x - 2) * cell + 0.5, (PMA.y - 3) * cell + 0.5, 5 * cell, 7 * cell); g.setLineDash([]);
+    g.fillStyle = C.muted; g.font = '600 ' + Math.round(cell * 0.45) + 'px ' + tok('--font-body'); g.textAlign = 'center';
+    g.fillText('PMA', (PMA.x + 0.5) * cell, (PMA.y - 3) * cell - 6);
+    // victimes : au PMA on les range en grille
+    const atPMA = S.vict.filter((v) => v.state === 'pma');
+    const pos = (v) => {
+      if (v.state === 'pma') { const k = atPMA.indexOf(v); return [(PMA.x - 1.5 + (k % 4)) * cell + cell / 2, (PMA.y - 2.5 + Math.floor(k / 4) * 0.8) * cell + cell / 2]; }
+      return [v.x * cell + cell / 2, v.y * cell + cell / 2];
+    };
+    for (const v of S.vict) {
+      if (v.state === 'hop' || v.state === 'amb' || v.state === 'porte') continue;
+      const [px, py] = pos(v);
+      if (v.state === 'mort') {
+        g.strokeStyle = C.fg; g.lineWidth = 1.5; const r = cell * 0.18;
+        g.beginPath(); g.moveTo(px - r, py - r); g.lineTo(px + r, py + r); g.moveTo(px + r, py - r); g.lineTo(px - r, py + r); g.stroke();
+        continue;
+      }
+      g.fillStyle = tok(CATC[v.cat]); g.strokeStyle = C.surf; g.lineWidth = 2;
+      g.beginPath(); g.arc(px, py, cell * 0.27, 0, Math.PI * 2); g.fill(); g.stroke();
+    }
+    // équipes
+    for (const tm of S.teams) {
+      const px = tm.x * cell + cell / 2, py = tm.y * cell + cell / 2, r = cell * 0.32;
+      g.fillStyle = C.fg; g.strokeStyle = C.surf; g.lineWidth = 2;
+      g.fillRect(px - r, py - r, 2 * r, 2 * r); g.strokeRect(px - r, py - r, 2 * r, 2 * r);
+      if (tm.carry) { g.fillStyle = tok(CATC[tm.carry.cat]); g.beginPath(); g.arc(px, py, r * 0.55, 0, Math.PI * 2); g.fill(); }
+    }
+    // ambulances et hôpitaux
+    const amb = S.amb.map((a) => a.busyUntil > S.t ? (a.returning ? 'retour' : 'vers ' + HOSP[a.hosp].name.split(' (')[0].toLowerCase()) : 'au PMA');
+    const idle = amb.filter((x) => x === 'au PMA').length;
+    $('fleet').innerHTML = '<span><b>Ambulances</b> : ' + idle + ' au PMA, ' + (NAMB - idle) + ' en rotation</span>' +
+      HOSP.map((h, i) => '<span><b>' + h.name + '</b> : ' + S.beds[i] + ' / ' + h.beds + ' lits</span>').join('');
+  }
+  (function bindMap() {
+    const cv = $('map'), tip = cv.parentElement.querySelector('.tip');
+    cv.addEventListener('pointermove', (e) => {
+      const S = sims[cfg.show], r = cv.getBoundingClientRect();
+      const x = Math.floor((e.clientX - r.left) / cell), y = Math.floor((e.clientY - r.top) / cell);
+      const v = S.vict.find((v) => v.state === 'site' && v.x === x && v.y === y);
+      const tm = S.teams.find((t) => t.x === x && t.y === y);
+      let h = '';
+      if (v) h = '<b>Victime ' + CATN[v.cat] + '</b>' + (v.burnt ? ' (brûlée)' : '') + '<br>État : <b>' + fmt(v.h) + ' / 100</b><br>Niveau de soins requis : ' + v.need + '<br>Temps restant estimé : ' + fmt(timeLeft(S, v) * SEC / 60) + ' min';
+      else if (tm) h = '<b>Équipe ' + (tm.id + 1) + '</b><br>' + (tm.carry ? 'Évacue une victime ' + CATN[tm.carry.cat] : tm.target ? 'Se dirige vers une victime ' + CATN[tm.target.cat] : 'Disponible');
+      if (!h) { tip.hidden = true; return; }
+      tip.innerHTML = h; tip.hidden = false;
+      const wr = cv.parentElement.getBoundingClientRect();
+      let left = e.clientX - wr.left + 14; if (left + tip.offsetWidth > wr.width) left = e.clientX - wr.left - tip.offsetWidth - 14;
+      tip.style.left = Math.max(0, left) + 'px'; tip.style.top = Math.max(0, e.clientY - wr.top - 10) + 'px';
+    });
+    cv.addEventListener('pointerleave', () => { tip.hidden = true; });
+  })();
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    cfg.show = b.dataset.s;
+    document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    drawMap();
+  }));
+
+  /* ----- Courbes ----- */
+  const NSV = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent) { const e = document.createElementNS(NSV, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceMax(v) { const st = Math.max(1, v / 4); const p = Math.pow(10, Math.floor(Math.log10(st))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= st && Number.isInteger(m * p)) return 4 * m * p; return 40 * p; }
+  const charts = {};
+  function lineChart(id, series, yMaxFix) {
+    const svg = $(id);
+    const W = svg.clientWidth || 500, H = 220;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.style.height = H + 'px';
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length));
+    const m = { l: 40, r: 120, t: 10, b: 24 }, iw = Math.max(10, W - m.l - m.r), ih = H - m.t - m.b;
+    const yMax = yMaxFix || niceMax(Math.max(1, ...series.flatMap((s) => s.values)));
+    const x = (i) => m.l + ((i + 1) / T_END) * iw, y = (v) => m.t + ih - (v / yMax) * ih;
+    for (let j = 0; j <= 4; j++) { const v = (yMax / 4) * j; el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); const tt = el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg); tt.textContent = fmt(v); }
+    for (const mn of (iw < 380 ? [0, 45, 90] : [0, 15, 30, 45, 60, 75, 90])) { const tx = el('text', { x: m.l + (mn * 6 / T_END) * iw, y: H - 6, 'text-anchor': mn === 0 ? 'start' : mn === 90 ? 'end' : 'middle', class: 'axis' }, svg); tx.textContent = mn + ' min'; }
+    const bg = tok('--surface');
+    for (const s of series) if (s.values.length) el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); const tt = el('text', { x: x(L) + 8, y: e.yy + 4, class: 'endlabel' }, svg); tt.textContent = e.s.name + ' ' + fmt(e.s.values[L]); }
+    charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, W, series });
+    if (charts[id].hover != null) hover(id, charts[id].hover);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip');
+    if (!c || i == null || i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i);
+    el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let html = '<b>' + minOf(i + 1) + ' min</b>';
+    for (const s of c.series) { if (i >= s.values.length) continue; el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); html += '<br>' + s.name + ' : <b>' + fmt(s.values[i]) + '</b>'; }
+    tip.innerHTML = html; tip.hidden = false;
+    const rect = svg.getBoundingClientRect(), sc = rect.width / c.W;
+    let left = xi * sc + 12; if (left + tip.offsetWidth > rect.width) left = xi * sc - tip.offsetWidth - 12;
+    tip.style.left = Math.max(0, left) + 'px'; tip.style.top = '4px';
+  }
+  function bindHover(id) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c || c.n < 1) return; const rect = svg.getBoundingClientRect(); const px = (e.clientX - rect.left) * (c.W / rect.width); c.hover = Math.max(0, Math.min(c.n - 1, Math.round(((px - c.m.l) / c.iw) * T_END) - 1)); drawCharts(); });
+    svg.addEventListener('pointerleave', () => { const c = charts[id]; if (c) c.hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() {
+    const ser = (key) => STRATS.slice().reverse().map((s) => ({ name: s.name, color: tok(s.color), values: sims[s.id].hist[key] }));
+    const n = sims.amas.vict.length;
+    lineChart('ch-s', ser('safe'), niceMax(n));
+    lineChart('ch-d', ser('dead'));
+  }
+  bindHover('ch-s'); bindHover('ch-d');
+
+  function render() {
+    drawMap();
+    for (const s of STRATS) $('met-' + s.id).innerHTML = metricsHtml(s.id);
+    $('clock').textContent = minOf(now()) + ' min' + (now() >= T_END ? ' · terminé' : '');
+    drawCharts();
+  }
+
+  /* ----- Boucle ----- */
+  let last = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(250, ts - last); last = ts;
+    if (playing && now() < T_END) {
+      acc += (dt / 1000) * cfg.speed;
+      let k = 0;
+      while (acc >= 1 && k < 30 && now() < T_END) { tickAll(); acc -= 1; k++; }
+      if (k) render();
+    }
+    if (playing && now() >= T_END) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (now() >= T_END) reset(0); setPlaying(!playing); });
+  $('end').addEventListener('click', () => { while (now() < T_END) tickAll(); setPlaying(false); render(); });
+  $('reset').addEventListener('click', () => { reset(0); setPlaying(true); });
+  $('reseed').addEventListener('click', () => { seed++; reset(0); setPlaying(true); });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(0); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', () => render());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+  new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  reset(30);
+  if (reduceMotion) setPlaying(false);
+  requestAnimationFrame(loop);
+})();
+</script>

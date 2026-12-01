@@ -51,6 +51,8 @@ jobs:
           envelopper docs/emploi-du-temps.html _site/emploi-du-temps.html
           envelopper docs/feux-toulouse.html _site/feux-toulouse.html
           envelopper docs/symbiose.html _site/symbiose.html
+          envelopper docs/secours.html _site/secours.html
+          envelopper docs/applications.html _site/applications.html
 
       - uses: actions/configure-pages@v5
 

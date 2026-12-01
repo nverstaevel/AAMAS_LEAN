@@ -1,0 +1,351 @@
+<title>Applications des AMAS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : en-tête, tableau croisé applications × apports, une fiche par application
+   (domaine, théorèmes, apport à la théorie, résultat mesuré, liens), puis la synthèse
+   de ce que les applications apprennent à la théorie. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d6dbe4;
+  --new: #2a55c9;        --new-soft: #e7eefc;
+  --proved: #a8650f;     --proved-soft: #fbf0dc;
+  --exist: #4f6159;      --exist-soft: #eceff0;
+  --contra: #b5362a;     --contra-soft: #fbe6e3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --new: #7fa2ff; --new-soft: #1e2a47;
+    --proved: #e0a64e; --proved-soft: #3a2c15;
+    --exist: #9fb3a9; --exist-soft: #232b2b;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --new: #7fa2ff; --new-soft: #1e2a47;
+  --proved: #e0a64e; --proved-soft: #3a2c15;
+  --exist: #9fb3a9; --exist-soft: #232b2b;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.page {
+  max-width: 1060px; margin: 0 auto;
+  padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 40px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.08rem; }
+p { margin: 0; }
+a { color: var(--new); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 12px; max-width: 72ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); font-size: 1.02rem; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+section { display: flex; flex-direction: column; gap: 14px; }
+section > p.intro { color: var(--muted); max-width: 75ch; }
+
+/* Tableau croisé */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.88rem; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+thead th { font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 600; vertical-align: bottom; }
+tbody th { font-weight: 600; white-space: nowrap; }
+td.c { text-align: center; }
+.mark { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.m-inst { color: var(--exist); background: var(--exist-soft); }
+.m-new { color: var(--new); background: var(--new-soft); }
+.m-neg { color: var(--proved); background: var(--proved-soft); }
+.m-sim { color: var(--contra); background: var(--contra-soft); }
+.m-open { color: var(--muted); border: 1px dashed var(--muted); }
+.dash { color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); align-items: center; }
+
+/* Fiches */
+.apps { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.app { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 16px 28px; }
+.app-head { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.app-head .num { font-family: var(--font-mono); color: var(--muted); font-size: 0.85rem; }
+.app-head .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.label { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.thms { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.thms li { display: grid; grid-template-columns: 2.6em 1fr; gap: 8px; }
+.thms b { font-family: var(--font-mono); font-weight: 500; color: var(--muted); }
+.apport { background: var(--new-soft); border-left: 3px solid var(--new); border-radius: 0 8px 8px 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.apport p { font-size: 0.93rem; }
+.mesure { font-size: 0.9rem; }
+.mesure .label { display: block; margin-bottom: 4px; }
+.app-links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.88rem; margin-top: auto; }
+
+/* Synthèse */
+.lessons { margin: 0; padding: 0; list-style: none; counter-reset: l; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.lessons li { counter-increment: l; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.lessons li h3::before { content: counter(l) ". "; color: var(--muted); }
+.lessons li p { font-size: 0.92rem; }
+.lessons li .src { font-size: 0.82rem; color: var(--muted); }
+.open { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 82ch; }
+
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; }
+  .app-head .tags { margin-left: 0; }
+  .lessons { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
+    <h1>Six applications, et ce qu'elles apprennent à la théorie</h1>
+    <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous instancie ce cadre sur un système concret, prouve en Lean des propriétés de ce système, et le compare en simulation à une autre approche. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
+    <div class="links">
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean (GitHub)</a>
+    </div>
+  </header>
+
+  <section aria-labelledby="matrix-title">
+    <h2 id="matrix-title">Vue d'ensemble</h2>
+    <p class="intro">Quels résultats du cadre chaque application utilise, et ce qu'elle a ajouté. Toutes les preuves compilent sans <code>sorry</code> ni axiome ajouté.</p>
+    <div class="legend">
+      <span class="mark m-inst">Instance</span> un théorème du cadre s'applique directement
+      <span class="mark m-new">Nouveau</span> résultat générique ajouté au cadre
+      <span class="mark m-neg">Certificat</span> impossibilité prouvée et chiffrée
+      <span class="mark m-sim">Simulation</span> une hypothèse a été mise en défaut
+      <span class="mark m-open">Ouvert</span> pas encore prouvé
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Application</th>
+            <th scope="col">Terminaison par potentiel</th>
+            <th scope="col">Pas d'état coopératif</th>
+            <th scope="col">Criticité bornée en régime permanent</th>
+            <th scope="col">Garanties indépendantes de l'heuristique</th>
+            <th scope="col">Ce que la simulation a corrigé</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Patrouille</th><td class="dash">non : la patrouille ne s'arrête pas</td><td class="dash">–</td><td><span class="mark m-open">Ouvert</span> P4</td><td><span class="mark m-inst">Oui</span> P1 à P3</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Recharge</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> R3</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-sim">Règle</span> véhicules déjà en échec</td></tr>
+          <tr><th scope="row">Emploi du temps</th><td><span class="mark m-inst">Instance</span> E2</td><td><span class="mark m-neg">Certificat</span> E4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> E1</td><td><span class="mark m-sim">Criticité</span> règle bloquante</td></tr>
+          <tr><th scope="row">Feux</th><td class="dash">non : le trafic ne s'arrête pas</td><td><span class="mark m-neg">Certificat</span> T4</td><td><span class="mark m-new">Nouveau</span> T3</td><td><span class="mark m-inst">Oui</span> T1, T2</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Symbiose</th><td><span class="mark m-inst">Instance</span> C3</td><td><span class="mark m-neg">Certificat</span> C4, chiffré</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> C1, C2</td><td><span class="mark m-sim">Données</span> gisement déséquilibré</td></tr>
+          <tr><th scope="row">Secours</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> S4</td><td><span class="mark m-inst">Réutilise</span> T3 → S3</td><td><span class="mark m-inst">Réutilise</span> C2 → S2</td><td><span class="mark m-sim">Hypothèse</span> repli de S1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="apps-title">
+    <h2 id="apps-title">Les applications</h2>
+    <div class="apps">
+
+      <article class="app">
+        <div class="app-head"><span class="num">1</span><h3>Patrouille multi-robot</h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-open">Ouvert</span></span></div>
+        <div class="col">
+          <p>Des robots patrouillent une grille et visent les cases les plus oisives (depuis longtemps non visitées), en ne percevant que leur voisinage. Un robot ne se tient responsable que des cases pour lesquelles il est mieux placé que les robots qu'il perçoit.</p>
+          <span class="label">Prouvé (AMAS/Patrouille.lean)</span>
+          <ul class="thms">
+            <li><b>P1</b><span>Jamais deux robots sur la même case.</span></li>
+            <li><b>P2</b><span>Deux robots qui se perçoivent ne visent jamais la même case ; pour tous les robots si la cible est à moins de ρ/2.</span></li>
+            <li><b>P3</b><span>Le pas suivant vers la cible n'est jamais bloqué : un robot n'attend que derrière un robot prioritaire qui avance.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Première application : elle montre que l'hypothèse de coopération (« ne viser que ce dont on est le mieux placé ») suffit à garantir sûreté et non-redondance par des arguments purement locaux.</p>
+            <p>Elle révèle surtout une limite du cadre : la patrouille ne converge jamais, l'oisiveté remonte sans cesse. Les théorèmes de convergence ne s'appliquent pas ; il faut une notion de <strong>bornitude</strong> (P4, oisiveté bornée), restée ouverte ici. Les feux ont depuis fourni l'outil générique (T3).</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Aucune violation de P1 à P3 sur 162 configurations ; comparaison avec un glouton et une marche aléatoire.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Patrouille.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app">
+        <div class="app-head"><span class="num">2</span><h3>Recharge de véhicules électriques</h3><span class="tags"><span class="mark m-neg">Certificat</span><span class="mark m-sim">Règle corrigée</span></span></div>
+        <div class="col">
+          <p>Système publié (Le Guern-Dall'o et al., SGE 2025) : des véhicules apprennent leurs créneaux de recharge par bandits ; en congestion, l'agrégateur coupe des véhicules tirés au hasard. Variante AMAS : couper d'abord les véhicules les moins critiques (la plus grande marge de temps).</p>
+          <span class="label">Prouvé (AMAS/Recharge.lean)</span>
+          <ul class="thms">
+            <li><b>R1</b><span>La coupure supprime toujours la congestion, et elle est minimale.</span></li>
+            <li><b>R2</b><span>Avec la coupure aléatoire, un véhicule peut échouer alors qu'une autre coupure satisfaisait tout le monde.</span></li>
+            <li><b>R3</b><span>Avec la coupure par criticité, un échec n'arrive que si aucune allocation ne pouvait l'éviter.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Le cadre s'applique à un système <strong>qu'il n'a pas conçu</strong> : il localise précisément le point non coopératif (la coupure aléatoire, R2) et prouve que la règle par criticité le supprime (R3). R3 est la première forme du résultat d'impossibilité utilisé comme garantie : « s'il y a échec, il était inévitable ».</p>
+            <p>La simulation a corrigé la règle : servir un véhicule déjà condamné prive les autres. La définition Lean de la coupure critique a été modifiée pour qu'il cède sa place.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Scénario tendu (transformateur de 128 kW) : 0 % d'échecs avec l'AMAS, 5,7 % avec la coupure aléatoire.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Recharge.lean" target="_blank" rel="noopener">Recharge.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app">
+        <div class="app-head"><span class="num">3</span><h3>Emploi du temps</h3><span class="tags"><span class="mark m-inst">Instance</span><span class="mark m-neg">Certificat</span><span class="mark m-sim">Criticité revue</span></span></div>
+        <div class="col">
+          <p>Chaque cours est un agent qui cherche un créneau et une salle sous contraintes dures (enseignants, groupes, capacités, indisponibilités). Un cours placé peut céder sa place à un cours plus critique s'il peut se reloger.</p>
+          <span class="label">Prouvé (AMAS/EmploiDuTemps.lean)</span>
+          <ul class="thms">
+            <li><b>E1</b><span>Aucune suite de réparations, cessions comprises, ne viole une contrainte.</span></li>
+            <li><b>E2</b><span>Les réparations coopératives terminent.</span></li>
+            <li><b>E3</b><span>Un cours peut n'avoir aucun placement direct alors qu'une cession réussit.</span></li>
+            <li><b>E4</b><span>Un enseignant avec plus de cours que de créneaux rend tout état coopératif impossible.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Première application où des théorèmes du cadre s'appliquent <strong>tels quels</strong> : E2 est une instance de <code>potentiel_decroit</code>, E4 de <code>sans_etat_cooperatif</code>. Le résultat d'impossibilité devient un diagnostic : l'AMAS s'arrête et signale le conflit irréductible au lieu de chercher sans fin.</p>
+            <p>E3 montre qu'une réparation individuelle ne suffit pas toujours : la cession est une coalition de deux agents, ce qui illustre la compétence collective.</p>
+            <p>La simulation a mis en défaut la première criticité : quand tous les agents sont à peu près aussi critiques, la règle « aider le plus critique sans rendre personne aussi critique » bloque tout. Il a fallu y ajouter la pression globale. La règle est trop stricte quand les criticités sont proches.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Instance serrée : AMAS complet 5 fois sur 8, min-conflicts 6 fois sur 8, mais l'AMAS ne viole jamais de contrainte et s'arrête toujours ; sur une instance impossible, min-conflicts ne s'arrête jamais.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/EmploiDuTemps.lean" target="_blank" rel="noopener">EmploiDuTemps.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app">
+        <div class="app-head"><span class="num">4</span><h3>Feux sur les boulevards de Toulouse</h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-neg">Certificat</span></span></div>
+        <div class="col">
+          <p>Six carrefours de Compans-Caffarelli au Palais-de-Justice ; chaque carrefour choisit sa phase en ne voyant que ses files. La criticité d'une voie est son attente au rouge.</p>
+          <span class="label">Prouvé (AMAS/Feux.lean)</span>
+          <ul class="thms">
+            <li><b>T1</b><span>Jamais deux mouvements incompatibles au vert ; aucun vert gaspillé.</span></li>
+            <li><b>T2</b><span>Aucun véhicule créé ni perdu ; aucune voie au-delà de sa capacité.</span></li>
+            <li><b>T3</b><span>En servant toujours la voie la plus critique, aucune attente n'atteint le nombre de voies.</span></li>
+            <li><b>T4</b><span>Demande supérieure à la capacité ⇒ aucun partage du vert n'est coopératif.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>T3 ajoute au cadre un <strong>résultat générique nouveau</strong> (<code>criticite_bornee</code>) : dans un système qui ne s'arrête jamais, la règle d'aide au plus critique ne fait pas tomber la criticité à zéro, elle la <strong>borne</strong>. C'est la notion qui manquait à la patrouille, et elle sera réutilisée par les secours.</p>
+            <p>La théorie se dédouble ainsi : convergence pour les problèmes à résoudre une fois, bornitude pour les systèmes en régime permanent.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Attente maximale au rouge toujours la plus faible avec l'AMAS ; voie neutralisée : retard moyen 19 s contre 45 s pour max-pressure. En saturation, max-pressure a un meilleur retard moyen (91 s contre 146 s), au prix d'attentes de plus de 2 minutes.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Feux.lean" target="_blank" rel="noopener">Feux.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app">
+        <div class="app-head"><span class="num">5</span><h3>Symbiose industrielle</h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-inst">Instance</span><span class="mark m-neg">Certificat chiffré</span></span></div>
+        <div class="col">
+          <p>Dix-huit entreprises échangent leurs sous-produits (solvants, bois, plastiques, biodéchets). Chaque tonne a une qualité ; après usage, elle repart vers un usage de qualité plus faible (cascade).</p>
+          <span class="label">Prouvé (AMAS/Symbiose.lean)</span>
+          <ul class="thms">
+            <li><b>C1</b><span>Livré + enfoui = produit, pour toute priorité.</span></li>
+            <li><b>C2</b><span>Qualité exigée et capacités respectées, pour toute priorité.</span></li>
+            <li><b>C3</b><span>Une matière de qualité q connaît au plus q usages ; aucune cascade infinie.</span></li>
+            <li><b>C4</b><span>Besoins &gt; gisement ⇒ aucun état coopératif, et au moins la différence à acheter neuf.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>C1 et C2 sont prouvés pour <strong>n'importe quel</strong> ordre de priorité : la sûreté du système ne dépend pas de l'heuristique de l'agent. Cela sépare proprement ce que garantit la structure coopérative de ce que mesure l'efficacité.</p>
+            <p>C3 utilise un potentiel « naturel » du domaine (la qualité de la matière) plutôt qu'une criticité construite. C4 rend le résultat d'impossibilité <strong>quantitatif</strong> : il ne dit pas seulement « impossible », il chiffre l'apport minimal de matière neuve.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Régime normal : 25 t enfouies avec l'AMAS, 112 t avec le plan centralisé, 44 t avec la bourse aux déchets ; le plan centralisé transporte moins. Après une fermeture d'entreprise, l'AMAS se réorganise sans attendre de replanification.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Symbiose.lean" target="_blank" rel="noopener">Symbiose.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app">
+        <div class="app-head"><span class="num">6</span><h3>Secours sur un incendie</h3><span class="tags"><span class="mark m-inst">Réutilise</span><span class="mark m-neg">Certificat</span><span class="mark m-sim">Hypothèse revue</span></span></div>
+        <div class="col">
+          <p>Des équipes extraient les victimes d'un entrepôt en feu vers un poste médical avancé ; des ambulances les évacuent vers des hôpitaux de niveaux différents. La criticité d'une victime est son urgence.</p>
+          <span class="label">Prouvé (AMAS/Secours.lean)</span>
+          <ul class="thms">
+            <li><b>S1</b><span>Une équipe qui reste dans la zone sûre n'est jamais dans le feu, même pendant sa propagation.</span></li>
+            <li><b>S2</b><span>Niveau de soins et lits respectés ; aucune victime perdue.</span></li>
+            <li><b>S3</b><span>En emmenant toujours la victime la plus critique, aucune n'est abandonnée au PMA.</span></li>
+            <li><b>S4</b><span>Plus d'urgences absolues que de places d'évacuation ⇒ renforts nécessaires.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Le cadre <strong>se compose</strong> : S2 est une instance de l'attribution de la symbiose, S3 une instance de la criticité bornée des feux. Une nouvelle application se construit en partie à partir des précédentes.</p>
+            <p>La simulation a montré que l'hypothèse de S1 (pouvoir toujours rester dans la zone sûre) peut être intenable : une équipe acculée entre deux fronts n'a plus de case sûre. Il a fallu une condition supplémentaire, la marge de repli, dont la preuve en Lean reste à faire. Le résultat d'impossibilité (S4) devient ici une décision opérationnelle : déclencher les renforts.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Incendie d'entrepôt : 1,4 décès avec l'AMAS, 4,0 au plus proche, 4,3 par secteurs ; en afflux massif, 5,5 contre 11,9 et 13,6. Aucune équipe jamais dans le feu, quelle que soit la stratégie.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Simulation</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Secours.lean</a></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section aria-labelledby="lessons-title">
+    <h2 id="lessons-title">Ce que les applications apprennent à la théorie</h2>
+    <ol class="lessons">
+      <li>
+        <h3>Deux régimes : converger ou rester borné</h3>
+        <p>La théorie était pensée pour des systèmes qui atteignent un état coopératif. Les systèmes permanents (patrouille, feux, PMA) n'y arrivent jamais. La criticité bornée (T3) donne le pendant de la convergence pour ces systèmes.</p>
+        <span class="src">Patrouille (P4 ouvert), Feux (T3), Secours (S3)</span>
+      </li>
+      <li>
+        <h3>L'impossibilité devient un signal</h3>
+        <p>Le résultat négatif « sans état coopératif, aucune criticité n'est compétente » apparaît dans quatre applications. Il fournit à chaque fois un certificat que l'AMAS peut calculer, et dans la symbiose une quantité : ce qu'il faut ajouter de l'extérieur. C'est l'appel à l'évolution du système, que la théorie annonçait sans le formaliser.</p>
+        <span class="src">E4, T4, C4, S4 ; R3 sous une autre forme</span>
+      </li>
+      <li>
+        <h3>Sûreté et efficacité se séparent</h3>
+        <p>Les garanties de sûreté (contraintes, capacités, conservation) tiennent pour toute heuristique de priorité. La criticité ne sert qu'à l'efficacité. On peut donc améliorer un agent sans refaire les preuves de sûreté.</p>
+        <span class="src">C1, C2, S2, T1, E1</span>
+      </li>
+      <li>
+        <h3>La règle d'aide au plus critique est parfois trop stricte</h3>
+        <p>Quand les criticités sont proches, toute réparation en rend un autre aussi critique : la règle refuse tout. Il faut alors enrichir la criticité (pression globale) ou relâcher la règle, ce que la théorie ne dit pas.</p>
+        <span class="src">Emploi du temps</span>
+      </li>
+      <li>
+        <h3>La simulation réfute des hypothèses</h3>
+        <p>Trois fois, la simulation a montré qu'une hypothèse ou une règle formalisée ne tenait pas : véhicules condamnés servis en priorité, criticité bloquante, équipes sans repli. La théorie est réfutable, et la formalisation rend les hypothèses assez précises pour être mises en défaut.</p>
+        <span class="src">Recharge, Emploi du temps, Secours</span>
+      </li>
+      <li>
+        <h3>L'AMAS n'est pas toujours le meilleur, mais il est garanti</h3>
+        <p>Min-conflicts complète plus souvent un emploi du temps serré ; max-pressure a un meilleur retard moyen en saturation ; le plan centralisé transporte moins. L'AMAS gagne sur la robustesse, l'équité et l'arrêt garanti. Le compromis est mesuré, pas supposé.</p>
+        <span class="src">Emploi du temps, Feux, Symbiose</span>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="open-title">
+    <h2 id="open-title">Ce qui reste ouvert</h2>
+    <ul class="open">
+      <li>P4 : appliquer la criticité bornée à la patrouille, pour prouver une oisiveté bornée.</li>
+      <li>Prouver en Lean la marge de repli des secours (qu'une case autorisée voisine existe toujours).</li>
+      <li>Relier les garanties prouvées aux simulations réglées : plusieurs criticités ont été ajustées par essais, alors que les preuves valent pour toute mesure d'un type donné.</li>
+      <li>Formaliser l'évolution (ajouter des agents ou des liens) que les certificats d'impossibilité réclament.</li>
+      <li>Données réelles : toutes les simulations reposent sur des données synthétiques ou fictives.</li>
+    </ul>
+  </section>
+</div>

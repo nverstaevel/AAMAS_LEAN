@@ -14,3 +14,4 @@ import AMAS.Recharge
 import AMAS.EmploiDuTemps
 import AMAS.Feux
 import AMAS.Symbiose
+import AMAS.Secours

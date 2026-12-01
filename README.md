@@ -10,6 +10,10 @@ Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 <https://nverstaevel.github.io/AAMAS_LEAN/> (source :
 `docs/chaine-de-preuve.html`).
 
+**Présentation des six applications et de leur apport à la théorie** :
+<https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
+`docs/applications.html`).
+
 **Simulation de la patrouille multi-robot** (AMAS comparé à un glouton et à
 une marche aléatoire, propriétés prouvées affichées en direct) :
 <https://nverstaevel.github.io/AAMAS_LEAN/simulation.html> (source :
@@ -33,6 +37,11 @@ max-pressure et à un plan fixe) :
 et à une bourse aux déchets) :
 <https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html> (source :
 `docs/symbiose.html`).
+
+**Simulation de la coordination des secours sur un incendie** (AMAS comparé
+à une affectation au plus proche et à un plan par secteurs) :
+<https://nverstaevel.github.io/AAMAS_LEAN/secours.html> (source :
+`docs/secours.html`).
 
 Les pages sont publiées par `.github/workflows/pages.yml`.
 
@@ -67,6 +76,7 @@ secondes.
 | `AMAS/EmploiDuTemps.lean` | Application : construction d'un emploi du temps (cohérence, terminaison, cession, conflit irréductible) |
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
+| `AMAS/Secours.lean` | Application : secours sur incendie (préservation des secouristes, orientation, pas d'abandon, renforts) |
 | `Verification.lean` | `#print axioms` des résultats principaux |
 | `archive/` | Version d'origine en un seul fichier (non compilée par `lake build`) |
 
@@ -263,6 +273,29 @@ matière repart vers un usage de qualité plus faible (cascade).
 
 Simulation comparative avec un plan centralisé et une bourse aux déchets :
 `docs/symbiose.html`.
+
+### 12. Application : secours sur incendie (`Secours`)
+
+Des équipes extraient les victimes d'un entrepôt en feu vers un poste médical
+avancé ; des ambulances les évacuent vers des hôpitaux de niveaux différents.
+La criticité d'une victime est son urgence.
+
+* `preservation_secouristes` (S1) : si les équipes restent dans la zone sûre
+  (ni en feu, ni voisine du feu) et que le feu ne progresse que de proche en
+  proche, aucune équipe n'est jamais dans le feu, même pendant la
+  propagation. Sans aucun axiome.
+* `orientation_adaptee`, `lits_respectes`, `aucune_victime_perdue` (S2) :
+  niveau de soins et lits respectés, aucune victime perdue ; instance de
+  l'attribution de `Symbiose`.
+* `attente_bornee` (S3) : en emmenant toujours la victime la plus critique,
+  aucune attente au PMA n'atteint le nombre de victimes ; instance de
+  `Feux.criticite_bornee`.
+* `debordement_sans_competence` (S4) : plus d'urgences absolues que de places
+  d'évacuation avant leur délai ⇒ aucun état coopératif, il faut des
+  renforts ; instance de `sans_etat_cooperatif`.
+
+S2 et S3 réutilisent des résultats d'autres applications : le cadre commence
+à se composer. Simulation comparative : `docs/secours.html`.
 
 ## Axiomes
 

@@ -1,0 +1,356 @@
+<title>Chaîne de preuve AMAS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : un graphe de dépendances en tête (vue d'ensemble), puis la suite des étapes,
+   chacune en deux colonnes « théorie existante » / « apport de la formalisation ». */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d6dbe4;
+  --line-strong: #8792a6;
+  --new: #2a55c9;        --new-soft: #e7eefc;
+  --proved: #a8650f;     --proved-soft: #fbf0dc;
+  --exist: #4f6159;      --exist-soft: #eceff0;
+  --contra: #b5362a;     --contra-soft: #fbe6e3;
+  --final-fg: #ffffff;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5;
+    --line: #2d3545; --line-strong: #6b768b;
+    --new: #7fa2ff; --new-soft: #1e2a47;
+    --proved: #e0a64e; --proved-soft: #3a2c15;
+    --exist: #9fb3a9; --exist-soft: #232b2b;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --final-fg: #0f1420;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5;
+  --line: #2d3545; --line-strong: #6b768b;
+  --new: #7fa2ff; --new-soft: #1e2a47;
+  --proved: #e0a64e; --proved-soft: #3a2c15;
+  --exist: #9fb3a9; --exist-soft: #232b2b;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --final-fg: #0f1420;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.08rem; }
+p { margin: 0; }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+
+header { display: flex; flex-direction: column; gap: 12px; max-width: 70ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); font-size: 1.02rem; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 2px solid; flex: none; }
+.sw.exist { background: var(--exist-soft); border-color: var(--exist); }
+.sw.proved { background: var(--proved-soft); border-color: var(--proved); }
+.sw.new { background: var(--new-soft); border-color: var(--new); }
+.sw.contra { background: var(--contra-soft); border-color: var(--contra); border-style: dashed; }
+
+.figure { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 1010px; max-width: none; height: auto; }
+.caption { color: var(--muted); font-size: 0.88rem; max-width: 80ch; }
+
+/* SVG */
+.edge { fill: none; stroke: var(--line-strong); stroke-width: 1.6; }
+.edge.dash { stroke-dasharray: 5 4; }
+.arrowhead { fill: var(--line-strong); }
+.node rect { stroke-width: 2; }
+.node.exist rect { fill: var(--exist-soft); stroke: var(--exist); }
+.node.proved rect { fill: var(--proved-soft); stroke: var(--proved); }
+.node.new rect { fill: var(--new-soft); stroke: var(--new); }
+.node.final rect { fill: var(--new); stroke: var(--new); }
+.node .t { font: 600 13px var(--font-body); fill: var(--fg); }
+.node .s { font: 400 10.5px var(--font-mono); fill: var(--muted); }
+.node.final .t, .node.final .s { fill: var(--final-fg); }
+.tag rect { fill: var(--contra-soft); stroke: var(--contra); stroke-dasharray: 3 2; stroke-width: 1; }
+.tag text { font: 500 10.5px var(--font-body); fill: var(--contra); }
+.colcap { font: 500 10.5px var(--font-body); letter-spacing: 0.08em; fill: var(--muted); text-transform: uppercase; }
+.elabel { font: italic 11px var(--font-body); fill: var(--muted); }
+
+/* Étapes */
+.steps { display: flex; flex-direction: column; gap: 14px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; grid-template-columns: 44px 1fr; gap: 4px 16px; }
+.num { font-family: var(--font-display); font-size: 1.5rem; color: var(--muted); line-height: 1.2; }
+.step-body { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.module { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.col { min-width: 0; border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; }
+.col.before { background: var(--exist-soft); }
+.col.after { background: var(--new-soft); }
+.col h4 { margin: 0; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+.col.before h4 { color: var(--exist); }
+.col.after h4 { color: var(--new); }
+.col ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+.contra-line { color: var(--contra); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-mono); font-size: 0.76rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); overflow-wrap: anywhere; }
+
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.panel ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+.formula { font-family: var(--font-mono); font-size: 0.9rem; background: var(--new-soft); color: var(--fg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; white-space: pre; }
+
+@media (max-width: 720px) {
+  .cols, .summary { grid-template-columns: 1fr; }
+  .step { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · formalisation Lean 4</span>
+    <h1>De l'adéquation fonctionnelle à l'auto-organisation prouvée</h1>
+    <p class="lede">Les étapes successives de la démonstration, depuis le théorème de l'adéquation fonctionnelle jusqu'à la convergence par criticité. Chaque élément indique s'il reprend la théorie existante, s'il démontre une affirmation qu'elle faisait sans preuve, ou s'il est nouveau.</p>
+  </header>
+
+  <section class="figure" aria-labelledby="g-title">
+    <h2 id="g-title">Vue d'ensemble : la chaîne prouvée</h2>
+    <div class="legend">
+      <span><i class="sw exist"></i>Existant, formalisé ici</span>
+      <span><i class="sw proved"></i>Affirmé par la théorie, démontré ici</span>
+      <span><i class="sw new"></i>Nouveau</span>
+      <span><i class="sw contra"></i>Contre-exemple (nouveau)</span>
+    </div>
+    <div class="scroll">
+      <svg viewBox="0 0 1010 545" role="img" aria-label="Graphe de dépendances : compétence locale ou collective donne le progrès ; la règle de criticité, éventuellement en parallèle sur zones disjointes, donne un potentiel ; progrès et potentiel donnent la convergence vers un milieu coopératif ; avec le couplage, on obtient l'adéquation fonctionnelle. Le théorème statique mène à la caractérisation, dont la réciproque sert à l'étape finale.">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="arrowhead" d="M0 0 L10 5 L0 10 z"/>
+          </marker>
+        </defs>
+
+        <text class="colcap" x="20" y="16">Hypothèses locales</text>
+        <text class="colcap" x="290" y="16">Résultats intermédiaires</text>
+        <text class="colcap" x="560" y="16">Dynamique</text>
+        <text class="colcap" x="790" y="16">Adéquation</text>
+
+        <!-- arêtes -->
+        <path class="edge" d="M220 62 C255 62, 255 117, 288 117" marker-end="url(#arr)"/>
+        <path class="edge" d="M220 172 C255 172, 255 117, 288 117" marker-end="url(#arr)"/>
+        <path class="edge" d="M220 292 C255 292, 255 332, 288 332" marker-end="url(#arr)"/>
+        <path class="edge dash" d="M220 372 C255 372, 255 332, 288 332" marker-end="url(#arr)"/>
+        <path class="edge" d="M490 117 C525 117, 525 225, 558 225" marker-end="url(#arr)"/>
+        <path class="edge" d="M490 332 C525 332, 525 225, 558 225" marker-end="url(#arr)"/>
+        <path class="edge" d="M660 257 C660 330, 700 345, 788 345" marker-end="url(#arr)"/>
+        <path class="edge" d="M220 472 C520 472, 600 372, 788 372" marker-end="url(#arr)"/>
+        <path class="edge" d="M890 94 L890 128" marker-end="url(#arr)"/>
+        <path class="edge dash" d="M890 194 L890 316" marker-end="url(#arr)"/>
+        <text class="elabel" x="898" y="262">réciproque</text>
+        <text class="elabel" x="236" y="396">en parallèle</text>
+        <text class="elabel" x="560" y="452">+ couplage</text>
+
+        <!-- colonne 1 -->
+        <g class="node new"><rect x="20" y="30" width="200" height="64" rx="8"/>
+          <text class="t" x="34" y="57">Compétence locale</text><text class="s" x="34" y="77">Competence</text></g>
+        <g class="tag"><rect x="20" y="100" width="200" height="20" rx="4"/><text x="30" y="114">✕ chasse au cerf : minimum local</text></g>
+
+        <g class="node new"><rect x="20" y="140" width="200" height="64" rx="8"/>
+          <text class="t" x="34" y="167">Compétence collective</text><text class="s" x="34" y="187">CompetenceCollective</text></g>
+        <g class="tag"><rect x="20" y="210" width="200" height="20" rx="4"/><text x="30" y="224">✕ conflit : évolution requise</text></g>
+
+        <g class="node exist"><rect x="20" y="260" width="200" height="64" rx="8"/>
+          <text class="t" x="34" y="287">Aider le plus critique</text><text class="s" x="34" y="307">locale_globale</text></g>
+
+        <g class="node new"><rect x="20" y="340" width="200" height="64" rx="8"/>
+          <text class="t" x="34" y="367">Zones disjointes</text><text class="s" x="34" y="387">parallele_coop</text></g>
+
+        <g class="node new"><rect x="20" y="440" width="200" height="64" rx="8"/>
+          <text class="t" x="34" y="467">Couplage</text><text class="s" x="34" y="487">Couple</text></g>
+        <g class="tag"><rect x="20" y="510" width="200" height="20" rx="4"/><text x="30" y="524">✕ système vide : non adéquat</text></g>
+
+        <!-- colonne 2 -->
+        <g class="node new"><rect x="290" y="85" width="200" height="64" rx="8"/>
+          <text class="t" x="304" y="112">Progrès</text><text class="s" x="304" y="132">progres_par_competence</text></g>
+
+        <g class="node new"><rect x="290" y="300" width="200" height="64" rx="8"/>
+          <text class="t" x="304" y="327">Potentiel Σ (n+1)^c</text><text class="s" x="304" y="347">potentiel_decroit</text></g>
+        <g class="tag"><rect x="290" y="370" width="200" height="20" rx="4"/><text x="300" y="384">✕ consensus synchrone : oscille</text></g>
+
+        <!-- colonne 3 -->
+        <g class="node proved"><rect x="560" y="193" width="200" height="64" rx="8"/>
+          <text class="t" x="574" y="220">Milieu coopératif atteint</text><text class="s" x="574" y="240">Criticite.convergence</text></g>
+
+        <!-- colonne 4 -->
+        <g class="node exist"><rect x="790" y="30" width="200" height="64" rx="8"/>
+          <text class="t" x="804" y="57">Adéquation fonctionnelle</text><text class="s" x="804" y="77">adequation_fonctionnelle</text></g>
+
+        <g class="node new"><rect x="790" y="130" width="200" height="64" rx="8"/>
+          <text class="t" x="804" y="157">Caractérisation ⇔</text><text class="s" x="804" y="177">caracterisation</text></g>
+
+        <g class="node final"><rect x="790" y="318" width="200" height="64" rx="8"/>
+          <text class="t" x="804" y="345">Adéquation atteinte</text><text class="s" x="804" y="365">adequation_locale</text></g>
+      </svg>
+    </div>
+    <p class="caption">À lire de gauche à droite : des hypothèses vérifiables agent par agent mènent, par le progrès et le potentiel, à un milieu intérieur coopératif, puis, avec le couplage, à l'adéquation fonctionnelle. Les étiquettes en pointillés rouges sont les contre-exemples qui montrent qu'on ne peut pas se passer de l'hypothèse correspondante.</p>
+  </section>
+
+  <section class="steps" aria-labelledby="s-title">
+    <h2 id="s-title">Les étapes, une par une</h2>
+
+    <article class="step">
+      <span class="num">1</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Le théorème de l'adéquation fonctionnelle</h3><span class="module">AMAS/Statique.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Énoncé informel : tout système fonctionnellement adéquat admet un système à milieu intérieur coopératif de fonction équivalente.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Définitions explicites : SNC, milieu coopératif, adéquation, équivalence.</li>
+              <li>Preuve sans aucun axiome.</li>
+              <li>Constat : le témoin est un système à un seul agent, donc l'énoncé est presque vide.</li></ul></div>
+        </div>
+        <div class="chips"><span class="chip">adequation_fonctionnelle</span><span class="chip">temoin_cooperatif</span><span class="chip">temoin_non_cooperatif</span></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <span class="num">2</span>
+      <div class="step-body">
+        <div class="step-head"><h3>La réciproque et le couplage</h3><span class="module">AMAS/Reciproque.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Postulat implicite : un système dont les parties coopèrent est fonctionnellement adéquat.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li class="contra-line">Réciproque naïve réfutée : un système vide est coopératif mais non adéquat.</li>
+              <li>Hypothèse manquante identifiée : le couplage à l'environnement.</li>
+              <li>Caractérisation : adéquat ⇔ il existe un système couplé coopératif équivalent.</li></ul></div>
+        </div>
+        <div class="chips"><span class="chip">reciproque_naive_fausse</span><span class="chip">reciproque</span><span class="chip">caracterisation</span></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <span class="num">3</span>
+      <div class="step-body">
+        <div class="step-head"><h3>La dynamique d'auto-organisation</h3><span class="module">AMAS/Dynamique.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Les agents traitent localement leurs SNC, et le système tend vers l'adéquation. Affirmé, sans preuve.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Terminaison et convergence démontrées sous l'hypothèse d'un potentiel.</li>
+              <li class="contra-line">Consensus synchrone : localité et progrès sont vérifiés, mais le système oscille. Aucun potentiel n'existe.</li>
+              <li>Le même système converge en asynchrone : l'ordonnancement compte.</li></ul></div>
+        </div>
+        <div class="chips"><span class="chip">terminaison</span><span class="chip">convergence</span><span class="chip">convergence_adequation</span><span class="chip">sync_sans_potentiel</span></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <span class="num">4</span>
+      <div class="step-body">
+        <div class="step-head"><h3>La criticité fournit le potentiel</h3><span class="module">AMAS/Criticite.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Heuristique de coopération : chaque agent aide le plus critique de son voisinage.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>La règle fournit le potentiel Σ (n+1)^criticité, qui décroît strictement (ordre de Dershowitz–Manna).</li>
+              <li>La forme locale de la règle implique sa forme globale.</li>
+              <li>Ce qui compte vraiment : l'agent aidé descend et aucune hausse n'atteint son niveau.</li></ul></div>
+        </div>
+        <div class="chips"><span class="chip">potentiel_decroit</span><span class="chip">locale_globale</span><span class="chip">Criticite.convergence</span></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <span class="num">5</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Les réparations parallèles</h3><span class="module">AMAS/Parallele.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Les implémentations exécutent les agents en parallèle, sans garantie formelle.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Des réparations à zones d'influence disjointes respectent ensemble la règle de criticité.</li>
+              <li>Diagnostic du consensus : chaque réparation est coopérative seule, mais les zones se chevauchent.</li></ul></div>
+        </div>
+        <div class="chips"><span class="chip">parallele_coop</span><span class="chip">convergence_parallele</span><span class="chip">sync_non_independant</span></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <span class="num">6</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Le progrès par la compétence locale</h3><span class="module">AMAS/Progres.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Supposé implicitement : un agent en SNC trouve toujours une action qui améliore la situation.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Compétence locale ⇒ progrès ⇒ convergence ⇒ adéquation, sans hypothèse globale hors couplage.</li>
+              <li>Sans état coopératif, aucune criticité n'est compétente.</li>
+              <li class="contra-line">Conflit irréductible : seule l'évolution peut aider, ce qui la justifie formellement.</li></ul></div>
+        </div>
+        <div class="chips"><span class="chip">progres_par_competence</span><span class="chip">adequation_locale</span><span class="chip">sans_etat_cooperatif</span><span class="chip">conflit_sans_competence</span></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <span class="num">7</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Minima locaux et coalitions</h3><span class="module">AMAS/Coalitions.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Pas de traitement explicite des situations où aucune action individuelle n'aide.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li class="contra-line">Chasse au cerf : un état coopératif existe, mais aucune réparation individuelle ne respecte la règle.</li>
+              <li>Compétence collective : une coalition de voisins agit de concert ; elle suffit à la convergence et résout l'exemple.</li></ul></div>
+        </div>
+        <div class="chips"><span class="chip">cerf_minimum_local</span><span class="chip">cerf_non_competent</span><span class="chip">convergence_collective</span><span class="chip">cerf_competent_collectif</span></div>
+      </div>
+    </article>
+  </section>
+
+  <section class="summary" aria-label="Bilan">
+    <div class="panel">
+      <h2>Résultat final</h2>
+      <div class="formula">compétence locale (ou collective)
++ règle d'aide au plus critique
++ couplage
+⇒ adéquation fonctionnelle atteinte</div>
+      <p class="caption">Hiérarchie : compétence individuelle ⊊ compétence collective (prouvé par la chasse au cerf). Le lien entre compétence collective et existence d'un état coopératif n'est pas encore formalisé.</p>
+    </div>
+    <div class="panel">
+      <h2>Encore ouvert</h2>
+      <ul>
+        <li>Évolution : agents et liens variables, pour résoudre le conflit irréductible.</li>
+        <li>Émergence : fonction calculée à partir des agents, couplage déduit des agents d'interface.</li>
+        <li>Auto-stabilisation en environnement dynamique.</li>
+        <li>Criticité réelle avec seuil de décroissance, coalitions de taille bornée.</li>
+      </ul>
+    </div>
+  </section>
+</div>

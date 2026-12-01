@@ -1,0 +1,156 @@
+# Formalisation de la théorie des AMAS en Lean 4
+
+Formalisation, en Lean 4, du théorème de l'adéquation fonctionnelle de la
+théorie des AMAS (*Adaptive Multi-Agent Systems*), de sa réciproque, et
+d'une dynamique d'auto-organisation fondée sur la criticité.
+
+Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
+
+## Compiler
+
+```bash
+lake build                      # compile la bibliothèque AMAS
+lake env lean Verification.lean # affiche les axiomes de chaque résultat
+```
+
+Version de Lean : `leanprover/lean4:v4.36.0` (voir `lean-toolchain`).
+Le projet n'utilise que Lean core, sans Mathlib, et compile en quelques
+secondes.
+
+## Organisation
+
+| Module | Contenu |
+|---|---|
+| `AMAS/Statique.lean` | Environnement, système, SNC, milieu intérieur coopératif ; **théorème de l'adéquation fonctionnelle** |
+| `AMAS/Reciproque.lean` | Réciproque naïve réfutée ; réciproque sous **couplage** ; caractérisation |
+| `AMAS/Dynamique.lean` | Réparation locale des SNC ; **terminaison** et **convergence** sous potentiel |
+| `AMAS/Outils.lean` | Sommes et maximum sur les listes |
+| `AMAS/Criticite.lean` | Criticité ; règle d'aide au plus critique ⇒ **potentiel** |
+| `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
+| `AMAS/Progres.lean` | **Compétence locale** ⇒ progrès ; résultat négatif |
+| `AMAS/Coalitions.lean` | **Compétence collective** (coalitions de voisins) |
+| `AMAS/Exemples/Consensus.lean` | Consensus : oscillation synchrone, convergence asynchrone |
+| `AMAS/Exemples/Conflit.lean` | Conflit irréductible : aucun état coopératif |
+| `AMAS/Exemples/Cerf.lean` | Chasse au cerf : minimum local |
+| `Verification.lean` | `#print axioms` des résultats principaux |
+| `archive/` | Version d'origine en un seul fichier (non compilée par `lake build`) |
+
+## Résultats
+
+### 1. Théorème de l'adéquation fonctionnelle (`Statique`)
+
+> Pour tout système fonctionnellement adéquat, il existe un système à milieu
+> intérieur coopératif qui réalise une fonction équivalente dans le même
+> environnement. — `adequation_fonctionnelle`
+
+Le témoin est un système à **un seul agent**. Le théorème est vrai mais
+presque vide : il établit la cohérence des notions, pas l'intérêt de la
+décomposition en agents.
+
+### 2. Réciproque (`Reciproque`)
+
+* `reciproque_naive_fausse` : « milieu coopératif ⇒ adéquat » est **faux**.
+  Contre-exemple : un système vide dans un environnement hostile.
+* `reciproque` : la réciproque devient vraie sous **couplage**, c'est-à-dire
+  quand un agent perçoit le retour de l'environnement et que l'utilité de
+  son action reflète le jugement de l'environnement.
+* `caracterisation` : un système est adéquat **si et seulement si** il existe
+  un système couplé, à milieu coopératif, de fonction équivalente.
+
+### 3. Dynamique (`Dynamique`)
+
+* `terminaison` : avec un potentiel, il n'y a pas de suite infinie de
+  réparations.
+* `convergence` : progrès + potentiel ⇒ un milieu coopératif est atteint.
+* `convergence_adequation` : si en plus chaque configuration est couplée, on
+  atteint l'adéquation fonctionnelle.
+* Contre-exemple (`Exemples/Consensus`) : localité + progrès **ne suffisent
+  pas**. Le consensus synchrone oscille (`sync_sans_potentiel`) ; le même
+  système, en asynchrone, converge.
+
+### 4. Criticité (`Criticite`)
+
+Règle : à chaque réparation, un agent aidé voit sa criticité baisser
+strictement, et aucune hausse n'atteint son niveau.
+
+* `potentiel_decroit` : cette règle fournit le potentiel
+  `Σ_b (n+1)^criticité(b)`, qui encode l'ordre multi-ensemble de
+  Dershowitz–Manna.
+* `locale_globale` : la règle « aider le plus critique de son voisinage »
+  implique cette règle globale.
+* Il suffit que l'agent aidé descende et qu'aucune hausse n'atteigne son
+  niveau : il n'est pas nécessaire d'aider *le plus* critique. Choisir le
+  plus critique est une manière locale de garantir la seconde condition.
+
+### 5. Parallélisme (`Parallele`)
+
+* `parallele_coop` : des réparations individuellement coopératives dont les
+  **zones d'influence sont disjointes** forment une réparation parallèle
+  coopérative.
+* Diagnostic du consensus synchrone : chaque réparation est coopérative
+  prise seule (`sync_mouvement_individuel_coop`), mais les zones se
+  chevauchent (`sync_non_independant`).
+
+### 6. Progrès (`Progres`, `Coalitions`)
+
+* **Compétence locale** : un agent critique, le plus critique de sa zone,
+  peut être aidé par un voisin.
+  * `progres_par_competence`, `convergence_locale`, `adequation_locale` :
+    la chaîne complète repose sur des hypothèses locales, à l'exception du
+    couplage.
+* **Résultat négatif** (`sans_etat_cooperatif`) : sans état coopératif,
+  aucune criticité n'est compétente. Exemple : `conflit_sans_competence`.
+  Seule l'évolution (changer les agents ou leurs liens) peut alors aider.
+* **Minimum local** (`Exemples/Cerf`) : il existe des systèmes ayant un état
+  coopératif qui ne sont pas compétents individuellement
+  (`cerf_non_competent`).
+* **Compétence collective** : une coalition de voisins agit de concert.
+  * `convergence_collective` : elle suffit à la convergence.
+  * `cerf_competent_collectif` : elle résout la chasse au cerf.
+
+Hiérarchie stricte :
+
+```
+compétence individuelle  ⊊  compétence collective  ⊊  existence d'un état coopératif
+     (consensus)              (chasse au cerf)          (au-delà : évolution nécessaire)
+```
+
+> Seule la première inclusion (et sa stricte) est prouvée. Pour la seconde,
+> l'inclusion découlerait d'un analogue collectif de
+> `competence_etat_cooperatif`, et la stricte d'un contre-exemple : ni l'une
+> ni l'autre ne sont encore formalisées (voir « Pistes »).
+
+## Axiomes
+
+* Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
+  `sync_non_independant`.
+* Sans logique classique : `terminaison`, `sync_sans_potentiel`.
+* Les autres résultats utilisent la logique classique (`Classical.choice`)
+  pour des raisonnements par l'absurde ou pour décider si un état est
+  coopératif.
+
+## Limites du modèle
+
+* La fonction du système est un champ libre : elle n'est pas calculée à
+  partir du comportement des agents (pas d'émergence).
+* Le couplage reste une hypothèse globale.
+* L'ensemble des agents est fixe, donc l'évolution n'est pas modélisée.
+* La criticité est entière. Avec des réels, il faudrait une décroissance
+  d'au moins un seuil `ε > 0`.
+* L'environnement est statique : pas d'auto-stabilisation après
+  perturbation.
+* Les coalitions ne sont pas bornées en taille.
+* Les définitions viennent du principe général de la théorie, pas d'un
+  article de référence précis.
+
+## Pistes
+
+1. **Évolution** : agents et liens variables ; prouver qu'une évolution
+   résout le conflit irréductible.
+2. Montrer une coalition **non bornée** nécessaire (compétence collective
+   stricte) et relier la taille des coalitions à la structure du problème.
+3. **Émergence et couplage** : fonction calculée à partir des agents,
+   couplage déduit des agents d'interface.
+4. **Auto-stabilisation** en environnement dynamique.
+5. Passage à **Mathlib** (`Finset`, `Multiset`) pour remplacer `Outils` et
+   réutiliser l'ordre multi-ensemble de Dershowitz–Manna.

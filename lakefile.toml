@@ -1,0 +1,5 @@
+name = "PreuveAMAS"
+defaultTargets = ["AMAS"]
+
+[[lean_lib]]
+name = "AMAS"

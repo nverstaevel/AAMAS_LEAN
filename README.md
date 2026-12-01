@@ -505,8 +505,8 @@ robots simultanément reste mesurée, pas prouvée.
 * L'environnement est statique : pas d'auto-stabilisation après
   perturbation.
 * Les coalitions ne sont pas bornées en taille.
-* Les définitions viennent du principe général de la théorie, pas d'un
-  article de référence précis.
+* Les définitions suivent le principe général de la théorie (Capera et al.,
+  2003), sans reprendre mot à mot la formulation d'un article.
 
 ## Pistes
 
@@ -526,3 +526,47 @@ robots simultanément reste mesurée, pas prouvée.
 7. **Lien preuve–simulation** : faire vérifier par un exécutable Lean des
    traces exportées des simulations, plutôt que par un moniteur réécrit en
    JavaScript.
+
+## Travaux proches et références
+
+* **Théorie et méthode AMAS** : Capera, Georgé, Gleizes, Glize, *The AMAS
+  Theory for Complex Problem Solving Based on Self-organizing Cooperative
+  Agents*, WET ICE 2003, IEEE, p. 383–388
+  ([doi](https://doi.org/10.1109/ENABL.2003.1231441)) ; Picard, Glize,
+  *Model and Analysis of Local Decision Based on Cooperative
+  Self-Organization for Problem Solving*, Multiagent and Grid Systems 2(3),
+  2006 ([doi](https://doi.org/10.3233/MGS-2006-2304)) ; Gleizes,
+  *Self-adaptive Complex Systems*, EUMAS 2011, LNCS 7541
+  ([doi](https://doi.org/10.1007/978-3-642-34799-3_8)) ; Bernon, Gleizes,
+  Peyruqueou, Picard, *ADELFE: a methodology for adaptive multi-agent systems
+  engineering*, ESAW 2002, LNCS 2577
+  ([doi](https://doi.org/10.1007/3-540-39173-8_12)).
+* **Criticité** : Bouziat, Combettes, Camps, Glize, *La criticité comme
+  moteur de la coopération dans les systèmes multi-agents adaptatifs*, JFSMA
+  2014 ([hal-04103407](https://hal.science/hal-04103407)) ; Camps,
+  Combettes, Bouziat, *SApHESIA: An agent-based model and a criticality-based
+  heuristic for cooperatively coupling SoSs*, Science of Computer Programming
+  200, 2020 ([doi](https://doi.org/10.1016/j.scico.2020.102533)). La
+  criticité y est une métrique locale et une stratégie de décision, évaluée
+  expérimentalement.
+* **Vérification formelle de SMA auto-organisateurs** : Graja, *Vérification
+  formelle des systèmes multi-agents auto-adaptatifs*, thèse, Toulouse III et
+  Sfax, 2015 ([tel-01320778](https://theses.hal.science/tel-01320778)) ;
+  Graja, Migeon, Maurel, Gleizes, Hadj Kacem, *A Stepwise Refinement based
+  Development of Self-Organizing Multi-Agent Systems: Application to the
+  Foraging Ants*, IJAOSE, 2016
+  ([hal-01726402](https://hal.science/hal-01726402)). Développement par
+  raffinement en Event-B, convergence et résilience exprimées en TLA, modèle
+  par modèle.
+* **Outils** : Dershowitz, Manna, *Proving Termination with Multiset
+  Orderings*, CACM 22(8), 1979
+  ([doi](https://doi.org/10.1145/359138.359142)) ; de Moura, Ullrich, *The
+  Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 2021
+  ([doi](https://doi.org/10.1007/978-3-030-79876-5_37)).
+
+Ce que ce projet ajoute, à notre connaissance : une formalisation mécanisée
+du théorème de l'adéquation fonctionnelle et de sa réciproque, et des
+théorèmes **génériques** sur la criticité et le mécanisme de résolution
+(potentiel, convergence, parallélisme, compétence, criticité bornée),
+valables pour toute application qui respecte la règle, là où les travaux
+précédents évaluent ou prouvent la convergence application par application.

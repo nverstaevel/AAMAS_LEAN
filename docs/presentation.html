@@ -160,6 +160,20 @@ section { display: flex; flex-direction: column; gap: 18px; }
 .dot.no { background: var(--contra); }
 .cmd { font-family: var(--font-mono); font-size: 0.84rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; white-space: pre; }
 
+/* Références */
+.cite { font-size: 0.72em; line-height: 0; font-family: var(--font-body); }
+.cite a { text-decoration: none; }
+.refs { margin: 0; padding-left: 2.2em; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; max-width: 90ch; }
+.refs li { padding-left: 4px; overflow-wrap: anywhere; }
+.refs li::marker { font-family: var(--font-mono); color: var(--muted); }
+.refs li:target { background: var(--new-soft); border-radius: 4px; }
+.refs .ttl { font-style: italic; }
+.refs .why { color: var(--muted); }
+.related { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.related > div { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 0.9rem; }
+.related h3 { font-size: 0.98rem; }
+.related .gap { color: var(--new); font-weight: 500; }
+
 /* Suite */
 .next { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .next a { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; text-decoration: none; color: var(--fg); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -171,6 +185,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
   .chain { grid-template-columns: 1fr; }
   .chain li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -10px; transform: translate(-50%, 50%); }
   .results { grid-template-columns: 1fr 1fr; }
+  .related { grid-template-columns: 1fr; }
 }
 @media (max-width: 820px) {
   .ideas, .loop { grid-template-columns: 1fr; }
@@ -183,7 +198,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
   .ba-head .after { display: none; }
   .ba-head { display: none; }
   .story li { grid-template-columns: 1fr; }
-  .versus, .results { grid-template-columns: 1fr; }
+  .versus, .results, .related { grid-template-columns: 1fr; }
   .contrib { padding: 18px 16px; }
   .next { grid-template-columns: 1fr; }
 }
@@ -224,7 +239,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
     <h1>Prouver ce que garantit un système multi-agent adaptatif</h1>
-    <p class="lede">La théorie des AMAS dit qu'un système dont les agents restent coopératifs s'organise de lui-même pour remplir sa fonction. Ce projet traduit cette théorie en énoncés mathématiques vérifiés par Lean, puis la met à l'épreuve sur des applications simulées et comparées à l'état de l'art. Son apport principal est de formaliser la <strong>criticité</strong> et le <strong>mécanisme de résolution</strong> des situations non coopératives, jusque-là décrits comme des heuristiques, et de démontrer qu'ils font converger le système. Cette page présente la théorie, cet apport, ce que la preuve a changé, et la méthode de travail.</p>
+    <p class="lede">La théorie des AMAS<sup class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</sup> dit qu'un système dont les agents restent coopératifs s'organise de lui-même pour remplir sa fonction. Ce projet traduit cette théorie en énoncés mathématiques vérifiés par Lean, puis la met à l'épreuve sur des applications simulées et comparées à l'état de l'art. Son apport principal est de formaliser la <strong>criticité</strong> et le <strong>mécanisme de résolution</strong> des situations non coopératives, jusque-là conçus et évalués application par application, et de démontrer de façon générique qu'ils font converger le système. Cette page présente la théorie, cet apport, ce que la preuve a changé, et la méthode de travail.</p>
     <ul class="facts" aria-label="Le projet en chiffres">
       <li><b>24</b> modules Lean</li>
       <li><b>250+</b> théorèmes</li>
@@ -261,10 +276,10 @@ section { display: flex; flex-direction: column; gap: 18px; }
   <section class="contrib" aria-labelledby="a-title">
     <span class="eyebrow">Notre apport</span>
     <h2 id="a-title">La criticité et la résolution des SNC, formalisées et prouvées</h2>
-    <p class="intro">Dans la théorie des AMAS, la criticité et la règle « aider le plus critique » sont le cœur du mécanisme d'auto-organisation. Elles étaient décrites en langage naturel, puis réglées et validées par l'expérience, application par application. À notre connaissance, aucun travail ne leur donnait de définition mathématique ni de garantie de convergence.</p>
+    <p class="intro">Dans la théorie des AMAS, la criticité et la règle « aider le plus critique » sont le cœur du mécanisme d'auto-organisation<sup class="cite">[<a href="#ref-1">1</a>, <a href="#ref-2">2</a>]</sup>. La criticité y est définie comme une mesure, locale à chaque agent, de sa difficulté à atteindre ses buts, et sert de stratégie de décision<sup class="cite">[<a href="#ref-5">5</a>, <a href="#ref-6">6</a>]</sup>. Son effet est évalué par l'expérience, application par application. Des SMA auto-organisateurs ont déjà été vérifiés formellement, mais modèle par modèle<sup class="cite">[<a href="#ref-7">7</a>, <a href="#ref-8">8</a>]</sup>. À notre connaissance, aucun travail ne démontre de façon générique, pour toute application qui respecte la règle, que la criticité garantit la convergence.</p>
     <div class="versus">
-      <div class="lit"><span class="k">Avant</span><p>La criticité est une valeur choisie par le concepteur. La règle est une heuristique de priorité. Qu'elle fasse converger le système est constaté en simulation, sans condition connue.</p></div>
-      <div class="ici"><span class="k">Ici</span><p>La criticité est un objet défini : une mesure entière par agent, nulle exactement quand l'agent n'est en aucune SNC. La règle est une condition précise sur chaque réparation. La convergence est un théorème, avec ses hypothèses explicites.</p></div>
+      <div class="lit"><span class="k">Avant</span><p>La criticité est une métrique conçue pour chaque application, la règle une stratégie de décision. La convergence est observée en simulation, ou prouvée pour un modèle formel précis de l'application.</p></div>
+      <div class="ici"><span class="k">Ici</span><p>La criticité est un objet défini : une mesure entière par agent, nulle exactement quand l'agent n'est en aucune SNC. La règle est une condition précise sur chaque réparation. La convergence est un théorème générique : il vaut pour toute application qui respecte la règle, qui n'a plus qu'à vérifier ses hypothèses.</p></div>
     </div>
 
     <ol class="chain" aria-label="La chaîne prouvée, de la criticité à l'adéquation">
@@ -275,7 +290,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
       <li class="end"><b>Adéquation</b><span>sous couplage, la fonction est adéquate</span><code>convergence_adequation</code></li>
     </ol>
 
-    <p class="intro">Le résultat clé : si chaque réparation respecte la règle, la quantité suivante baisse strictement, où <em>n</em> est le nombre d'agents. Elle compare les criticités comme un multi-ensemble (ordre de Dershowitz–Manna) : faire baisser un agent très critique l'emporte sur toute hausse d'agents moins critiques.</p>
+    <p class="intro">Le résultat clé : si chaque réparation respecte la règle, la quantité suivante baisse strictement, où <em>n</em> est le nombre d'agents. Elle compare les criticités comme un multi-ensemble (ordre de Dershowitz–Manna<sup class="cite">[<a href="#ref-9">9</a>]</sup>) : faire baisser un agent très critique l'emporte sur toute hausse d'agents moins critiques.</p>
     <div class="formula">Φ(x) = Σ_b (n+1)^criticité(b, x)</div>
 
     <div class="results">
@@ -361,7 +376,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
 
   <section aria-labelledby="e-title">
     <h2 id="e-title">La boucle sur un exemple : l'entrepôt robotisé</h2>
-    <p class="intro">Seize robots livrent des commandes dans des allées d'une case de large, face à PIBT, la référence de la planification multi-robot décentralisée. Les chiffres sont des commandes livrées en 1 500 cycles, moyennes sur 5 tirages réservés à l'évaluation.</p>
+    <p class="intro">Seize robots livrent des commandes dans des allées d'une case de large, face à PIBT<sup class="cite">[<a href="#ref-10">10</a>]</sup>, la référence de la planification multi-robot décentralisée. Les chiffres sont des commandes livrées en 1 500 cycles, moyennes sur 5 tirages réservés à l'évaluation.</p>
     <ol class="story">
       <li>
         <div class="st"><span class="badge b-proved">Prouvé</span><span class="tag">W1</span></div>
@@ -407,7 +422,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
       <div class="panel">
         <h3><span class="dot ok" aria-hidden="true"></span>Garanti par Lean</h3>
         <ul>
-          <li>Chaque preuve est vérifiée par le noyau de Lean 4, sans bibliothèque externe (pas de Mathlib).</li>
+          <li>Chaque preuve est vérifiée par le noyau de Lean 4<sup class="cite">[<a href="#ref-11">11</a>]</sup>, sans bibliothèque externe (pas de Mathlib).</li>
           <li>Aucun <code>sorry</code> : la compilation échoue sur tout avertissement.</li>
           <li>Les résultats principaux n'utilisent que les trois axiomes standard : <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>.</li>
           <li>Ces deux contrôles tournent automatiquement à chaque envoi du code.</li>
@@ -418,13 +433,40 @@ section { display: flex; flex-direction: column; gap: 18px; }
       <div class="panel">
         <h3><span class="dot no" aria-hidden="true"></span>Non couvert</h3>
         <ul>
-          <li>La fidélité du modèle : les définitions viennent du principe général de la théorie, pas d'un article de référence unique.</li>
+          <li>La fidélité du modèle : les définitions suivent le principe général de la théorie, sans reprendre mot à mot la formulation d'un article.</li>
           <li>Le code des simulations : rien ne prouve qu'il implémente la règle démontrée. Les moniteurs le vérifient à l'exécution, pas en général.</li>
           <li>Les performances : débits, attentes et erreurs sont mesurés, sur des données synthétiques.</li>
           <li>Le passage au réel : capteurs imparfaits, temps continu, communication non fiable.</li>
         </ul>
       </div>
     </div>
+  </section>
+
+  <section aria-labelledby="l-title">
+    <h2 id="l-title">Travaux proches</h2>
+    <p class="intro">Trois lignes de travaux touchent à ce projet. Elles situent ce qu'il ajoute.</p>
+    <div class="related">
+      <div><h3>La théorie et la méthode AMAS</h3><p>Énoncé de la théorie et du théorème de l'adéquation fonctionnelle<sup class="cite">[<a href="#ref-1">1</a>]</sup>, décision locale coopérative<sup class="cite">[<a href="#ref-2">2</a>]</sup>, synthèse<sup class="cite">[<a href="#ref-3">3</a>]</sup>, méthode de conception ADELFE<sup class="cite">[<a href="#ref-4">4</a>]</sup>.</p><p class="gap">Ici : les notions sont définies en Lean, le théorème est démontré, et ses limites sont précisées (réciproque fausse sans couplage).</p></div>
+      <div><h3>La criticité</h3><p>Mesure locale de la difficulté d'un agent, utilisée pour prioriser les actions et répartir la charge ; évaluée sur des robots de transport et des systèmes de systèmes<sup class="cite">[<a href="#ref-5">5</a>, <a href="#ref-6">6</a>]</sup>.</p><p class="gap">Ici : la règle de criticité est une condition formelle, et le potentiel qu'elle induit prouve la convergence pour toute application.</p></div>
+      <div><h3>La vérification de SMA auto-organisateurs</h3><p>Développement par raffinement en Event-B, propriétés de convergence et de résilience exprimées en TLA, illustré sur le fourragement de fourmis<sup class="cite">[<a href="#ref-7">7</a>, <a href="#ref-8">8</a>]</sup>.</p><p class="gap">Ici : des théorèmes génériques sur le mécanisme de résolution, réutilisés par onze applications, plutôt qu'une preuve par modèle.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="ref-title">
+    <h2 id="ref-title">Références</h2>
+    <ol class="refs">
+      <li id="ref-1">D. Capera, J.-P. Georgé, M.-P. Gleizes, P. Glize. <span class="ttl">The AMAS Theory for Complex Problem Solving Based on Self-organizing Cooperative Agents.</span> WET ICE 2003 (atelier TAPOCS), IEEE, p. 383–388, 2003. <a href="https://doi.org/10.1109/ENABL.2003.1231441" target="_blank" rel="noopener">doi:10.1109/ENABL.2003.1231441</a></li>
+      <li id="ref-2">G. Picard, P. Glize. <span class="ttl">Model and Analysis of Local Decision Based on Cooperative Self-Organization for Problem Solving.</span> Multiagent and Grid Systems 2(3), p. 253–265, 2006. <a href="https://doi.org/10.3233/MGS-2006-2304" target="_blank" rel="noopener">doi:10.3233/MGS-2006-2304</a></li>
+      <li id="ref-3">M.-P. Gleizes. <span class="ttl">Self-adaptive Complex Systems.</span> EUMAS 2011, LNCS 7541, p. 114–128, 2012. <a href="https://doi.org/10.1007/978-3-642-34799-3_8" target="_blank" rel="noopener">doi:10.1007/978-3-642-34799-3_8</a></li>
+      <li id="ref-4">C. Bernon, M.-P. Gleizes, S. Peyruqueou, G. Picard. <span class="ttl">ADELFE: a methodology for adaptive multi-agent systems engineering.</span> ESAW 2002, LNCS 2577, p. 156–169, 2003. <a href="https://doi.org/10.1007/3-540-39173-8_12" target="_blank" rel="noopener">doi:10.1007/3-540-39173-8_12</a></li>
+      <li id="ref-5">T. Bouziat, S. Combettes, V. Camps, P. Glize. <span class="ttl">La criticité comme moteur de la coopération dans les systèmes multi-agents adaptatifs.</span> JFSMA 2014. <a href="https://hal.science/hal-04103407" target="_blank" rel="noopener">hal-04103407</a></li>
+      <li id="ref-6">V. Camps, S. Combettes, T. Bouziat. <span class="ttl">SApHESIA: An agent-based model and a criticality-based heuristic for cooperatively coupling SoSs.</span> Science of Computer Programming 200, 102533, 2020. <a href="https://doi.org/10.1016/j.scico.2020.102533" target="_blank" rel="noopener">doi:10.1016/j.scico.2020.102533</a></li>
+      <li id="ref-7">Z. Graja. <span class="ttl">Vérification formelle des systèmes multi-agents auto-adaptatifs.</span> Thèse, Université Toulouse III et Université de Sfax, 2015. <a href="https://theses.hal.science/tel-01320778" target="_blank" rel="noopener">tel-01320778</a></li>
+      <li id="ref-8">Z. Graja, F. Migeon, C. Maurel, M.-P. Gleizes, A. Hadj Kacem. <span class="ttl">A Stepwise Refinement based Development of Self-Organizing Multi-Agent Systems: Application to the Foraging Ants.</span> International Journal of Agent-Oriented Software Engineering, 2016. <a href="https://hal.science/hal-01726402" target="_blank" rel="noopener">hal-01726402</a></li>
+      <li id="ref-9">N. Dershowitz, Z. Manna. <span class="ttl">Proving Termination with Multiset Orderings.</span> Communications of the ACM 22(8), p. 465–476, 1979. <a href="https://doi.org/10.1145/359138.359142" target="_blank" rel="noopener">doi:10.1145/359138.359142</a></li>
+      <li id="ref-10">K. Okumura, M. Machida, X. Défago, Y. Tamura. <span class="ttl">Priority Inheritance with Backtracking for Iterative Multi-agent Path Finding.</span> Artificial Intelligence 310, 103752, 2022. <a href="https://doi.org/10.1016/j.artint.2022.103752" target="_blank" rel="noopener">doi:10.1016/j.artint.2022.103752</a></li>
+      <li id="ref-11">L. de Moura, S. Ullrich. <span class="ttl">The Lean 4 Theorem Prover and Programming Language.</span> CADE-28, LNCS 12699, p. 625–635, 2021. <a href="https://doi.org/10.1007/978-3-030-79876-5_37" target="_blank" rel="noopener">doi:10.1007/978-3-030-79876-5_37</a></li>
+    </ol>
   </section>
 
   <section aria-labelledby="n-title">

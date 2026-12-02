@@ -14,7 +14,7 @@ const mieux = (a, b) => a.score > b.score || (a.score === b.score && a.J > b.J);
    pendant la dernière bonne partie, plafonné, plus son attente depuis son dernier essai : aucune n'est oubliée. */
 class Apprentissage {
   constructor(carte, opt = {}) {
-    this.o = { graine: 1, guide: 1, plafond: 120, attente: 2, ...opt }; this.c = carte; this.geo = new Geo(carte); this.r = alea(this.o.graine * 7919 + 13); this.h = neuves(carte); this.juge = this.o.juge || (h => partie(this.geo, h)); this.b = this.juge(this.h); this.n = 1; this.trace = [[1, this.b.score]];
+    this.o = { graine: 1, guide: 1, plafond: 120, attente: 2, ...opt }; this.c = carte; this.geo = new Geo(carte); this.r = alea(this.o.graine * 7919 + 13); this.h = this.o.depart ? copie(this.o.depart) : neuves(carte); this.juge = this.o.juge || (h => partie(this.geo, h)); this.b = this.juge(this.h); this.n = 1; this.trace = [[1, this.b.score]];
     const c = carte, L = this.ag = []; c.pots.forEach((f, i) => { for (let k = 0; k < 3; k++) L.push({ nom: 'oignon ' + (k + 1) + ', marmite ' + (i + 1), e: k * 2 + i, perte: x => x.oignon[k * 2 + i] }); L.push({ nom: 'soupe prête, marmite ' + (i + 1), e: 8 + i, perte: x => x.soupe / c.pots.length }); });
     L.push({ nom: 'service', e: 10, perte: x => x.servir }); for (const p of [0, 1]) for (const v of c.V) L.push({ nom: 'passage ' + v + ', cuisinier ' + (p + 1), p, v, perte: x => x.pietine[p * c.n + v] }); L.push({ nom: 'politesse', gen: 1, perte: x => x.pietine.reduce((a, b) => a + b, 0) / 4 }); L.forEach(a => a.t = 0);
   }

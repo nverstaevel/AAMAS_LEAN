@@ -27,7 +27,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des seize applications et de leur apport à la théorie** :
+**Présentation des dix-sept applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -99,6 +99,10 @@ entraînement et mesures : `scripts/cuisine/`).
 <https://nverstaevel.github.io/AAMAS_LEAN/colonie.html> (source : `docs/colonie.html`,
 entraînement et mesures : `scripts/colonie/`).
 
+**Deux cuisiniers qui découvrent les règles du jeu** :
+<https://nverstaevel.github.io/AAMAS_LEAN/apprenti.html> (source : `docs/apprenti.html`,
+code et mesures : `scripts/apprenti/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
 rangées par thème dans le script). Il se lance en dernier.
@@ -107,7 +111,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les seize modèles AMAS en schémas** :
+**Les dix-sept modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -145,7 +149,7 @@ secondes.
 | `AMAS/Permanent.lean` | Régime permanent : coopératif à une tolérance près |
 | `AMAS/Apprentissage.lean` | Criticité apprise : ce qui reste garanti quand elle est estimée, fausse ou hostile |
 | `AMAS/Degats.lean` | Rattrapage d'un monde qui change ; servir le plus grand manque ⇒ réserves jamais vides |
-| `AMAS/Regles.lean` | Apprendre les règles d'un jeu de partie en partie : nombre borné de parties ratées (prototype `scripts/apprenti`) |
+| `AMAS/Regles.lean` | Apprendre les règles d'un jeu de partie en partie : nombre borné de parties ratées (`docs/apprenti.html`) |
 | `AMAS/Habitudes.lean` | Ajuster son comportement entre les parties : jamais pire, optimum local en temps borné |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
@@ -724,6 +728,22 @@ Q7 et Q9 concernent deux règles différentes. Dans l'essai (`scripts/colonie/re
 l'erreur `ε` et le retard sont mesurés, pas démontrés.
 
 Application : une colonie qui découvre ses besoins (`docs/colonie.html`).
+
+### 23. Apprendre de partie en partie (`Regles`, `Habitudes`)
+
+Les agents sont ce que l'équipe a appris : des règles, vraies ou fausses, et des habitudes,
+meilleures ou moins bonnes.
+
+* `sans_surprise`, `cooperatif_adequat` (H1) : si aucune règle n'est prise en défaut, un plan
+  qui réussit d'après les croyances réussit vraiment.
+* `parties_a_surprise`, `parties_ratees` (H2) : au plus `N` parties ratées, une par contexte,
+  si l'équipe trouve toujours un plan.
+* `toujours_un_plan`, `croyance_fausse` (H3) : ne plus trouver de plan révèle une croyance fausse.
+* `impasse` (H4) : certaines erreurs ne se réparent qu'à la partie suivante.
+* `jamais_pire` (H5), `essaye_bientot` (H6), `optimum_local` et `optimum_local_seulement` (H7) :
+  ajuster les habitudes ne régresse pas, n'en oublie aucune, et s'arrête à un optimum local.
+
+Application : deux cuisiniers qui découvrent les règles (`docs/apprenti.html`).
 
 ## Axiomes
 

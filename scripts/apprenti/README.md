@@ -1,4 +1,6 @@
-# Des cuisiniers qui apprennent les règles (prototype)
+# Des cuisiniers qui apprennent les règles
+
+La page `docs/apprenti.html` contient une copie de ce code.
 
 Les agents ignorent l'effet de leurs gestes, la recette, le temps de cuisson et ce qui rapporte
 des points. Ils apprennent une règle par contexte (poste, objet tenu, contenu du poste).
@@ -21,6 +23,7 @@ celui de la page « Cuisine », écrit à la main.
 partie, un changement est essayé ; il est gardé si le score ne baisse pas.
 
 * `habitudes.js carte parties graine1 graineN` : compare trois façons de choisir l'habitude à ajuster.
+* `change.js` : les mêmes habitudes, après un changement de règle.
 * `epreuve.js carte graine` : les habitudes ajustées, testées après un départ en désordre et avec un
   partenaire qui imite des humains.
 

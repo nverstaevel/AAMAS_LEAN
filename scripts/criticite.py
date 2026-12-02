@@ -122,6 +122,15 @@ PAGES = {
   apport="C'est la première application où la criticité peut être <strong>fausse</strong>. Le cadre gagne un module : "+m('apprentissage_libre')+" et "+m('oubli_borne')+" donnent une garantie qui ne dépend pas de la qualité de l'apprentissage, et "+m('sans_exploration')+" montre qu'elle disparaît si l'on suit seulement ce que l'on a appris. L'ignorance devient une situation non coopérative à part entière.",
   limite="Cette criticité garantit les visites, pas l'absence de dégâts. Pour celle-ci, il faut en changer : avec le <b>manque</b> comme criticité et des réserves assez grandes, "+m('sans_degats')+" montre que rien ne se vide, si l'erreur d'estimation est bornée. La fonction qui combine rythme, importance et habileté est écrite à la main ; seule la version PPO apprend aussi cette fonction.",
   lean=['Apprentissage', 'Degats', 'Permanent']),
+ 'apprenti.html': dict(
+  intro="Il y a deux niveaux de criticité. Pendant une partie, celle des <b>commandes</b>, comme dans la cuisine coopérative. Entre les essais, celle de ce que l'équipe a <b>appris</b>.",
+  lignes=[("Commande", "elle attend trop longtemps", "son <b>attente</b>, plus une part apprise plafonnée", "la même. La part apprise est une des habitudes que l'équipe ajuste"),
+          ("Règle du jeu", "elle est inconnue, ou la partie l'a prise en défaut", "1 tant qu'elle n'a pas été vue, ou qu'elle est fausse ; 0 ensuite", "inconnue : critique, d'autant plus qu'elle est proche et que ses voisines n'ont pas déçu"),
+          ("Habitude", "du temps est perdu là où elle décide", "le temps perdu, plafonné, plus l'<b>attente</b> depuis son dernier essai", "la même somme. Le changement précis est tiré au hasard")],
+  role="Une règle critique fait faire un essai : les cuisiniers vont voir. Une habitude critique est modifiée à la partie suivante, et le changement reste si le score ne baisse pas. Sans la part d'attente, la même habitude serait essayée sans fin.",
+  apport="La théorie s'applique à un second niveau : les agents sont les règles, et "+m('cooperatif_adequat')+" montre qu'un milieu coopératif de règles rend la partie réussie. "+m('parties_ratees')+" borne le nombre d'échecs. "+m('croyance_fausse')+" donne une situation non coopérative nouvelle : ne plus trouver de plan. "+m('essaye_bientot')+" réutilise la garantie de la colonie.",
+  limite="Pour les habitudes, viser la plus critique ne fait pas mieux que choisir au hasard : le temps perdu montre le symptôme, pas la cause. Seule la part d'attente est vraiment utile.",
+  lean=['Regles', 'Habitudes', 'Apprentissage']),
 }
 def section(p):
     d = PAGES[p]

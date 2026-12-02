@@ -1,0 +1,906 @@
+<title>Apprendre à cuisiner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : la cuisine et la courbe des scores à gauche, les croyances et les réglages à droite ; puis les deux niveaux, les preuves, les mesures et les limites. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* PIBT */
+  --series-3: #1baf7a;
+  --shelf: #5a6476; --station: #c98500; --order: #c98500;   /* sans coopération */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.pitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pitch-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--series-1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pitch-card p { font-size: 0.9rem; color: var(--muted); }
+.wh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+canvas.wh-cv { display: block; max-width: 100%; }
+.wh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.wh-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wh-key i { display: inline-block; }
+.k-shelf { width: 12px; height: 12px; background: var(--shelf); }
+.k-station { width: 12px; height: 12px; background: var(--station); }
+.k-order { width: 6px; height: 6px; background: var(--order); }
+.k-robot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--series-1); }
+.k-fail { color: var(--contra); font-style: normal; font-weight: 700; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+@media (max-width: 1000px) { .wh, .pitch { grid-template-columns: 1fr; } }
+/* Cuisine : le plateau à gauche, les commandes qui attendent et les réglages à droite */
+.jeu { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(270px, 1fr); gap: 18px; align-items: start; }
+.plateau { position: relative; border-radius: 14px; overflow: hidden; background: #2a2320; aspect-ratio: 9 / 6; }
+.plateau canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 18px; }
+.tete .points { font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tete .points small { font-family: var(--font-body); font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.cote { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.carte h2 { font-size: 1.05rem; }
+.cmd { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 0.88rem; }
+.cmd .barre { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--cell); overflow: hidden; }
+.cmd .barre i { display: block; height: 100%; border-radius: 4px; background: var(--series-1); }
+.cmd.max .barre i { background: var(--contra); }
+.cmd .mono { font-variant-numeric: tabular-nums; }
+.cmd .qui { grid-column: 1 / -1; color: var(--muted); font-size: 0.82rem; min-height: 1.3em; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; }
+button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+.sous { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.carte .ctl { flex-direction: row; align-items: center; gap: 8px; }
+.echelle { position: relative; height: 62px; margin-top: 4px; }
+.echelle .axe { position: absolute; left: 0; right: 0; top: 24px; height: 10px; border-radius: 5px; background: var(--cell); }
+.echelle .fait { position: absolute; left: 0; top: 24px; height: 10px; border-radius: 5px; background: var(--series-1); }
+.echelle .rep { position: absolute; top: 18px; width: 2px; height: 22px; background: var(--fg); }
+.echelle .rep span { position: absolute; top: 23px; font-size: 0.74rem; white-space: nowrap; transform: translateX(-50%); color: var(--muted); }
+.echelle .rep.bout span { transform: translateX(-100%); }
+.echelle .rep.haut span { top: -18px; transform: translateX(-50%); }
+.echelle .rep.haut.droite span { transform: translateX(-100%); }
+.manette { display: none; grid-template-columns: repeat(3, 54px); gap: 6px; justify-content: center; }
+.manette.visible { display: grid; }
+.manette button { min-height: 46px; padding: 0; font-size: 1.1rem; touch-action: manipulation; }
+.manette .large { font-size: 0.85rem; }
+.paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.paires div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 0.9rem; }
+.paires b { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 3px; }
+@media (max-width: 860px) { .jeu { grid-template-columns: minmax(0, 1fr); } .plateau { aspect-ratio: 5 / 4; } }
+.dire { font-size: 0.95rem; min-height: 1.5em; }
+.dire.alerte { color: var(--contra); font-weight: 600; }
+.recette { display: flex; flex-wrap: wrap; gap: 8px; }
+.recette div { flex: 1 1 92px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; font-size: 0.78rem; color: var(--muted); }
+.recette b { font-family: var(--font-display); font-size: 1rem; color: var(--fg); }
+.recette div.su { background: var(--good-soft); border-color: var(--good); }
+.recette div.su b { color: var(--good); }
+.lecons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; min-height: 182px; }
+.lecons li { display: flex; flex-wrap: wrap; gap: 0 6px; line-height: 1.35; }
+.lecons .fx { color: var(--muted); }
+.lecons .bien .fx { color: var(--good); font-weight: 600; }
+.lecons .faux, .lecons .faux .fx { color: var(--contra); }
+b.trait { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+#courbe text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
+.carte p.note { margin: 0; }
+button:disabled { opacity: 0.5; cursor: default; }
+</style>
+<style id="site-nav-style">
+/* Menu commun : quelques liens, et un panneau qui range les applications par thème */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1420px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 22px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+.site-nav-in > a, .site-nav summary { padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav summary:hover { color: var(--fg); }
+.site-nav-in > a[aria-current="page"], .site-nav details.ici > summary { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; margin-right: 6px; }
+.site-nav .ext { margin-left: auto; }
+.site-nav summary { color: var(--muted); font-size: 0.9rem; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.site-nav details[open] summary::after { transform: rotate(225deg); margin-bottom: -1px; }
+.site-nav .court { display: none; }
+.panneau { position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14); max-height: calc(100vh - 60px); overflow-y: auto; }
+.panneau-in { max-width: 1420px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.panneau h3 { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.panneau ul { list-style: none; margin: 0; padding: 0; }
+.panneau li a { display: block; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; white-space: normal; color: var(--fg); }
+.panneau li a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; line-height: 1.35; }
+.panneau li a:hover { background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau li a[aria-current="page"] { font-weight: 600; background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau .projet { display: none; }
+.panneau .tout { grid-column: 1 / -1; }
+.panneau .tout a { color: var(--series-1, currentColor); }
+@media (max-width: 860px) {
+  .site-nav-in > a:not(.brand) { display: none; }
+  .site-nav-in { justify-content: space-between; }
+  .site-nav .long { display: none; } .site-nav .court { display: inline; }
+  .panneau-in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panneau .projet { display: block; }
+}
+@media (min-width: 560px) and (max-width: 860px) { .panneau-in { grid-template-columns: 1fr 1fr; } }
+/* Sommaire de la page : colonne à gauche sur grand écran, bouton en bas sinon */
+.page h2[id], .page h3[id], .page section[id], .page header[id], .page [data-ancre] { scroll-margin-top: 64px; }
+.som { font-family: var(--font-body); }
+.som a { display: block; color: var(--muted); text-decoration: none; font-size: 0.85rem; line-height: 1.35; padding: 5px 10px; border-left: 2px solid var(--line); }
+.som a.n2 { padding-left: 22px; font-size: 0.8rem; }
+.som a:hover { color: var(--fg); }
+.som a.actif { color: var(--fg); font-weight: 600; border-left-color: var(--series-1, currentColor); }
+.som-titre { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; padding-left: 12px; }
+@media (min-width: 1180px) {
+  .som { position: fixed; top: 46px; bottom: 0; left: max(0px, calc((100vw - 1420px) / 2)); width: 222px; padding: 30px 6px 24px 16px; overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+  .som-b { display: none; }
+  .page { margin-left: calc(max(0px, (100vw - 1420px) / 2) + 222px) !important; margin-right: auto !important; max-width: min(1180px, calc(100vw - 222px - 16px)) !important; }
+}
+@media (max-width: 1179px) {
+  .som { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 19; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .som-b { font: 600 0.86rem var(--font-body); background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); }
+  .som-l { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; max-height: min(62vh, 520px); width: min(320px, calc(100vw - 24px)); box-sizing: border-box; overflow-y: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+  .som.ouvert .som-l { display: block; }
+  .page { padding-bottom: 90px !important; }
+}
+@media print { .site-nav, .som { display: none; } }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
+<details class="apps ici"><summary><span class="long">Applications : Apprendre à cuisiner</span><span class="court">Menu</span></summary><div class="panneau"><div class="panneau-in">
+<div class="projet"><h3>Le projet</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation<span>La théorie, la démarche, les travaux proches</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve<span>Les théorèmes du cadre, un par un</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles<span>Chaque application en un schéma</span></a></li><li><a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a></li></ul></div>
+<div><h3>Apprendre et jouer</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/apprenti.html" aria-current="page">Apprendre à cuisiner<span>Une équipe découvre les règles, partie après partie</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">Criticité apprise<span>Une colonie découvre ce qui est critique</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html">Cuisine coopérative<span>Deux cuisiniers sur le banc Overcooked</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Cache-cache<span>Un fort prouvé face à des agents appris</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur<span>Des agents contexte apprennent des classes</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux<span>Des zones qui se coupent et fusionnent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte et GP<span>Prédire en connaissant son incertitude</span></a></li></ul></div>
+<div><h3>Robots et essaims</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Essaim qui se répare<span>Des milliers de robots tiennent une forme</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé<span>Des robots qui se cèdent le passage</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille<span>Garder un terrain sans oublier de case</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses<span>Finir le travail sans compter sur le hasard</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie<span>Évacuer les victimes à temps</span></a></li></ul></div>
+<div><h3>Partager et planifier</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules<span>Qui couper quand le réseau sature</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps<span>Des cours qui se cèdent leur place</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux à Toulouse<span>Des carrefours qui coopèrent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle<span>Les déchets des uns, matière des autres</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification<span>Une grille de prix qui se répare</span></a></li></ul></div>
+<div class="tout"><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Toutes les applications et leur apport à la théorie →</a></div>
+</div></div></details>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#niveaux-title">Deux niveaux, et deux sortes de choses à apprendre</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-decouvrir-les-regles" class="n2">Découvrir les règles</a><a href="#s-ajuster-les-habitudes" class="n2">Ajuster les habitudes</a><a href="#s-le-prix-un-moins-bon-accueil" class="n2">Le prix : un moins bon accueil</a><a href="#s-une-habitude-vaut-pour-ses-regles" class="n2">Une habitude ne vaut que pour ses règles</a><a href="#s-la-criticite-aide-t-elle" class="n2">La criticité aide-t-elle à choisir quoi ajuster ?</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
+<div class="page">
+  <header id="haut">
+    <span class="eyebrow">Théorie des AMAS · application 17 · Apprendre à cuisiner et preuve en Lean 4</span>
+    <h1>Deux cuisiniers qui découvrent les règles du jeu</h1>
+    <p class="lede">Ils ne savent ni ce qu'il faut mettre dans la marmite, ni combien de temps ça cuit, ni ce qui rapporte des points. Ils essaient, se trompent, corrigent. Puis, de partie en partie, ils ajustent leur façon de travailler ensemble. Que peut-on garantir de cet <strong>apprentissage entre les parties</strong> ?</p>
+    <div class="links">
+      <a href="#props-title">Ce qui est prouvé</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Regles.lean" target="_blank" rel="noopener">Regles.lean</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Habitudes.lean" target="_blank" rel="noopener">Habitudes.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+      <a href="#modele">Le modèle AMAS</a>
+      <a href="#criticite">Où est la criticité ?</a>
+    </div>
+  </header>
+
+  <section id="simulation" class="jeu" aria-label="La simulation">
+    <div class="cote">
+      <div class="tete"><span class="points" id="points"></span><span class="mono" id="horloge"></span></div>
+      <p id="dire" class="dire" aria-live="polite"></p>
+      <div class="plateau" id="plateau"><canvas id="toile" role="img" aria-label="Cuisine vue de dessus : deux cuisiniers, des marmites, des caisses d'oignons, des assiettes et un guichet de service."></canvas></div>
+      <p class="note" id="plans"></p>
+      <div class="carte">
+        <h2>Le score, partie après partie</h2>
+        <div class="chart-wrap"><svg class="chart" id="courbe" role="img" aria-label="Score de l'équipe à chaque partie, comparé à celui de PPO pendant son entraînement"></svg></div>
+        <p class="note"><b class="trait" style="background:var(--series-1)"></b>cette équipe &nbsp; <b class="trait" style="background:var(--series-2)"></b>PPO, pendant son entraînement. Les parties sont comptées par puissances de dix. <span id="note-courbe"></span></p>
+      </div>
+    </div>
+    <div class="cote">
+      <div class="carte">
+        <h2>Ce que l'équipe croit</h2>
+        <div id="recette" class="recette"></div>
+        <p class="note" id="compte"></p>
+        <span class="sous">Dernières leçons</span>
+        <ol id="lecons" class="lecons"></ol>
+      </div>
+      <div class="carte">
+        <span class="sous">Changer les règles du monde, sans prévenir</span><div class="segs" id="g-monde" role="group" aria-label="Règles du monde"></div>
+        <span class="sous">Changer de cuisine</span><div class="segs" id="g-carte" role="group" aria-label="Carte"></div>
+        <span class="sous">Ajuster les habitudes, entre les parties</span>
+        <div class="segs"><button type="button" id="b-ajuste" class="primary">Jouer 500 parties d'un coup</button></div>
+        <p class="note" id="note-ajuste"></p>
+        <div class="segs"><button type="button" id="b-neuf">Partie suivante</button><button type="button" id="b-oubli">Tout recommencer</button><button type="button" id="b-pause">Pause</button></div>
+        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="2" max="60" value="8"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="niveaux-title">
+    <h2 id="niveaux-title">Deux niveaux, et deux sortes de choses à apprendre</h2>
+    <p>Pendant une partie, les agents sont les cuisiniers. Entre les parties, les agents sont ce que l'équipe a appris. La théorie des AMAS s'applique aux deux niveaux.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col"></th><th scope="col">Les règles</th><th scope="col">Les habitudes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Exemple</strong></td><td>« Assiette dans une marmite prête : j'obtiens une soupe. »</td><td>« Je m'avance vers la marmite trois tours avant la fin. »</td></tr>
+        <tr><td><strong>Nature</strong></td><td>Vraie ou fausse</td><td>Meilleure ou moins bonne</td></tr>
+        <tr><td><strong>Situation non coopérative</strong></td><td>Elle est inconnue, ou la partie l'a prise en défaut</td><td>Du temps est perdu là où elle décide</td></tr>
+        <tr><td><strong>Réparation</strong></td><td>Essayer, corriger, tout oublier si plus aucun plan ne marche</td><td>Essayer un changement, le garder si le score ne baisse pas</td></tr>
+        <tr><td><strong>Ce qu'il faut</strong></td><td>Une partie suffit souvent</td><td>Des centaines de parties</td></tr>
+      </tbody></table></div>
+    <p>Les règles sont rangées par contexte : le poste, l'objet tenu, ce que le poste contient. Les cuisiniers essaient ce qu'ils n'ont jamais vu, en commençant par le plus proche et le moins décevant jusqu'ici.</p>
+  </section>
+
+  <!-- modele:debut -->
+<style id="modele-style">
+/* Modèle AMAS : schéma commun et fiches d'agents */
+.modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.modele-fig .defile { overflow-x: auto; border-radius: 12px; }
+.modele-fig svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.modele-fig figcaption { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; align-items: start; }
+.fiche { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.fiche-tete { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.fiche-tete span { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.fiche-tete b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.fiche.agit .fiche-tete span { color: var(--series-1); } .fiche.aide .fiche-tete span { color: var(--contra); }
+.fiche dl { margin: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.fiche dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+  <section class="props" aria-labelledby="modele">
+    <h2 id="modele" style="scroll-margin-top: 64px">Le modèle AMAS</h2>
+    <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modèle AMAS de l&#x27;apprentissage : les règles et les habitudes sont des agents, que les cuisiniers essaient et corrigent de partie en partie."><rect x="8" y="8" width="984" height="544" rx="16" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="28" y="34" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">ENVIRONNEMENT</text><text x="28" y="55" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Une cuisine dont les règles sont cachées, et peuvent</text><text x="28" y="72.92" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">changer.</text><rect x="520" y="20" width="450" height="56" rx="8" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="534" y="41" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Adéquat quand</text><text x="534" y="60" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">la partie est réussie.</text><polyline points="640,112 640,89.52" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="640.0,82.0 644.5,91.4 635.5,91.4" style="fill:var(--muted, #5a6476)"/><text x="630" y="102" text-anchor="end" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">fonction réalisée</text><polyline points="850,80 850,100.5" style="fill:none;stroke:var(--good, #1d7a46);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="850.0,108.0 845.5,98.6 854.5,98.6" style="fill:var(--good, #1d7a46)"/><text x="860" y="102" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">retour</text><rect x="24" y="114" width="952" height="346" rx="14" style="fill:var(--bg, #f5f6f8);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:2"/><text x="42" y="137" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">SYSTÈME MULTI-AGENT</text><rect x="42" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--series-1, #2a78d6);stroke-width:2.5"/><text x="56" y="171" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI AGIT</text><text x="56" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Cuisinier</text><text x="56" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Perçoit</text><text x="56" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">la cuisine, et l&#x27;effet de chaque</text><text x="56" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">geste</text><text x="56" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Décide</text><text x="56" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">quoi essayer, ou quelle commande</text><text x="56" y="304.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">servir</text><text x="56" y="328" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Agit</text><text x="56" y="344" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">se déplace, prend, pose, essaie</text><rect x="694" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:2.5"/><text x="708" y="171" text-anchor="start" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI EST AIDÉ</text><text x="708" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Règle ou habitude</text><text x="708" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">En SNC</text><text x="708" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">quand elle est inconnue, fausse, ou</text><text x="708" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">fait perdre du temps</text><text x="708" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Criticité</text><text x="708" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">inconnue ou fausse ; temps perdu +</text><text x="708" y="304.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">attente</text><g transform="translate(330 128)"><rect x="30" y="8" width="190" height="27" rx="6" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--good, #1d7a46);stroke-width:1.5"/><text x="42" y="26" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">oignon + marmite</text><text x="206" y="26" text-anchor="end" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">dedans</text><rect x="30" y="42" width="190" height="27" rx="6" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:3"/><text x="42" y="60" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">assiette + marmite</text><text x="206" y="60" text-anchor="end" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">?</text><rect x="30" y="76" width="190" height="27" rx="6" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:3"/><text x="42" y="94" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">soupe + guichet</text><text x="206" y="94" text-anchor="end" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">?</text><rect x="262" y="22" width="60" height="60" rx="10" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><circle cx="292" cy="48" r="18" style="fill:var(--fg, #1a2130);fill-opacity:1;stroke:none;stroke-width:1.5"/><circle cx="292" cy="48" r="13" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><circle cx="262" cy="104" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:2"/><circle cx="318" cy="104" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:2"/><polyline points="258,94 233.4,67.74" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="228.0,62.0 238.2,65.9 231.3,72.4" style="fill:var(--series-1, #2a78d6)"/><rect x="60" y="160" width="22" height="4" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.55;stroke:none;stroke-width:1.5"/><rect x="100" y="144" width="22" height="20" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.55;stroke:none;stroke-width:1.5"/><rect x="140" y="140" width="22" height="24" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.55;stroke:none;stroke-width:1.5"/><rect x="180" y="140" width="22" height="24" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.55;stroke:none;stroke-width:1.5"/><rect x="220" y="137" width="22" height="27" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.55;stroke:none;stroke-width:1.5"/><rect x="260" y="134" width="22" height="30" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.55;stroke:none;stroke-width:1.5"/><text x="170" y="182" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">partie après partie, les règles puis les habitudes</text></g><polyline points="690,346 319.5,346" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="312.0,346.0 321.4,341.5 321.4,350.5" style="fill:var(--muted, #5a6476)"/><text x="500" y="339" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">effets des gestes, temps perdu</text><polyline points="310,371 679.6,371" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><polygon points="688.0,371.0 677.5,376.0 677.5,366.0" style="fill:var(--series-1, #2a78d6)"/><text x="500" y="364" text-anchor="middle" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">essaie, corrige, garde si c&#x27;est mieux</text><rect x="42" y="384" width="916" height="68" rx="10" style="fill:var(--series-1, #2a78d6);fill-opacity:0.1;stroke:none;stroke-width:1.5"/><text x="58" y="404" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Règle coopérative</text><text x="58" y="423" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Pendant la partie, suivre un plan qui réussit d&#x27;après ce qu&#x27;on croit. Corriger ce qui surprend. Sans plan possible, tout oublier.</text><text x="28" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Forme dans le cadre</text><text x="28" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Deux niveaux : la partie, et la suite des</text><text x="28" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">parties.</text><text x="344" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Information utilisée</text><text x="344" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Globale : les deux cuisiniers voient tout et</text><text x="344" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">partagent ce qu&#x27;ils apprennent.</text><text x="660" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Preuve et simulation</text><text x="660" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Même principe. Le programme essaie jusqu&#x27;à</text><text x="660" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">trois habitudes à la fois et garde aussi à</text><text x="660" y="534" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">score égal.</text></svg></div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l'environnement.</span><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/apprenti.svg" target="_blank" rel="noopener">Image SVG</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/apprenti.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>
+    <p>Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement.</p>
+    <h3>Fiches d'agents</h3>
+    <p>Présentation inspirée de la méthode ADELFE : perceptions, représentations, compétences, aptitude, interactions, et coopération avec les situations non coopératives. Le nom donné à chaque situation est une lecture proposée.</p>
+    <div class="fiches">
+<article class="fiche agit"><div class="fiche-tete"><span>Agent coopératif</span><b>Cuisinier</b></div><dl><div><dt>Perceptions</dt><dd>Toute la cuisine, et ce que chaque geste a changé.</dd></div><div><dt>Représentations</dt><dd>Les règles apprises, partagées avec l'autre.</dd></div><div><dt>Compétences</dt><dd>Se déplacer, prendre, poser, essayer.</dd></div><div><dt>Aptitude</dt><dd>Chercher le plan le plus court vers un essai, ou appliquer la recette.</dd></div><div><dt>Interactions</dt><dd>Demander à l'autre un objet qu'il ne peut pas atteindre.</dd></div><div><dt>Coopération</dt><dd><b>Incompétence</b> : il ignore l'effet d'un geste, il l'essaie. <b>Conflit</b> : deux cuisiniers veulent la même case, le moins critique cède. <b>Improductivité</b> : plus aucun plan, il oublie tout.</dd></div></dl></article>
+<article class="fiche aide"><div class="fiche-tete"><span>Agent aidé</span><b>Règle</b></div><dl><div><dt>Comportement</dt><dd>Elle prédit l'effet d'un geste dans un contexte. Une surprise la corrige.</dd></div></dl></article>
+<article class="fiche aide"><div class="fiche-tete"><span>Agent aidé</span><b>Habitude</b></div><dl><div><dt>Comportement</dt><dd>Elle règle un détail : quand s'avancer, qui s'en charge, par où passer. Elle est modifiée entre les parties, et le changement reste si le score ne baisse pas.</dd></div></dl></article>
+</div>
+  </section>
+  <!-- modele:fin -->
+
+  <!-- criticite:debut -->
+  <section class="props" aria-labelledby="criticite">
+    <h2 id="criticite" style="scroll-margin-top: 64px">Où est la criticité ?</h2>
+    <p>Il y a deux niveaux de criticité. Pendant une partie, celle des <b>commandes</b>, comme dans la cuisine coopérative. Entre les essais, celle de ce que l'équipe a <b>appris</b>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Agent</th><th scope="col">En situation non coopérative quand…</th><th scope="col">Criticité dans la preuve</th><th scope="col">Criticité dans la simulation</th></tr></thead>
+        <tbody>
+          <tr><td>Commande</td><td>elle attend trop longtemps</td><td>son <b>attente</b>, plus une part apprise plafonnée</td><td>la même. La part apprise est une des habitudes que l'équipe ajuste</td></tr>
+          <tr><td>Règle du jeu</td><td>elle est inconnue, ou la partie l'a prise en défaut</td><td>1 tant qu'elle n'a pas été vue, ou qu'elle est fausse ; 0 ensuite</td><td>inconnue : critique, d'autant plus qu'elle est proche et que ses voisines n'ont pas déçu</td></tr>
+          <tr><td>Habitude</td><td>du temps est perdu là où elle décide</td><td>le temps perdu, plafonné, plus l'<b>attente</b> depuis son dernier essai</td><td>la même somme. Le changement précis est tiré au hasard</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <ul>
+        <li><strong>Son rôle.</strong> Une règle critique fait faire un essai : les cuisiniers vont voir. Une habitude critique est modifiée à la partie suivante, et le changement reste si le score ne baisse pas. Sans la part d'attente, la même habitude serait essayée sans fin.</li>
+        <li><strong>Son apport à la théorie.</strong> La théorie s'applique à un second niveau : les agents sont les règles, et <span class="mono">cooperatif_adequat</span> montre qu'un milieu coopératif de règles rend la partie réussie. <span class="mono">parties_ratees</span> borne le nombre d'échecs. <span class="mono">croyance_fausse</span> donne une situation non coopérative nouvelle : ne plus trouver de plan. <span class="mono">essaye_bientot</span> réutilise la garantie de la colonie.</li>
+        <li><strong>Ce qu'elle ne dit pas.</strong> Pour les habitudes, viser la plus critique ne fait pas mieux que choisir au hasard : le temps perdu montre le symptôme, pas la cause. Seule la part d'attente est vraiment utile.</li>
+      </ul>
+      <p class="note">Preuves : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Regles.lean" target="_blank" rel="noopener">Regles.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Habitudes.lean" target="_blank" rel="noopener">Habitudes.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a></p>
+    </div>
+  </section>
+  <!-- criticite:fin -->
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Les énoncés valent pour tout jeu dont les actions ont des effets fixes, pas seulement pour la cuisine.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">Portée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>H1.</strong> Si aucune règle n'est prise en défaut, la partie se passe comme prévu. Un milieu coopératif de règles rend donc la partie réussie</td><td class="lean">sans_surprise, cooperatif_adequat</td><td><span class="badge b-proved">Prouvé</span> si le plan réussit d'après ce que l'équipe croit</td></tr>
+        <tr><td><strong>H2.</strong> Au plus N parties ratées, où N est le nombre de contextes</td><td class="lean">parties_a_surprise, parties_ratees</td><td><span class="badge b-proved">Prouvé</span> quelle que soit la façon de deviner ce qu'on n'a pas vu, même depuis des croyances fausses, si l'équipe trouve toujours un plan</td></tr>
+        <tr><td><strong>H3.</strong> Il reste toujours un plan tant que ce qui a été vu est juste. N'en trouver aucun prouve qu'une croyance est fausse</td><td class="lean">toujours_un_plan, croyance_fausse</td><td><span class="badge b-proved">Prouvé</span> si la réussite est possible</td></tr>
+        <tr><td><strong>H4.</strong> Certaines erreurs ne se réparent pas pendant la partie</td><td class="lean">impasse</td><td><span class="badge b-proved">Prouvé</span> d'où l'intérêt de plusieurs parties</td></tr>
+        <tr><td><strong>H5.</strong> Ajuster les habitudes ne fait jamais baisser le score gardé</td><td class="lean">jamais_pire</td><td><span class="badge b-proved">Prouvé</span> dans la situation d'entraînement</td></tr>
+        <tr><td><strong>H6.</strong> Chaque changement d'habitude est essayé dans toute fenêtre de B + n parties</td><td class="lean">essaye_bientot</td><td><span class="badge b-proved">Prouvé</span> même si la criticité se trompe de coupable</td></tr>
+        <tr><td><strong>H7.</strong> En un nombre borné de parties, plus aucun changement isolé n'améliore. Cela peut être loin du meilleur</td><td class="lean">optimum_local, optimum_local_seulement</td><td><span class="badge b-proved">Prouvé</span> un changement à la fois, gardé seulement s'il améliore</td></tr>
+        <tr><td>Le score, la vitesse d'apprentissage, l'entente avec un inconnu</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
+      </tbody></table></div>
+    <p>H6 est le théorème de la <a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">colonie</a>, réutilisé tel quel : un besoin qu'on oublie de visiter, ou une habitude qu'on oublie de remettre en question, c'est le même problème.</p>
+
+    <h3 id="s-decouvrir-les-regles">Découvrir les règles</h3>
+    <p>Points en 400 tours. L'équipe part sans rien savoir. Il y a 143 contextes possibles ; elle en découvre une soixantaine, et cela suffit.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Carte</th><th scope="col">1<sup>re</sup> partie</th><th scope="col">2<sup>e</sup> partie</th><th scope="col">AMAS qui connaît les règles</th><th scope="col">1<sup>re</sup> soupe au tour</th></tr></thead>
+      <tbody>
+        <tr><td>Cuisine étroite</td><td>220</td><td>260</td><td>260</td><td>74</td></tr>
+        <tr><td>Avantages asymétriques</td><td>420</td><td>480</td><td>480</td><td>63</td></tr>
+        <tr><td>Anneau</td><td>260</td><td>280</td><td>280</td><td>81</td></tr>
+        <tr><td>Coordination forcée</td><td>240</td><td>280</td><td>280</td><td>78</td></tr>
+        <tr><td>Comptoir central</td><td>200</td><td>240</td><td>240</td><td>93</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>Les règles voyagent.</strong> Apprises sur une carte, elles donnent le plein score dès la première partie sur chacune des quatre autres. Un réseau PPO, lui, est entraîné pour une carte.</li>
+      <li><strong>Apprendre seulement entre les parties</strong> coûte une à trois parties ratées, selon la carte. Chacune a appris quelque chose, comme H2 le prévoit. La borne, 143, est très large.</li>
+      <li><strong>Quand une règle change sans prévenir</strong>, l'équipe retrouve en une à trois parties au moins le score d'une équipe qui apprend à neuf. J'ai essayé cinq changements sur cinq cartes. Échanger oignons et assiettes est le pire : sur quatre cartes, elle rate une partie entière, ne trouve plus aucun plan, oublie tout (H3) et repart.</li>
+      <li><strong>PPO</strong> atteint 90 % du score de l'AMAS après 600 à 2 600 parties. Trois entraînements sur dix n'y arrivent pas.</li>
+    </ul></div>
+
+    <h3 id="s-ajuster-les-habitudes">Ajuster les habitudes</h3>
+    <p>Avec son double, moyenne de trois apprentissages de 3 000 parties. PPO : deux entraînements d'environ 12 500 parties.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Carte</th><th scope="col">AMAS, avant</th><th scope="col">AMAS, ajusté</th><th scope="col">PPO</th><th scope="col">PPO, départs variés</th><th scope="col">Meilleur score connu</th></tr></thead>
+      <tbody>
+        <tr><td>Cuisine étroite</td><td>260</td><td><strong>260</strong></td><td>228</td><td>240</td><td>280</td></tr>
+        <tr><td>Avantages asymétriques</td><td>480</td><td><strong>493</strong></td><td>490</td><td>480</td><td>520</td></tr>
+        <tr><td>Anneau</td><td>280</td><td><strong>340</strong></td><td>320</td><td>330</td><td>360</td></tr>
+        <tr><td>Coordination forcée</td><td>280</td><td>313</td><td>306</td><td><strong>319</strong></td><td>360</td></tr>
+        <tr><td>Comptoir central</td><td>240</td><td><strong>260</strong></td><td>229</td><td>188</td><td>320</td></tr>
+      </tbody></table></div>
+    <p>L'AMAS ajusté passe devant PPO sur les cinq cartes, de très peu sur deux d'entre elles. Un PPO entraîné sur des départs variés garde la coordination forcée.</p>
+
+    <h3 id="s-le-prix-un-moins-bon-accueil">Le prix : un moins bon accueil</h3>
+    <p>Le partenaire imite ici des humains, et personne ne l'a rencontré. Moyennes sur 200 parties.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Carte</th><th scope="col">AMAS, avant</th><th scope="col">Ajusté avec son double</th><th scope="col">Ajusté sur des départs variés</th><th scope="col">PPO</th></tr></thead>
+      <tbody>
+        <tr><td>Cuisine étroite</td><td><strong>143</strong></td><td>105</td><td>127</td><td>62</td></tr>
+        <tr><td>Avantages asymétriques</td><td><strong>252</strong></td><td>225</td><td>243</td><td>64</td></tr>
+        <tr><td>Anneau</td><td><strong>122</strong></td><td>101</td><td>111</td><td>46</td></tr>
+        <tr><td>Coordination forcée</td><td><strong>70</strong></td><td>59</td><td>69</td><td>37</td></tr>
+        <tr><td>Comptoir central</td><td><strong>108</strong></td><td>93</td><td>101</td><td>19</td></tr>
+      </tbody></table></div>
+    <p>À force de jouer avec son double, on prend ses habitudes. C'est le défaut de PPO, en plus léger. Varier les départs en corrige une bonne partie, mais rapporte moins avec son double.</p>
+
+    <h3 id="s-une-habitude-vaut-pour-ses-regles">Une habitude ne vaut que pour ses règles</h3>
+    <p>J'ai gardé les habitudes ajustées, puis changé une règle : cinq changements, cinq cartes, trois apprentissages. Après cinq parties, l'équipe fait <strong>moins bien que sans habitudes dans 35 cas sur 75</strong>, et mieux dans 9. Dans un essai sur cette page, elle ne servait même plus une seule soupe. Dans la simulation, une règle prise en défaut remet donc les habitudes à zéro.</p>
+
+    <h3 id="s-la-criticite-aide-t-elle">La criticité aide-t-elle à choisir quoi ajuster ?</h3>
+    <p>Score moyen après 3 000 parties, sur six apprentissages.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Habitude essayée</th><th scope="col">Étroite</th><th scope="col">Asymétriques</th><th scope="col">Anneau</th><th scope="col">Forcée</th><th scope="col">Central</th></tr></thead>
+      <tbody>
+        <tr><td>La plus critique, avec la part d'attente</td><td>260</td><td>490</td><td><strong>333</strong></td><td><strong>307</strong></td><td>260</td></tr>
+        <tr><td>La plus critique, sans la part d'attente</td><td>260</td><td>480</td><td>300</td><td>280</td><td>243</td></tr>
+        <tr><td>Au hasard</td><td><strong>263</strong></td><td><strong>507</strong></td><td>327</td><td>303</td><td>260</td></tr>
+      </tbody></table></div>
+    <p><strong>Non, pas mieux que le hasard.</strong> Le temps perdu montre où ça fait mal, pas quelle habitude en est la cause. La part d'attente, elle, est indispensable : sans elle, l'équipe s'acharne sur la même perte et n'apprend presque rien.</p>
+
+    <div class="notes">
+      <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>
+      <ul>
+        <li><strong>Le cadre s'applique à ce qu'on apprend.</strong> Une règle ou une habitude peut être un agent, avec ses situations non coopératives et sa réparation.</li>
+        <li><strong>Vrai ou faux s'apprend vite, mieux ou moins bien s'apprend lentement.</strong> Les garanties suivent : un nombre borné d'échecs d'un côté, un optimum local de l'autre.</li>
+        <li><strong>Les deux apprentissages sont liés.</strong> Une habitude se règle sous des règles données. Quand une règle tombe, les habitudes doivent être remises en question.</li>
+        <li><strong>Ne plus trouver de plan est une information.</strong> C'est la preuve qu'on croit quelque chose de faux, sans qu'un observateur ait à le dire.</li>
+      </ul>
+      <h3 id="s-les-limites">Les limites</h3>
+      <ul>
+        <li><strong>La comparaison avec PPO est inégale.</strong> Mes agents savent d'avance qu'un geste n'agit que sur le poste et l'objet tenu, d'où viennent les objets, où l'on sert, et qu'une recette est « n fois le même ingrédient, une attente, un contenant ». PPO part de plus loin, mais reçoit pendant l'entraînement des récompenses d'aide qui supposent la recette connue.</li>
+        <li><strong>Le cuisinier qui applique la recette est écrit à la main.</strong> C'est celui de la page <a href="https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html">Cuisine coopérative</a>. Les habitudes ne font que régler ses décisions.</li>
+        <li><strong>Les vrais concurrents manquent.</strong> Des méthodes apprennent déjà les règles d'un monde en explorant l'inconnu (R-max [1] et ses versions à objets [2]). Je n'ai comparé qu'à des variantes simples de mon programme : aller au plus proche inconnu apprend presque aussi vite.</li>
+        <li><strong>L'effet des gestes est fixe.</strong> Avec du hasard dans les règles, une surprise ne prouverait plus rien, et H2 ne s'appliquerait pas.</li>
+        <li><strong>La recherche d'un plan est limitée</strong> en taille. Si elle abandonne trop tôt, l'équipe peut oublier à tort.</li>
+        <li><strong>Le programme ajuste un peu autrement que H7 :</strong> jusqu'à trois changements à la fois, tirés en partie au hasard, et gardés aussi à score égal.</li>
+        <li><strong>L'ajustement a lieu sur la partie même qui donne le score</strong> avec son double, comme pour PPO. Les départs en désordre et le partenaire inconnu, eux, sont réservés au test.</li>
+      </ul>
+      <p class="note">Le jeu est celui de M. Carroll et coll., On the Utility of Learning about Humans for Human-AI Coordination, NeurIPS 2019, <a href="https://github.com/HumanCompatibleAI/overcooked_ai" target="_blank" rel="noopener">réécrit</a> (licence MIT) et vérifié tour par tour. [1] R. Brafman et M. Tennenholtz, R-max, Journal of Machine Learning Research, 2002. [2] C. Diuk, A. Cohen et M. Littman, An object-oriented representation for efficient reinforcement learning, ICML 2008.</p>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="ppo">{"cramped_room": [1, 44, 169, 216, 220, 220, 220, 221, 220, 229, 230, 229, 230, 229, 230, 230, 230, 230, 229, 229, 230, 230, 230, 230, 230, 230, 230, 230, 225, 229, 230, 230, 228, 230, 215, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 230, 229, 230, 230, 230, 230, 230, 230, 228, 229, 230, 230], "asymmetric_advantages": [0, 164, 365, 474, 476, 480, 485, 482, 486, 489, 486, 488, 490, 486, 489, 486, 490, 489, 490, 489, 490, 489, 488, 489, 489, 488, 489, 489, 489, 488, 490, 485, 490, 489, 489, 490, 490, 490, 488, 489, 489, 490, 488, 489, 489, 490, 488, 486, 489, 488, 489, 488, 490, 489, 490, 490, 490, 490, 489, 489, 489, 490, 489], "coordination_ring": [0, 20, 90, 154, 212, 242, 259, 296, 306, 318, 318, 319, 320, 320, 320, 310, 318, 312, 300, 320, 320, 320, 319, 320, 320, 319, 314, 320, 320, 320, 320, 320, 316, 320, 320, 318, 319, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 319, 320, 320, 320, 320, 320, 320, 320, 320, 318, 320, 320, 320, 320], "forced_coordination": [0, 4, 24, 42, 86, 158, 182, 232, 266, 275, 294, 296, 298, 286, 296, 295, 300, 301, 301, 298, 301, 289, 301, 291, 301, 308, 304, 306, 304, 302, 306, 305, 309, 300, 304, 305, 301, 305, 302, 305, 304, 302, 306, 301, 295, 309, 306, 305, 305, 309, 304, 305, 305, 305, 305, 304, 306, 309, 301, 310, 305, 308, 302], "counter_circuit": [0, 0, 0, 0, 16, 20, 48, 62, 68, 84, 126, 148, 154, 194, 210, 220, 215, 201, 220, 220, 216, 220, 219, 216, 220, 216, 214, 220, 219, 221, 224, 229, 228, 222, 221, 220, 221, 221, 228, 229, 228, 222, 226, 225, 225, 224, 228, 229, 230, 226, 228, 226, 210, 229, 226, 229, 229, 230, 230, 229, 220, 230, 226]}</script>
+<script id="apprenti-core">
+/* ===== Overcooked : les règles d'origine (Carroll et coll., 2019), réécrites et vérifiées coup par coup ===== */
+// Sous licence MIT, d'après https://github.com/HumanCompatibleAI/overcooked_ai (ancienne dynamique : la cuisson démarre seule).
+const REGLES = { cuisson: 20, n: 3, ing: 1, plat: 2 };
+const DUREE = 400, VALEUR = 20;
+const NORD = 0, SUD = 1, EST = 2, OUEST = 3, RESTE = 4, AGIR = 5, DX = [0, 0, 1, -1], DY = [-1, 1, 0, 0], OPP = [1, 0, 3, 2];
+const RIEN = 0, OIGNON = 1, ASSIETTE = 2, SOUPE = 3;
+const CARTES = {
+  cramped_room: ['Cuisine étroite', ['XXPXX', 'O  2O', 'X1  X', 'XDXSX']],
+  asymmetric_advantages: ['Avantages asymétriques', ['XXXXXXXXX', 'O XSXOX S', 'X   P 1 X', 'X2  P   X', 'XXXDXDXXX']],
+  coordination_ring: ['Anneau', ['XXXPX', 'X 1 P', 'D2X X', 'O   X', 'XOSXX']],
+  forced_coordination: ['Coordination forcée', ['XXXPX', 'O X1P', 'O2X X', 'D X X', 'XXXSX']],
+  counter_circuit: ['Comptoir central', ['XXXPPXXX', 'X  2   X', 'D XXXX S', 'X  1   X', 'XXXOOXXX']],
+};
+class Carte {
+  constructor(nom) {
+    const g = CARTES[nom][1]; this.nom = nom; this.H = g.length; this.L = g[0].length; this.n = this.H * this.L; this.t = []; this.depart = [0, 0];
+    g.forEach((l, y) => [...l].forEach((c, x) => { if (c === '1' || c === '2') { this.depart[+c - 1] = y * this.L + x; c = ' '; } this.t.push(c); }));
+    const de = c => this.t.map((v, i) => v === c ? i : -1).filter(i => i >= 0); this.pots = de('P'); this.O = de('O'); this.D = de('D'); this.S = de('S'); this.X = de('X'); this.V = de(' ');
+    this.dd = [-this.L, this.L, 1, -1];
+  }
+}
+class Cuisine {
+  constructor(c) { this.c = c; this.pos = c.depart.slice(); this.or = [0, 0]; this.tient = [0, 0]; this.obj = new Uint8Array(c.n); this.nb = new Uint8Array(c.n); this.tic = new Int8Array(c.n).fill(-1); this.t = 0; this.score = 0; this.ev = [0, 0]; this.ne = new Int16Array(c.n); this.neM = [0, 0]; }
+  copie() { const q = Object.create(Cuisine.prototype); q.c = this.c; q.pos = this.pos.slice(); q.or = this.or.slice(); q.tient = this.tient.slice(); q.obj = this.obj.slice(); q.nb = this.nb.slice(); q.tic = this.tic.slice(); q.ne = this.ne.slice(); q.neM = this.neM.slice(); q.t = this.t; q.score = this.score; q.ev = [0, 0]; return q; }
+  devant(p) { return this.pos[p] + this.c.dd[this.or[p]]; }
+  pret(f) { return this.tic[f] >= REGLES.cuisson; }
+  // Une action ; rend un code d'événement : 1 oignon posé en marmite, 2 assiette prise, 3 soupe prise, 4 soupe servie, 5 autre échange
+  interagir(p) {
+    const f = this.devant(p), k = this.c.t[f], h = this.tient[p];
+    if (k === 'X') { if (h && !this.obj[f]) { this.obj[f] = h; this.tient[p] = 0; this.ne[f] = this.neM[p]; return 5; } if (!h && this.obj[f]) { this.tient[p] = this.obj[f]; this.obj[f] = 0; this.neM[p] = this.ne[f]; return 5; } }
+    else if (k === 'O') { if (!h) { this.tient[p] = OIGNON; return 5; } }
+    else if (k === 'D') { if (!h) { this.tient[p] = ASSIETTE; return 2; } }
+    else if (k === 'P') { if (h === REGLES.plat && this.pret(f)) { this.nb[f] = 0; this.tic[f] = -1; this.tient[p] = SOUPE; this.neM[p] = this.ne[f]; this.ne[f] = this.t; return 3; } if (h === REGLES.ing && this.tic[f] < 0 && this.nb[f] < REGLES.n) { this.nb[f]++; this.tient[p] = 0; return 1; } }
+    else if (k === 'S' && h === SOUPE) { this.tient[p] = 0; this.score += VALEUR; return 4; }
+    return 0;
+  }
+  tour(a0, a1) {
+    const a = [a0, a1], c = this.c; this.ev[0] = a0 === AGIR ? this.interagir(0) : 0; this.ev[1] = a1 === AGIR ? this.interagir(1) : 0;
+    const n = [0, 0]; for (let p = 0; p < 2; p++) { n[p] = this.pos[p]; if (a[p] < 4) { const q = this.pos[p] + c.dd[a[p]]; if (c.t[q] === ' ') n[p] = q; this.or[p] = a[p]; } }
+    if (!(n[0] === n[1] || (n[0] === this.pos[1] && n[1] === this.pos[0]))) { this.pos[0] = n[0]; this.pos[1] = n[1]; }
+    for (const f of c.pots) { if (this.tic[f] < 0 && this.nb[f] === REGLES.n) this.tic[f] = 0; if (this.tic[f] >= 0 && this.tic[f] < REGLES.cuisson) this.tic[f]++; }
+    this.t++; return this.ev;
+  }
+  cle() { return this.pos.join() + '|' + this.or.join() + '|' + this.tient.join() + '|' + this.c.X.map(f => this.obj[f]).join('') + '|' + this.c.pots.map(f => this.nb[f] + ':' + this.tic[f]).join(',') + '|' + this.score; }
+}
+function alea(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+/* ===== Les cuisiniers AMAS : la coopération vient des criticités des postes ===== */
+const RECETTE = {};
+const LOIN = 999, REGLAGE = { mS: 1, mO: 7, mP: 0, gene: 1, poli: 2, tenue: 1, patience: 6, oubli: 5 };
+// Distances entre états (case, orientation), sans tenir compte du coéquipier.
+class Geo {
+  constructor(c0, mur = -1) {
+    const c = mur < 0 ? c0 : Object.assign(Object.create(Object.getPrototypeOf(c0)), c0, { t: c0.t.map((k, i) => i === mur ? '#' : k), V: c0.V.filter(p => p !== mur) }); this.sans = new Map();
+    this.c = c; const N = c.n * 4; this.N = N; this.d = new Map(); this.face = new Map();
+    const suiv = (s, a) => { const p = s >> 2, q = p + c.dd[a]; return (c.t[q] === ' ' ? q : p) * 4 + a; };
+    this.suiv = suiv;
+    for (const p of c.V) for (let o = 0; o < 4; o++) { const s = p * 4 + o, D = new Int16Array(N).fill(LOIN), q = [s]; D[s] = 0; for (let i = 0; i < q.length; i++) for (let a = 0; a < 4; a++) { const e = suiv(q[i], a); if (D[e] === LOIN) { D[e] = D[q[i]] + 1; q.push(e); } } this.d.set(s, D); const f = p + c.dd[o]; if (c.t[f] !== ' ') { if (!this.face.has(f)) this.face.set(f, []); this.face.get(f).push(s); } }
+    this.reg = new Int8Array(c.n).fill(-1); let k = 0; for (const p of c.V) if (this.reg[p] < 0) { const q = [p]; this.reg[p] = k; for (let i = 0; i < q.length; i++) for (const d of c.dd) { const e = q[i] + d; if (c.t[e] === ' ' && this.reg[e] < 0) { this.reg[e] = k; q.push(e); } } k++; }
+    this.acces = f => new Set((this.face.get(f) || []).map(s => this.reg[s >> 2]));
+    this.commun = c.X.filter(f => this.acces(f).size > 1);          // comptoirs qui relient deux zones
+    this.passe = c.X.filter(f => { const F = this.face.get(f) || []; return F.some(u => F.some(v => (u >> 2) !== (v >> 2) && this.d.get(u)[v] > 3)); }); // comptoirs entre deux côtés éloignés
+  }
+  avecMur(q) { if (!this.sans.has(q)) this.sans.set(q, new Geo(this.c, q)); return this.sans.get(q); } // la même carte, un cuisinier immobile compté comme un mur
+  // Temps pour agir sur une suite de postes ; chaque étape est une liste de postes possibles. Rend [temps, premier poste].
+  trajet(s0, etapes) {
+    let v = null, prem = null; const D0 = this.d.get(s0); v = []; // états atteints : [état, coût, premier poste]
+    for (const F of etapes) { const m = new Map(); for (const f of F) for (const s of this.face.get(f) || []) { let b = LOIN, pf = f; if (prem === null) b = D0[s] + 1; else for (const [e, k, q] of v) { const w = k + this.d.get(e)[s] + 1; if (w < b) { b = w; pf = q; } } if (b < LOIN && (!m.has(s) || m.get(s)[1] > b)) m.set(s, [s, b, pf]); } v = [...m.values()]; prem = 1; if (!v.length) return [LOIN, -1]; }
+    let r = [LOIN, -1]; for (const [, k, q] of v) if (k < r[0]) r = [k, q]; return r;
+  }
+}
+// Un besoin : un poste attend quelque chose. `delai` est le temps avant que ce besoin fasse perdre du temps au poste.
+function besoins(G, geo) {
+  const c = G.c, B = [];
+  for (const p of c.pots) { const n = G.nb[p], tic = G.tic[p];
+    if (tic < 0) { for (let k = n; k < RECETTE.n; k++) B.push({ t: 'oignon', p, k, k0: n, delai: 0 }); }
+    else { const r = RECETTE.cuisson - tic; B.push({ t: 'soupe', p, delai: r }); for (let k = 0; k < RECETTE.n; k++) B.push({ t: 'oignon', p, k, delai: r + 2, apres: 1 }); } }
+  for (const f of c.X) if (G.obj[f] === SOUPE) B.push({ t: 'servir', p: f, delai: 0 });
+  for (let a = 0; a < 2; a++) if (G.tient[a] === SOUPE) B.push({ t: 'servir', p: -1, a, delai: 0 });
+  return B;
+}
+// Temps qu'il faut au cuisinier `a` pour satisfaire un besoin, et premier poste à rejoindre.
+function aide(G, geo, a, b, ex) {
+  const c = G.c, s = G.pos[a] * 4 + G.or[a], h = G.tient[a], sur = o => c.X.filter(f => G.obj[f] === o && !(ex && ex.has(f))), libre = c.X.filter(f => !G.obj[f]);
+  const avec = (o, src, fin) => { if (h === o) return geo.trajet(s, fin); const S = src.concat(sur(o)); if (h === RIEN) return geo.trajet(s, [S, ...fin]); if (h === SOUPE) { const q = geo.trajet(s, [c.S, S, ...fin]); if (q[0] < LOIN) return q; } return geo.trajet(s, [libre, S, ...fin]); };
+  if (b.t === 'servir') { if (b.p < 0) { if (b.a !== a) return [LOIN, -1]; return geo.trajet(s, [c.S]); } if (ex && ex.has(b.p)) return [LOIN, -1]; return h === RIEN ? geo.trajet(s, [[b.p], c.S]) : geo.trajet(s, [libre, [b.p], c.S]); }
+  const src = o => o === OIGNON ? c.O : c.D, o = b.t === 'oignon' ? RECETTE.ing : RECETTE.plat; return avec(o, src(o), [[b.p]]);
+}
+// Passage par un comptoir : seul moyen quand un cuisinier n'a pas accès au poste, raccourci sinon.
+function relais(G, geo, a, b, direct) {
+  const c = G.c, s = G.pos[a] * 4 + G.or[a], h = G.tient[a], o = b.t === 'oignon' ? RECETTE.ing : b.t === 'soupe' ? RECETTE.plat : SOUPE, autre = 1 - a, so = G.pos[autre] * 4 + G.or[autre], fin = b.t === 'servir' ? c.S : [b.p];
+  if (b.t === 'servir' && b.p >= 0) return [LOIN, -1]; if (b.t === 'servir' && b.a !== a) return [LOIN, -1]; const jette = h !== o && h !== RIEN; if (jette && direct < LOIN) return [LOIN, -1]; const L = c.X.filter(f => !G.obj[f]);
+  const force = direct >= LOIN; if (!force && b.t !== 'oignon') return [LOIN, -1]; let m = [LOIN, -1], mt = LOIN;
+  for (const f of force ? geo.commun : geo.passe) { if (G.obj[f]) continue; const [k, q] = h === o ? geo.trajet(s, [[f]]) : geo.trajet(s, jette ? [L, o === OIGNON ? c.O : c.D, [f]] : [o === OIGNON ? c.O : c.D, [f]]); if (k >= LOIN) continue; const [w1] = geo.trajet(so, [[f]]), [w2] = geo.trajet(so, [[f], fin]); if (w2 >= LOIN) continue; const t = Math.max(k + 1, w1) + w2 - w1; if (t < mt) { mt = t; m = [k, q]; } }
+  return force || mt + REGLAGE.mP <= direct ? m : [LOIN, -1];
+}
+// Criticité d'une commande : le temps écoulé depuis qu'elle attend, c'est-à-dire depuis que sa marmite s'est vidée.
+// Elle compte seulement si quelqu'un peut agir maintenant pour elle : s'avancer trop tôt gênerait l'autre.
+const HAB = { on: false, part: null, marge: null, qui: null, sens: null };
+const numB = (G, b) => (b.t === 'oignon' ? Math.min(3, b.k) : b.t === 'soupe' ? 4 : 5) * 2 + Math.max(0, G.c.pots.indexOf(b.p));
+function criticite(G, b, t) { const c = criticite0(G, b, t); return c > 0 && HAB.on ? c + HAB.part[numB(G, b)] : c; }
+function criticite0(G, b, t) {
+  const R = REGLAGE, age = 1 + G.t - (b.t === 'servir' ? (b.p < 0 ? G.neM[b.a] : G.ne[b.p]) : G.ne[b.p]);
+  if (b.t === 'servir') return age;
+  if (b.t === 'soupe') return t + R.mS + (HAB.on ? HAB.marge[numB(G, b)] : 0) >= b.delai ? age : 0;
+  if (!b.apres) return age;
+  return t + R.mO + (HAB.on ? HAB.marge[numB(G, b)] : 0) >= b.delai ? 1 : 0;                                   // la commande suivante, qui n'attend pas encore
+}
+// Répartition : le besoin le plus critique d'abord, servi par le cuisinier le mieux placé ; puis le plus critique des autres.
+function repartir(G, geo, laisse = [new Set(), new Set()], retard = [0, 0], avant = [null, null]) {
+  const B = besoins(G, geo), surComptoir = { [OIGNON]: 0, [ASSIETTE]: 0 }; for (const f of geo.commun) if (G.obj[f]) surComptoir[G.obj[f]]++;
+  const gp = [0, 1].map(a => retard[1 - a] > REGLAGE.patience ? geo.avecMur(G.pos[1 - a]) : geo);
+  for (const b of B) { b.T = [0, 1].map(a => aide(G, gp[a], a, b, laisse[a])); b.R = [0, 1].map(a => retard[1 - a] > REGLAGE.patience ? [LOIN, -1] : relais(G, geo, a, b, b.T[a][0])); }
+  const choix = [null, null], pris = new Set(), T = (b, a) => Math.min(b.T[a][0], b.R[a][0]) + (retard[a] > REGLAGE.patience ? 4 * retard[a] : 0);
+  for (const b of B) { const t = Math.min(T(b, 0), T(b, 1)); b.cr = t >= LOIN ? -1 : criticite(G, b, t); }
+  for (let tour = 0; tour < 2; tour++) { let m = null; for (const b of B) { if (pris.has(b) || b.cr <= 0) continue; for (let a = 0; a < 2; a++) { if (choix[a]) continue; const t = T(b, a) + (HAB.on ? HAB.qui[a * 12 + numB(G, b)] : 0) - (avant[a] && avant[a].t === b.t && avant[a].p === b.p ? REGLAGE.tenue : 0); if (t < LOIN && (!m || b.cr > m.b.cr || (b.cr === m.b.cr && t < m.t))) m = { a, t, b }; } } if (!m) break; pris.add(m.b); const a = m.a, d = m.b.T[a][0] <= m.b.R[a][0]; choix[a] = { b: m.b, cr: m.b.cr, t: m.t, poste: d ? m.b.T[a][1] : m.b.R[a][1], relais: !d };
+    const f = choix[a].poste; if (tour === 0 && G.c.t[f] === 'X' && G.obj[f]) { const ex = new Set(laisse[1 - a]); ex.add(f); for (const b of B) b.T[1 - a] = aide(G, gp[1 - a], 1 - a, b, ex); } } // un objet visé par l'un ne compte plus pour l'autre
+  return choix;
+}
+// Le pas vers un poste : le plus court chemin, en évitant `bloque` si possible.
+function pas(G, geo, a, f, evite) {
+  const c = G.c, s = G.pos[a] * 4 + G.or[a]; geo.long = 0; if (!geo.face.has(f)) { geo.long = LOIN; return -1; } if (geo.face.get(f).includes(s)) return AGIR;
+  const D = new Int16Array(geo.N).fill(LOIN), q = geo.face.get(f).slice(); for (const e of q) D[e] = 0; // recherche arrière par relaxation
+  const av = new Map(); if (!geo.pred) { geo.pred = new Map(); for (const p of c.V) for (let o = 0; o < 4; o++) for (let x = 0; x < 4; x++) { const e = geo.suiv(p * 4 + o, x); if (!geo.pred.has(e)) geo.pred.set(e, []); geo.pred.get(e).push(p * 4 + o); } }
+  const W = HAB.on ? HAB.sens[a] : null, cout = z => W ? 1 + W[z] : 1; for (let i = 0; i < q.length; i++) for (const e of geo.pred.get(q[i]) || []) { if (evite >= 0 && ((e >> 2) === evite || (q[i] >> 2) === evite)) continue; const v = D[q[i]] + ((e >> 2) === (q[i] >> 2) ? 1 : cout(q[i])); if (v < D[e]) { D[e] = v; q.push(e); } }
+  let b = -1, m = LOIN; for (let x = 0; x < 4; x++) { const e = geo.suiv(s, x); if (evite >= 0 && (e >> 2) === evite) continue; const v = D[e] + ((e >> 2) === (s >> 2) ? 0 : cout(e) - 1); if (e !== s && v < m) { m = v; b = x; } } geo.long = m >= LOIN ? LOIN : m + 1; return m >= LOIN ? -1 : b;
+}
+// À longueur presque égale, on prend le chemin qui n'oblige pas le coéquipier à s'écarter.
+function pasPoli(G, geo, a, f) { const x = pas(G, geo, a, f, -1), l = geo.long; if (x < 0 || x === AGIR) return x; const y = pas(G, geo, a, f, G.pos[1 - a]); return y >= 0 && geo.long <= l + REGLAGE.poli ? y : x; }
+const deplace = (G, p, u) => u < 4 && u >= 0 && G.c.t[G.pos[p] + G.c.dd[u]] === ' ' ? G.pos[p] + G.c.dd[u] : G.pos[p];
+const CROIT = {}; const utile = (G, p) => CROIT.utile(G, p);
+// Le plus critique va au plus court ; l'autre lui laisse le passage, même s'il doit s'écarter.
+class CuisinierAMAS {
+  constructor(geo) { this.geo = geo; }
+  debut() { this.laisse = [new Map(), new Map()]; this.but = [-1, -1]; this.dou = [-1, -1]; this.ici = [-1, -1]; this.avantObj = null; this.retard = 0; this.vuT = null; this.avantCh = null; this.bloque = 0; this.avant = -1; this.voulu = false; this.detour = 0; }
+  agir(G, a) {
+    const geo = this.retard > REGLAGE.patience ? this.geo.avecMur(G.pos[1 - a]) : this.geo, o = 1 - a, vus = this.vus(G, a), ch = repartir(G, this.geo, vus, [0, 1].map(p => p === a ? 0 : this.retard), this.avantCh || [null, null]); this.avantCh = ch.map(q => q && { t: q.b.t, p: q.b.p }); this.suivi(G, o, ch[o]); this.ch = ch; const s = G.pos[a] * 4 + G.or[a]; this.bloque = this.voulu && this.avant === s ? this.bloque + 1 : 0;
+    const moi = ch[a], lui = ch[o], prio = moi && (!lui || moi.cr > lui.cr || (moi.cr === lui.cr && a < o)); let x = RESTE;
+    if (prio) {
+      x = this.cap(G, a, moi.poste);
+      if (x < 4 && deplace(G, a, x) === G.pos[o]) { if (this.bloque > 1) this.detour = 4; }   // un partenaire qui ne cède pas : on le contourne
+      if (this.detour > 0) { this.detour--; const y = pas(G, geo, a, moi.poste, G.pos[o]); if (y >= 0) x = y; else if (this.bloque > 3) x = this.ecart(G, a, o, null, moi); }
+      if (x < 0 || (x === AGIR && !utile(G, a))) x = RESTE;
+    } else {
+      const xl = lui ? this.cap(G, o, lui.poste) : RESTE, cible = deplace(G, o, xl);
+      x = moi ? pasPoli(G, geo, a, moi.poste) : RESTE; if (x < 4 && deplace(G, a, x) === G.pos[o] && cible === G.pos[o]) { const y = pas(G, geo, a, moi.poste, G.pos[o]); x = y >= 0 && y !== AGIR ? y : this.attente(G, a, o, this.suite(G, o, lui), moi); } // il occupe la place et y reste encore
+      if (x < 0 || (x === AGIR && !utile(G, a))) x = RESTE;
+      const q = deplace(G, a, x);
+      if (x !== AGIR) { if (cible === G.pos[a] && cible !== G.pos[o] && (q === G.pos[a] || q === G.pos[o])) x = this.ecart(G, a, o, this.suite(G, o, lui), moi); else if (q === cible && q !== G.pos[a]) x = RESTE; }
+    }
+    this.avant = s; this.voulu = x < 4; this.but = ch.map(q => q ? q.poste : -1); this.dou = [0, 1].map(p => G.pos[p] !== this.ici[p] ? this.ici[p] : this.dou[p]); this.ici = G.pos.slice(); return x;
+  }
+  // Le plus critique garde son cap : pour un même but, il ne revient pas sur ses pas.
+  cap(G, p, f) {
+    const geo = this.geo, x = pasPoli(G, geo, p, f), vient = G.pos[p] !== this.ici[p] ? this.ici[p] : this.dou[p]; if (x >= 4 || x < 0 || this.but[p] !== f || vient < 0 || deplace(G, p, x) !== vient) return x;
+    const l = geo.long, y = pas(G, geo, p, f, vient); return y >= 0 && geo.long <= l + 4 ? y : x;
+  }
+  // Un partenaire qui n'avance pas vers le besoin qu'on lui prête prend du retard : ce besoin revient à l'autre.
+  suivi(G, o, lui) {
+    const e = G.pos[o] + '|' + G.or[o] + '|' + G.tient[o], v = this.vuT; if (v) { if (v.e === e && (lui || this.retard > REGLAGE.patience)) this.retard = Math.min(60, this.retard + 1); else if (v.e !== e) this.retard = Math.max(0, this.retard - REGLAGE.oubli); } this.vuT = { e };
+  }
+  // Ce qu'un cuisinier vient de poser pour l'autre, il ne le reprend pas tout de suite.
+  vus(G) { const o = G.c.X; if (this.avantObj) for (let p = 0; p < 2; p++) { const f = this.avantF[p]; if (G.c.t[f] === 'X' && !this.avantObj[f] && G.obj[f] && this.avantT[p] && !G.tient[p]) this.laisse[p].set(f, G.t + 20); }
+    this.avantObj = G.obj.slice(); this.avantF = [G.devant(0), G.devant(1)]; this.avantT = G.tient.slice(); return this.laisse.map(m => { for (const [f, t] of m) if (t < G.t || !G.obj[f]) m.delete(f); return new Set(m.keys()); }); }
+  // Le meilleur endroit où attendre : près du poste, et hors du trajet de l'autre.
+  attente(G, a, o, route, moi) {
+    const geo = this.geo, c = G.c, s = G.pos[a] * 4 + G.or[a], F = geo.face.get(moi.poste) || [], D = geo.d.get(s), q0 = G.pos[o]; let m = LOIN, b = -1;
+    for (const p of c.V) { if (p === q0 || geo.reg[p] !== geo.reg[G.pos[a]]) continue; for (let u = 0; u < 4; u++) { const e = p * 4 + u; if (D[e] > 6) continue; const E = geo.d.get(e), k = Math.min(...F.map(x => E[x])) + (route.has(p) ? Math.max(0, 12 - route.get(p)) : 0) + D[e] * .1; if (k < m) { m = k; b = e; } } }
+    if (b < 0 || b === s) return RESTE; // un pas vers cet état, sans passer par le coéquipier
+    const P = new Map([[s, -1]]), Q = [s]; for (let i = 0; i < Q.length; i++) { for (let u = 0; u < 4; u++) { const e = geo.suiv(Q[i], u); if ((e >> 2) === q0 || P.has(e)) continue; P.set(e, P.get(Q[i]) < 0 ? u : P.get(Q[i])); Q.push(e); } } return P.has(b) && P.get(b) >= 0 ? P.get(b) : RESTE;
+  }
+  // Les cases que le plus critique va traverser, jusqu'au bout de ce qu'il fait : plus c'est tôt, plus c'est gênant d'y être.
+  suite(G, o, lui) {
+    const c = G.c, m = new Map(), K = G.copie(), b = lui.b, P = [lui.poste]; if (!lui.relais) { if (b.t !== 'servir' && lui.poste !== b.p) P.push(b.p); if (b.t === 'soupe') P.push(c.S[0]); else if (b.t === 'servir' && !c.S.includes(lui.poste)) P.push(c.S[0]); }
+    let k = 0; for (const f of P) for (let i = 0; i < 20; i++) { if (!this.geo.face.has(f)) break; const x = pas(K, this.geo, o, f, -1); if (x < 0) break; k++; if (x === AGIR) break; K.pos[o] = deplace(K, o, x); K.or[o] = x; if (!m.has(K.pos[o])) m.set(K.pos[o], k); }
+    return m;
+  }
+  ecart(G, a, o, route, moi) {
+    let b = RESTE, m = LOIN * 9; for (let u = 0; u < 4; u++) { const q = G.pos[a] + G.c.dd[u]; if (G.c.t[q] !== ' ' || q === G.pos[o]) continue; const D = this.geo.d.get(q * 4 + u);
+      let k = route && route.has(q) ? REGLAGE.gene * Math.max(1, 12 - route.get(q)) : 0; if (moi && this.geo.face.has(moi.poste)) k += Math.min(...this.geo.face.get(moi.poste).map(e => D[e])); if (k < m) { m = k; b = u; } } return b;
+  }
+}
+const contenu = (G, f) => { const k = G.c.t[f]; return k === 'X' ? '' + G.obj[f] : k === 'P' ? G.nb[f] + (G.tic[f] >= 0 ? ':' + G.tic[f] : '') : '0'; };
+class Savoir {
+  constructor() { this.ag = new Map(); this.ev = new Map(); this.essais = new Map(); this.nouv = 0; this.faux = 0; this.oublis = 0; }
+  regle(k, h, c) { return this.ag.get(k + '|' + h + '|' + c); }
+  oublie() { this.ag.clear(); this.ev.clear(); this.essais.clear(); this.oublis++; if (this.journal) this.journal('oubli'); }
+  note(M, q, v) { const a = M.get(q); if (a === undefined) this.nouv++; else if (JSON.stringify(a) !== JSON.stringify(v)) { this.faux++; } else return false; if (this.journal) this.journal(a === undefined ? 'neuf' : 'faux', M === this.ev ? 'ev' : 'ag', q, v, a); M.set(q, v); return true; }
+  // Ce que le contenu d'un poste devient en d tours, d'après ce qu'on a vu.
+  devient(k, c, d) { while (d-- > 0) { const n = this.ev.get(k + '|' + c); if (n === undefined || n === c) return c; c = n; } return c; }
+  // La recette, si l'on sait déjà aller jusqu'à une récompense : on remonte de la récompense au poste vide.
+  recette() {
+    for (const [q, e] of this.ag) { if (!(e.r > 0)) continue; const [, prod] = q.split('|');
+      for (const [q2, e2] of this.ag) { if ('' + e2.h !== prod || prod === '0') continue; const [k, plat, fin] = q2.split('|'); if (k === 'X' || plat === '0') continue; const vide = e2.c;
+        const vus = new Map([[vide, []]]), file = [vide]; for (const c of file) { if (c === fin) break; const suite = []; const n = this.ev.get(k + '|' + c); if (n !== undefined && n !== c) suite.push([n, 't']); for (const h of [1, 2, 3]) { const x = this.regle(k, h, c); if (x && x.c !== c && x.h === 0) suite.push([x.c, h]); } for (const [n2, a] of suite) if (!vus.has(n2)) { vus.set(n2, [...vus.get(c), a]); file.push(n2); } }
+        const s = vus.get(fin); if (!s) continue; const ing = s.filter(a => a !== 't'); if (!ing.length || ing.some(a => a !== ing[0])) continue; return { n: ing.length, ing: ing[0], plat: +plat, cuisson: s.length - ing.length + 1 }; } }
+    return null;
+  }
+}
+class Tas { constructor() { this.a = []; } get length() { return this.a.length; } push(x) { const a = this.a; let i = a.length; a.push(x); while (i) { const p = i - 1 >> 1; if (a[p].w <= x.w) break; a[i] = a[p]; i = p; } a[i] = x; } pop() { const a = this.a, r = a[0], x = a.pop(); if (a.length) { let i = 0; for (;;) { let j = 2 * i + 1; if (j >= a.length) break; if (j + 1 < a.length && a[j + 1].w < a[j].w) j++; if (a[j].w >= x.w) break; a[i] = a[j]; i = j; } a[i] = x; } return r; } }
+/* Le choix d'un essai. Une règle inconnue est critique ; elle l'est moins si ses voisines (même poste, même objet) n'ont jamais rien donné. */
+function essai(G, geo, S, a, opt, exclu, aideDe = null) {
+  const c = G.c, o = 1 - a, s0 = G.pos[a] * 4 + G.or[a], D0 = geo.d.get(s0), postes = [...geo.face.keys()].filter(f => geo.face.get(f).some(s => D0[s] < LOIN));
+  const tas = new Tas(), vus = new Set(); let n = 0, sortie = null; tas.push({ t: 0, w: 0, s: s0, h: G.tient[a], ch: {}, pr: null });
+  const cont = (x, f, t) => { const q = x.ch[f]; return q ? S.devient(c.t[f], q.c, t - q.t) : S.devient(c.t[f], contenu(G, f), t); };
+  while (tas.length && n++ < opt.noeuds) {
+    const x = tas.pop(); if (x.but) { sortie = x; break; }
+    const cle = x.s + '|' + x.h + '|' + Object.entries(x.ch).map(([f, q]) => c.t[f] + q.c).sort().join(); if (vus.has(cle)) continue; vus.add(cle); const D = geo.d.get(x.s);
+    const pres = new Map(); for (const f of postes) { let d = LOIN, sf = -1; for (const s of geo.face.get(f)) if (D[s] < d) { d = D[s]; sf = s; } if (d >= LOIN) continue; const q = c.t[f] + cont(x, f, x.t + d), v = pres.get(q); if (!v || d < v[1]) pres.set(q, [f, d, sf]); } // parmi les postes semblables, le plus proche
+    for (const [f, d, sf] of pres.values()) { const k = c.t[f];
+      let cc = cont(x, f, x.t + d); const pr = x.pr || { f };
+      for (let att = 0; att < 45; att++) { const r = S.regle(k, x.h, cc), q = k + '|' + x.h + '|' + cc;
+        if (!r) { if (!exclu.has(q)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1 + opt.doute * (S.essais.get(k + '|' + x.h) || 0), but: q, pr, op: { f, h: x.h, c: cc }, av: x }); break; }
+        if (att === 0 && (r.h !== x.h || r.c !== cc) && !(k === 'X' && !x.ch[f] && Object.keys(x.ch).filter(g => c.t[g] === 'X').length > 1)) tas.push({ t: x.t + d + 1, w: x.t + d + 1, s: sf, h: r.h, ch: r.c !== cc ? { ...x.ch, [f]: { c: r.c, t: x.t + d + 1 } } : x.ch, pr, op: { f, h: x.h, c: cc }, av: x });
+        const nx = S.ev.get(k + '|' + cc); if (nx === undefined && k === 'P' && !exclu.has('seul|' + cc)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1, but: 'seul|' + cc, pr: x.pr || { f, regarde: 1 }, op: { f, h: x.h, c: cc, regarde: 1 }, av: x }); if (nx === undefined || nx === cc) break; cc = nx; } /* ou regarder un poste changer seul */ }
+    if (geo.commun.length && x.h === 0 && Object.keys(x.ch).filter(g => c.t[g] === 'X').length < 6) { // demander à l'autre de poser un objet sur un comptoir partagé
+      const so = G.pos[o] * 4 + G.or[o]; for (const f of geo.commun) if (cont(x, f, x.t) === '0') for (const [q, e] of S.ag) { const [k, h, cc] = q.split('|'); if (h !== '0' || !e.h || k === 'X' || k === 'P' || G.tient[o] && G.tient[o] !== e.h) continue; const src = { O: c.O, D: c.D }[k] || []; const [w] = geo.trajet(so, G.tient[o] === e.h ? [[f]] : [src, [f]]); if (w < LOIN) tas.push({ t: x.t + w, w: x.t + w + 8, s: x.s, h: x.h, ch: { ...x.ch, [f]: { c: '' + e.h, t: x.t + w } }, pr: x.pr || { f: -1, demande: { h: e.h, f, src } }, op: { demande: 1 }, av: x }); } }
+  }
+  if (sortie) { sortie.ops = []; for (let x = sortie; x && x.op; x = x.av) sortie.ops.unshift(x.op); }
+  return sortie;
+}
+// Le plus court chemin vers un poste : [première action, cases traversées]. `mur` : une case à éviter.
+const chemin = (G, geo, a, f, mur) => {
+  const s = G.pos[a] * 4 + G.or[a], but = new Set(geo.face.get(f)); if (but.has(s)) return [AGIR, [G.pos[a]]]; const P = new Map([[s, null]]), Q = [s];
+  for (let i = 0; i < Q.length; i++) for (let u = 0; u < 4; u++) { const z = geo.suiv(Q[i], u); if ((z >> 2) === mur || P.has(z)) continue; P.set(z, [Q[i], u]); Q.push(z); if (but.has(z)) { const C = [z >> 2]; let e = z, x = u; while (P.get(e)) { x = P.get(e)[1]; e = P.get(e)[0]; C.push(e >> 2); } return [x, C]; } }
+  return null; };
+// Chacun va vers son poste. Le plus critique prend le chemin le plus court ; s'il est gêné, l'autre quitte ce chemin.
+function bouger(G, geo, poste, pr, rnd) {
+  const o = 1 - pr, act = [RESTE, RESTE]; let route = null;
+  if (poste[pr] !== undefined) { const d = chemin(G, geo, pr, poste[pr], -1), t = chemin(G, geo, pr, poste[pr], G.pos[o]); if (t && d && t[1].length <= d[1].length + 2) act[pr] = t[0]; else if (d) { act[pr] = d[0]; route = new Set(d[1]); } }
+  if (route && route.has(G.pos[o])) { // céder : aller vers la case la plus proche hors du chemin
+    const P = new Map([[G.pos[o], -1]]), Q = [G.pos[o]]; for (let i = 0; i < Q.length; i++) { if (!route.has(Q[i])) { act[o] = P.get(Q[i]); break; } for (let u = 0; u < 4; u++) { const z = Q[i] + geo.c.dd[u]; if (geo.c.t[z] !== ' ' || z === G.pos[pr] || P.has(z)) continue; P.set(z, P.get(Q[i]) < 0 ? u : P.get(Q[i])); Q.push(z); } } }
+  else if (poste[o] !== undefined) { const t = chemin(G, geo, o, poste[o], G.pos[pr]); if (t) { act[o] = t[0]; const z = t[0] < 4 ? G.pos[o] + geo.c.dd[t[0]] : -1, prend = act[pr] < 4 ? G.pos[pr] + geo.c.dd[act[pr]] : -1; if (z >= 0 && (z === prend || (route && route.has(z)))) act[o] = RESTE; } }
+  return act;
+}
+// Appliquer des habitudes (voir habitudes.js), ou revenir au cuisinier de départ.
+const R0 = { ...REGLAGE }, poseHab = h => { if (h) { Object.assign(HAB, { on: true, part: h.part, marge: h.marge, qui: h.qui, sens: h.sens }); Object.assign(REGLAGE, h.gen); } else { HAB.on = false; Object.assign(REGLAGE, R0); } };
+class Equipe {
+  constructor(carte, S, opt = {}) { this.c = carte; this.geo = new Geo(carte); this.S = S; this.opt = { doute: 6, noeuds: 1500, tout: 0, hasard: 0, ...opt }; this.rnd = alea(opt.graine || 1); this.A = [new CuisinierAMAS(this.geo), new CuisinierAMAS(this.geo)]; }
+  // Une partie. Rend le score, les règles nouvelles et celles prises en défaut.
+  partie() { this.commence(); while (this.G.t < DUREE) this.tour(); return this.bilan(); }
+  bilan() { return { score: this.G.score, nouv: this.S.nouv - this.n0, faux: this.S.faux - this.f0, premier: this.premier }; }
+  commence(G = new Cuisine(this.c)) {
+    const { geo, opt, S } = this; this.G = G; this.n0 = S.nouv; this.f0 = S.faux; this.A.forEach(a => a.debut()); this.premier = -1; this.pl = [null, null]; this.tentes = new Set(); this.rien = null; this.cours = null; this.montre = [null, null];
+    this.T = opt.entre ? Object.assign(new Savoir(), { ag: new Map(S.ag), ev: new Map(S.ev), essais: new Map(S.essais) }) : S; const T = this.T; // T : les croyances suivies pendant la partie
+    const loin = { ...opt, noeuds: 20000 }; if (!T.recette() && !essai(G, geo, T, 0, loin, new Set()) && !essai(G, geo, T, 1, loin, new Set())) { S.oublie(); T.ag.clear(); T.ev.clear(); T.essais.clear(); } // aucun plan au départ : une croyance est fausse
+  }
+  tour() {
+    const { c, geo, opt, rnd, S, G, T } = this;
+      const rec = T.recette(); let act = [RESTE, RESTE]; let fini = !!rec;
+      if (rec && opt.tout) { const e = [0, 1].some(a => essai(G, geo, T, a, opt, new Set())); fini = !e; }
+      if (fini) { Object.assign(RECETTE, rec); CROIT.utile = (G, p) => { const f = G.devant(p), k = c.t[f]; if (k === ' ') return false; const r = T.regle(k, G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; if (!this.cours) { this.A.forEach(a => a.debut()); this.cours = 1; } if (this.hab) poseHab(this.hab); act = [0, 1].map(p => this.A[p].agir(G, p)); if (this.hab) poseHab(null); }
+      else { this.cours = null; const ex = new Set(); let dem = [null, null]; const pl = [null, null];
+        for (const a of [0, 1]) { if (opt.hasard) { act[a] = rnd() * 6 | 0; continue; } const e = this.plan(G, T, a, ex, opt); pl[a] = e; if (e) { ex.add(e.but); if (e.pr.demande) dem[1 - a] = e.pr.demande; } }
+        if (!opt.hasard) { const poste = [undefined, undefined], w = [1e9, 1e9], pres = (a, F) => F.find(x => geo.face.get(x) && geo.face.get(x).some(s => geo.d.get(G.pos[a] * 4)[s] < LOIN));
+          for (const a of [0, 1]) { const d = dem[a]; if (d && !(pl[a] && pl[a].w < 4)) { poste[a] = G.tient[a] === d.h ? d.f : G.tient[a] ? pres(a, c.X.filter(x => !G.obj[x])) : pres(a, d.src); w[a] = pl[1 - a].w; } else if (pl[a] && pl[a].pr.f >= 0) { poste[a] = pl[a].ops[0].f; w[a] = pl[a].w; } }
+          const pr = w[1] < w[0] ? 1 : 0; act = bouger(G, geo, poste, pr, rnd);
+          for (const a of [0, 1]) if (act[a] === AGIR && pl[a] && !(dem[a] && !(pl[a].w < 4))) { const p = pl[a].ops[0]; if (p.regarde || contenu(G, p.f) !== p.c) act[a] = RESTE; } } } // on attend que le poste soit comme prévu
+      if (act[0] === AGIR && act[1] === AGIR && !fini && !opt.hasard) { const x = [0, 1].map(a => !T.regle(c.t[G.devant(a)], G.tient[a], contenu(G, G.devant(a)))); if (G.devant(0) === G.devant(1) || (x[0] && x[1])) act[1] = RESTE; } // un essai à la fois, pour savoir à qui est dû l'effet
+      const fait = [0, 1].map(a => !fini && act[a] === AGIR && this.pl[a] && this.pl[a].ops[0] && G.devant(a) === this.pl[a].ops[0].f), n1 = S.nouv + S.faux;
+      this.observe(G, act, S); if (!opt.entre && S.nouv + S.faux > n1) this.pl = [null, null]; else for (const a of [0, 1]) if (fait[a]) { const q = this.pl[a]; q.ops.shift(); if (!q.ops.length) { if (opt.entre) this.tentes.add(q.but); this.pl[a] = null; } }
+      if (G.score && this.premier < 0) this.premier = G.t;
+    this.sait = fini; return act;
+  }
+  // Le plan en cours, gardé tant que rien ne le contredit.
+  plan(G, T, a, ex, opt) {
+    let p = this.pl[a]; if (p && p.ops.length && !p.ops[0].demande) { const o = p.ops[0], k = this.c.t[o.f], x = contenu(G, o.f); if (o.regarde && x !== o.c && p.vu === o.c) { this.tentes.add(p.but); p = null; } else { p.vu = x; if (o.h !== G.tient[a] || G.t > p.lim || ex.has(p.but) || (x !== o.c && T.devient(k, x, 45) !== T.devient(k, o.c, 45))) p = null; } } else p = null;
+    if (!p) { const e = new Set([...ex, ...this.tentes]), cle = a + '|' + G.cle() + [...e].join(); if (this.rien === cle) return this.pl[a] = null; p = essai(G, this.geo, T, a, opt, e) || (G.t % 10 === 0 ? essai(G, this.geo, T, a, { ...opt, noeuds: 20000 }, e) : null); if (!p && G.t % 10 === 0) this.rien = cle; if (p) p.lim = G.t + 2 * p.t + 25; }
+    this.montre[a] = p; this.pl[a] = p && p.ops.length && !p.pr.demande ? p : null; return p;
+  }
+  // Jouer un tour et corriger les règles concernées.
+  observe(G, act, S) {
+    const c = G.c, P = c.pots.concat(c.X), av = new Map(); for (const f of geoPostes(this.geo)) av.set(f, contenu(G, f)); const h = G.tient.slice(), f = [0, 1].map(a => act[a] === AGIR ? G.devant(a) : -1), s0 = G.score; G.tour(act[0], act[1]); const r = G.score - s0;
+    const ok = [0, 1].filter(a => f[a] >= 0 && c.t[f[a]] !== ' '), touche = new Set(ok.map(a => f[a]));
+    if (!(ok.length === 2 && f[0] === f[1])) for (const a of ok) { const k = c.t[f[a]], q = k + '|' + h[a] + '|' + av.get(f[a]); let ra = r; if (ok.length === 2) { const b = S.regle(c.t[f[1 - a]], h[1 - a], av.get(f[1 - a])); if (b) ra = r - b.r; else if (r) continue; }
+      const e = { h: G.tient[a], c: contenu(G, f[a]), r: Math.max(0, ra) }; if (S.note(S.ag, q, e) && e.h === h[a] && e.r === 0) S.essais.set(k + '|' + h[a], (S.essais.get(k + '|' + h[a]) || 0) + 1);
+      if (k === 'P' && e.h === h[a] && !S.ev.has(k + '|' + av.get(f[a]))) S.ev.set(k + '|' + av.get(f[a]), e.c); } // deviné : un geste sans effet laisse le poste évoluer seul
+    for (const p of c.pots) if (!touche.has(p)) S.note(S.ev, 'P|' + av.get(p), contenu(G, p));
+  }
+}
+const geoPostes = g => g.face.keys();
+const MARGES = ['mS', 'mO', 'mP', 'gene', 'poli', 'tenue'];
+const neuves = c => ({ part: new Int16Array(12), marge: new Int16Array(12), qui: new Int16Array(24), sens: [new Int8Array(c.n * 4), new Int8Array(c.n * 4)], gen: { ...R0 } });
+const copie = h => ({ part: h.part.slice(), marge: h.marge.slice(), qui: h.qui.slice(), sens: h.sens.map(x => x.slice()), gen: { ...h.gen } });
+// Une partie avec ces habitudes. La trace : pour chaque tour, les marmites qui attendent et de quoi, les cuisiniers qui piétinent.
+function partie(geo, h, G = new Cuisine(geo.c)) {
+  Object.assign(HAB, { on: true, part: h.part, marge: h.marge, qui: h.qui, sens: h.sens }); Object.assign(REGLAGE, h.gen); const A2 = [new CuisinierAMAS(geo), new CuisinierAMAS(geo)], s0 = G.score, t0 = G.t; A2.forEach(a => a.debut()); const c = geo.c, perte = { oignon: new Float64Array(8), soupe: 0, servir: 0, pietine: new Float64Array(c.n * 2) }; let J = 0;
+  while (G.t < t0 + DUREE) { const a = [0, 1].map(p => A2[p].agir(G, p)), av = G.pos.slice(); c.pots.forEach((f, i) => { if (G.tic[f] < 0) perte.oignon[G.nb[f] * 2 + i]++; else if (G.pret(f)) perte.soupe++; }); const sc = G.score; for (const p of [0, 1]) if (G.tient[p] === 3) perte.servir++; G.tour(a[0], a[1]); for (const p of [0, 1]) if (a[p] === 4 || (a[p] < 4 && G.pos[p] === av[p] && c.t[av[p] + c.dd[a[p]]] === ' ')) perte.pietine[p * c.n + av[p]]++; J += (G.score - sc) / 20 * (t0 + DUREE - G.t); }
+  HAB.on = false; Object.assign(REGLAGE, R0); return { score: G.score - s0, J, perte };
+}
+const mieux = (a, b) => a.score > b.score || (a.score === b.score && a.J > b.J);
+/* Les agents du second niveau : une habitude par situation. Sa criticité est le temps perdu dans cette situation
+   pendant la dernière bonne partie, plafonné, plus son attente depuis son dernier essai : aucune n'est oubliée. */
+class Apprentissage {
+  constructor(carte, opt = {}) {
+    this.o = { graine: 1, guide: 1, plafond: 120, attente: 2, ...opt }; this.c = carte; this.geo = new Geo(carte); this.r = alea(this.o.graine * 7919 + 13); this.h = this.o.depart ? copie(this.o.depart) : neuves(carte); this.juge = this.o.juge || (h => partie(this.geo, h)); this.b = this.juge(this.h); this.n = 1; this.trace = [[1, this.b.score]];
+    const c = carte, L = this.ag = []; c.pots.forEach((f, i) => { for (let k = 0; k < 3; k++) L.push({ nom: 'oignon ' + (k + 1) + ', marmite ' + (i + 1), e: k * 2 + i, perte: x => x.oignon[k * 2 + i] }); L.push({ nom: 'soupe prête, marmite ' + (i + 1), e: 8 + i, perte: x => x.soupe / c.pots.length }); });
+    L.push({ nom: 'service', e: 10, perte: x => x.servir }); for (const p of [0, 1]) for (const v of c.V) L.push({ nom: 'passage ' + v + ', cuisinier ' + (p + 1), p, v, perte: x => x.pietine[p * c.n + v] }); L.push({ nom: 'politesse', gen: 1, perte: x => x.pietine.reduce((a, b) => a + b, 0) / 4 }); L.forEach(a => a.t = 0);
+  }
+  z(x, lo, hi) { return Math.max(lo, Math.min(hi, x + (this.r() < .5 ? -1 : 1) * (1 + (this.r() * 3 | 0)))); }
+  ajuste(k, a) { const r = this.r; if (a.gen) { const g = MARGES[r() * 6 | 0]; k.gen[g] = this.z(k.gen[g], 0, 12); } else if (a.v !== undefined) { const p = r() < .7 ? a.p : 1 - a.p, u = r() * 4 | 0, w = r() < .5 ? a.v : a.v + this.c.dd[r() * 4 | 0], e = (this.c.t[w] === ' ' ? w : a.v) * 4 + u; k.sens[p][e] = this.z(k.sens[p][e], 0, 5); } else { const q = r() * 3 | 0, t = a.e, p = r() < .5 ? 0 : 12; if (q === 0) k.part[t] = this.z(k.part[t], 0, 40); else if (q === 1 && t < 10) k.marge[t] = this.z(k.marge[t], -20, 20); else k.qui[p + t] = this.z(k.qui[p + t], -8, 8); } }
+  choisir() { if (!this.o.guide) return this.ag[this.r() * this.ag.length | 0]; let m = -1, b = null; for (const a of this.ag) { const p = Math.min(this.o.plafond, a.perte(this.b.perte)) + this.o.attente * (this.n - a.t) + this.r(); if (p > m) { m = p; b = a; } } return b; }
+  pas() { const k = copie(this.h), m = 1 + (this.r() * 3 | 0); for (let j = 0; j < m; j++) { const a = this.choisir(); a.t = this.n; this.ajuste(k, a); } const x = this.juge(k); this.n++; if (!mieux(this.b, x)) { if (x.score > this.b.score) this.trace.push([this.n, x.score]); this.h = k; this.b = x; } return x; }
+}
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), toile = $('toile'), x2 = toile.getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches, PPO = JSON.parse($('ppo').textContent), COUL = ['#3f8ef0', '#e8743b'], CONNU = { cramped_room: 280, asymmetric_advantages: 520, coordination_ring: 360, forced_coordination: 360, counter_circuit: 320 };
+const MONDES = { 'D\'origine': {}, 'Cuisson 35 tours': { cuisson: 35 }, 'Cuisson 10 tours': { cuisson: 10 }, 'Deux ingrédients': { n: 2 }, 'Quatre ingrédients': { n: 4 }, 'Oignons et assiettes échangés': { ing: 2, plat: 1 } }, BASE = { cuisson: 20, n: 3, ing: 1, plat: 2 };
+let nom = 'cramped_room', monde = 'D\'origine', S, E, G, av, vise = [-1, -1], bulle = [0, 0], hab = null, AJ = null, nP = 0, hist = [], lecons = [], alerte = null, pause = calme, vitesse = 8, acc = 0, fin = 0, visible = true, reste = 0;
+/* Ce que disent les règles, en français */
+const OBJ = ['rien en main', 'oignon', 'assiette', 'soupe'], LIEU = { O: 'caisse d\'oignons', D: 'pile d\'assiettes', S: 'guichet', P: 'marmite', X: 'comptoir' }, maj1 = s => s[0].toUpperCase() + s.slice(1);
+const etat = (k, c) => k === 'X' ? (c === '0' ? 'comptoir vide' : 'comptoir avec ' + OBJ[c]) : k === 'P' ? (c === '0' ? 'marmite vide' : c.includes(':') ? 'marmite pleine depuis ' + c.split(':')[1] + (c.endsWith(':1') ? ' tour' : ' tours') : 'marmite à ' + c + (c === '1' ? ' ingrédient' : ' ingrédients')) : LIEU[k];
+const quoi = q => { const [k, h, c] = q.split('|'); return k === 'seul' ? 'regarder la ' + etat('P', h) : (h === '0' ? 'main vide' : OBJ[h]) + ' + ' + etat(k, c); };
+function effet(q, e) { const [k, h, c] = q.split('|'); if (e.r > 0) return ['+' + e.r + ' points !', 1]; if (e.h === 3 && k === 'P') return ['une soupe !', 1]; if (e.h !== +h && e.h && k !== 'X') return ['je tiens ' + OBJ[e.h], 0]; if (k === 'X' && e.h !== +h) return [e.h ? 'repris' : 'posé', 0]; if (k === 'P' && e.h !== +h) return [e.c.includes(':') ? 'elle est pleine, et ça démarre' : 'dedans', 1]; return ['rien', 0]; }
+function journal(t, g, q, v) {
+  if (t === 'oubli') { lecons.unshift({ x: 'Plus aucun plan ne marche', f: 'une croyance est fausse, on oublie tout', faux: 1 }); alerte = ['Plus aucun plan ne marche : une croyance est fausse. L\'équipe oublie tout.', 60]; return; }
+  if (g === 'ev') { if (t === 'faux') { lecons.unshift({ x: maj1(etat('P', q.split('|')[1])), f: 'elle ne change pas comme prévu', faux: 1 }); alerte = ['Surprise : la marmite ne se comporte plus comme avant.', 40]; } return; }
+  const [f, b] = effet(q, v); if (t === 'faux') alerte = ['Surprise : ' + quoi(q) + ', et ' + (f === 'rien' ? 'il ne se passe rien.' : f + '.'), 40]; lecons.unshift({ x: maj1(quoi(q)), f, faux: t === 'faux', bien: b }); lecons.length = Math.min(lecons.length, 60);
+}
+function equipe() { E = new Equipe(new Carte(nom), S, {}); E.hab = hab; AJ = null; }
+function zero() { S = new Savoir(); S.journal = journal; hab = null; nP = 0; hist = []; lecons = []; alerte = null; reste = 0; equipe(); nouvelle(); }
+function nouvelle() { if (reste) return; Object.assign(REGLES, BASE, MONDES[monde]); E.oub = S.oublis; E.commence(); bulle = [0, 0]; G = E.G; av = G.pos.slice(); fin = 0; acc = 0; vise = [-1, -1]; taille(); affiche(); }
+function tour() {
+  if (G.t >= DUREE) { if (!fin) { nP++; hist.push([nP, G.score]); courbe(); const b = E.bilan(); if (hab && (b.faux || S.oublis !== E.oub)) { hab = E.hab = AJ = null; lecons.unshift({ x: 'Une règle a changé', f: 'les habitudes prises avant sont abandonnées', faux: 1 }); alerte = ['Une règle a changé : les habitudes ajustées pour l\'ancienne sont abandonnées.', 60]; affiche(); } } if (++fin > vitesse * 2) nouvelle(); return; }
+  av = G.pos.slice(); const s = G.score, h = G.tient.slice(); E.tour(); if (G.score > s) [0, 1].forEach(p => { if (h[p] === SOUPE && !G.tient[p]) bulle[p] = 1; });
+  vise = [0, 1].map(p => E.sait ? (E.A[p].ch && E.A[p].ch[p] ? E.A[p].ch[p].poste : -1) : E.montre[p] ? E.montre[p].pr.f : -1); if (alerte && --alerte[1] <= 0) alerte = null; affiche();
+}
+/* Ce que l'équipe croit de la recette, même incomplet */
+function croit() {
+  const R = { ing: null, n: null, cuisson: null, plat: null, pts: null }; for (const [q, e] of S.ag) { const [k, h, c] = q.split('|'); if (k === 'P' && h !== '0' && e.h === 0) { R.ing = OBJ[h]; if (e.c.includes(':')) R.n = +e.c.split(':')[0]; } if (k === 'P' && e.h === 3 && h !== '3') R.plat = OBJ[h]; if (e.r > 0) R.pts = e.r; }
+  const r = S.recette(); if (r) R.cuisson = r.cuisson; return R;
+}
+function affiche() {
+  const R = croit(), c = (t, v, u = '') => `<div class="${v === null ? '' : 'su'}">${t}<b>${v === null ? '?' : v + u}</b></div>`; $('recette').innerHTML = c('Ingrédient', R.ing) + c('Combien', R.n) + c('Cuisson', R.cuisson, ' tours') + c('Contenant', R.plat) + c('Au guichet', R.pts, ' points');
+  $('compte').textContent = S.ag.size + S.ev.size ? (S.ag.size + S.ev.size) + ' règles apprises, ' + S.faux + (S.faux > 1 ? ' prises en défaut' : ' prise en défaut') + (S.oublis ? ', ' + S.oublis + (S.oublis > 1 ? ' oublis complets' : ' oubli complet') : '') + '.' : 'Aucune règle apprise.';
+  $('lecons').innerHTML = lecons.slice(0, 8).map(l => `<li class="${l.faux ? 'faux' : l.bien ? 'bien' : ''}"><span>${l.x}</span><span class="fx">→ ${l.f}</span></li>`).join('') || '<li class="fx">Rien encore.</li>';
+  $('points').innerHTML = G.score + ' <small>points, partie ' + (nP + (G.t >= DUREE && fin ? 0 : 1)).toLocaleString('fr-FR') + '</small>'; $('horloge').textContent = G.t >= DUREE ? 'terminé' : 'tour ' + G.t + ' sur ' + DUREE;
+  const d = $('dire'); d.className = 'dire' + (alerte ? ' alerte' : ''); d.textContent = alerte ? alerte[0] : E.sait ? (hab ? 'Ils connaissent la recette, et jouent avec leurs habitudes ajustées.' : 'Ils connaissent la recette, et l\'appliquent.') : S.ag.size < 3 ? 'Ils ne savent rien. Ils essaient.' : 'Ils cherchent ce qui rapporte des points.';
+  $('plans').innerHTML = [0, 1].map(p => { const q = E.montre[p], a = E.A[p].ch && E.A[p].ch[p]; return `<b style="color:${COUL[p]}">●</b> ` + (E.sait ? (a ? { oignon: 'remplit une marmite', soupe: 'va prendre la soupe', servir: 'sert la soupe' }[a.b.t] : 'laisse la place') : q ? (q.pr.demande ? 'attend un objet pour essayer : ' : 'veut essayer : ') + quoi(q.but) : 'cherche quoi essayer'); }).join('<br>');
+  const b = $('b-ajuste'); b.disabled = !!reste || !S.recette(); b.textContent = reste ? 'Encore ' + reste + ' parties…' : 'Jouer 500 parties d\'un coup'; $('note-ajuste').textContent = !S.recette() ? 'Il faut d\'abord qu\'ils connaissent la recette.' : AJ ? 'Score gardé : ' + AJ.b.score + ' points. Dernier essai : ' + (AJ.der || 'aucun') + '.' : 'À chaque partie, un changement d\'habitude est essayé, et gardé si le score ne baisse pas.';
+}
+/* Ajuster les habitudes : des parties jouées sans les montrer, par petits paquets */
+function croire() { Object.assign(RECETTE, S.recette()); CROIT.utile = (G, p) => { const f = G.devant(p), k = G.c.t[f]; if (k === ' ') return false; const r = S.regle(k, G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; }
+function ajuste(ms) {
+  croire(); if (!AJ) { AJ = new Apprentissage(E.c, { depart: hab, graine: 1 + (Math.random() * 1e6 | 0) }); nP++; reste--; hist.push([nP, AJ.b.score]); }
+  const t0 = performance.now(); while (reste > 0 && performance.now() - t0 < ms) { const s = AJ.b.score, n0 = AJ.n; AJ.pas(); nP++; reste--; const a = AJ.ag.filter(x => x.t === n0)[0]; if (a) AJ.der = a.nom; if (AJ.b.score !== s) hist.push([nP - 1, s], [nP, AJ.b.score]); }
+  hab = AJ.h; E.hab = hab; if (reste <= 0) { reste = 0; hist.push([nP, AJ.b.score]); nouvelle(); } affiche(); courbe();
+}
+/* La courbe : le score de chaque partie, contre PPO */
+function courbe() {
+  const el = $('courbe'), W = Math.max(280, el.clientWidth || 600), H = 190, g = 34, d = 10, h = 12, b = 26, max = CONNU[nom] + 20, X = n => g + Math.log2(n) / Math.log2(12800) * (W - g - d), Y = v => h + (1 - v / max) * (H - h - b); el.setAttribute('viewBox', `0 0 ${W} ${H}`); el.setAttribute('height', H);
+  let o = ''; for (let v = 0; v <= max; v += 100) o += `<line x1="${g}" x2="${W - d}" y1="${Y(v)}" y2="${Y(v)}" class="gridline"/><text x="${g - 6}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`; for (const n of [1, 10, 100, 1000, 10000]) o += `<text x="${X(n)}" y="${H - 8}" text-anchor="${n === 1 ? 'start' : 'middle'}">${n.toLocaleString('fr-FR')}${n === 1 ? 're partie' : ''}</text>`;
+  if (monde === 'D\'origine') o += `<polyline fill="none" stroke="var(--series-2)" stroke-width="2" points="${PPO[nom].map((v, i) => X(i * 200 + 8) + ',' + Y(v)).join(' ')}"/>`;
+  if (hist.length) { o += `<polyline fill="none" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round" points="${hist.map(([n, v]) => X(Math.min(12800, n)) + ',' + Y(v)).join(' ')}"/>`; const u = hist.at(-1); if (hist.length < 40) for (const [n, v] of hist) o += `<circle cx="${X(Math.min(12800, n))}" cy="${Y(v)}" r="3" fill="var(--series-1)"/>`; o += `<circle cx="${X(Math.min(12800, u[0]))}" cy="${Y(u[1])}" r="5" fill="var(--series-1)" stroke="var(--surface)" stroke-width="2"/>`; }
+  el.innerHTML = o; $('note-courbe').textContent = monde === 'D\'origine' ? '' : 'La courbe repart à zéro quand les règles changent. PPO n\'a été entraîné qu\'aux règles d\'origine.';
+}
+/* Dessin */
+let Z = 60, ox = 0, oy = 0; function taille() { const r = $('plateau').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); toile.width = Math.round(r.width * d); toile.height = Math.round(r.height * d); if (!G) return; Z = Math.min(toile.width / G.c.L, toile.height / G.c.H) * .97; ox = (toile.width - Z * G.c.L) / 2; oy = (toile.height - Z * G.c.H) / 2; }
+const rr = (x, y, w, h, r, f) => { x2.fillStyle = f; x2.beginPath(); x2.roundRect(x, y, w, h, r); x2.fill(); }, rond = (x, y, r, f) => { x2.fillStyle = f; x2.beginPath(); x2.arc(x, y, r, 0, 6.3); x2.fill(); };
+function objet(o, x, y, s) { if (o === OIGNON) { rond(x, y + s * .06, s * .3, '#e0a63c'); x2.strokeStyle = '#a8701c'; x2.lineWidth = s * .05; x2.beginPath(); x2.arc(x - s * .16, y + s * .06, s * .28, -.9, .9); x2.stroke(); x2.beginPath(); x2.arc(x + s * .16, y + s * .06, s * .28, 2.2, 4.1); x2.stroke(); x2.strokeStyle = '#6f9a3c'; x2.lineWidth = s * .08; x2.beginPath(); x2.moveTo(x, y - s * .22); x2.lineTo(x + s * .05, y - s * .38); x2.stroke(); } else if (o) { rond(x, y, s * .36, '#f4f1ea'); rond(x, y, s * .26, o === SOUPE ? '#e07b2c' : '#dcd7cc'); if (o === SOUPE) { rond(x - s * .08, y - s * .05, s * .05, '#f6c36b'); rond(x + s * .09, y + s * .06, s * .05, '#f6c36b'); } } }
+function peindre(al) {
+  const c = G.c; x2.fillStyle = '#2a2320'; x2.fillRect(0, 0, toile.width, toile.height); const X = f => ox + f % c.L * Z, Y = f => oy + (f / c.L | 0) * Z;
+  for (let f = 0; f < c.n; f++) { const x = X(f), y = Y(f), k = c.t[f]; if (k === ' ') { x2.fillStyle = (f % c.L + (f / c.L | 0)) % 2 ? '#efe4d2' : '#e6d8c2'; x2.fillRect(x, y, Z + .6, Z + .6); continue; }
+    rr(x + Z * .02, y + Z * .02, Z * .96, Z * .96, Z * .08, '#8f6b4a'); rr(x + Z * .06, y + Z * .05, Z * .88, Z * .82, Z * .07, k === 'S' ? '#3f8f5f' : '#b58d63'); const mx = x + Z / 2, my = y + Z * .46;
+    if (k === 'O') { rr(x + Z * .14, y + Z * .16, Z * .72, Z * .62, Z * .06, '#6e4c2d'); for (const [a, b] of [[-.18, -.08], [.18, -.06], [0, .12]]) objet(OIGNON, mx + a * Z, my + b * Z, Z * .5); }
+    else if (k === 'D') { for (let i = 0; i < 3; i++) objet(ASSIETTE, mx, my + (1 - i) * Z * .07, Z * .78); }
+    else if (k === 'S') { x2.strokeStyle = '#fff'; x2.lineWidth = Z * .07; x2.lineCap = 'round'; x2.beginPath(); x2.moveTo(mx - Z * .18, my); x2.lineTo(mx + Z * .18, my); x2.moveTo(mx + Z * .04, my - Z * .14); x2.lineTo(mx + Z * .18, my); x2.lineTo(mx + Z * .04, my + Z * .14); x2.stroke(); }
+    else if (k === 'P') { const t = G.tic[f], n = G.nb[f]; rond(mx, my, Z * .36, '#33373f'); rond(mx, my, Z * .28, t >= 0 ? (t >= REGLES.cuisson ? '#e07b2c' : '#b5642a') : '#4a505b'); if (t < 0) for (let i = 0; i < n; i++) objet(REGLES.ing, mx + [-.1, .1, 0, 0][i] * Z, my + [-.04, -.04, .1, -.12][i] * Z, Z * .36); else { x2.strokeStyle = t >= REGLES.cuisson ? '#59d18c' : '#ffd166'; x2.lineWidth = Z * .07; x2.beginPath(); x2.arc(mx, my, Z * .36, -1.57, -1.57 + 6.283 * t / REGLES.cuisson); x2.stroke(); } }
+    else if (G.obj[f]) objet(G.obj[f], mx, my, Z * .8); }
+  // où chacun va, et s'il essaie ou s'il sait
+  for (let p = 0; p < 2; p++) { const f = vise[p]; if (f < 0 || f === undefined || G.t >= DUREE) continue; x2.strokeStyle = COUL[p]; x2.globalAlpha = .75; x2.lineWidth = Z * .05; x2.setLineDash([Z * .12, Z * .1]); x2.beginPath(); x2.moveTo(X(G.pos[p]) + Z / 2, Y(G.pos[p]) + Z / 2); x2.lineTo(X(f) + Z / 2, Y(f) + Z * .46); x2.stroke(); x2.setLineDash([]); x2.globalAlpha = 1; if (!E.sait) { rond(X(f) + Z * .84, Y(f) + Z * .16, Z * .15, COUL[p]); x2.fillStyle = '#fff'; x2.font = '700 ' + Z * .24 + 'px "IBM Plex Sans", sans-serif'; x2.textAlign = 'center'; x2.fillText('?', X(f) + Z * .84, Y(f) + Z * .245); } }
+  for (let p = 0; p < 2; p++) { const a = av[p], b = G.pos[p], x = X(a) + (X(b) - X(a)) * al + Z / 2, y = Y(a) + (Y(b) - Y(a)) * al + Z / 2, dx = DX[G.or[p]], dy = DY[G.or[p]];
+    rond(x, y + Z * .05, Z * .33, 'rgba(0,0,0,.18)'); rond(x, y, Z * .32, COUL[p]);
+    rond(x - dx * Z * .06, y - dy * Z * .06, Z * .2, '#fff'); for (const s of [-1, 1]) rond(x - dx * Z * .06 + s * Z * .1 * (dy ? 1 : .5), y - dy * Z * .06 + s * Z * .1 * (dx ? 1 : .5), Z * .12, '#fff');
+    if (G.tient[p]) objet(G.tient[p], x + dx * Z * .33, y + dy * Z * .33, Z * .62); else { rond(x + dx * Z * .3 + dy * Z * .13, y + dy * Z * .3 + dx * Z * .13, Z * .07, '#f3c9a5'); rond(x + dx * Z * .3 - dy * Z * .13, y + dy * Z * .3 - dx * Z * .13, Z * .07, '#f3c9a5'); }
+    if (bulle[p] > 0) { x2.globalAlpha = Math.min(1, bulle[p] * 1.5); x2.fillStyle = '#1d7a46'; x2.font = '700 ' + Z * .38 + 'px "IBM Plex Sans", sans-serif'; x2.textAlign = 'center'; x2.fillText('+20', x, y - Z * (.45 + (1 - bulle[p]) * .5)); x2.globalAlpha = 1; bulle[p] -= .018; } }
+}
+
+let avant = 0; function boucle(t) { requestAnimationFrame(boucle); const dt = Math.min(.1, (t - avant) / 1000); avant = t; if (reste) { ajuste(25); return; } if (!visible) return; if (!pause) { acc += dt * vitesse; let k = 0; while (acc >= 1 && k++ < 6) { acc -= 1; tour(); } if (acc > 1) acc = 0; } peindre(pause ? 1 : Math.min(1, acc)); }
+new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; }).observe($('simulation'));
+const marche = () => { pause = false; $('b-pause').textContent = 'Pause'; };
+function choix(id, L, v, f) { for (const [k, t] of L) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = k; b.setAttribute('aria-pressed', k === v); b.onclick = () => { if (reste) return; for (const q of $(id).children) q.setAttribute('aria-pressed', q === b); f(k); marche(); }; $(id).append(b); } }
+choix('g-monde', Object.keys(MONDES).map(k => [k, k]), monde, k => { monde = k; AJ = null; hist = []; nP = 0; nouvelle(); courbe(); });
+choix('g-carte', Object.entries(CARTES).map(([k, v]) => [k, v[0]]), nom, k => { nom = k; hab = null; hist = []; nP = 0; equipe(); nouvelle(); courbe(); });
+$('b-ajuste').onclick = () => { if (!S.recette() || reste) return; reste = 500; marche(); affiche(); }; $('b-neuf').onclick = () => { marche(); nouvelle(); }; $('b-oubli').onclick = () => { marche(); zero(); courbe(); };
+$('b-pause').onclick = () => { pause = !pause; $('b-pause').textContent = pause ? 'Reprendre' : 'Pause'; }; $('r-vitesse').oninput = e => { vitesse = +e.target.value; }; if (pause) $('b-pause').textContent = 'Reprendre'; $('r-vitesse').value = vitesse;
+addEventListener('resize', () => { taille(); courbe(); }); zero(); courbe(); window.__apprenti = { tour, get G() { return G; }, get E() { return E; }, get S() { return S; }, get hist() { return hist; }, get reste() { return reste; }, get hab() { return hab; }, finir() { while (reste) ajuste(1000); }, partie() { while (G.t < DUREE) tour(); tour(); return G.score; } }; requestAnimationFrame(boucle);
+})();
+</script>
+<script id="site-nav-script">
+(() => { const d = document.querySelector('.site-nav details'), s = document.getElementById('som'), b = s && s.querySelector('.som-b'), ferme = () => { s.classList.remove('ouvert'); b.setAttribute('aria-expanded', 'false'); };
+document.addEventListener('click', e => { if (d && d.open && !d.contains(e.target)) d.open = false; if (s && !s.contains(e.target)) ferme(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (d) d.open = false; if (s) ferme(); } });
+if (!s) return; b.addEventListener('click', () => b.setAttribute('aria-expanded', s.classList.toggle('ouvert')));
+const L = [...s.querySelectorAll('a')], C = L.map(a => document.getElementById(a.getAttribute('href').slice(1))); let prevu = false, avant = -1;
+const suit = () => { prevu = false; let k = 0; C.forEach((c, i) => { if (c && c.getBoundingClientRect().top <= 120) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = L.length - 1; if (k === avant) return; avant = k; L.forEach((a, i) => { a.classList.toggle('actif', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const l = s.querySelector('.som-l'), z = l.scrollHeight > l.clientHeight + 4 ? l : s; if (z.scrollHeight > z.clientHeight + 4) { const r = L[k].getBoundingClientRect(), q = z.getBoundingClientRect(); if (r.top < q.top + 40 || r.bottom > q.bottom - 40) z.scrollTop += r.top - q.top - q.height / 2; } };
+L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); C[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); try { history.replaceState(null, '', a.hash); } catch (_) {} })); addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suit); } }, { passive: true }); addEventListener('resize', suit); suit(); })();
+</script>

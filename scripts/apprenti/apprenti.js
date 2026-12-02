@@ -1,12 +1,12 @@
 /* Des cuisiniers qui ignorent les règles. Les agents du second niveau sont les règles elles-mêmes :
    une par contexte (poste, objet tenu, contenu du poste), qui prédit un effet. */
-const L = require('./base.js'), { REGLES, RECETTE, Carte, Cuisine, alea, Geo, CuisinierAMAS, DUREE, LOIN, AGIR, RESTE } = L;
+const L = require('./base.js'), { HAB, REGLAGE, CROIT, REGLES, RECETTE, Carte, Cuisine, alea, Geo, CuisinierAMAS, DUREE, LOIN, AGIR, RESTE } = L;
 const contenu = (G, f) => { const k = G.c.t[f]; return k === 'X' ? '' + G.obj[f] : k === 'P' ? G.nb[f] + (G.tic[f] >= 0 ? ':' + G.tic[f] : '') : '0'; };
 class Savoir {
   constructor() { this.ag = new Map(); this.ev = new Map(); this.essais = new Map(); this.nouv = 0; this.faux = 0; this.oublis = 0; }
   regle(k, h, c) { return this.ag.get(k + '|' + h + '|' + c); }
-  oublie() { this.ag.clear(); this.ev.clear(); this.essais.clear(); this.oublis++; }
-  note(M, q, v) { const a = M.get(q); if (a === undefined) this.nouv++; else if (JSON.stringify(a) !== JSON.stringify(v)) { this.faux++; } else return false; M.set(q, v); return true; }
+  oublie() { this.ag.clear(); this.ev.clear(); this.essais.clear(); this.oublis++; if (this.journal) this.journal('oubli'); }
+  note(M, q, v) { const a = M.get(q); if (a === undefined) this.nouv++; else if (JSON.stringify(a) !== JSON.stringify(v)) { this.faux++; } else return false; if (this.journal) this.journal(a === undefined ? 'neuf' : 'faux', M === this.ev ? 'ev' : 'ag', q, v, a); M.set(q, v); return true; }
   // Ce que le contenu d'un poste devient en d tours, d'après ce qu'on a vu.
   devient(k, c, d) { while (d-- > 0) { const n = this.ev.get(k + '|' + c); if (n === undefined || n === c) return c; c = n; } return c; }
   // La recette, si l'on sait déjà aller jusqu'à une récompense : on remonte de la récompense au poste vide.
@@ -54,17 +54,24 @@ function bouger(G, geo, poste, pr, rnd) {
   else if (poste[o] !== undefined) { const t = chemin(G, geo, o, poste[o], G.pos[pr]); if (t) { act[o] = t[0]; const z = t[0] < 4 ? G.pos[o] + geo.c.dd[t[0]] : -1, prend = act[pr] < 4 ? G.pos[pr] + geo.c.dd[act[pr]] : -1; if (z >= 0 && (z === prend || (route && route.has(z)))) act[o] = RESTE; } }
   return act;
 }
+// Appliquer des habitudes (voir habitudes.js), ou revenir au cuisinier de départ.
+const R0 = { ...REGLAGE }, poseHab = h => { if (h) { Object.assign(HAB, { on: true, part: h.part, marge: h.marge, qui: h.qui, sens: h.sens }); Object.assign(REGLAGE, h.gen); } else { HAB.on = false; Object.assign(REGLAGE, R0); } };
 class Equipe {
   constructor(carte, S, opt = {}) { this.c = carte; this.geo = new Geo(carte); this.S = S; this.opt = { doute: 6, noeuds: 1500, tout: 0, hasard: 0, ...opt }; this.rnd = alea(opt.graine || 1); this.A = [new CuisinierAMAS(this.geo), new CuisinierAMAS(this.geo)]; }
   // Une partie. Rend le score, les règles nouvelles et celles prises en défaut.
-  partie() {
-    const { c, geo, opt, rnd } = this, G = new Cuisine(c); let S = this.S; const n0 = S.nouv, f0 = S.faux; this.A.forEach(a => a.debut()); this.premier = -1; this.pl = [null, null]; this.tentes = new Set(); let cours = null, T = S, joue = 0; if (opt.entre) { T = Object.assign(new Savoir(), { ag: new Map(S.ag), ev: new Map(S.ev), essais: new Map(S.essais) }); } // T : les croyances suivies pendant la partie
+  partie() { this.commence(); while (this.G.t < DUREE) this.tour(); return this.bilan(); }
+  bilan() { return { score: this.G.score, nouv: this.S.nouv - this.n0, faux: this.S.faux - this.f0, premier: this.premier }; }
+  commence(G = new Cuisine(this.c)) {
+    const { geo, opt, S } = this; this.G = G; this.n0 = S.nouv; this.f0 = S.faux; this.A.forEach(a => a.debut()); this.premier = -1; this.pl = [null, null]; this.tentes = new Set(); this.rien = null; this.cours = null; this.montre = [null, null];
+    this.T = opt.entre ? Object.assign(new Savoir(), { ag: new Map(S.ag), ev: new Map(S.ev), essais: new Map(S.essais) }) : S; const T = this.T; // T : les croyances suivies pendant la partie
     const loin = { ...opt, noeuds: 20000 }; if (!T.recette() && !essai(G, geo, T, 0, loin, new Set()) && !essai(G, geo, T, 1, loin, new Set())) { S.oublie(); T.ag.clear(); T.ev.clear(); T.essais.clear(); } // aucun plan au départ : une croyance est fausse
-    while (G.t < DUREE) {
+  }
+  tour() {
+    const { c, geo, opt, rnd, S, G, T } = this;
       const rec = T.recette(); let act = [RESTE, RESTE]; let fini = !!rec;
       if (rec && opt.tout) { const e = [0, 1].some(a => essai(G, geo, T, a, opt, new Set())); fini = !e; }
-      if (fini) { Object.assign(RECETTE, rec); L.CROIT.utile = (G, p) => { const f = G.devant(p), k = c.t[f]; if (k === ' ') return false; const r = T.regle(k, G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; if (!cours) { this.A.forEach(a => a.debut()); cours = 1; } act = [0, 1].map(p => this.A[p].agir(G, p)); joue++; }
-      else { cours = null; const ex = new Set(); let dem = [null, null]; const pl = [null, null];
+      if (fini) { Object.assign(RECETTE, rec); CROIT.utile = (G, p) => { const f = G.devant(p), k = c.t[f]; if (k === ' ') return false; const r = T.regle(k, G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; if (!this.cours) { this.A.forEach(a => a.debut()); this.cours = 1; } if (this.hab) poseHab(this.hab); act = [0, 1].map(p => this.A[p].agir(G, p)); if (this.hab) poseHab(null); }
+      else { this.cours = null; const ex = new Set(); let dem = [null, null]; const pl = [null, null];
         for (const a of [0, 1]) { if (opt.hasard) { act[a] = rnd() * 6 | 0; continue; } const e = this.plan(G, T, a, ex, opt); pl[a] = e; if (e) { ex.add(e.but); if (e.pr.demande) dem[1 - a] = e.pr.demande; } }
         if (!opt.hasard) { const poste = [undefined, undefined], w = [1e9, 1e9], pres = (a, F) => F.find(x => geo.face.get(x) && geo.face.get(x).some(s => geo.d.get(G.pos[a] * 4)[s] < LOIN));
           for (const a of [0, 1]) { const d = dem[a]; if (d && !(pl[a] && pl[a].w < 4)) { poste[a] = G.tient[a] === d.h ? d.f : G.tient[a] ? pres(a, c.X.filter(x => !G.obj[x])) : pres(a, d.src); w[a] = pl[1 - a].w; } else if (pl[a] && pl[a].pr.f >= 0) { poste[a] = pl[a].ops[0].f; w[a] = pl[a].w; } }
@@ -74,15 +81,13 @@ class Equipe {
       const fait = [0, 1].map(a => !fini && act[a] === AGIR && this.pl[a] && this.pl[a].ops[0] && G.devant(a) === this.pl[a].ops[0].f), n1 = S.nouv + S.faux;
       this.observe(G, act, S); if (!opt.entre && S.nouv + S.faux > n1) this.pl = [null, null]; else for (const a of [0, 1]) if (fait[a]) { const q = this.pl[a]; q.ops.shift(); if (!q.ops.length) { if (opt.entre) this.tentes.add(q.but); this.pl[a] = null; } }
       if (G.score && this.premier < 0) this.premier = G.t;
-      if (opt.entre) continue;
-    }
-    return { score: G.score, nouv: S.nouv - n0, faux: S.faux - f0, premier: this.premier };
+    this.sait = fini; return act;
   }
   // Le plan en cours, gardé tant que rien ne le contredit.
   plan(G, T, a, ex, opt) {
     let p = this.pl[a]; if (p && p.ops.length && !p.ops[0].demande) { const o = p.ops[0], k = this.c.t[o.f], x = contenu(G, o.f); if (o.regarde && x !== o.c && p.vu === o.c) { this.tentes.add(p.but); p = null; } else { p.vu = x; if (o.h !== G.tient[a] || G.t > p.lim || ex.has(p.but) || (x !== o.c && T.devient(k, x, 45) !== T.devient(k, o.c, 45))) p = null; } } else p = null;
     if (!p) { const e = new Set([...ex, ...this.tentes]), cle = a + '|' + G.cle() + [...e].join(); if (this.rien === cle) return this.pl[a] = null; p = essai(G, this.geo, T, a, opt, e) || (G.t % 10 === 0 ? essai(G, this.geo, T, a, { ...opt, noeuds: 20000 }, e) : null); if (!p && G.t % 10 === 0) this.rien = cle; if (p) p.lim = G.t + 2 * p.t + 25; }
-    this.pl[a] = p && p.ops.length && !p.pr.demande ? p : null; return p;
+    this.montre[a] = p; this.pl[a] = p && p.ops.length && !p.pr.demande ? p : null; return p;
   }
   // Jouer un tour et corriger les règles concernées.
   observe(G, act, S) {
@@ -95,6 +100,6 @@ class Equipe {
   }
 }
 const geoPostes = g => g.face.keys();
-module.exports = { ...L, Savoir, Equipe, contenu, essai };
+module.exports = { ...L, poseHab, Savoir, Equipe, contenu, essai };
 if (require.main === module) { const nP = +process.argv[2] || 6, M = { 'AMAS': {}, 'plus proche': { doute: 0 }, 'tout explorer': { tout: 1 }, 'au hasard': { hasard: 1 }, 'AMAS, entre parties': { entre: 1 } };
   for (const nom of process.argv[3] ? [process.argv[3]] : Object.keys(L.CARTES)) for (const m in M) { const t0 = Date.now(), E = new Equipe(new Carte(nom), new Savoir(), { ...M[m], graine: 3 }), l = []; for (let i = 0; i < nP; i++) { const r = E.partie(); l.push(r.score + (r.premier >= 0 ? '@' + r.premier : '') + '(' + r.nouv + (r.faux ? '!' + r.faux : '') + ')'); } console.log(nom.padEnd(22), m.padEnd(20), l.join(' '), JSON.stringify(E.S.recette()), 'connues', E.S.ag.size + E.S.ev.size, 'oublis', E.S.oublis, (Date.now() - t0) + 'ms'); } }

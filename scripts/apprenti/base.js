@@ -24,3 +24,4 @@ rempl("for (let i = 0; i < q.length; i++) for (const e of geo.pred.get(q[i]) || 
   "const W = HAB.on ? HAB.sens[a] : null, cout = z => W ? 1 + W[z] : 1; for (let i = 0; i < q.length; i++) for (const e of geo.pred.get(q[i]) || []) { if (evite >= 0 && ((e >> 2) === evite || (q[i] >> 2) === evite)) continue; const v = D[q[i]] + ((e >> 2) === (q[i] >> 2) ? 1 : cout(q[i])); if (v < D[e]) { D[e] = v; q.push(e); } }");
 rempl("if (e !== s && D[e] < m) { m = D[e]; b = x; } }", "const v = D[e] + ((e >> 2) === (s >> 2) ? 0 : cout(e) - 1); if (e !== s && v < m) { m = v; b = x; } }");
 module.exports = new Function(jeu + amas + ';return {HAB,REGLAGE,CROIT,REGLES,RECETTE,CARTES,Carte,Cuisine,alea,Geo,CuisinierAMAS,DUREE,LOIN,AGIR,RESTE,X0:0}')();
+module.exports.SOURCE = jeu + amas; // recopié dans docs/apprenti.html

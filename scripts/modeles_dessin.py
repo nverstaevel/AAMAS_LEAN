@@ -183,6 +183,15 @@ def s_colonie(p):
     g += L([(202, 88), (217, 101)], 'mut', 1.2, '2 3') + L([(122, 104), (97, 119)], 'act', 2.2, None, p + '-act')
     return g + T(170, 182, 'les agents devinent ce qui presse, et se le disent', 'mut', 12, a='middle')
 
+def s_apprenti(p):
+    g = ''
+    for i, (t, r, k) in enumerate([('oignon', 'dedans', 'good'), ('assiette', '?', 'crit'), ('soupe', '?', 'crit')]):
+        y = 8 + i * 34; g += R(30, y, 190, 27, 'surf', k, 6, 1, 3 if k == 'crit' else 1.5) + T(42, y + 18, t + ' + marmite' if i < 2 else 'soupe + guichet', 'fg', 12) + T(206, y + 18, r, k, 12, 600, 'end')
+    g += R(262, 22, 60, 60, 'neu', 'fg', 10, 1, 1.5) + C(292, 48, 18, 'fg') + C(292, 48, 13, 'act') + C(262, 104, 9, 'act', 'surf', sw=2) + C(318, 104, 9, 'act', 'surf', sw=2)
+    g += L([(258, 94), (228, 62)], 'act', 2.2, None, p + '-act')
+    for i, h in enumerate([4, 20, 24, 24, 27, 30]): g += R(60 + i * 40, 164 - h, 22, h, 'act', None, 3, .55)
+    return g + T(170, 182, 'partie après partie, les règles puis les habitudes', 'mut', 12, a='middle')
+
 def schema(p, d):
     """Trame commune, 1000 × 560."""
     g = R(8, 8, 984, 544, 'neu', 'line', 16, 1, 1.5)
@@ -208,7 +217,7 @@ def schema(p, d):
     for x, w, k, t in [(28, 300, 'Forme dans le cadre', d['forme']), (344, 300, "Information utilisée", d['loc']), (660, 320, 'Preuve et simulation', d['ecart'])]:
         g += T(x, 484, k, 'mut', 12, 600) + TW(x, 502, t, 46, 'fg', 13, lh=16)[0]
     return '<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="%s">%s</svg>' % (html.escape(d['aria'], True), g)
-SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis, essaim=s_essaim, cache=s_cache, cuisine=s_cuisine, colonie=s_colonie)
+SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis, essaim=s_essaim, cache=s_cache, cuisine=s_cuisine, colonie=s_colonie, apprenti=s_apprenti)
 def fige(svg):
     """Remplace les variables CSS par leurs valeurs claires, pour un fichier autonome."""
     for var, val in TOK.values(): svg = svg.replace('var(%s, %s)' % (var, val), val)

@@ -134,6 +134,18 @@ section { display: flex; flex-direction: column; gap: 18px; }
 .loop-note svg { flex: none; margin-top: 2px; }
 .loop-note svg path { fill: none; stroke: var(--proved); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* Rôles : LLM, Lean, simulation, humain */
+.roles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.role { border: 1px solid var(--line); border-top: 3px solid var(--line-strong); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; background: var(--surface); }
+.role.r-llm { border-top-color: var(--new); }
+.role.r-lean { border-top-color: var(--good); }
+.role.r-sim { border-top-color: var(--proved); }
+.role.r-hum { border-top-color: var(--exist); }
+.role .k { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+.role h3 { font-size: 0.98rem; }
+.role p { font-size: 0.9rem; }
+.role .trust { font-size: 0.82rem; color: var(--muted); }
+
 /* Exemple déroulé */
 .story { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .story li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 18px; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -188,6 +200,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
   .related { grid-template-columns: 1fr; }
 }
 @media (max-width: 820px) {
+  .roles { grid-template-columns: 1fr 1fr; }
   .ideas, .loop { grid-template-columns: 1fr; }
   .next { grid-template-columns: 1fr 1fr; }
   .two { grid-template-columns: 1fr; }
@@ -198,7 +211,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
   .ba-head .after { display: none; }
   .ba-head { display: none; }
   .story li { grid-template-columns: 1fr; }
-  .versus, .results, .related { grid-template-columns: 1fr; }
+  .versus, .results, .related, .roles { grid-template-columns: 1fr; }
   .contrib { padding: 18px 16px; }
   .next { grid-template-columns: 1fr; }
 }
@@ -239,13 +252,14 @@ section { display: flex; flex-direction: column; gap: 18px; }
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
     <h1>Prouver ce que garantit un système multi-agent adaptatif</h1>
-    <p class="lede">La théorie des AMAS<sup class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</sup> dit qu'un système dont les agents restent coopératifs s'organise de lui-même pour remplir sa fonction. Ce projet traduit cette théorie en énoncés mathématiques vérifiés par Lean, puis la met à l'épreuve sur des applications simulées et comparées à l'état de l'art. Son apport principal est de formaliser la <strong>criticité</strong> et le <strong>mécanisme de résolution</strong> des situations non coopératives, jusque-là conçus et évalués application par application, et de démontrer de façon générique qu'ils font converger le système. Cette page présente la théorie, cet apport, ce que la preuve a changé, et la méthode de travail.</p>
+    <p class="lede">La théorie des AMAS<sup class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</sup> dit qu'un système dont les agents restent coopératifs s'organise de lui-même pour remplir sa fonction. Ce projet traduit cette théorie en énoncés mathématiques vérifiés par Lean, puis la met à l'épreuve sur des applications simulées et comparées à l'état de l'art. Son apport principal est de formaliser la <strong>criticité</strong> et le <strong>mécanisme de résolution</strong> des situations non coopératives, jusque-là conçus et évalués application par application, et de démontrer de façon générique qu'ils font converger le système. Le travail a été mené en une journée avec un LLM (Claude Code), dans une boucle où Lean vérifie chaque preuve et où la simulation réfute les règles qui ne marchent pas. Cette page présente la théorie, cet apport, ce que la preuve a changé, et la méthode de travail.</p>
     <ul class="facts" aria-label="Le projet en chiffres">
       <li><b>24</b> modules Lean</li>
       <li><b>250+</b> théorèmes</li>
       <li><b>0</b> <code>sorry</code></li>
       <li><b>3</b> axiomes, les standard</li>
       <li><b>11</b> applications simulées</li>
+      <li><b>1</b> journée, avec un LLM</li>
     </ul>
   </header>
 
@@ -372,6 +386,18 @@ section { display: flex; flex-direction: column; gap: 18px; }
       </li>
     </ol>
     <p class="loop-note"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M17 6.5A7.5 7.5 0 1 0 18.5 13"/><path d="M17.5 2.5v4.5H13"/></svg><span>L'étape 5 est celle qui apprend le plus. Dans plusieurs applications, la simulation a réfuté une règle formalisée : véhicules condamnés servis en priorité dans la recharge, criticité qui bloquait l'emploi du temps, équipes de secours sans repli, robots qui gelaient dans l'entrepôt.</span></p>
+  </section>
+
+  <section aria-labelledby="g-title">
+    <h2 id="g-title">Un générateur d'AMAS : LLM, Lean et simulation</h2>
+    <p class="intro">La boucle ci-dessus a été parcourue avec un LLM qui écrit les définitions, les règles, les preuves et les simulations. On n'a pas à lui faire confiance : chaque preuve passe par le noyau de Lean, et chaque règle passe par la simulation. L'ensemble se comporte comme un générateur d'AMAS : il propose des règles coopératives, prouve leurs propriétés, et en découvre de nouvelles quand la simulation révèle une faiblesse.</p>
+    <div class="roles">
+      <div class="role r-llm"><span class="k">Propose</span><h3>Le LLM</h3><p>Formalise les notions, écrit les théorèmes et leurs preuves, code les simulations et les approches de référence, propose une nouvelle règle quand une mesure la met en défaut.</p><span class="trust">Peut se tromper ; rien de ce qu'il écrit n'est cru sur parole.</span></div>
+      <div class="role r-lean"><span class="k">Vérifie</span><h3>Lean</h3><p>Refuse toute preuve fausse ou incomplète. Une vérification automatique recompile tout et audite les axiomes à chaque modification du dépôt.</p><span class="trust">Garantit les énoncés, pas leur pertinence.</span></div>
+      <div class="role r-sim"><span class="k">Réfute</span><h3>La simulation</h3><p>Mesure ce que la preuve ne couvre pas, compare à l'état de l'art sur des tirages réservés, et montre quelles hypothèses ne tiennent pas.</p><span class="trust">Mesure sur des données synthétiques, sans rien prouver.</span></div>
+      <div class="role r-hum"><span class="k">Oriente</span><h3>Le chercheur</h3><p>Choisit l'application et la référence, demande l'étape suivante, juge la pertinence des définitions et des résultats, décide de ce qui est publié.</p><span class="trust">Quelques phrases par étape.</span></div>
+    </div>
+    <p class="intro">Dans l'entrepôt, les deux règles qui ont fait progresser l'AMAS ont été proposées par le LLM après une mesure défavorable : suivre un robot qui libère sa case (W5), puis pousser une file jusqu'à une case libre (W6). Chacune a été prouvée en Lean avant d'être branchée. Le LLM s'est aussi trompé : des preuves refusées par Lean, une règle qui gelait les robots, un défaut du modèle de simulation qui faussait le scénario « pannes ». La boucle les a tous révélés ; c'est elle qu'il faut juger, pas le LLM seul.</p>
   </section>
 
   <section aria-labelledby="e-title">

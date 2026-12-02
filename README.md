@@ -6,6 +6,14 @@ d'une dynamique d'auto-organisation fondée sur la criticité.
 
 Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 
+Le travail a été mené en une journée avec un LLM (Claude Code), dans une
+boucle où le LLM propose les définitions, les règles coopératives, les
+preuves et les simulations ; Lean vérifie chaque preuve ; la simulation
+compare à l'état de l'art et réfute les règles qui ne marchent pas ; le
+chercheur oriente et juge. Rien de ce qu'écrit le LLM n'est cru sur parole :
+la vérification automatique (`lake build --wfail`, audit des axiomes)
+tourne à chaque modification du dépôt.
+
 **Présentation de la théorie et de la démarche** (pour une première lecture) :
 <https://nverstaevel.github.io/AAMAS_LEAN/presentation.html> (source :
 `docs/presentation.html`).

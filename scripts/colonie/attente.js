@@ -1,0 +1,5 @@
+const L=require('./essai.js');const {Colonie,Monde,K}=L;
+const essai=(f,opt,n=24,T=4000)=>{let s=0,mx=0,moy=0;for(let g=101;g<101+n;g++){const M=new Monde(g,opt),A=f(M);const der=new Float64Array(K);let w=0;while(M.t<T){A.tour();M.pas();for(let k=0;k<K;k++){if(M.nb[k])der[k]=M.t;w=Math.max(w,M.t-der[k]);}}s+=M.prejudice();mx=Math.max(mx,w);moy+=w;}return [s/n,moy/n,mx];};
+for(const [nom,opt] of [['ordinaire',{charge:.85}],['besoin dormant',{charge:.75,dormeur:1}]]){console.log(nom);for(const a of [0,.01,.02,.05,.1,.2,.4,1]){const r=essai(M=>new Colonie(M,{attente:a}),opt);console.log('  attente',a,'préjudice',r[0].toFixed(2),'plus longue absence moy',r[1].toFixed(0),'max',r[2]);}
+ // apprentissage hostile : la criticité apprise est inversée, ou fixée au hasard
+ for(const a of [0,.1,.4]){const r=essai(M=>{const c=new Colonie(M,{attente:a}),f=c.critique.bind(c);c.critique=(i,k)=>c.R.plafond-f(i,k);return c;},opt);console.log('  hostile, attente',a,'préjudice',r[0].toFixed(2),'absence',r[1].toFixed(0),'max',r[2]);}}

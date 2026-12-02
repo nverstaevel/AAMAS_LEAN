@@ -172,6 +172,17 @@ def s_cuisine(p):
     g += C(149, 103, 11, 'act', 'surf', sw=2) + C(161, 97, 6, 'warn', 'fg', 1, 1) + L([(160, 91), (216, 48)], 'act', 2.5, None, p + '-act') + C(229, 103, 11, 'act', 'surf', sw=2) + L([(241, 103), (266, 103)], 'mut', 2, '4 3', p + '-mut')
     return g + T(170, 182, "l'un sert la commande la plus ancienne, l'autre cède", 'mut', 12, a='middle')
 
+def s_colonie(p):
+    import math
+    g = C(170, 84, 13, 'neu', 'line', 1, 1.5); S = [(52, 40, .8), (170, 22, .35), (290, 42, .6), (262, 132, .9), (76, 130, .15)]
+    for x, y, _ in S: g += L([(170, 84), (x, y)], 'line', 6)
+    g += C(170, 84, 13, 'neu', 'line', 1, 1.5)
+    for i, (x, y, n) in enumerate(S):
+        g += C(x, y, 20, 'surf', 'crit' if n < .2 else 'fg', 1, 3 if n < .2 else 1.5); h = 30 * n; g += R(x - 13, y + 15 - h, 26, h, 'crit' if n < .2 else 'act', None, 3, .35) + T(x, y + 5, '?', 'fg', 15, 600, 'middle')
+    for x, y in [(98, 66), (128, 100), (212, 60), (222, 108), (196, 92)]: g += C(x, y, 6, 'act', 'surf', sw=1.5)
+    g += L([(202, 88), (217, 101)], 'mut', 1.2, '2 3') + L([(122, 104), (97, 119)], 'act', 2.2, None, p + '-act')
+    return g + T(170, 182, 'les agents devinent ce qui presse, et se le disent', 'mut', 12, a='middle')
+
 def schema(p, d):
     """Trame commune, 1000 × 560."""
     g = R(8, 8, 984, 544, 'neu', 'line', 16, 1, 1.5)
@@ -197,7 +208,7 @@ def schema(p, d):
     for x, w, k, t in [(28, 300, 'Forme dans le cadre', d['forme']), (344, 300, "Information utilisée", d['loc']), (660, 320, 'Preuve et simulation', d['ecart'])]:
         g += T(x, 484, k, 'mut', 12, 600) + TW(x, 502, t, 46, 'fg', 13, lh=16)[0]
     return '<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="%s">%s</svg>' % (html.escape(d['aria'], True), g)
-SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis, essaim=s_essaim, cache=s_cache, cuisine=s_cuisine)
+SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis, essaim=s_essaim, cache=s_cache, cuisine=s_cuisine, colonie=s_colonie)
 def fige(svg):
     """Remplace les variables CSS par leurs valeurs claires, pour un fichier autonome."""
     for var, val in TOK.values(): svg = svg.replace('var(%s, %s)' % (var, val), val)

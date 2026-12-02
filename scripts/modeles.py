@@ -1,4 +1,4 @@
-# Modèles AMAS des quinze applications : schéma commun et fiches d'agents.
+# Modèles AMAS des seize applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -176,7 +176,17 @@ M['cuisine'] = dict(page='cuisine.html', titre='Cuisine coopérative',
  aria="Modèle AMAS de la cuisine : deux cuisiniers servent la commande qui attend le plus et se cèdent le passage.",
  cartes=[c(AG, 'Cuisinier', "Positions, objets, marmites, ce que porte l'autre.", "L'attente de chaque commande ; le retard éventuel de son partenaire.", "Se déplacer, prendre, poser, servir ; passer un objet par un comptoir.", "Choisir la commande la plus critique qu'il peut aider au plus tôt.", "Indirectes : chacun voit ce que l'autre porte et où il va.", "<b>Conflit</b> : deux cuisiniers pour une même case, le moins critique s'écarte. <b>Concurrence</b> : un même oignon visé deux fois, évitée par la répartition. <b>Inutilité</b> : préparer trop tôt, évitée par une criticité nulle."),
   c(AI, 'Commande', cp="Elle n'agit pas. Son attente monte d'un par tour et disparaît quand la soupe est servie.")])
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine']
+M['colonie'] = dict(page='colonie.html', titre='Criticité apprise',
+ env="Cinq réserves qui s'épuisent à des rythmes cachés et changeants.", adequat="aucune réserve n'est oubliée au-delà d'un seuil.",
+ acteur='Agent', a=[('Perçoit', "la réserve où il est, et ses voisins proches"), ('Décide', "quel besoin servir, d'après ce qu'il a appris"), ('Agit', "marche, remplit, raconte ce qu'il sait")],
+ aide='Besoin', b=[('En SNC', "quand il reste trop longtemps sans visite"), ('Vraie criticité, cachée', "le risque de rupture, selon son importance"), ('Criticité', "estimée : attente + part apprise, plafonnée")],
+ percoit='niveau, rythme, dégâts, vus sur place', aidepar='remplit la réserve',
+ regle="Aller vers la plus grande priorité : l'attente depuis la dernière visite connue, plus la criticité apprise. Tenir l'inconnu pour critique.",
+ forme="Permanente, avec une criticité estimée.", loc="Locale : ce que l'agent a vu, ou appris d'un voisin.", ecart="Même règle. Les messages sont supposés assez récents dans la preuve.",
+ aria="Modèle AMAS de la colonie : des agents estiment la criticité de besoins cachés et vont vers la plus grande priorité.",
+ cartes=[c(AG, 'Agent', "Niveau, rythme et dégâts de la réserve où il se trouve ; voisins proches.", "Pour chaque besoin : dernier niveau connu, rythme appris, importance constatée, sa propre habileté ; où vont les autres.", "Se déplacer, remplir une réserve, échanger ses souvenirs.", "Estimer la criticité de chaque besoin et choisir.", "Directes et locales : les voisins gardent le souvenir le plus récent.", "<b>Incompétence</b> : il ignore tout d'un besoin, il va donc le voir. <b>Concurrence</b> : trop d'agents au même endroit, évitée en comptant ceux qui y vont. <b>Improductivité</b> : sa prévision est fausse, il la corrige."),
+  c(AI, 'Besoin', cp="Il n'agit pas et ne dit rien. Sa réserve baisse à un rythme qui change selon les saisons.")])
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -226,7 +236,7 @@ def inserer(k):
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
     css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
-    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les quinze schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les seize schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
     css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
 .mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
 .mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
@@ -243,9 +253,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · quinze applications</span>
+    <span class="eyebrow">Théorie des AMAS · seize applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour quinze systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour seize systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">
@@ -254,7 +264,7 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
     <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
   </section>
   <section class="props" aria-labelledby="comp">
-    <h2 id="comp">Les quinze modèles en un tableau</h2>
+    <h2 id="comp">Les seize modèles en un tableau</h2>
     <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
 %s
     </tbody></table></div>

@@ -27,7 +27,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des quinze applications et de leur apport à la théorie** :
+**Présentation des seize applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -95,6 +95,10 @@ entraînement et mesures : `scripts/cache-cache/`).
 <https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html> (source : `docs/cuisine.html`,
 entraînement et mesures : `scripts/cuisine/`).
 
+**Colonie qui apprend ce qui est critique** :
+<https://nverstaevel.github.io/AAMAS_LEAN/colonie.html> (source : `docs/colonie.html`,
+entraînement et mesures : `scripts/colonie/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
 rangées par thème dans le script). Il se lance en dernier.
@@ -103,7 +107,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les quinze modèles AMAS en schémas** :
+**Les seize modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -139,6 +143,7 @@ secondes.
 | `AMAS/Ignorance.lean` | Extension : **aider ou apprendre** (criticité et ignorance) ⇒ terminaison, convergence, adéquation |
 | `AMAS/Partage.lean` | Partage d'une ressource par cessions : règle démontrée, convergence, certificat |
 | `AMAS/Permanent.lean` | Régime permanent : coopératif à une tolérance près |
+| `AMAS/Apprentissage.lean` | Criticité apprise : ce qui reste garanti quand elle est estimée, fausse ou hostile |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -685,6 +690,24 @@ criticité est leur temps d'attente.
 Hypothèses : l'autre cède, la salle n'a pas d'impasse (faux pour deux des cinq cartes,
 où les cuisiniers sont séparés et ne se gênent pas), et un service est suivi à la fois.
 
+### 22. Quand la criticité est apprise (`Apprentissage`)
+
+La criticité n'est plus donnée : chaque agent l'estime d'après son histoire.
+
+* `apprentissage_libre` (Q1) : si la priorité est l'attente plus une criticité apprise
+  plafonnée à `B`, le système reste coopératif en permanence. Rien n'est supposé sur ce
+  qui est appris.
+* `oubli_borne`, `jamais_vide` (Q2) : quand l'attente est un temps, aucun besoin ne reste
+  sans visite connue plus de `B + (n - 1) D`, messages entre agents compris.
+* `service_approche`, `estimation_approchee` (Q3) : une estimation fausse d'au plus `ε`
+  garde une borne.
+* `sans_exploration` (Q4) : sans la part d'attente, une sous-estimation peut durer toujours.
+* `inconnu_critique` (Q5) : tenir l'inconnu pour critique fait tout visiter en `n` décisions.
+* `surprises_bornees` (Q6) : une borne apprise qui ne fait que monter n'est mise en défaut
+  qu'au plus `n R` fois.
+
+Application : une colonie qui découvre ses besoins (`docs/colonie.html`).
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -703,8 +726,11 @@ où les cuisiniers sont séparés et ne se gênent pas), et un service est suivi
   terminaison quand des agents sont créés ou supprimés, pas l'adéquation.
 * La criticité est entière. Avec des réels, il faudrait une décroissance
   d'au moins un seuil `ε > 0`.
-* L'environnement est statique : pas d'auto-stabilisation après
-  perturbation.
+* Le cadre général ne traite pas l'auto-stabilisation après perturbation. Elle est
+  démontrée pour les fourmis (`resilience`) et pour l'essaim (`essaim_adequat`, depuis
+  toute disposition).
+* La criticité peut être estimée (`Apprentissage`), mais la garantie porte alors sur les
+  attentes, pas sur la performance.
 * Les coalitions ne sont pas bornées en taille.
 * Les définitions suivent le principe général de la théorie (Capera et al.,
   2003), sans reprendre mot à mot la formulation d'un article.
@@ -718,7 +744,7 @@ où les cuisiniers sont séparés et ne se gênent pas), et un service est suivi
    stricte) et relier la taille des coalitions à la structure du problème.
 3. **Émergence et couplage** : fonction calculée à partir des agents,
    couplage déduit des agents d'interface.
-4. **Auto-stabilisation** en environnement dynamique.
+4. **Auto-stabilisation** dans le cadre général, au-delà des fourmis et de l'essaim.
 5. Passage à **Mathlib** (`Finset`, `Multiset`) pour remplacer `Outils` et
    réutiliser l'ordre multi-ensemble de Dershowitz–Manna.
 6. **Entrepôt** : absence d'interblocage pour tous les robots à la fois ;
@@ -728,6 +754,9 @@ où les cuisiniers sont séparés et ne se gênent pas), et un service est suivi
 7. **Lien preuve–simulation** : faire vérifier par un exécutable Lean des
    traces exportées des simulations, plutôt que par un moniteur réécrit en
    JavaScript.
+8. **Criticité apprise** : convergence de l'estimation vers la vraie criticité dans un
+   monde stable, et vitesse de rattrapage quand il change.
+9. **Localité** : un résultat général sur ce que coûte une information partielle.
 
 ## Travaux proches et références
 

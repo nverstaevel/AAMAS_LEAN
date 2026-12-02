@@ -62,6 +62,7 @@ jobs:
           envelopper docs/essaim.html _site/essaim.html
           envelopper docs/cache-cache.html _site/cache-cache.html
           envelopper docs/cuisine.html _site/cuisine.html
+          envelopper docs/colonie.html _site/colonie.html
           envelopper docs/entrepot.html _site/entrepot.html
           envelopper docs/presentation.html _site/presentation.html
           envelopper docs/modeles.html _site/modeles.html

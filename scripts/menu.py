@@ -13,6 +13,7 @@ PROJET = [
 TOUTES = ('applications.html', 'applications.html', 'Toutes les applications', '')
 THEMES = [
   ('Apprendre et jouer', [
+    ('colonie.html', 'Criticité apprise', "Une colonie découvre ce qui est critique"),
     ('cuisine.html', 'Cuisine coopérative', "Deux cuisiniers sur le banc Overcooked"),
     ('cache-cache.html', 'Cache-cache', "Un fort prouvé face à des agents appris"),
     ('classifieur.html', 'Classifieur', "Des agents contexte apprennent des classes"),

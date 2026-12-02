@@ -187,3 +187,11 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Cuisine.cuisine_permanente
 #print axioms AMAS.Cuisine.marmite_plafond
 #print axioms AMAS.Cuisine.juste_a_temps
+#print axioms AMAS.Apprentissage.service_approche
+#print axioms AMAS.Apprentissage.estimation_approchee
+#print axioms AMAS.Apprentissage.apprentissage_libre
+#print axioms AMAS.Apprentissage.oubli_borne
+#print axioms AMAS.Apprentissage.jamais_vide
+#print axioms AMAS.Apprentissage.sans_exploration
+#print axioms AMAS.Apprentissage.inconnu_critique
+#print axioms AMAS.Apprentissage.surprises_bornees

@@ -114,6 +114,14 @@ PAGES = {
   apport="C'est la même criticité que l'oisiveté de la patrouille, et la même garantie : "+m('cuisine_permanente')+" borne l'attente de toutes les commandes. Pour l'entrepôt et les secours, la durée d'un service restait supposée. Ici elle est <strong>déduite</strong> : "+m('service_borne')+" montre qu'un service dure au plus son trajet, sa cuisson et ses gestes, parce que l'autre cède le passage. Une première version utilisait des niveaux réglés à la main (soupe, service, marmite froide). L'attente seule donne des scores équivalents.",
   limite="La preuve suit un service à la fois, alors que les deux cuisiniers en avancent deux en parallèle. Elle suppose que l'autre cède ; un partenaire inconnu peut refuser. La borne n × D est très large par rapport aux attentes observées.",
   lean=['Cuisine', 'Permanent', 'Bornitude']),
+ 'colonie.html': dict(
+  intro="Les besoins sont critiques, mais leur criticité est cachée. Chaque agent en tient une <b>estimation</b>, différente de celle des autres, faite de ce qu'il a vu et de ce qu'on lui a dit.",
+  lignes=[("Besoin", "personne ne l'a visité depuis trop longtemps", "l'<b>attente</b> depuis la dernière visite connue, plus une criticité apprise quelconque, plafonnée", "la même somme. La part apprise combine le temps avant rupture, l'importance déjà constatée, le nombre d'agents en route et l'habileté de l'agent"),
+          ("Besoin jamais vu", "rien n'est connu de lui", "au maximum : l'inconnu est critique", "au plafond")],
+  role="Elle fait tout : chaque agent va vers le besoin dont la priorité est la plus haute à ses yeux. Le rythme d'épuisement est une moyenne de ses observations récentes. L'importance ne s'apprend qu'en assistant à une rupture. Les voisins s'échangent leurs souvenirs les plus récents.",
+  apport="C'est la première application où la criticité peut être <strong>fausse</strong>. Le cadre gagne un module : "+m('apprentissage_libre')+" et "+m('oubli_borne')+" donnent une garantie qui ne dépend pas de la qualité de l'apprentissage, et "+m('sans_exploration')+" montre qu'elle disparaît si l'on suit seulement ce que l'on a appris. L'ignorance devient une situation non coopérative à part entière.",
+  limite="La garantie porte sur les visites, pas sur les dégâts. Une criticité mal apprise coûte cher, même si personne n'est oublié. La fonction qui combine rythme, importance et habileté est écrite à la main ; seule la version PPO apprend aussi cette fonction.",
+  lean=['Apprentissage', 'Permanent']),
 }
 def section(p):
     d = PAGES[p]

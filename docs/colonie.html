@@ -1,0 +1,604 @@
+<title>Criticité apprise</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : la colonie et la courbe d'erreur à gauche, la tête d'un agent et les réglages à droite ; puis l'idée, les preuves, les mesures et les limites. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* PIBT */
+  --series-3: #1baf7a;
+  --shelf: #5a6476; --station: #c98500; --order: #c98500;   /* sans coopération */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.pitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pitch-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--series-1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pitch-card p { font-size: 0.9rem; color: var(--muted); }
+.wh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+canvas.wh-cv { display: block; max-width: 100%; }
+.wh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.wh-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wh-key i { display: inline-block; }
+.k-shelf { width: 12px; height: 12px; background: var(--shelf); }
+.k-station { width: 12px; height: 12px; background: var(--station); }
+.k-order { width: 6px; height: 6px; background: var(--order); }
+.k-robot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--series-1); }
+.k-fail { color: var(--contra); font-style: normal; font-weight: 700; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+@media (max-width: 1000px) { .wh, .pitch { grid-template-columns: 1fr; } }
+/* Colonie : le terrain à gauche, la tête d'un agent à droite, la courbe d'erreur dessous */
+.jeu { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+.plateau { position: relative; border-radius: 14px; overflow: hidden; background: #17140f; aspect-ratio: 100 / 64; }
+.plateau canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+.tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 18px; }
+.tete strong { font-family: var(--font-display); font-size: 1.15rem; }
+.tete .mono { color: var(--muted); font-variant-numeric: tabular-nums; }
+.cote { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.carte h2 { font-size: 1.05rem; }
+.bes { display: grid; grid-template-columns: 104px 1fr 40px; gap: 2px 10px; align-items: center; font-size: 0.86rem; }
+.bes .rail { position: relative; height: 14px; border-radius: 4px; background: var(--cell); }
+.bes .app { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.bes .att { position: absolute; top: 0; bottom: 0; opacity: 0.4; }
+.bes .vrai { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--fg); }
+.bes .mono { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.8rem; }
+.bes .su { grid-column: 2 / -1; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; }
+.bes.choix > span:first-child { font-weight: 600; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; }
+button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+.sous { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.carte .ctl { flex-direction: row; align-items: center; gap: 8px; }
+.courbe { display: flex; flex-direction: column; gap: 4px; }
+.courbe canvas { width: 100%; height: 110px; display: block; }
+.paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.paires div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 0.9rem; }
+.paires b { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 3px; }
+@media (max-width: 860px) { .jeu { grid-template-columns: minmax(0, 1fr); } .plateau { aspect-ratio: 1 / 1; } }
+</style>
+<style id="site-nav-style">
+/* Menu commun : quelques liens, et un panneau qui range les applications par thème */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1420px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 22px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+.site-nav-in > a, .site-nav summary { padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav summary:hover { color: var(--fg); }
+.site-nav-in > a[aria-current="page"], .site-nav details.ici > summary { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; margin-right: 6px; }
+.site-nav .ext { margin-left: auto; }
+.site-nav summary { color: var(--muted); font-size: 0.9rem; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.site-nav details[open] summary::after { transform: rotate(225deg); margin-bottom: -1px; }
+.site-nav .court { display: none; }
+.panneau { position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14); max-height: calc(100vh - 60px); overflow-y: auto; }
+.panneau-in { max-width: 1420px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.panneau h3 { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.panneau ul { list-style: none; margin: 0; padding: 0; }
+.panneau li a { display: block; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; white-space: normal; color: var(--fg); }
+.panneau li a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; line-height: 1.35; }
+.panneau li a:hover { background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau li a[aria-current="page"] { font-weight: 600; background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau .projet { display: none; }
+.panneau .tout { grid-column: 1 / -1; }
+.panneau .tout a { color: var(--series-1, currentColor); }
+@media (max-width: 860px) {
+  .site-nav-in > a:not(.brand) { display: none; }
+  .site-nav-in { justify-content: space-between; }
+  .site-nav .long { display: none; } .site-nav .court { display: inline; }
+  .panneau-in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panneau .projet { display: block; }
+}
+@media (min-width: 560px) and (max-width: 860px) { .panneau-in { grid-template-columns: 1fr 1fr; } }
+/* Sommaire de la page : colonne à gauche sur grand écran, bouton en bas sinon */
+.page h2[id], .page h3[id], .page section[id], .page header[id], .page [data-ancre] { scroll-margin-top: 64px; }
+.som { font-family: var(--font-body); }
+.som a { display: block; color: var(--muted); text-decoration: none; font-size: 0.85rem; line-height: 1.35; padding: 5px 10px; border-left: 2px solid var(--line); }
+.som a.n2 { padding-left: 22px; font-size: 0.8rem; }
+.som a:hover { color: var(--fg); }
+.som a.actif { color: var(--fg); font-weight: 600; border-left-color: var(--series-1, currentColor); }
+.som-titre { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; padding-left: 12px; }
+@media (min-width: 1180px) {
+  .som { position: fixed; top: 46px; bottom: 0; left: max(0px, calc((100vw - 1420px) / 2)); width: 222px; padding: 30px 6px 24px 16px; overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+  .som-b { display: none; }
+  .page { margin-left: calc(max(0px, (100vw - 1420px) / 2) + 222px) !important; margin-right: auto !important; max-width: min(1180px, calc(100vw - 222px - 16px)) !important; }
+}
+@media (max-width: 1179px) {
+  .som { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 19; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .som-b { font: 600 0.86rem var(--font-body); background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); }
+  .som-l { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; max-height: min(62vh, 520px); width: min(320px, calc(100vw - 24px)); box-sizing: border-box; overflow-y: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+  .som.ouvert .som-l { display: block; }
+  .page { padding-bottom: 90px !important; }
+}
+@media print { .site-nav, .som { display: none; } }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
+<details class="apps ici"><summary><span class="long">Applications : Criticité apprise</span><span class="court">Menu</span></summary><div class="panneau"><div class="panneau-in">
+<div class="projet"><h3>Le projet</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation<span>La théorie, la démarche, les travaux proches</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve<span>Les théorèmes du cadre, un par un</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles<span>Chaque application en un schéma</span></a></li><li><a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a></li></ul></div>
+<div><h3>Apprendre et jouer</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html" aria-current="page">Criticité apprise<span>Une colonie découvre ce qui est critique</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html">Cuisine coopérative<span>Deux cuisiniers sur le banc Overcooked</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Cache-cache<span>Un fort prouvé face à des agents appris</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur<span>Des agents contexte apprennent des classes</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux<span>Des zones qui se coupent et fusionnent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte et GP<span>Prédire en connaissant son incertitude</span></a></li></ul></div>
+<div><h3>Robots et essaims</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Essaim qui se répare<span>Des milliers de robots tiennent une forme</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé<span>Des robots qui se cèdent le passage</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille<span>Garder un terrain sans oublier de case</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses<span>Finir le travail sans compter sur le hasard</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie<span>Évacuer les victimes à temps</span></a></li></ul></div>
+<div><h3>Partager et planifier</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules<span>Qui couper quand le réseau sature</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps<span>Des cours qui se cèdent leur place</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux à Toulouse<span>Des carrefours qui coopèrent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle<span>Les déchets des uns, matière des autres</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification<span>Une grille de prix qui se répare</span></a></li></ul></div>
+<div class="tout"><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Toutes les applications et leur apport à la théorie →</a></div>
+</div></div></details>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#idee-title">Estimer la criticité, sans se croire</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-la-garantie-a-l-epreuve" class="n2">La garantie à l'épreuve</a><a href="#s-les-degats-subis" class="n2">Les dégâts subis</a><a href="#s-hors-du-domaine-d-entrainement" class="n2">Hors du domaine d'entraînement</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
+<div class="page">
+  <header id="haut">
+    <span class="eyebrow">Théorie des AMAS · application 16 · criticité apprise et preuve en Lean 4</span>
+    <h1>Une colonie qui découvre ce qui est critique</h1>
+    <p class="lede">Vingt-quatre agents doivent tenir cinq besoins en vie. Personne ne leur dit à quelle vitesse ils s'épuisent, ni lesquels comptent vraiment. Ils l'apprennent en travaillant, en se trompant et en se parlant. Que peut-on encore garantir quand la criticité n'est plus donnée, mais <strong>estimée</strong> ?</p>
+    <div class="links">
+      <a href="#props-title">Ce qui est prouvé</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+      <a href="#modele">Le modèle AMAS</a>
+      <a href="#criticite">Où est la criticité ?</a>
+    </div>
+  </header>
+
+  <section id="simulation" class="jeu" aria-label="La colonie">
+    <div class="cote">
+      <div class="tete"><strong id="dire" aria-live="polite"></strong><span class="mono" id="horloge"></span></div>
+      <div class="plateau" id="plateau"><canvas id="toile" role="img" aria-label="Colonie vue de dessus : un nid au centre, cinq réserves autour, et des agents qui vont et viennent."></canvas></div>
+      <div class="groups" id="legende"></div>
+      <div class="courbe"><span class="note">Erreur moyenne de la criticité apprise, en points sur 100. Trait vertical : le monde vient de changer.</span><canvas id="courbe" role="img" aria-label="Erreur de la criticité apprise au cours du temps : elle baisse, puis remonte à chaque changement."></canvas></div>
+    </div>
+    <div class="cote">
+      <div class="carte">
+        <h2>Dans la tête d'un agent</h2>
+        <p class="note">Barre pleine : la criticité qu'il a apprise. Barre claire : l'attente depuis la dernière visite connue. Trait : la vraie criticité, qu'il ne voit pas. Cliquez sur un agent pour lire ses pensées.</p>
+        <div id="tete"></div>
+      </div>
+      <div class="carte">
+        <span class="sous">Comment décident-ils ?</span>
+        <div class="segs" id="g-regle" role="group" aria-label="Règle de décision"></div>
+        <p class="note" id="explique"></p>
+        <span class="sous">Bousculer le monde</span>
+        <div class="segs"><button type="button" id="b-crise">Déclencher une crise</button><button type="button" id="b-perte">Perdre un tiers des agents</button><button type="button" id="b-inverse">Inverser les importances</button></div>
+        <div class="segs"><button type="button" id="b-neuf">Nouveau monde</button><button type="button" id="b-pause">Pause</button></div>
+        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="5" max="200" value="30"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="idee-title">
+    <h2 id="idee-title">Estimer la criticité, sans se croire</h2>
+    <p>Chaque agent garde, pour chaque besoin, ce qu'il en sait. Il en tire une estimation, qui peut être fausse. La règle tient en une ligne :</p>
+    <div class="formula" style="font-family:var(--font-mono);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px;overflow-x:auto;white-space:nowrap">priorité = attente depuis la dernière visite connue + criticité apprise (plafonnée)</div>
+    <div class="paires">
+      <div><b>Ce qu'il apprend sur place</b>Le niveau, le rythme d'épuisement (une moyenne de ses observations récentes) et sa propre habileté pour ce travail.</div>
+      <div><b>Ce qu'il n'apprend qu'en se trompant</b>L'importance d'un besoin. Elle ne se voit que si la réserve tombe à zéro et que la colonie en souffre.</div>
+      <div><b>Ce qu'on lui raconte</b>Deux voisins échangent leurs souvenirs et gardent le plus récent. Les connaissances circulent avec les agents.</div>
+      <div><b>Ce qu'il ignore</b>Un besoin jamais vu est tenu pour critique, au plafond. Il faut donc aller le voir.</div>
+    </div>
+  </section>
+
+  <!-- modele:debut -->
+<style id="modele-style">
+/* Modèle AMAS : schéma commun et fiches d'agents */
+.modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.modele-fig .defile { overflow-x: auto; border-radius: 12px; }
+.modele-fig svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.modele-fig figcaption { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; align-items: start; }
+.fiche { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.fiche-tete { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.fiche-tete span { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.fiche-tete b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.fiche.agit .fiche-tete span { color: var(--series-1); } .fiche.aide .fiche-tete span { color: var(--contra); }
+.fiche dl { margin: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.fiche dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+  <section class="props" aria-labelledby="modele">
+    <h2 id="modele" style="scroll-margin-top: 64px">Le modèle AMAS</h2>
+    <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modèle AMAS de la colonie : des agents estiment la criticité de besoins cachés et vont vers la plus grande priorité."><rect x="8" y="8" width="984" height="544" rx="16" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="28" y="34" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">ENVIRONNEMENT</text><text x="28" y="55" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Cinq réserves qui s&#x27;épuisent à des rythmes cachés et</text><text x="28" y="72.92" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">changeants.</text><rect x="520" y="20" width="450" height="56" rx="8" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="534" y="41" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Adéquat quand</text><text x="534" y="60" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">aucune réserve n&#x27;est oubliée au-delà d&#x27;un seuil.</text><polyline points="640,112 640,89.52" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="640.0,82.0 644.5,91.4 635.5,91.4" style="fill:var(--muted, #5a6476)"/><text x="630" y="102" text-anchor="end" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">fonction réalisée</text><polyline points="850,80 850,100.5" style="fill:none;stroke:var(--good, #1d7a46);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="850.0,108.0 845.5,98.6 854.5,98.6" style="fill:var(--good, #1d7a46)"/><text x="860" y="102" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">retour</text><rect x="24" y="114" width="952" height="346" rx="14" style="fill:var(--bg, #f5f6f8);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:2"/><text x="42" y="137" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">SYSTÈME MULTI-AGENT</text><rect x="42" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--series-1, #2a78d6);stroke-width:2.5"/><text x="56" y="171" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI AGIT</text><text x="56" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Agent</text><text x="56" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Perçoit</text><text x="56" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">la réserve où il est, et ses voisins</text><text x="56" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">proches</text><text x="56" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Décide</text><text x="56" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">quel besoin servir, d&#x27;après ce qu&#x27;il</text><text x="56" y="304.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">a appris</text><text x="56" y="328" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Agit</text><text x="56" y="344" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">marche, remplit, raconte ce qu&#x27;il</text><text x="56" y="360.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">sait</text><rect x="694" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:2.5"/><text x="708" y="171" text-anchor="start" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI EST AIDÉ</text><text x="708" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Besoin</text><text x="708" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">En SNC</text><text x="708" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">quand il reste trop longtemps sans</text><text x="708" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">visite</text><text x="708" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Vraie criticité, cachée</text><text x="708" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">le risque de rupture, selon son</text><text x="708" y="304.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">importance</text><text x="708" y="328" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Criticité</text><text x="708" y="344" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">estimée : attente + part apprise,</text><text x="708" y="360.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">plafonnée</text><g transform="translate(330 128)"><circle cx="170" cy="84" r="13" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><polyline points="170,84 52,40" style="fill:none;stroke:var(--line, #d7dbe3);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/><polyline points="170,84 170,22" style="fill:none;stroke:var(--line, #d7dbe3);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/><polyline points="170,84 290,42" style="fill:none;stroke:var(--line, #d7dbe3);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/><polyline points="170,84 262,132" style="fill:none;stroke:var(--line, #d7dbe3);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/><polyline points="170,84 76,130" style="fill:none;stroke:var(--line, #d7dbe3);stroke-width:6;stroke-linejoin:round;stroke-linecap:round"/><circle cx="170" cy="84" r="13" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><circle cx="52" cy="40" r="20" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><rect x="39" y="31" width="26" height="24" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><text x="52" y="45" text-anchor="middle" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:15px;font-weight:700">?</text><circle cx="170" cy="22" r="20" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><rect x="157" y="26.5" width="26" height="10.5" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><text x="170" y="27" text-anchor="middle" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:15px;font-weight:700">?</text><circle cx="290" cy="42" r="20" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><rect x="277" y="39" width="26" height="18" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><text x="290" y="47" text-anchor="middle" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:15px;font-weight:700">?</text><circle cx="262" cy="132" r="20" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><rect x="249" y="120" width="26" height="27" rx="3" style="fill:var(--series-1, #2a78d6);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><text x="262" y="137" text-anchor="middle" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:15px;font-weight:700">?</text><circle cx="76" cy="130" r="20" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:3"/><rect x="63" y="140.5" width="26" height="4.5" rx="3" style="fill:var(--contra, #c0352b);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><text x="76" y="135" text-anchor="middle" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:15px;font-weight:700">?</text><circle cx="98" cy="66" r="6" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="128" cy="100" r="6" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="212" cy="60" r="6" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="222" cy="108" r="6" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="196" cy="92" r="6" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><polyline points="202,88 217,101" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:2 3"/><polyline points="122,104 103.8,114.9" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="97.0,119.0 103.0,109.9 107.9,118.0" style="fill:var(--series-1, #2a78d6)"/><text x="170" y="182" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">les agents devinent ce qui presse, et se le disent</text></g><polyline points="690,346 319.5,346" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="312.0,346.0 321.4,341.5 321.4,350.5" style="fill:var(--muted, #5a6476)"/><text x="500" y="339" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">niveau, rythme, dégâts, vus sur place</text><polyline points="310,371 679.6,371" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><polygon points="688.0,371.0 677.5,376.0 677.5,366.0" style="fill:var(--series-1, #2a78d6)"/><text x="500" y="364" text-anchor="middle" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">remplit la réserve</text><rect x="42" y="384" width="916" height="68" rx="10" style="fill:var(--series-1, #2a78d6);fill-opacity:0.1;stroke:none;stroke-width:1.5"/><text x="58" y="404" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Règle coopérative</text><text x="58" y="423" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Aller vers la plus grande priorité : l&#x27;attente depuis la dernière visite connue, plus la criticité apprise. Tenir l&#x27;inconnu pour</text><text x="58" y="441" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">critique.</text><text x="28" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Forme dans le cadre</text><text x="28" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Permanente, avec une criticité estimée.</text><text x="344" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Information utilisée</text><text x="344" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Locale : ce que l&#x27;agent a vu, ou appris d&#x27;un</text><text x="344" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">voisin.</text><text x="660" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Preuve et simulation</text><text x="660" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Même règle. Les messages sont supposés assez</text><text x="660" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">récents dans la preuve.</text></svg></div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l'environnement.</span><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/colonie.svg" target="_blank" rel="noopener">Image SVG</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/colonie.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>
+    <p>Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement.</p>
+    <h3>Fiches d'agents</h3>
+    <p>Présentation inspirée de la méthode ADELFE : perceptions, représentations, compétences, aptitude, interactions, et coopération avec les situations non coopératives. Le nom donné à chaque situation est une lecture proposée.</p>
+    <div class="fiches">
+<article class="fiche agit"><div class="fiche-tete"><span>Agent coopératif</span><b>Agent</b></div><dl><div><dt>Perceptions</dt><dd>Niveau, rythme et dégâts de la réserve où il se trouve ; voisins proches.</dd></div><div><dt>Représentations</dt><dd>Pour chaque besoin : dernier niveau connu, rythme appris, importance constatée, sa propre habileté ; où vont les autres.</dd></div><div><dt>Compétences</dt><dd>Se déplacer, remplir une réserve, échanger ses souvenirs.</dd></div><div><dt>Aptitude</dt><dd>Estimer la criticité de chaque besoin et choisir.</dd></div><div><dt>Interactions</dt><dd>Directes et locales : les voisins gardent le souvenir le plus récent.</dd></div><div><dt>Coopération</dt><dd><b>Incompétence</b> : il ignore tout d'un besoin, il va donc le voir. <b>Concurrence</b> : trop d'agents au même endroit, évitée en comptant ceux qui y vont. <b>Improductivité</b> : sa prévision est fausse, il la corrige.</dd></div></dl></article>
+<article class="fiche aide"><div class="fiche-tete"><span>Agent aidé</span><b>Besoin</b></div><dl><div><dt>Comportement</dt><dd>Il n'agit pas et ne dit rien. Sa réserve baisse à un rythme qui change selon les saisons.</dd></div></dl></article>
+</div>
+  </section>
+  <!-- modele:fin -->
+
+  <!-- criticite:debut -->
+  <section class="props" aria-labelledby="criticite">
+    <h2 id="criticite" style="scroll-margin-top: 64px">Où est la criticité ?</h2>
+    <p>Les besoins sont critiques, mais leur criticité est cachée. Chaque agent en tient une <b>estimation</b>, différente de celle des autres, faite de ce qu'il a vu et de ce qu'on lui a dit.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Agent</th><th scope="col">En situation non coopérative quand…</th><th scope="col">Criticité dans la preuve</th><th scope="col">Criticité dans la simulation</th></tr></thead>
+        <tbody>
+          <tr><td>Besoin</td><td>personne ne l'a visité depuis trop longtemps</td><td>l'<b>attente</b> depuis la dernière visite connue, plus une criticité apprise quelconque, plafonnée</td><td>la même somme. La part apprise combine le temps avant rupture, l'importance déjà constatée, le nombre d'agents en route et l'habileté de l'agent</td></tr>
+          <tr><td>Besoin jamais vu</td><td>rien n'est connu de lui</td><td>au maximum : l'inconnu est critique</td><td>au plafond</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <ul>
+        <li><strong>Son rôle.</strong> Elle fait tout : chaque agent va vers le besoin dont la priorité est la plus haute à ses yeux. Le rythme d'épuisement est une moyenne de ses observations récentes. L'importance ne s'apprend qu'en assistant à une rupture. Les voisins s'échangent leurs souvenirs les plus récents.</li>
+        <li><strong>Son apport à la théorie.</strong> C'est la première application où la criticité peut être <strong>fausse</strong>. Le cadre gagne un module : <span class="mono">apprentissage_libre</span> et <span class="mono">oubli_borne</span> donnent une garantie qui ne dépend pas de la qualité de l'apprentissage, et <span class="mono">sans_exploration</span> montre qu'elle disparaît si l'on suit seulement ce que l'on a appris. L'ignorance devient une situation non coopérative à part entière.</li>
+        <li><strong>Ce qu'elle ne dit pas.</strong> La garantie porte sur les visites, pas sur les dégâts. Une criticité mal apprise coûte cher, même si personne n'est oublié. La fonction qui combine rythme, importance et habileté est écrite à la main ; seule la version PPO apprend aussi cette fonction.</li>
+      </ul>
+      <p class="note">Preuves : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Permanent.lean" target="_blank" rel="noopener">Permanent.lean</a></p>
+    </div>
+  </section>
+  <!-- criticite:fin -->
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Ces théorèmes ne parlent pas de colonie. Ils étendent le cadre général au cas où la criticité est estimée.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">Portée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Q1.</strong> Attente plus criticité apprise plafonnée : le système reste coopératif en permanence</td><td class="lean">apprentissage_libre</td><td><span class="badge b-proved">Prouvé</span> que l'apprentissage soit juste, faux, changeant ou hostile</td></tr>
+        <tr><td><strong>Q2.</strong> Aucun besoin ne reste sans visite connue plus de B + (n − 1) D</td><td class="lean">oubli_borne, jamais_vide</td><td><span class="badge b-proved">Prouvé</span> messages entre agents compris, s'ils sont assez récents</td></tr>
+        <tr><td><strong>Q3.</strong> Une estimation fausse d'au plus ε garde une borne</td><td class="lean">service_approche, estimation_approchee</td><td><span class="badge b-proved">Prouvé</span> la borne se dégrade avec ε</td></tr>
+        <tr><td><strong>Q4.</strong> Sans la part d'attente, une sous-estimation peut durer toujours</td><td class="lean">sans_exploration</td><td><span class="badge b-proved">Prouvé</span> un besoin jamais visité n'est jamais corrigé</td></tr>
+        <tr><td><strong>Q5.</strong> Tenir l'inconnu pour critique fait tout découvrir en n décisions</td><td class="lean">inconnu_critique</td><td><span class="badge b-proved">Prouvé</span></td></tr>
+        <tr><td><strong>Q6.</strong> Une borne apprise qui ne fait que monter n'est prise en défaut qu'un nombre fini de fois</td><td class="lean">surprises_bornees</td><td><span class="badge b-proved">Prouvé</span> non utilisé dans la simulation, qui oublie le passé lointain</td></tr>
+        <tr><td>Les dégâts subis par la colonie</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
+      </tbody></table></div>
+    <p>Dans ces énoncés, n est le nombre de besoins, D le temps maximal entre deux décisions d'un agent, et B le plafond de la part apprise, compté en tours d'attente.</p>
+
+    <h3 id="s-la-garantie-a-l-epreuve">La garantie à l'épreuve</h3>
+    <p>Les agents apprennent ici <strong>exactement l'inverse</strong> de ce qu'ils devraient : ce qui presse leur paraît calme. C'est le cas le plus défavorable que couvre la preuve.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Apprentissage hostile</th><th scope="col">Plus longue absence sur un besoin</th><th scope="col">Dégâts subis</th></tr></thead>
+      <tbody>
+        <tr><td>Sans la part d'attente</td><td>4 000 tours : toute la partie</td><td>82 %</td></tr>
+        <tr><td>Avec la part d'attente</td><td>1 314 tours</td><td>67 %</td></tr>
+      </tbody></table></div>
+    <p>Sur un test à part, plus long, la pire absence connue d'un agent est de 1 354 tours, pour une borne de 1 510. La borne est donc presque atteinte. Sur 1,4 million de décisions, avec une criticité juste, hostile ou tirée au hasard, elle n'a jamais été dépassée. Ma première borne était n fois plus large : c'est l'écart avec la mesure qui m'a fait chercher la bonne.</p>
+    <p><strong>La garantie n'est pas la performance.</strong> Avec un apprentissage hostile, personne n'est oublié, mais la colonie souffre quand même.</p>
+
+    <h3 id="s-les-degats-subis">Les dégâts subis</h3>
+    <p>En pourcentage des dégâts possibles, chaque rupture comptant selon son importance. Moyennes sur 40 mondes réservés, 4 000 tours, 24 agents. Les rythmes changent à chaque saison. « Tendu » demande presque tout le travail disponible. Dans « besoin dormant », une réserve ne baisse pas pendant 2 000 tours, puis s'épuise soudain. Dans « perte », un tiers des agents disparaît.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Méthode</th><th scope="col">Ordinaire</th><th scope="col">Tendu</th><th scope="col">Besoin dormant</th><th scope="col">Perte d'un tiers</th></tr></thead>
+      <tbody>
+        <tr><td>Au hasard</td><td>12</td><td>17</td><td>11</td><td>14</td></tr>
+        <tr><td>Seuils fixes [1]</td><td>4,96</td><td>9,85</td><td>11</td><td>7,67</td></tr>
+        <tr><td>Seuils renforcés [2]</td><td>4,79</td><td>9,43</td><td>10</td><td>6,76</td></tr>
+        <tr><td>AMAS sans la part d'attente</td><td>1,51</td><td>2,12</td><td>10</td><td>1,71</td></tr>
+        <tr><td><strong>AMAS</strong></td><td>1,27</td><td>1,74</td><td>1,59</td><td>1,59</td></tr>
+        <tr><td>Criticité apprise par PPO</td><td><strong>0,27</strong></td><td><strong>0,42</strong></td><td>0,18</td><td>0,23</td></tr>
+        <tr><td><strong>PPO, avec la part d'attente</strong></td><td><strong>0,27</strong></td><td><strong>0,42</strong></td><td><strong>0,17</strong></td><td><strong>0,22</strong></td></tr>
+        <tr><td>Oracle : l'AMAS qui voit la vraie criticité</td><td>0,03</td><td>0,07</td><td>0,02</td><td>0,06</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>Seuils fixes et renforcés</strong> : les modèles de division du travail chez les insectes sociaux. Un agent répond à un manque selon ses seuils, que l'expérience abaisse ou relève dans la seconde version. Ils ont ici la même mémoire et les mêmes prévisions que l'AMAS, et ont été réglés sur les mêmes mondes.</li>
+      <li><strong>Criticité apprise par PPO</strong> : un petit réseau donne une note à chaque besoin, et l'agent va vers la plus haute. C'est une fonction de criticité, apprise sur 6 000 mondes simulés. Trois entraînements donnent presque le même résultat.</li>
+    </ul></div>
+
+    <h3 id="s-hors-du-domaine-d-entrainement">Hors du domaine d'entraînement</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Dégâts subis, en %</th><th scope="col">8 agents</th><th scope="col">60 agents</th><th scope="col">Surcharge</th><th scope="col">Presque rien à faire</th></tr></thead>
+      <tbody>
+        <tr><td>Seuils renforcés</td><td>8,17</td><td>17</td><td>22</td><td>11</td></tr>
+        <tr><td>AMAS</td><td>2,14</td><td>4,42</td><td>3,99</td><td>0,27</td></tr>
+        <tr><td>Criticité apprise par PPO</td><td>0,09</td><td>4,17</td><td>0,99</td><td>0,00</td></tr>
+        <tr><td>PPO, avec la part d'attente</td><td>0,11</td><td>4,13</td><td>0,94</td><td>0,00</td></tr>
+      </tbody></table></div>
+    <p>Avec un réseau <strong>non entraîné</strong>, un besoin peut rester 4 000 tours sans visite. Le même réseau avec la part d'attente ne laisse jamais passer 600 tours.</p>
+
+    <div class="notes">
+      <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>
+      <ul>
+        <li><strong>La meilleure criticité est celle qu'on apprend.</strong> PPO subit quatre à neuf fois moins de dégâts que ma formule, et approche l'oracle. Je ne l'ai pas battu.</li>
+        <li><strong>La garantie est gratuite.</strong> Ajouter le plafond et la part d'attente au réseau ne change pas sa performance, et lui donne une borne démontrée. C'est la combinaison que je retiendrais.</li>
+        <li><strong>Explorer ne coûte rien en temps ordinaire, et sauve la colonie ensuite.</strong> Sur un besoin dormant, l'AMAS sans part d'attente subit 10 % de dégâts, contre 1,59 % avec elle.</li>
+        <li><strong>Se parler remplace la carte.</strong> Aucun agent ne voit l'ensemble. Les souvenirs voyagent avec eux, et chacun a sa propre estimation.</li>
+      </ul>
+      <h3 id="s-les-limites">Les limites</h3>
+      <ul>
+        <li><strong>La preuve porte sur les visites, pas sur les dégâts.</strong> Elle ne dit pas que l'estimation s'approche de la vraie criticité, ni à quelle vitesse.</li>
+        <li><strong>La formule de l'AMAS est écrite à la main</strong> et réglée sur 24 mondes. Les agents y apprennent des grandeurs (rythme, importance, habileté), pas la façon de les combiner. PPO apprend aussi cette façon, à partir des mêmes grandeurs.</li>
+        <li><strong>PPO est entraîné avant</strong>, sur des mondes semblables. L'AMAS découvre le sien sans entraînement.</li>
+        <li><strong>Les messages sont honnêtes.</strong> La preuve les suppose aussi assez récents, ce que la simulation ne contrôle pas.</li>
+        <li><strong>Le monde est simple</strong> : cinq besoins, un terrain sans obstacle, des agents qui ne se gênent pas.</li>
+        <li><strong>Je n'ai pas trouvé d'AMAS dont la criticité soit apprise</strong>, mais ma recherche a été rapide.</li>
+      </ul>
+      <p class="note">[1] E. Bonabeau, G. Theraulaz, J.-L. Deneubourg, Fixed response thresholds and the regulation of division of labor in insect societies, Bulletin of Mathematical Biology, 1998. [2] G. Theraulaz, E. Bonabeau, J.-L. Deneubourg, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1688885" target="_blank" rel="noopener">Response threshold reinforcements and division of labour in insect societies</a>, Proceedings of the Royal Society B, 1998.</p>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="reseau">{"w": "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"}</script>
+<script id="colonie-core">
+/* ===== La colonie : des besoins dont l'importance et le rythme sont cachés ===== */
+function alea(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const K = 5, LX = 100, LY = 64, VIT = 1.5, PORTEE = 9, PLACES = 8;
+class Monde {
+  constructor(graine, opt = {}) {
+    const r = this.r = alea(graine); this.opt = opt; this.N = opt.N || 24; this.t = 0; this.gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283185 * r());
+    const a0 = r() * 6.28; this.site = [...Array(K).keys()].map(k => { const a = a0 + k * 6.283 / K + (r() - .5) * .5, d = .62 + .33 * r(); return [LX / 2 + Math.cos(a) * d * 44, LY / 2 + Math.sin(a) * d * 27]; });
+    this.poids = [...Array(K)].map(() => 1 + Math.floor(r() * 6)); this.charge = opt.charge || .8; this.niv = new Float64Array(K).fill(70); this.debit = new Float64Array(K); this.saison();
+    this.ax = new Float64Array(this.N); this.ay = new Float64Array(this.N); this.vivant = new Uint8Array(this.N).fill(1); this.but = new Int8Array(this.N).fill(-1); this.surplace = new Int8Array(this.N).fill(-1);
+    this.don = [...Array(this.N)].map(() => Float64Array.from({ length: K }, () => Math.min(2.2, Math.max(.25, Math.exp(this.gauss() * .55 - .1))))); // habileté cachée de chacun pour chaque tâche
+    for (let i = 0; i < this.N; i++) { this.ax[i] = LX / 2 + this.gauss() * 4; this.ay[i] = LY / 2 + this.gauss() * 4; }
+    this.mal = 0; this.malT = 0; this.manque = new Float64Array(K); this.nb = new Int32Array(K); this.dep = new Float64Array(K);
+  }
+  // Les rythmes changent avec les saisons : une part du travail total, répartie autrement.
+  saison() { const r = this.r, q = [...Array(K)].map(() => .25 + r() * r() * 3), s = q.reduce((a, b) => a + b, 0); for (let k = 0; k < K; k++) this.debit[k] = this.charge * this.N * .62 * q[k] / s; if (this.opt.dormeur) { const z = this.reveil === undefined ? (this.reveil = 0, this.dormeur = r() * K | 0) : this.dormeur; this.debit[z] = this.t < 2000 ? 0 : this.charge * this.N * .25; } this.prochaine = this.t + 900 + r() * 900; this.nSaison = (this.nSaison || 0) + 1; }
+  pas() { // un tour, une fois les buts choisis
+    this.t++; if (this.t >= this.prochaine && !this.opt.fixe) this.saison(); if (this.opt.dormeur && this.t === 2000) this.debit[this.dormeur] = this.charge * this.N * .25; const P = new Float64Array(K); this.nb.fill(0);
+    for (let i = 0; i < this.N; i++) { if (!this.vivant[i]) continue; const k = this.but[i]; this.surplace[i] = -1; if (k < 0) continue; const dx = this.site[k][0] - this.ax[i], dy = this.site[k][1] - this.ay[i], d = Math.hypot(dx, dy); if (d > 2.5) { this.ax[i] += dx / d * VIT; this.ay[i] += dy / d * VIT; } else { this.surplace[i] = k; if (this.nb[k]++ < PLACES) P[k] += this.don[i][k]; } }
+    this.mal = 0; for (let k = 0; k < K; k++) { this.dep[k] = Math.max(0, this.debit[k] * (1 + .25 * this.gauss())); this.niv[k] = Math.min(100, this.niv[k] + P[k] - this.dep[k]); if (this.niv[k] <= 0) { this.niv[k] = 0; this.mal += this.poids[k]; this.manque[k]++; } }
+    this.malT += this.mal; return this.mal;
+  }
+  // Le préjudice : part des dégâts possibles réellement subis, en %.
+  prejudice() { return 100 * this.malT / this.t / this.poids.reduce((a, b) => a + b, 0); }
+}
+/* ===== Ce qu'un agent sait : seulement ce qu'il a vu, ou ce qu'un voisin lui a dit ===== */
+class Memoire {
+  constructor(M) { const N = M.N; this.M = M; const z = v => [...Array(N)].map(() => new Float64Array(K).fill(v)); this.niv = z(70); this.vu = z(-1); this.deb = z(-1); this.nDeb = z(0); this.imp = z(-1); this.impT = z(-1); this.don = z(-1); this.cible = [...Array(N)].map(() => new Int8Array(N).fill(-1)); this.cibleT = [...Array(N)].map(() => new Float64Array(N).fill(-1e9)); this.nv = z(0); this.surprises = new Float64Array(N); }
+  percevoir() {
+    const M = this.M, t = M.t, N = M.N;
+    for (let i = 0; i < N; i++) { if (!M.vivant[i]) continue; const k = M.surplace[i]; this.cible[i][i] = M.but[i]; this.cibleT[i][i] = t; if (k < 0) continue;
+      if (this.vu[i][k] < 0 || t - this.vu[i][k] > 30) { const p = this.prevu(i, k); if (p - M.niv[k] > 15) this.surprises[i]++; }
+      this.niv[i][k] = M.niv[k]; this.vu[i][k] = t; this.nv[i][k] = M.nb[k];
+      const o = M.dep[k]; this.nDeb[i][k] = Math.min(40, this.nDeb[i][k] + 1); this.deb[i][k] = this.deb[i][k] < 0 ? o : this.deb[i][k] + (o - this.deb[i][k]) / this.nDeb[i][k]; // rythme : moyenne des observations récentes
+      this.don[i][k] = M.don[i][k]; if (M.niv[k] <= 0) { this.imp[i][k] = M.poids[k]; this.impT[i][k] = t; } } // l'importance ne s'apprend qu'en voyant un manque
+    for (let i = 0; i < N; i++) if (M.vivant[i]) for (let j = i + 1; j < N; j++) { if (!M.vivant[j]) continue; const dx = M.ax[i] - M.ax[j], dy = M.ay[i] - M.ay[j]; if (dx * dx + dy * dy > PORTEE * PORTEE) continue;
+      for (let k = 0; k < K; k++) { const a = this.vu[i][k], b = this.vu[j][k]; if (a !== b) { const [s, d] = a > b ? [i, j] : [j, i]; this.niv[d][k] = this.niv[s][k]; this.vu[d][k] = this.vu[s][k]; this.nv[d][k] = this.nv[s][k]; if (this.deb[s][k] >= 0) this.deb[d][k] = this.deb[d][k] < 0 ? this.deb[s][k] : .5 * (this.deb[d][k] + this.deb[s][k]); } if (this.impT[i][k] > this.impT[j][k]) { this.imp[j][k] = this.imp[i][k]; this.impT[j][k] = this.impT[i][k]; } else if (this.impT[j][k] > this.impT[i][k]) { this.imp[i][k] = this.imp[j][k]; this.impT[i][k] = this.impT[j][k]; } }
+      const ci = this.cible[i], cj = this.cible[j], ti = this.cibleT[i], tj = this.cibleT[j]; for (let q = 0; q < N; q++) if (ti[q] > tj[q]) { tj[q] = ti[q]; cj[q] = ci[q]; } else if (tj[q] > ti[q]) { ti[q] = tj[q]; ci[q] = cj[q]; } }
+  }
+  // Niveau attendu maintenant, d'après le dernier niveau connu et le rythme appris.
+  prevu(i, k) { const v = this.vu[i][k]; if (v < 0) return 70; const r = this.deb[i][k] < 0 ? 1 : this.deb[i][k], n = Math.min(PLACES, this.nv[i][k]), d = this.M.t - v; return Math.max(0, Math.min(100, this.niv[i][k] + Math.min(d, 40) * .5 * n * .9 - r * d)); }
+  equipe(i, k) { let n = 0; const c = this.cible[i], T = this.cibleT[i], t = this.M.t; for (let q = 0; q < c.length; q++) if (q !== i && c[q] === k && t - T[q] < 150) n++; return n; }
+}
+const REGLE = { plafond: 100, attente: .1, horizon: 120, inertie: 27, duree: 12, doue: 2, foule: .5 };
+/* L'agent AMAS : priorité = attente + criticité apprise, plafonnée. */
+class Colonie {
+  constructor(M, opt = {}) { this.M = M; this.m = new Memoire(M); this.R = { ...REGLE, ...opt }; this.depuis = new Float64Array(M.N).fill(-1e9); this.opt = opt; }
+  // Criticité apprise d'un besoin, entre 0 et le plafond.
+  critique(i, k) {
+    const R = this.R, M = this.M, m = this.m, vrai = this.opt.oracle; if (m.vu[i][k] < 0 && !vrai) return R.plafond;                       // l'inconnu est critique
+    const r = vrai ? M.debit[k] : Math.max(.05, m.deb[i][k]), L = vrai ? M.niv[k] : m.prevu(i, k), w = vrai ? M.poids[k] : m.imp[i][k] < 0 ? 6 : m.imp[i][k], d = Math.hypot(M.site[k][0] - M.ax[i], M.site[k][1] - M.ay[i]) / VIT;
+    const n = vrai ? this.vraiEquipe(i, k) : m.equipe(i, k), besoin = r / .9, couvert = n / Math.max(.5, besoin), urg = Math.max(0, Math.min(1, 1 - (L / r - d) / R.horizon)), don = vrai ? M.don[i][k] : m.don[i][k] < 0 ? 1.1 : m.don[i][k];
+    const manque = Math.max(0, Math.min(1, 1.15 + .9 * urg - couvert)); return R.plafond * Math.min(1, (R.foule + (1 - R.foule) * urg) * (.35 + .65 * w / 6) * (R.foule + (1 - R.foule) * manque) * Math.pow(don / 1.4, R.doue) * (L > 97 ? .2 : 1));
+  }
+  vraiEquipe(i, k) { let n = 0; for (let q = 0; q < this.M.N; q++) if (q !== i && this.M.vivant[q] && this.M.but[q] === k) n++; return n; }
+  priorite(i, k) { const v = this.m.vu[i][k]; return this.critique(i, k) + this.R.attente * (this.M.t - Math.max(0, v)); }
+  tour() { const M = this.M, R = this.R; this.m.percevoir(); for (let i = 0; i < M.N; i++) { if (!M.vivant[i]) continue; const c = M.but[i]; if (c >= 0 && (M.surplace[i] < 0 || M.t - this.depuis[i] < R.duree)) { if (M.surplace[i] >= 0 && this.depuis[i] < 0) this.depuis[i] = M.t; if (M.surplace[i] < 0) continue; if (M.t - this.depuis[i] < R.duree) continue; }
+      let b = -1, v = -1e9; for (let k = 0; k < K; k++) { const p = this.priorite(i, k) + (k === c ? R.inertie : 0); if (p > v) { v = p; b = k; } } if (b !== c) { M.but[i] = b; this.depuis[i] = -1; } else this.depuis[i] = M.t; } }
+}
+/* Seuils de réponse (Bonabeau, Theraulaz, Deneubourg, 1998), fixes ou renforcés par l'expérience */
+class Seuils {
+  constructor(M, opt = {}) { this.M = M; this.m = new Memoire(M); this.o = { quitte: .01, appr: 0, oubli: 0, th: .5, ec: .3, essais: 3, prevu: 1, ...opt }; this.th = [...Array(M.N)].map(() => Float64Array.from({ length: K }, () => Math.max(.02, this.o.th + this.o.ec * (2 * M.r() - 1)))); }
+  tour() { const M = this.M, o = this.o, r = M.r; this.m.percevoir(); for (let i = 0; i < M.N; i++) { if (!M.vivant[i]) continue; const c = M.but[i];
+      if (o.appr) for (let k = 0; k < K; k++) this.th[i][k] = Math.max(.02, Math.min(1, this.th[i][k] + (M.surplace[i] === k ? -o.appr : o.oubli)));
+      if (c >= 0) { if (M.surplace[i] >= 0 && r() < o.quitte) M.but[i] = -1; else continue; }
+      for (let q = 0; q < o.essais && M.but[i] < 0; q++) { const k = r() * K | 0, s = 1 - (o.prevu ? this.m.prevu(i, k) : this.m.niv[i][k]) / 100, p = s * s / (s * s + this.th[i][k] ** 2); if (r() < p) M.but[i] = k; } } }
+}
+/* ===== Une criticité apprise par renforcement : un petit réseau note chaque besoin ===== */
+const NF = 11, NE = 2 * NF, NH = 32;
+class Note { // entrées -> 32 -> 32 -> note
+  constructor(no = NE) { this.no = no; this.n = (no + 1) * NH + (NH + 1) * NH + NH + 1; this.w = new Float32Array(this.n); this.a = new Float32Array(NH); this.b = new Float32Array(NH); }
+  init(r, e) { let k = 0; const g = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283185 * r()); for (let i = 0; i < NH; i++) { for (let j = 0; j < this.no; j++) this.w[k++] = g() * 1.2 / Math.sqrt(this.no); this.w[k++] = 0; } for (let i = 0; i < NH; i++) { for (let j = 0; j < NH; j++) this.w[k++] = g() * 1.2 / Math.sqrt(NH); this.w[k++] = 0; } for (let j = 0; j < NH; j++) this.w[k++] = g() * e; this.w[k] = 0; return this; }
+  passe(x, d) { const { w, no, a, b } = this; let k = 0; for (let i = 0; i < NH; i++) { let s = 0; for (let j = 0; j < no; j++) s += w[k + j] * x[d + j]; k += no; a[i] = Math.tanh(s + w[k++]); } for (let i = 0; i < NH; i++) { let s = 0; for (let j = 0; j < NH; j++) s += w[k + j] * a[j]; k += NH; b[i] = Math.tanh(s + w[k++]); } let s = 0; for (let j = 0; j < NH; j++) s += w[k + j] * b[j]; return s + w[k + NH]; }
+}
+function traits(C, i, o) { // ce que l'agent i sait de chaque besoin, puis la moyenne sur les besoins
+  const M = C.M, m = C.m, mo = new Float32Array(NF); for (let k = 0; k < K; k++) { const d = k * NE, v = m.vu[i][k], r = m.deb[i][k], w = m.imp[i][k], s = m.don[i][k], q = m.equipe(i, k), F = [m.prevu(i, k) / 100, v < 0 ? 2 : Math.min(2, (M.t - v) / 200), r < 0 ? .5 : Math.min(2, r / 4), r < 0 ? 1 : 0, w < 0 ? 0 : w / 6, w < 0 ? 1 : 0, s < 0 ? .6 : s / 2, s < 0 ? 1 : 0, Math.hypot(M.site[k][0] - M.ax[i], M.site[k][1] - M.ay[i]) / 50, (q - (r < 0 ? 3 : r / .9)) / 5, M.but[i] === k ? 1 : 0]; for (let f = 0; f < NF; f++) { o[d + f] = F[f]; mo[f] += F[f] / K; } }
+  for (let k = 0; k < K; k++) for (let f = 0; f < NF; f++) o[k * NE + NF + f] = mo[f]; return o;
+}
+class ColonieApprise extends Colonie {
+  constructor(M, net, opt = {}) { super(M, opt); this.net = net; this.o = new Float32Array(NE * K); this.filet = opt.filet || 0; }
+  tour() { const M = this.M; this.m.percevoir(); for (let i = 0; i < M.N; i++) { if (!M.vivant[i]) continue; const c = M.but[i]; if (c >= 0) { if (M.surplace[i] < 0) continue; if (this.depuis[i] < 0) this.depuis[i] = M.t; if (M.t - this.depuis[i] < this.R.duree) continue; } const b = this.choisit(i); if (b !== c) { M.but[i] = b; this.depuis[i] = -1; } else this.depuis[i] = M.t; } }
+  // Sous filet : la note du réseau, ramenée entre 0 et le plafond, plus la part d'attente.
+  choisit(i) { traits(this, i, this.o); let b = 0, v = -1e9, mi = 1e9; const z = []; for (let k = 0; k < K; k++) { z.push(this.net.passe(this.o, k * NE)); mi = Math.min(mi, z[k]); } for (let k = 0; k < K; k++) { const p = this.filet ? Math.min(this.R.plafond, (z[k] - mi) * 12) + this.R.attente * (this.M.t - Math.max(0, this.m.vu[i][k])) : z[k]; if (p > v) { v = p; b = k; } } return b; }
+}
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), toile = $('toile'), x2 = toile.getContext('2d'), courbe = $('courbe'), cc = courbe.getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NOMS = ['Nourriture', 'Eau', 'Couvain', 'Défense', 'Abri'], COUL = ['#e2a33b', '#4aa3ff', '#e87ba4', '#e0604f', '#5fbf7a'];
+const net = (() => { const e = JSON.parse($('reseau').textContent), s = atob(e.w), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const n = new Note(); n.w.set(new Float32Array(u.buffer)); return n; })();
+const hostile = (M, o) => { const c = new Colonie(M, o), f = c.critique.bind(c); c.critique = (i, k) => c.R.plafond - f(i, k); return c; };
+const REGLES = {
+  amas: ['AMAS', M => new Colonie(M), "Priorité = criticité apprise, plafonnée, plus une part d'attente. Ce qu'on ne connaît pas est tenu pour critique."],
+  sans: ['Sans la part d\'attente', M => new Colonie(M, { attente: 0 }), "Les agents suivent seulement ce qu'ils ont appris. Un besoin jugé calme peut être oublié."],
+  hostile: ['Apprentissage hostile', M => hostile(M, {}), "La criticité apprise est exactement à l'envers. La colonie souffre, mais la part d'attente fait revenir les agents partout : la preuve vaut quand même."],
+  hostile0: ['Hostile, sans attente', M => hostile(M, { attente: 0 }), "La même erreur, sans la part d'attente. Des besoins ne sont plus jamais visités."],
+  ppo: ['Appris par PPO', M => new ColonieApprise(M, net), "La fonction de criticité elle-même est un réseau de neurones, entraîné sur des milliers de mondes. Aucune garantie."],
+  filet: ['PPO, avec attente', M => new ColonieApprise(M, net, { filet: 1 }), "La note du réseau est plafonnée et la part d'attente s'y ajoute : la garantie revient."],
+  seuils: ['Seuils renforcés', M => new Seuils(M, { quitte: .012, th: .6, ec: .15, essais: 6, appr: .003, oubli: .0004 }), "Le modèle des insectes sociaux : chacun répond au manque selon des seuils que l'expérience abaisse ou relève."],
+};
+let M, A, verite, regle = 'amas', pause = calme, vitesse = 30, graine = 1 + (Math.random() * 1e6 | 0), acc = 0, vu = 0, choisi = 0, H = [], marques = [], Z = 1, ox = 0, oy = 0, av, saison, visible = true, crise = null, der;
+const nb = (x, d = 1) => x.toFixed(d).replace('.', ',');
+function dire(t) { $('dire').textContent = t; }
+function nouveau(g) { if (g !== undefined) graine = g; M = new Monde(graine, { charge: .8 }); A = REGLES[regle][1](M); verite = new Colonie(M, { oracle: 1 }); verite.m = A.m; H = []; marques = []; saison = M.nSaison; crise = null; der = new Float64Array(K); av = [Float64Array.from(M.ax), Float64Array.from(M.ay)]; if (!M.vivant[choisi]) choisi = 0; taille(); dire('Les agents ne savent encore rien.'); tete(); horloge(); tracer(); }
+function taille() { const r = $('plateau').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); toile.width = Math.round(r.width * d); toile.height = Math.round(r.height * d); Z = Math.min(toile.width / 104, toile.height / 70); ox = (toile.width - Z * LX) / 2; oy = (toile.height - Z * LY) / 2; const c = courbe.getBoundingClientRect(); courbe.width = Math.round(c.width * d); courbe.height = Math.round(c.height * d); courbe.d = d; }
+// La criticité qu'un agent attribue à un besoin, quelle que soit la règle. Les seuils n'en ont pas : on affiche celle que leurs souvenirs donneraient.
+const lire = new WeakMap(); function apprise(i, k) { if (A.critique && !(A instanceof ColonieApprise)) return A.critique(i, k); let t = lire.get(A); if (!t) { t = new Colonie(M); t.m = A.m; lire.set(A, t); } return t.critique(i, k); }
+function tour() {
+  av[0].set(M.ax); av[1].set(M.ay); A.tour(); M.pas(); for (let k = 0; k < K; k++) if (M.nb[k]) der[k] = M.t;
+  if (M.nSaison !== saison) { saison = M.nSaison; marques.push(M.t); crise = null; dire('La saison change : les rythmes ne sont plus les mêmes.'); }
+  if (M.t % 10 === 0) { let e = 0, n = 0; for (let i = 0; i < M.N; i++) if (M.vivant[i]) for (let k = 0; k < K; k++) { e += Math.abs(apprise(i, k) - verite.critique(i, k)); n++; } H.push([M.t, e / n]); if (H.length > 900) H.splice(0, 300); }
+  if (M.t % 40 === 0) { const vide = [...M.niv].map((v, k) => v <= 0 ? k : -1).filter(k => k >= 0), ou = [...der].map((d, k) => [M.t - d, k]).sort((a, b) => b[0] - a[0])[0]; if (ou[0] > 250) dire(NOMS[ou[1]] + ' : personne n\'y est allé depuis ' + ou[0] + ' tours.'); else if (vide.length) dire('Rupture : ' + vide.map(k => NOMS[k].toLowerCase()).join(', ') + '.'); else if (M.t > 250 && !marques.some(m => M.t - m < 200)) dire('La colonie tient ses besoins.'); }
+}
+function horloge() { $('horloge').textContent = 'tour ' + M.t + (M.t ? ', dégâts subis ' + nb(M.prejudice()) + ' %' : ''); }
+function tete() {
+  const i = choisi, m = A.m, R = A.R && A.R.attente !== undefined ? A.R : REGLE, at = A.R && regle !== 'ppo' ? A.R.attente : 0, max = 130; $('tete').innerHTML = NOMS.map((n, k) => { const c = apprise(i, k), v = verite.critique(i, k), a = at * (M.t - Math.max(0, m.vu[i][k])), vu = m.vu[i][k]; return `<div class="bes${M.but[i] === k ? ' choix' : ''}"><span style="color:${M.but[i] === k ? 'inherit' : ''}"><b style="color:${COUL[k]}">●</b> ${n}</span><span class="rail"><i class="app" style="width:${Math.min(100, c / max * 100)}%;background:${COUL[k]}"></i><i class="att" style="left:${Math.min(100, c / max * 100)}%;width:${Math.min(100 - Math.min(100, c / max * 100), a / max * 100)}%;background:${COUL[k]}"></i><i class="vrai" style="left:${Math.min(99, v / max * 100)}%"></i></span><span class="mono">${Math.round(c + a)}</span><span class="su">${vu < 0 ? 'jamais vu' : M.t - vu < 2 ? 'sous ses yeux, niveau ' + Math.round(M.niv[k]) : 'niveau ' + Math.round(m.niv[i][k]) + ' il y a ' + (M.t - vu) + ' tours'}${m.imp[i][k] < 0 ? ', importance inconnue' : ', importance ' + m.imp[i][k] + ' sur 6'}</span></div>`; }).join(''); }
+/* Dessin */
+const rond = (x, y, r, f) => { x2.fillStyle = f; x2.beginPath(); x2.arc(x, y, r, 0, 6.3); x2.fill(); };
+function peindre(al) {
+  x2.fillStyle = '#17140f'; x2.fillRect(0, 0, toile.width, toile.height); const X = x => ox + x * Z, Y = y => oy + y * Z, g = x2.createRadialGradient(X(50), Y(32), 0, X(50), Y(32), 60 * Z); g.addColorStop(0, '#2c251a'); g.addColorStop(1, '#17140f'); x2.fillStyle = g; x2.fillRect(0, 0, toile.width, toile.height);
+  x2.strokeStyle = '#3a3122'; x2.lineWidth = 2.6 * Z; x2.lineCap = 'round'; for (const s of M.site) { x2.beginPath(); x2.moveTo(X(50), Y(32)); x2.lineTo(X(s[0]), Y(s[1])); x2.stroke(); } rond(X(50), Y(32), 4.4 * Z, '#3a3122');
+  M.site.forEach((s, k) => { const x = X(s[0]), y = Y(s[1]), r = 5.6 * Z, v = M.niv[k] / 100, vide = M.niv[k] <= 0; rond(x, y, r + .7 * Z, vide ? '#ff5d5d' : '#4a3f2d'); rond(x, y, r, '#211c14'); x2.save(); x2.beginPath(); x2.arc(x, y, r, 0, 6.3); x2.clip(); x2.fillStyle = COUL[k]; x2.globalAlpha = .85; x2.fillRect(x - r, y + r - 2 * r * v, 2 * r, 2 * r * v); x2.globalAlpha = 1;
+    let e = 0, n = 0; for (let i = 0; i < M.N; i++) if (M.vivant[i]) { e += A.m.prevu(i, k); n++; } e /= n * 100; x2.strokeStyle = '#fff'; x2.lineWidth = .35 * Z; x2.setLineDash([.9 * Z, .7 * Z]); x2.beginPath(); x2.moveTo(x - r, y + r - 2 * r * e); x2.lineTo(x + r, y + r - 2 * r * e); x2.stroke(); x2.setLineDash([]); x2.restore();
+    x2.fillStyle = '#f2ead9'; x2.textAlign = 'center'; x2.font = '600 ' + 2.5 * Z + 'px "IBM Plex Sans", sans-serif'; const h = s[1] > 32 ? y + r + 3.4 * Z : y - r - 1.6 * Z; x2.fillText(NOMS[k], x, h); for (let j = 0; j < 6; j++) rond(x + (j - 2.5) * 1.35 * Z, s[1] > 32 ? h + 1.5 * Z : h - 3.1 * Z, .42 * Z, j < M.poids[k] ? '#f2ead9' : '#57493a'); });
+  const px = i => X(av[0][i] + (M.ax[i] - av[0][i]) * al), py = i => Y(av[1][i] + (M.ay[i] - av[1][i]) * al), dec = i => M.surplace[i] >= 0 ? [Math.cos(i * 2.4 + M.t * .02) * 4 * Z * (.4 + (i % 5) / 8), Math.sin(i * 2.4 + M.t * .02) * 4 * Z * (.4 + (i % 5) / 8)] : [Math.cos(i * 2.4) * .8 * Z, Math.sin(i * 2.4) * .8 * Z], P = []; for (let i = 0; i < M.N; i++) { const d = dec(i); P.push([px(i) + d[0], py(i) + d[1]]); } position = P;
+  x2.strokeStyle = 'rgba(242,234,217,.13)'; x2.lineWidth = .25 * Z; x2.beginPath(); for (let i = 0; i < M.N; i++) if (M.vivant[i] && M.surplace[i] < 0) for (let j = i + 1; j < M.N; j++) if (M.vivant[j] && Math.hypot(M.ax[i] - M.ax[j], M.ay[i] - M.ay[j]) < PORTEE) { x2.moveTo(...P[i]); x2.lineTo(...P[j]); } x2.stroke();
+  for (let i = 0; i < M.N; i++) { if (!M.vivant[i]) continue; const k = M.but[i]; rond(P[i][0], P[i][1], 1.35 * Z, '#fbf5e8'); rond(P[i][0], P[i][1], Z, k < 0 ? '#b7ab95' : COUL[k]); if (i === choisi) { x2.strokeStyle = '#fff'; x2.lineWidth = .45 * Z; x2.beginPath(); x2.arc(P[i][0], P[i][1], 2 * Z, 0, 6.3); x2.stroke(); } }
+}
+let position = [];
+function tracer() { const w = courbe.width, h = courbe.height, d = courbe.d || 1, s = getComputedStyle(document.documentElement), t0 = H.length ? Math.max(0, H[0][0]) : 0, t1 = Math.max(t0 + 1500, H.length ? H[H.length - 1][0] : 0), X = t => 30 * d + (t - t0) / (t1 - t0) * (w - 40 * d), Y = v => h - 16 * d - v / 60 * (h - 26 * d); cc.clearRect(0, 0, w, h); cc.font = 11 * d + 'px "IBM Plex Sans", sans-serif'; cc.fillStyle = s.getPropertyValue('--muted'); cc.lineWidth = d; cc.strokeStyle = s.getPropertyValue('--line'); for (const v of [0, 20, 40, 60]) { cc.beginPath(); cc.moveTo(30 * d, Y(v)); cc.lineTo(w, Y(v)); cc.stroke(); cc.textAlign = 'right'; cc.fillText(v, 24 * d, Y(v) + 4 * d); } cc.strokeStyle = s.getPropertyValue('--contra'); for (const m of marques) if (m >= t0) { cc.beginPath(); cc.moveTo(X(m), 6 * d); cc.lineTo(X(m), Y(0)); cc.stroke(); } cc.strokeStyle = s.getPropertyValue('--series-1'); cc.lineWidth = 2 * d; cc.lineJoin = 'round'; cc.beginPath(); H.forEach(([t, v], i) => i ? cc.lineTo(X(t), Y(Math.min(60, v))) : cc.moveTo(X(t), Y(Math.min(60, v)))); cc.stroke(); }
+let avant = 0, im = 0; function boucle(t) { requestAnimationFrame(boucle); const dt = Math.min(.1, (t - avant) / 1000); avant = t; if (!visible) return; if (!pause) { acc += dt * vitesse; let k = 0; while (acc >= 1 && k++ < 14) { acc -= 1; tour(); } if (acc > 1) acc = 1; } peindre(pause ? 1 : Math.min(1, acc)); if (++im % 8 === 0) { tete(); horloge(); tracer(); } }
+new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; }).observe($('plateau'));
+const marche = () => { pause = false; $('b-pause').textContent = 'Pause'; };
+for (const r in REGLES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = REGLES[r][0]; b.setAttribute('aria-pressed', r === regle); b.dataset.v = r; b.onclick = () => { regle = r; for (const q of $('g-regle').children) q.setAttribute('aria-pressed', q === b); $('explique').textContent = REGLES[r][2]; marche(); nouveau(); }; $('g-regle').append(b); } $('explique').textContent = REGLES[regle][2];
+$('legende').innerHTML = NOMS.map((n, k) => `<span><i style="background:${COUL[k]}"></i>${n}</span>`).join('') + '<span>pointillé blanc : niveau supposé par les agents</span><span>points clairs : importance, cachée aux agents</span>';
+$('b-crise').onclick = () => { const L = [0, 1, 2, 3, 4].sort((a, b) => M.debit[a] - M.debit[b]), k = L[0]; M.debit[k] = M.charge * M.N * .22; marques.push(M.t); dire('Crise : ' + NOMS[k].toLowerCase() + ' s\'épuise soudain. Qui s\'en aperçoit ?'); marche(); };
+$('b-perte').onclick = () => { const V = [...M.vivant.keys()].filter(i => M.vivant[i]); if (V.length < 9) return dire('Il ne reste déjà plus que ' + V.length + ' agents.'); V.filter((_, j) => j % 3 === 1).forEach(i => { M.vivant[i] = 0; }); if (!M.vivant[choisi]) choisi = M.vivant.indexOf(1); marques.push(M.t); dire('Un tiers des agents a disparu.'); marche(); };
+$('b-inverse').onclick = () => { M.poids = M.poids.map(p => 7 - p); marques.push(M.t); dire('Les importances sont inversées. Les agents ne l\'apprendront qu\'en voyant des ruptures.'); marche(); };
+$('b-neuf').onclick = () => { marche(); nouveau(graine + 1); }; $('b-pause').onclick = () => { pause = !pause; $('b-pause').textContent = pause ? 'Reprendre' : 'Pause'; }; $('r-vitesse').oninput = e => { vitesse = +e.target.value; };
+toile.addEventListener('click', e => { const r = toile.getBoundingClientRect(), k = toile.width / r.width, x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; let b = -1, m = 1e9; position.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (M.vivant[i] && d < m) { m = d; b = i; } }); if (b >= 0 && m < 5 * Z) { choisi = b; tete(); } });
+addEventListener('resize', () => { taille(); tracer(); }); if (pause) $('b-pause').textContent = 'Reprendre'; nouveau(); if (calme) for (let i = 0; i < 400; i++) tour(); window.__colonie = { get M() { return M; }, get A() { return A; }, get H() { return H; }, tour, tete, tracer, horloge }; requestAnimationFrame(boucle);
+})();
+</script>
+<script id="site-nav-script">
+(() => { const d = document.querySelector('.site-nav details'), s = document.getElementById('som'), b = s && s.querySelector('.som-b'), ferme = () => { s.classList.remove('ouvert'); b.setAttribute('aria-expanded', 'false'); };
+document.addEventListener('click', e => { if (d && d.open && !d.contains(e.target)) d.open = false; if (s && !s.contains(e.target)) ferme(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (d) d.open = false; if (s) ferme(); } });
+if (!s) return; b.addEventListener('click', () => b.setAttribute('aria-expanded', s.classList.toggle('ouvert')));
+const L = [...s.querySelectorAll('a')], C = L.map(a => document.getElementById(a.getAttribute('href').slice(1))); let prevu = false, avant = -1;
+const suit = () => { prevu = false; let k = 0; C.forEach((c, i) => { if (c && c.getBoundingClientRect().top <= 120) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = L.length - 1; if (k === avant) return; avant = k; L.forEach((a, i) => { a.classList.toggle('actif', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const l = s.querySelector('.som-l'), z = l.scrollHeight > l.clientHeight + 4 ? l : s; if (z.scrollHeight > z.clientHeight + 4) { const r = L[k].getBoundingClientRect(), q = z.getBoundingClientRect(); if (r.top < q.top + 40 || r.bottom > q.bottom - 40) z.scrollTop += r.top - q.top - q.height / 2; } };
+L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); C[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); try { history.replaceState(null, '', a.hash); } catch (_) {} })); addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suit); } }, { passive: true }); addEventListener('resize', suit); suit(); })();
+</script>

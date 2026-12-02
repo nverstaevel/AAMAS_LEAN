@@ -202,6 +202,7 @@ fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-s
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
 <span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
@@ -221,14 +222,15 @@ fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-s
   <header>
     <span class="eyebrow">Théorie des AMAS · le cas d'étude de Z. Graja, repris en Lean 4</span>
     <h1>Des fourmis qui finissent toujours le travail, sans compter sur la chance</h1>
-    <p class="lede">Trente fourmis doivent rapporter au nid une nourriture dont elles ignorent l'emplacement. Dans sa thèse (2015), Zaineb Graja démontre que sa colonie y parvient et qu'elle trouve les sources ajoutées en route, en supposant que l'exploration au hasard finit par tomber sur la nourriture. Cette page reprend son modèle, montre ce qui manque à ses règles pour se passer de cette hypothèse, et démontre quelles règles coopératives suffisent.</p>
-    <div class="links"><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Code Lean : AMAS/Fourmis.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">La démarche</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a></div>
+    <p class="lede">Trente fourmis doivent rapporter au nid une nourriture dont elles ignorent l'emplacement. Dans sa thèse (2015), Zaineb Graja démontre que sa colonie y parvient et qu'elle trouve les sources ajoutées en route, en supposant que l'exploration au hasard finit par tomber sur la nourriture. Cette page reprend son modèle, montre ce qui manque à ses règles pour se passer de cette hypothèse, et démontre quelles règles coopératives suffisent. Elle en tire une enveloppe qui donne la même garantie à un contrôleur appris.</p>
+    <div class="links"><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Code Lean : AMAS/Fourmis.lean</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/FourmisAmas.lean" target="_blank" rel="noopener">AMAS/FourmisAmas.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">La démarche</a><a href="#modele">Le modèle AMAS</a>
+      <a href="#criticite">Où est la criticité ?</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a></div>
   </header>
 
   <section class="pitch" aria-label="Ce que la preuve a révélé">
     <div class="pitch-card"><h3>Une hypothèse d'équité cachait un piège</h3><p>Une piste de phéromone permanente qui mène à une source vide, en cul-de-sac, retient les fourmis pour toujours, même si elles choisissent au hasard une fois au bout. L'évaporation, classée parmi les perturbations dans la thèse, est en fait ce qui les libère.</p></div>
     <div class="pitch-card"><h3>Deux règles suffisent</h3><p>Marquer le terrain exploré, et consommer la piste en la suivant. Toute la nourriture est alors récoltée en un nombre de pas borné, quels que soient le terrain, l'ordre d'action des fourmis et leurs choix. Sans hasard, sans évaporation.</p></div>
-    <div class="pitch-card"><h3>La résilience vient avec</h3><p>La même borne vaut depuis tout état atteint et après tout changement de la nourriture. Les marques n'ont pas besoin d'être effacées : une source ajoutée sur un terrain déjà exploré est trouvée.</p></div>
+    <div class="pitch-card"><h3>N'importe quelle politique, avec la garantie</h3><p>Une fourmi peut s'écarter des marques si elle paie ce détour. La garantie vaut alors pour toute politique, apprise ou hostile. Le contrôleur appris garde sa vitesse, et une politique de sabotage finit quand même le travail.</p></div>
   </section>
 
   <section class="controls" aria-label="Réglages">
@@ -241,7 +243,8 @@ fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-s
     </div>
     <div class="ctl"><label for="kind">Terrain</label><select id="kind">
       <option value="amas">Cinq grosses sources</option><option value="disperse">Nourriture dispersée</option><option value="laby">Labyrinthe</option><option value="perturb">Perturbations : sources ajoutées et retirées</option><option value="serpent">Serpentin (jamais vu au réglage)</option></select></div>
-    <div class="ctl"><label for="ref">Troisième colonie</label><select id="ref"><option value="neuro">Contrôleur appris</option><option value="cpfa">CPFA</option><option value="ddsa">DDSA</option></select></div>
+    <div class="ctl"><label for="ref">Troisième colonie</label><select id="ref"><optgroup label="Politiques"><option value="neuro">Contrôleur appris</option><option value="hasard">Au hasard</option><option value="casanier">Casanier (mauvaise)</option><option value="saboteur">Saboteur (mauvaise)</option></optgroup><optgroup label="Algorithmes"><option value="cpfa">CPFA</option><option value="ddsa">DDSA</option></optgroup></select></div>
+    <label class="ctl check" for="env"><input id="env" type="checkbox" checked> Enveloppe prouvée (F7)</label>
     <div class="ctl"><label for="speed">Vitesse <output id="speed-out">20</output> cycles/s</label><input id="speed" type="range" min="1" max="200" value="20"></div>
     <fieldset class="ctl"><legend>Règles de l'AMAS</legend><div><label for="marques"><input id="marques" type="checkbox" checked>marques d'exploration</label><label for="piste"><input id="piste" type="checkbox" checked>piste</label><label for="consomme"><input id="consomme" type="checkbox" checked>piste consommée</label></div></fieldset>
     <fieldset class="ctl"><legend>Règles de Graja</legend><div><label for="evap"><input id="evap" type="checkbox" checked>évaporation</label><label for="avoid"><input id="avoid" type="checkbox" checked>éviter la concurrence</label></div></fieldset>
@@ -276,6 +279,36 @@ fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-s
     <div class="chart-panel"><h2>Terrain visité</h2><div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Graja</span><span><i style="background:var(--series-3)"></i><span class="ref-name">Contrôleur appris</span></span></div><div class="chart-wrap"><svg class="chart" id="ch-v" role="img" aria-label="Part des cases visitées au fil des cycles"></svg><div class="tip" hidden></div></div></div>
   </section>
 
+  <!-- modele:debut -->
+<style id="modele-style">
+/* Modèle AMAS : schéma commun et fiches d'agents */
+.modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.modele-fig .defile { overflow-x: auto; border-radius: 12px; }
+.modele-fig svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.modele-fig figcaption { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; align-items: start; }
+.fiche { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.fiche-tete { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.fiche-tete span { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.fiche-tete b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.fiche.agit .fiche-tete span { color: var(--series-1); } .fiche.aide .fiche-tete span { color: var(--contra); }
+.fiche dl { margin: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.fiche dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+  <section class="props" aria-labelledby="modele">
+    <h2 id="modele" style="scroll-margin-top: 64px">Le modèle AMAS</h2>
+    <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modèle AMAS des fourmis : une fourmi récolte et rentre, ou cherche en laissant des marques sur le terrain."><rect x="8" y="8" width="984" height="544" rx="16" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="28" y="34" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">ENVIRONNEMENT</text><text x="28" y="55" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Un terrain inconnu, des sources qui apparaissent et</text><text x="28" y="72.92" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">disparaissent.</text><rect x="520" y="20" width="450" height="56" rx="8" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="534" y="41" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Adéquat quand</text><text x="534" y="60" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">toute la nourriture est rapportée au nid.</text><polyline points="640,112 640,89.52" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="640.0,82.0 644.5,91.4 635.5,91.4" style="fill:var(--muted, #5a6476)"/><text x="630" y="102" text-anchor="end" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">fonction réalisée</text><polyline points="850,80 850,100.5" style="fill:none;stroke:var(--good, #1d7a46);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="850.0,108.0 845.5,98.6 854.5,98.6" style="fill:var(--good, #1d7a46)"/><text x="860" y="102" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">retour</text><rect x="24" y="114" width="952" height="346" rx="14" style="fill:var(--bg, #f5f6f8);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:2"/><text x="42" y="137" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">SYSTÈME MULTI-AGENT</text><rect x="42" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--series-1, #2a78d6);stroke-width:2.5"/><text x="56" y="171" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI AGIT</text><text x="56" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Fourmi</text><text x="56" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Perçoit</text><text x="56" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">sa case et ses voisines :</text><text x="56" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">nourriture, marques, jetons</text><text x="56" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Décide</text><text x="56" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">récolter, suivre une piste, ou</text><text x="56" y="304.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">chercher</text><text x="56" y="328" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Agit</text><text x="56" y="344" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">se déplace, porte, marque, dépose</text><text x="56" y="360.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">des jetons</text><rect x="694" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:2.5"/><text x="708" y="171" text-anchor="start" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI EST AIDÉ</text><text x="708" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Case, nid</text><text x="708" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">En SNC</text><text x="708" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">tant qu&#x27;il reste de la nourriture à</text><text x="708" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">récolter ou à livrer</text><text x="708" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Criticité</text><text x="708" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">travail restant</text><text x="708" y="311.5" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">La fourmi chargée aussi</text><text x="708" y="327.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">par le trajet qui lui reste</text><g transform="translate(330 128)"><rect x="10" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.275;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.22000000000000003;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.165;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="130" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.11000000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="170" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.05500000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="210" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.027500000000000004;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="250" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.0;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="290" y="4" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.0;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="10" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.385;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.33;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.275;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="130" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.165;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="170" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.11000000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="210" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.05500000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="250" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.027500000000000004;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="290" y="44" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.0;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="10" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.33;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.385;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.33;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="130" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.275;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="170" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.165;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="210" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.11000000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="250" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.05500000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="290" y="84" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.0;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="10" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.275;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.275;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.275;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="130" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.22000000000000003;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="170" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.11000000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="210" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.05500000000000001;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="250" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.0;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="290" y="124" width="38" height="38" rx="2" style="fill:var(--muted, #5a6476);fill-opacity:0.0;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="102" y="96" width="14" height="14" rx="2" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="142" y="96" width="14" height="14" rx="2" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="182" y="96" width="14" height="14" rx="2" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><circle cx="69" cy="103" r="17" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:3"/><text x="69" y="107" text-anchor="middle" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">nid</text><circle cx="229" cy="103" r="15" style="fill:var(--contra, #c0352b);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:2"/><text x="229" y="108" text-anchor="middle" style="fill:var(--surface, #ffffff);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">12</text><circle cx="150" cy="103" r="6" style="fill:var(--contra, #c0352b);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:2"/><polyline points="142,120 113.5,120" style="fill:none;stroke:var(--contra, #c0352b);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="106.0,120.0 115.4,115.5 115.4,124.5" style="fill:var(--contra, #c0352b)"/><text x="124" y="136" text-anchor="middle" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">rentre</text><circle cx="189" cy="23" r="6" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:2"/><polyline points="198,23 255.6,23" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><polygon points="264.0,23.0 253.5,28.0 253.5,18.0" style="fill:var(--series-1, #2a78d6)"/><text x="232" y="40" text-anchor="middle" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">cherche</text><text x="170" y="182" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">foncé : déjà exploré ; carrés : jetons de piste</text></g><polyline points="690,346 319.5,346" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="312.0,346.0 321.4,341.5 321.4,350.5" style="fill:var(--muted, #5a6476)"/><text x="500" y="339" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">traces et nourriture proches</text><polyline points="310,371 679.6,371" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><polygon points="688.0,371.0 677.5,376.0 677.5,366.0" style="fill:var(--series-1, #2a78d6)"/><text x="500" y="364" text-anchor="middle" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">récolte et livre au nid</text><rect x="42" y="384" width="916" height="68" rx="10" style="fill:var(--series-1, #2a78d6);fill-opacity:0.1;stroke:none;stroke-width:1.5"/><text x="58" y="404" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Règle coopérative</text><text x="58" y="423" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Aider si l&#x27;on sait où : récolter, rentrer, déposer. Sinon apprendre : aller vers la case la moins marquée, ou suivre une piste en</text><text x="58" y="441" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">consommant un jeton.</text><text x="28" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Forme dans le cadre</text><text x="28" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Réparation : aider ou apprendre.</text><text x="344" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Information utilisée</text><text x="344" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Locale : sa case, ses voisines, la direction</text><text x="344" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">du nid.</text><text x="660" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Preuve et simulation</text><text x="660" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Mêmes règles. Le contrôleur appris choisit ses</text><text x="660" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">pas dans une enveloppe prouvée.</text></svg></div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l'environnement.</span><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/fourmis.svg" target="_blank" rel="noopener">Image SVG</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/fourmis.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>
+    <p>Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement.</p>
+    <h3>Fiches d'agents</h3>
+    <p>Présentation inspirée de la méthode ADELFE : perceptions, représentations, compétences, aptitude, interactions, et coopération avec les situations non coopératives. Le nom donné à chaque situation est une lecture proposée.</p>
+    <div class="fiches">
+<article class="fiche agit"><div class="fiche-tete"><span>Agent coopératif et aidé</span><b>Fourmi</b></div><dl><div><dt>Perceptions</dt><dd>Nourriture, marques et jetons de sa case et de ses voisines ; direction du nid.</dd></div><div><dt>Représentations</dt><dd>Presque aucune : sa charge et la quantité laissée à la source. La mémoire est dans le terrain.</dd></div><div><dt>Compétences</dt><dd>Se déplacer, récolter, porter, marquer.</dd></div><div><dt>Aptitude</dt><dd>Choisir la case la moins marquée, ou la piste la plus fournie.</dd></div><div><dt>Interactions</dt><dd>Indirectes, par les traces (stigmergie).</dd></div><div><dt>Coopération</dt><dd><b>Improductivité</b> : elle ne trouve rien, elle marque pour les autres. <b>Inutilité</b> : trop de fourmis pour une source, évitée en limitant les jetons.</dd></div></dl></article>
+<article class="fiche aide"><div class="fiche-tete"><span>Agent aidé</span><b>Case, nid</b></div><dl><div><dt>Comportement</dt><dd>Ils n'agissent pas. Ils portent la nourriture, les marques et les jetons.</dd></div></dl></article>
+<article class="fiche passif"><div class="fiche-tete"><span>Entité passive</span><b>Obstacle</b></div><dl><div><dt>Comportement</dt><dd>Limite les déplacements.</dd></div></dl></article>
+</div>
+  </section>
+  <!-- modele:fin -->
+
   <section class="props" aria-labelledby="p-title">
     <h2 id="p-title">Quelles règles sont nécessaires, lesquelles suffisent</h2>
     <p>Réponse prouvée en Lean quand c'est possible, mesurée sinon. « Nécessaire » s'entend au sens précis de chaque théorème.</p>
@@ -299,8 +332,25 @@ fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-s
         <tr><td><b>F4.</b> Chaque fourmi peut toujours agir</td><td class="lean">non_blocage</td><td>Propriété de non-blocage, vérifiée avec Rodin</td></tr>
         <tr><td><b>F5.</b> Toute la nourriture est récoltée en un nombre de pas borné explicitement, pour tout ordre d'action et tout choix à marque égale</td><td class="lean">recolte_complete</td><td>Convergence par des variants et les règles de TLA, sous équité forte, sans borne</td></tr>
         <tr><td><b>F6.</b> La même borne vaut depuis tout état atteint, après tout changement de la nourriture</td><td class="lean">resilience</td><td>Détection d'une source ajoutée, sous équité forte, sans borne</td></tr>
+        <tr><td><b>F7.</b> Sous l'enveloppe, toute la nourriture est récoltée en un nombre de pas borné, depuis tout état aux marques lisses, quelle que soit la politique qui choisit les déplacements. L'enveloppe laisse toujours au moins un choix.</td><td class="lean">politique_quelconque, enveloppe_non_bloquante</td><td>Sans équivalent</td></tr>
+        <tr><td><b>F8.</b> Le même système est une instance de la théorie des AMAS : SNC et criticité définies pour les cases, les fourmis et le nid. L'auto-organisation termine et atteint l'adéquation fonctionnelle, sous toute politique dans l'enveloppe.</td><td class="lean">fourmis_terminaison, fourmis_adequation, fourmis_arret (AMAS/FourmisAmas.lean)</td><td>Adéquation définie comme l'absence d'agent en SNC</td></tr>
       </tbody></table></div>
     <p><strong>Pourquoi ça marche.</strong> Les marques de deux cases voisines diffèrent toujours d'au plus 1 (<span class="mono">marque_lisse</span>). Une case qui garde de la nourriture garde aussi sa marque, donc tout le terrain plafonne autour d'elle. Or chaque pas d'exploration fait monter d'au moins 1 la quantité « nombre de fourmis × somme des marques − marques sous les fourmis ». L'exploration ne peut donc pas durer. Les autres pas sont payés d'avance : chaque unité de nourriture finance un nombre fini de jetons et de pas de retour.</p>
+
+    <h2 id="criticite" style="scroll-margin-top: 64px">Où est la criticité ?</h2>
+    <p>Un agent critique est un agent dont le travail reste à faire. Mais la plupart des fourmis cherchent, et ne savent pas encore qui est critique.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Agent</th><th scope="col">En situation non coopérative quand…</th><th scope="col">Criticité dans la preuve</th><th scope="col">Criticité dans la simulation</th></tr></thead>
+      <tbody>
+        <tr><td>Case</td><td>elle a de la nourriture non récoltée</td><td>quantité × travail que demande une unité</td><td>non calculée ; une fourmi voit la quantité des cases voisines</td></tr>
+        <tr><td>Fourmi</td><td>elle porte une charge non livrée</td><td>1 + trajet restant × (g + 1), où g est le nombre maximal de jetons déposés par pas</td><td>non calculée : une fourmi chargée rentre</td></tr>
+        <tr><td>Nid</td><td>il reste du travail</td><td>1, sinon 0</td><td>non calculée</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>Son rôle.</strong> Elle sert à la preuve. Récolter, rentrer et déposer respectent la règle « aider un agent critique ». Sur le terrain, les fourmis suivent des traces : les marques d'exploration et les jetons de piste.</li>
+      <li><strong>Son apport à la théorie.</strong> Chercher ne respecte pas cette règle : une fourmi qui explore ne change la criticité de personne (<span class="mono">chercher_n_aide_personne</span>). Il manquait une seconde façon de progresser, <strong>apprendre</strong>. Les marques mesurent ce que la colonie ignore encore du terrain, et chaque pas de recherche réduit cette ignorance. Le théorème générique « aider ou apprendre » a été ajouté au cadre (<span class="mono">AMAS/Ignorance.lean</span>), et F8 en est une instance.</li>
+      <li><strong>Ce qu'elle ne dit pas.</strong> La mesure d'ignorance utilise la plus grande marque d'une case encore pourvue, qu'aucune fourmi ne connaît. Une fois la nourriture récoltée, les fourmis qui cherchent encore n'ont plus rien à réparer, et leurs pas ne comptent plus. La criticité ne dit rien de la vitesse.</li>
+    </ul></div>
 
     <h2>Résultats mesurés</h2>
     <p>Nombre moyen de cycles pour tout ramener, avec intervalle à 95 %, sur 20 terrains réservés (101 à 120), 30 fourmis. Un essai non fini compte pour 4 000 cycles. Les réglages de toutes les approches ont été choisis sur d'autres terrains. Ces chiffres sont mesurés, pas prouvés.</p>
@@ -340,10 +390,37 @@ fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-s
           <tr><td>Graja sans évaporation, avec évitement</td><td class="num">3 720 ± 297 · fini 4/20</td><td class="num">jamais fini · 62 %</td><td class="num">3 803 ± 223 · fini 3/20</td><td class="num">jamais fini · 72 %</td></tr>
       </tbody></table></div>
 
+    <h2>L'enveloppe : la garantie pour une politique quelconque</h2>
+    <p>Les règles de l'AMAS imposent d'aller vers la case la moins marquée. L'enveloppe ne l'impose plus. Chaque fourmi a un <strong>crédit</strong>, nul au départ. Suivre les marques en rapporte 2 ; choisir une case marquée d'un cran de plus en coûte 1 ; de deux crans, 4. Une fourmi va où sa politique veut, parmi les cases qu'elle peut payer. La case quittée est marquée comme avant, quel que soit le choix.</p>
+    <p>Le contrôleur appris est utilisé <strong>tel quel</strong>, sans réentraînement. Vingt terrains neufs (201 à 220), jamais utilisés auparavant ; au plus 4 000 cycles, 12 000 pour le serpentin.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Approche</th><th scope="col">Cinq sources</th><th scope="col">Dispersée</th><th scope="col">Labyrinthe</th><th scope="col">Perturbations</th><th scope="col">Serpentin</th></tr></thead>
+      <tbody>
+          <tr><td>Contrôleur appris, libre</td><td class="num">476 ± 19</td><td class="num">430 ± 12</td><td class="num">611 ± 49</td><td class="num">2 553 ± 26</td><td class="num">1 894 ± 243</td></tr>
+          <tr><td><strong>Contrôleur appris, sous enveloppe</strong></td><td class="num">481 ± 21</td><td class="num">429 ± 13</td><td class="num">613 ± 49</td><td class="num">2 547 ± 22</td><td class="num">1 863 ± 235</td></tr>
+          <tr><td>Contrôleur réentraîné dans l’enveloppe</td><td class="num">465 ± 20</td><td class="num">438 ± 14</td><td class="num">622 ± 62</td><td class="num">2 547 ± 26</td><td class="num">2 109 ± 401</td></tr>
+          <tr><td>AMAS (règles prouvées)</td><td class="num">512 ± 44</td><td class="num">531 ± 26</td><td class="num">723 ± 82</td><td class="num">2 599 ± 29</td><td class="num">1 969 ± 223</td></tr>
+          <tr><td>CPFA</td><td class="num">605 ± 40</td><td class="num">663 ± 37</td><td class="num">1 335 ± 339 · fini 19/20</td><td class="num">2 608 ± 40</td><td class="num">4 333 ± 1 409 · fini 18/20</td></tr>
+      </tbody></table></div>
+    <p>L'enveloppe n'écarte un choix du contrôleur que dans 0,2 % des pas d'exploration, et l'écart de durée avec le contrôleur libre n'est significatif sur aucun terrain. Pour éprouver la garantie, voici trois politiques volontairement mauvaises, sans aucune piste, avec au plus 20 000 cycles.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Politique</th><th scope="col">Cinq sources</th><th scope="col">Dispersée</th><th scope="col">Labyrinthe</th><th scope="col">Perturbations</th></tr></thead>
+      <tbody>
+          <tr><td>Au hasard, libre</td><td class="num">11 745 ± 1 895 · fini 18/20</td><td class="num">5 742 ± 821</td><td class="num">19 881 ± 249 · fini 1/20</td><td class="num">11 100 ± 1 714 · fini 19/20</td></tr>
+          <tr><td><strong>Au hasard, sous enveloppe</strong></td><td class="num">2 324 ± 183</td><td class="num">1 700 ± 132</td><td class="num">3 498 ± 340</td><td class="num">3 774 ± 220</td></tr>
+          <tr><td>Casanier, libre</td><td class="num">jamais fini</td><td class="num">jamais fini</td><td class="num">jamais fini</td><td class="num">jamais fini</td></tr>
+          <tr><td><strong>Casanier, sous enveloppe</strong></td><td class="num">2 124 ± 205</td><td class="num">2 122 ± 52</td><td class="num">3 009 ± 369</td><td class="num">2 927 ± 89</td></tr>
+          <tr><td>Saboteur, libre</td><td class="num">jamais fini</td><td class="num">jamais fini</td><td class="num">jamais fini</td><td class="num">jamais fini</td></tr>
+          <tr><td><strong>Saboteur, sous enveloppe</strong></td><td class="num">2 436 ± 193</td><td class="num">1 888 ± 106</td><td class="num">3 574 ± 357</td><td class="num">3 802 ± 213</td></tr>
+      </tbody></table></div>
+
     <div class="notes">
       <h3>Ce qu'il faut retenir, et les limites</h3>
       <ul>
-        <li><strong>Le contrôleur appris est le plus rapide, pas l'AMAS.</strong> L'AMAS met 2 à 18 % de cycles de plus que lui sur les quatre terrains de réglage, et reste derrière hors du domaine d'apprentissage. Il a demandé 25 minutes de calcul sur huit cœurs, et rien ne garantit qu'il finisse sur un terrain donné. L'AMAS offre une garantie démontrée pour un surcoût modéré, avec deux règles lisibles.</li>
+        <li><strong>La vitesse de l'apprentissage, la garantie de la preuve.</strong> Le contrôleur appris est plus rapide que l'AMAS écrit à la main, qui met 2 à 24 % de cycles de plus selon le terrain et le tirage. Sous l'enveloppe, il garde cette vitesse et gagne la garantie de F7. L'apprentissage a demandé 25 minutes de calcul sur huit cœurs.</li>
+        <li><strong>Ce que l'enveloppe ne fait pas.</strong> Elle garantit que le travail se termine, pas qu'il est rapide : une mauvaise politique y reste 4 à 6 fois plus lente que le contrôleur appris, sauf sous perturbations, où l'arrivée des sources fixe la durée minimale. Elle demande que les marques soient fiables et visibles par toutes les fourmis.</li>
+        <li><strong>Réentraîner dans l'enveloppe n'apporte rien de mesurable.</strong> Le contrôleur percevait en plus les marques, avec 80 générations supplémentaires ; un contrôleur libre prolongé d'autant ne progresse pas non plus.</li>
+        <li><strong>L'idée est proche du « shielding »</strong> en apprentissage par renforcement sûr [10], où un bouclier écarte les actions dangereuses. Ici, il garantit une terminaison en temps borné, pas une propriété de sûreté. Je n'ai pas fait de recherche exhaustive sur ce point.</li>
         <li><strong>L'AMAS devance CPFA et DDSA</strong> sur les terrains de réglage, sauf face à CPFA sous perturbations, où l'écart n'est pas significatif. Avec 5 fourmis dans le labyrinthe, DDSA est devant.</li>
         <li><strong>La règle d'exploration n'est pas nouvelle.</strong> C'est celle de LRTA* [4], étudiée pour des robots « fourmis » par Koenig et ses collègues [5]. Ce qui est ajouté : son couplage avec une piste consommée à chaque pas, l'appel limité aux unités restantes, et la preuve de l'ensemble avec une borne qui résiste aux perturbations. Je n'ai pas fait de recherche exhaustive sur les pistes consommées ; des fourmis réelles posent des signaux « sens interdit » [6].</li>
         <li><strong>La borne de F5 est très pessimiste</strong> : des millions de pas, alors que quelques milliers suffisent (compteur affiché sous la simulation). Elle prouve que le travail se termine, pas qu'il est rapide.</li>
@@ -370,6 +447,7 @@ fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-s
         <li>J. Ericksen, M. Moses, S. Forrest. <em>Automatically evolving a general controller for robot swarms.</em> IEEE SSCI 2017 (NeatFA). <a href="https://doi.org/10.1109/ssci.2017.8285399" target="_blank" rel="noopener">doi</a></li>
         <li>S. Shaw, E. Wenzel, A. Walker, G. Sartoretti. <em>ForMIC: Foraging via Multiagent RL with Implicit Communication.</em> 2022. <a href="https://arxiv.org/abs/2006.08152" target="_blank" rel="noopener">arXiv:2006.08152</a></li>
         <li>K. O. Aina, S. Ha. <em>Deep Reinforcement Learning for Multi-Agent Coordination.</em> Artificial Life and Robotics, 2025 (S-MADRL). <a href="https://doi.org/10.1007/s10015-025-01089-z" target="_blank" rel="noopener">doi</a></li>
+        <li>M. Alshiekh, R. Bloem, R. Ehlers, B. Könighofer, S. Niekum, U. Topcu. <em>Safe Reinforcement Learning via Shielding.</em> AAAI 2018. <a href="https://doi.org/10.1609/aaai.v32i1.11797" target="_blank" rel="noopener">doi</a></li>
       </ol>
     </div>
   </section>
@@ -414,7 +492,7 @@ function genWorld(kind, seed) {
 function createSim(W, strat, opts = {}) {
   const n = GW * GH, S = { W, strat, o: opts, t: 0, food: W.food.slice(), R: rng(W.seed * 104729 + 17), nest: 0, harvested: 0, removed: 0, added: 0,
     u: new Int32Array(n), tok: [0, 1, 2, 3].map(() => new Int32Array(n)), ph: new Float64Array(n), ph2: new Float64Array(n), crowd: new Uint8Array(n),
-    visited: new Uint8Array(n), nVisited: 0, hist: [], found: [], wp: [], explo: 0, autre: 0, vide: 0, mono: 0, bfsC: new Map() };
+    visited: new Uint8Array(n), nVisited: 0, hist: [], found: [], wp: [], explo: 0, autre: 0, bride: 0, vide: 0, mono: 0, bfsC: new Map() };
   S.total = S.food.reduce((a, b) => a + b, 0);
   S.ants = Array.from({ length: opts.n || N_ANTS }, (_, i) => ({ i, pos: W.nest, load: 0, from: -1, dir: (S.R() * 4) | 0, mode: 'nest', head: 0, tgt: -1, since: 0, left: 0, sf: -1, sfc: 0, arm: null, k: 0 }));
   S.crowd[W.nest] = S.ants.length;
@@ -549,7 +627,51 @@ function stepNeuro(S, a) {
   let z = 0; const e = sc.map((s) => { const v = Math.exp(3 * (s - m)); z += v; return v; }); let r = S.R() * z, j = 0; while (j < e.length - 1 && (r -= e[j]) > 0) j++;
   move(S, a, L[j]);
 }
-const STEP = { amas: stepAmas, graja: stepGraja, cpfa: stepCpfa, ddsa: stepDdsa, neuro: stepNeuro };
+/* ----- 6. Enveloppe prouvée autour d'une politique quelconque ----- */
+/* Une fourmi qui cherche va où sa politique veut, parmi les cases qu'elle peut payer. Quitter v pour w
+   rapporte m (1 - s) - 1 crédit, où s = marque de w - plus petite marque voisine (0, 1 ou 2).
+   La marque de v est relevée comme pour l'AMAS, quel que soit le choix. Chaque récolte rend au plus C. */
+function stepEnv(S, a) {
+  const o = S.o, W = S.W, P = o.p, K = NH * (NI + 1) + NH, m = o.m ?? 3, C = o.C ?? 100;
+  const sg = (x) => 1 / (1 + Math.exp(-x));
+  if (a.cr === undefined) a.cr = C;
+  if (a.load) {
+    S.autre++;
+    if (a.pos === W.nest) { drop(S, a); return; }
+    if (P) { S.ph[a.pos] += a.left > 0 ? sg(P[K]) * 4 : sg(P[K + 1]) * 4 - 2; if (S.ph[a.pos] < 0) S.ph[a.pos] = 0; }
+    move(S, a, homeDir(S, a)); return;
+  }
+  if (grab(S, a)) { S.autre++; a.cr = Math.max(a.cr, C); return; }
+  S.explo++;
+  if (P) { S.ph2[a.pos] += sg(P[K + 2]) * 4; if (S.ph[a.pos] > 0) S.ph[a.pos] *= sg(P[K + 5] + 3); }
+  const v = a.pos, L = dirs(S, v); let u0 = 1e9; for (const d of L) u0 = Math.min(u0, S.u[W.nb[v][d]]);
+  const ok = L.filter((d) => a.cr + m * (1 - (S.u[W.nb[v][d]] - u0)) - 1 >= 0);
+  if (ok.length < L.length) S.bride++;
+  const d = POL[o.pol || 'neuro'](S, a, ok, u0), sd = S.u[W.nb[v][d]] - u0;
+  if (sd > 2) S.mono++;
+  a.cr = Math.min(o.cap ?? 1e9, a.cr + m * (1 - sd) - 1); if (a.cr < 0) S.mono++;
+  S.u[v] = Math.max(S.u[v], u0 + 1);
+  for (const e of L) if (S.u[v] > S.u[W.nb[v][e]] + 1) S.mono++;
+  move(S, a, d);
+}
+const POL = {
+  neuro(S, a, L, u0) {
+    const P = S.o.p, W = S.W, sc = []; let m = -1e9;
+    for (const d of L) {
+      const c = W.nb[a.pos][d], x = [Math.log1p(S.ph[c]), Math.log1p(S.ph2[c]), Math.log1p(S.ph[a.pos]), Math.log1p(S.ph2[a.pos]), W.dNest[c] - W.dNest[a.pos], d === a.dir ? 1 : 0, c === a.from ? 1 : 0, Math.min(4, S.crowd[c]) / 2];
+      let s = P.length > NPAR ? P[NPAR] * (S.u[c] - u0) : 0;
+      for (let h = 0; h < NH; h++) { let z = P[h * (NI + 1) + NI]; for (let i = 0; i < NI; i++) z += P[h * (NI + 1) + i] * x[i]; s += P[NH * (NI + 1) + h] * Math.tanh(z); }
+      sc.push(s); if (s > m) m = s;
+    }
+    let z = 0; const e = sc.map((s) => { const v = Math.exp(3 * (s - m)); z += v; return v; }); let r = S.R() * z, j = 0; while (j < e.length - 1 && (r -= e[j]) > 0) j++;
+    return L[j];
+  },
+  // politiques volontairement mauvaises
+  hasard: (S, a, L) => L[(S.R() * L.length) | 0],
+  casanier: (S, a, L) => pickMin(S, L, (d) => S.W.dNest[S.W.nb[a.pos][d]]),      // reste collé au nid
+  saboteur: (S, a, L) => pickMin(S, L, (d) => -S.u[S.W.nb[a.pos][d]]),            // va toujours là où c'est déjà exploré
+};
+const STEP = { env: stepEnv,  amas: stepAmas, graja: stepGraja, cpfa: stepCpfa, ddsa: stepDdsa, neuro: stepNeuro };
 
 function step(S) {
   for (const e of S.W.events) if (e.t === S.t) {
@@ -559,7 +681,7 @@ function step(S) {
   const f = STEP[S.strat], n = S.ants.length, off = S.t % n;
   for (let k = 0; k < n; k++) f(S, S.ants[(k + off) % n]);
   if (S.strat === 'graja') { const ev = 1 - (S.o.evap ?? 0.01); for (let c = 0; c < S.ph.length; c++) S.ph[c] *= ev; }
-  if (S.strat === 'neuro') { const K = NH * (NI + 1) + NH, e1 = 1 - 0.1 / (1 + Math.exp(-S.o.p[K + 3])), e2 = 1 - 0.1 / (1 + Math.exp(-S.o.p[K + 4])); for (let c = 0; c < S.ph.length; c++) { S.ph[c] *= e1; S.ph2[c] *= e2; } }
+  if (S.o.p && (S.strat === 'neuro' || S.strat === 'env')) { const K = NH * (NI + 1) + NH, e1 = 1 - 0.1 / (1 + Math.exp(-S.o.p[K + 3])), e2 = 1 - 0.1 / (1 + Math.exp(-S.o.p[K + 4])); for (let c = 0; c < S.ph.length; c++) { S.ph[c] *= e1; S.ph2[c] *= e2; } }
   S.t++;
   const done = S.nest >= S.total && !S.W.events.some((e) => e.add && e.t >= S.t);
   if (done && S.tEnd === undefined) S.tEnd = S.t;
@@ -574,15 +696,20 @@ const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.00638582604666
   const $ = (id) => document.getElementById(id);
   const IDS = ['amas', 'graja', 'ref'];
   const COL = { amas: '--series-1', graja: '--series-2', ref: '--series-3' };
-  const REFN = { neuro: 'Contrôleur appris', cpfa: 'CPFA', ddsa: 'DDSA' };
+  const REFN = { neuro: 'Contrôleur appris', hasard: 'Au hasard', casanier: 'Casanier', saboteur: 'Saboteur', cpfa: 'CPFA', ddsa: 'DDSA' };
+  const isPol = (r) => r !== 'cpfa' && r !== 'ddsa', bad = (r) => r === 'hasard' || r === 'casanier' || r === 'saboteur';
+  const refName = () => REFN[cfg.ref] + (cfg.env && isPol(cfg.ref) ? ' sous enveloppe' : '');
   const REFD = {
     neuro: 'Petit réseau de neurones (une couche cachée de 6 unités) réglé par neuroévolution sur le même type de terrains, avec deux champs de phéromone. Dans l’esprit de NeatFA (2017), ForMIC (2022) et S-MADRL (2025), sans les reproduire.',
+    hasard: 'Politique volontairement mauvaise : chaque fourmi choisit une case voisine au hasard. Aucune piste.',
+    casanier: 'Politique volontairement mauvaise : chaque fourmi cherche à rester collée au nid. Aucune piste.',
+    saboteur: 'Politique volontairement mauvaise : chaque fourmi va toujours vers la case voisine la plus explorée. Aucune piste.',
     cpfa: 'Central-Place Foraging Algorithm (Hecker et Moses, 2015) : marche corrélée, retour sur site, points de phéromone partagés au nid. Ses sept paramètres sont réglés par recherche.',
     ddsa: 'Distributed Deterministic Spiral Algorithm (Fricke et al., 2016) : des spirales entrelacées autour du nid, sans communication ni recrutement.'
   };
-  const name = (id) => (id === 'amas' ? 'AMAS' : id === 'graja' ? 'Graja' : REFN[cfg.ref]);
-  const cfg = { kind: 'amas', speed: 20, ref: 'neuro', marques: true, piste: true, consomme: true, evap: true, avoid: true };
-  let seed = 101, W, S = {}, H = {}, playing = true, TV = 2000, nCells = 1, maxD = 1, born = 0, addR = rng(5);
+  const name = (id) => (id === 'amas' ? 'AMAS' : id === 'graja' ? 'Graja' : refName());
+  const cfg = { kind: 'amas', speed: 20, ref: 'neuro', env: true, marques: true, piste: true, consomme: true, evap: true, avoid: true };
+  let seed = 101, W, S = {}, H = {}, playing = true, TV = 2000, nCells = 1, maxD = 1, born = 0, born7 = 0, addR = rng(5);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const fmt = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
@@ -594,11 +721,14 @@ const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.00638582604666
     S = {
       amas: createSim(W, 'amas', { marques: cfg.marques, g: cfg.piste ? 2 : 0, consomme: cfg.consomme }),
       graja: createSim(W, 'graja', Object.assign({}, g, cfg.evap ? {} : { evap: 0 })),
-      ref: createSim(W, cfg.ref, PARAMS[cfg.ref])
+      ref: isPol(cfg.ref) ? (cfg.ref === 'neuro' && !cfg.env ? createSim(W, 'neuro', PARAMS.neuro) : createSim(W, 'env', Object.assign({ m: 3, C: cfg.env ? 0 : 1e9, pol: cfg.ref }, cfg.ref === 'neuro' ? PARAMS.neuro : {}))) : createSim(W, cfg.ref, PARAMS[cfg.ref])
     };
-    const Q = S.amas.total; born = 2 * N_ANTS * 2 * maxD * (nCells + 1) + 2 * Q * (2 + maxD * 3);
+    if (bad(cfg.ref)) TV = 5000;
+    $('env').disabled = !isPol(cfg.ref);
+    const Q = S.amas.total; born7 = 3 * 2 * N_ANTS * 2 * maxD * (nCells + 1) + 4 * Q * (2 + maxD);
+    born = 2 * N_ANTS * 2 * maxD * (nCells + 1) + 2 * Q * (2 + maxD * 3);
     H = {}; for (const id of IDS) H[id] = { q: [], v: [] };
-    $('ref-title').textContent = REFN[cfg.ref]; $('ref-desc').textContent = REFD[cfg.ref];
+    $('ref-title').textContent = refName(); $('ref-desc').textContent = REFD[cfg.ref] + (cfg.env && isPol(cfg.ref) ? ' L’enveloppe ne lui laisse que les cases qu’elle peut payer.' : '');
     $('seed-out').textContent = seed;
     render();
   }
@@ -615,10 +745,10 @@ const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.00638582604666
     g.fillStyle = tok('--surface'); g.fillRect(0, 0, w, h);
     const X = (c) => (c % GW) * cs, Y = (c) => Math.floor(c / GW) * cs, col = tok(COL[id]);
     const wall = tok('--shelf'), food = tok('--order');
-    let um = 1; if (M.strat === 'amas') for (const v of M.u) if (v > um) um = v;
+    let um = 1; if (M.strat === 'amas' || M.strat === 'env') for (const v of M.u) if (v > um) um = v;
     for (let c = 0; c < GW * GH; c++) {
       if (W.wall[c]) { g.fillStyle = wall; g.fillRect(X(c), Y(c), cs + 0.3, cs + 0.3); continue; }
-      let a = 0; if (M.strat === 'amas') a = M.u[c] ? 0.05 + 0.2 * M.u[c] / um : 0; else if (M.strat === 'neuro') a = Math.min(0.25, M.ph2[c] / 12); else if (M.visited[c]) a = 0.07;
+      let a = 0; if (M.strat === 'amas' || M.strat === 'env') a = M.u[c] ? 0.05 + 0.2 * M.u[c] / um : 0; else if (M.strat === 'neuro') a = Math.min(0.25, M.ph2[c] / 12); else if (M.visited[c]) a = 0.07;
       if (a > 0) { g.globalAlpha = a; g.fillStyle = tok('--muted'); g.fillRect(X(c), Y(c), cs + 0.3, cs + 0.3); g.globalAlpha = 1; }
       let p = 0; if (M.strat === 'amas') p = M.tok[0][c] + M.tok[1][c] + M.tok[2][c] + M.tok[3][c]; else p = M.ph[c];
       if (p > 0.1) { g.globalAlpha = Math.min(0.75, 0.2 + p / 12); g.fillStyle = col; g.fillRect(X(c) + cs * 0.22, Y(c) + cs * 0.22, cs * 0.56, cs * 0.56); g.globalAlpha = 1; }
@@ -635,12 +765,17 @@ const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.00638582604666
     const row = (l, v, b, bad) => '<div class="metric"><span class="label">' + l + '</span><span class="value' + (bad ? ' bad' : '') + '">' + v + '</span>' + (b || '') + '</div>';
     const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>', meas = '<span class="badge b-measured">Mesuré</span>', none = '<span class="badge b-none">Non garanti</span>';
     const inField = M.food.reduce((a, b) => a + b, 0), carried = M.ants.reduce((a, b) => a + b.load, 0);
-    const full = cfg.marques && cfg.consomme;
+    const full = cfg.marques && cfg.consomme, env = id === 'ref' && M.strat === 'env' && cfg.env;
     let h = row('Nourriture ramenée', fmt(M.nest) + ' / ' + fmt(M.total), meas);
-    h += row('Tout est ramené', M.tEnd !== undefined ? 'cycle ' + fmt(M.tEnd) : over(M) ? 'non, au cycle ' + fmt(TV) : 'en cours', id === 'amas' ? (full ? proved('F5') : none) : none, over(M) && M.tEnd === undefined);
+    h += row('Tout est ramené', M.tEnd !== undefined ? 'cycle ' + fmt(M.tEnd) : over(M) ? 'non, au cycle ' + fmt(TV) : 'en cours', id === 'amas' ? (full ? proved('F5') : none) : env ? proved('F7') : none, over(M) && M.tEnd === undefined);
     h += row('Terrain visité', fmt(100 * M.nVisited / nCells) + ' %', meas);
-    if (M.found.length) { const d = M.found.filter((f) => f.tf >= 0).map((f) => f.tf - f.t); h += row('Sources ajoutées trouvées · délai moyen', d.length + ' / ' + M.found.length + (d.length ? ' · ' + fmt(d.reduce((a, b) => a + b, 0) / d.length) + ' cycles' : ''), id === 'amas' && full ? proved('F6') : none); }
+    if (M.found.length) { const d = M.found.filter((f) => f.tf >= 0).map((f) => f.tf - f.t); h += row('Sources ajoutées trouvées · délai moyen', d.length + ' / ' + M.found.length + (d.length ? ' · ' + fmt(d.reduce((a, b) => a + b, 0) / d.length) + ' cycles' : ''), id === 'amas' && full ? proved('F6') : env ? proved('F7') : none); }
     h += row('Unités perdues ou créées', fmt(M.total - inField - carried - M.nest), id === 'amas' ? proved('F3') : meas, M.total !== inField + carried + M.nest);
+    if (env) {
+      h += row('Pas où l’enveloppe a écarté un choix', fmt(100 * M.bride / Math.max(1, M.explo), 1) + ' %', meas);
+      h += row('Marques non lisses ou crédit négatif (moniteur)', fmt(M.mono), proved('F7'), M.mono > 0);
+      h += row('Pas effectués · borne F7', fmt(M.explo + M.autre) + ' · ' + fmt(born7), proved('F7'));
+    }
     if (id === 'amas') {
       h += row('Marques non lisses (moniteur)', fmt(M.mono), cfg.marques ? proved('marque_lisse') : none, M.mono > 0);
       h += row('Pas effectués · borne F5', fmt(M.explo + M.autre) + ' · ' + fmt(born), full ? proved('F5') : none);
@@ -663,7 +798,7 @@ const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.00638582604666
     const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
     for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
     const lx = Math.max(...series.map((s) => s.values.length ? x(s.values.length - 1) : 0));
-    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); el('text', { x: lx + 8, y: e.yy + 4, class: 'endlabel' }, svg).textContent = (nar && e.s.name.length > 8 ? 'Appris' : e.s.name) + ' ' + fmt(e.s.values[L]) + ' %'; }
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); el('text', { x: lx + 8, y: e.yy + 4, class: 'endlabel' }, svg).textContent = (nar && e.s.name.length > 8 ? REFN[cfg.ref].split(' ').pop() : e.s.name.replace(' sous enveloppe', ' env.')) + ' ' + fmt(e.s.values[L]) + ' %'; }
     charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, Wd, xm, series }); if (charts[id].hover != null) hover(id, charts[id].hover);
   }
   function hover(id, i) {
@@ -677,7 +812,7 @@ const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.00638582604666
     svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c) return; const r = svg.getBoundingClientRect(); c.hover = Math.max(0, Math.min(c.n - 1, Math.round((e.clientX - r.left - c.m.l) / c.iw * c.xm / 10) - 1)); drawCharts(); });
     svg.addEventListener('pointerleave', () => { if (charts[id]) charts[id].hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
   }
-  function drawCharts() { const ser = (k) => IDS.slice().reverse().map((id) => ({ name: name(id), color: tok(COL[id]), values: H[id][k] })); lineChart('ch-q', ser('q')); lineChart('ch-v', ser('v')); for (const e of document.querySelectorAll('.ref-name')) e.textContent = REFN[cfg.ref]; }
+  function drawCharts() { const ser = (k) => IDS.slice().reverse().map((id) => ({ name: name(id), color: tok(COL[id]), values: H[id][k] })); lineChart('ch-q', ser('q')); lineChart('ch-v', ser('v')); for (const e of document.querySelectorAll('.ref-name')) e.textContent = refName(); }
 
   function render() {
     for (const id of IDS) { draw(id); $('met-' + id).innerHTML = metrics(id); }
@@ -704,7 +839,7 @@ const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.00638582604666
   });
   $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(); setPlaying(true); });
   $('ref').addEventListener('change', (e) => { cfg.ref = e.target.value; reset(); setPlaying(true); });
-  for (const k of ['marques', 'piste', 'consomme', 'evap', 'avoid']) $(k).addEventListener('change', (e) => { cfg[k] = e.target.checked; reset(); setPlaying(true); });
+  for (const k of ['env', 'marques', 'piste', 'consomme', 'evap', 'avoid']) $(k).addEventListener('change', (e) => { cfg[k] = e.target.checked; reset(); setPlaying(true); });
   $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
   window.addEventListener('resize', render);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);

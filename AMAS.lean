@@ -4,6 +4,7 @@ import AMAS.Reciproque
 import AMAS.Dynamique
 import AMAS.Criticite
 import AMAS.Vitesse
+import AMAS.Ignorance
 import AMAS.Parallele
 import AMAS.Progres
 import AMAS.Coalitions
@@ -24,3 +25,8 @@ import AMAS.Classifieur
 import AMAS.ContextesGP
 import AMAS.Entrepot
 import AMAS.Fourmis
+import AMAS.FourmisAmas
+import AMAS.Partage
+import AMAS.Permanent
+import AMAS.Evolution
+import AMAS.Instances

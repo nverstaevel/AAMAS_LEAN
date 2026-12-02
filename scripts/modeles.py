@@ -1,0 +1,241 @@
+# Modèles AMAS des douze applications : schéma commun et fiches d'agents.
+# Usage, depuis la racine du dépôt : python3 scripts/modeles.py
+#  - insère la section « Le modèle AMAS » dans chaque page d'application ;
+#  - écrit la page d'ensemble docs/modeles.html ;
+#  - exporte chaque schéma en SVG autonome dans docs/modeles/.
+# Pour modifier un modèle : changer M (textes) ou modeles_dessin.py (dessins), puis relancer.
+import os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from modeles_dessin import schema, fige
+B = 'https://nverstaevel.github.io/AAMAS_LEAN/'
+AG, AI, EP = 'Agent coopératif', 'Agent aidé', 'Entité passive'
+def carte(typ, nom, **k): return (typ, nom, k)
+PE, RE, CO, AP, IN, CP = 'Perceptions', 'Représentations', 'Compétences', 'Aptitude', 'Interactions', 'Coopération'
+def c(typ, nom, pe=None, re=None, co=None, ap=None, inte=None, cp=None):
+    return (typ, nom, [(a, b) for a, b in [(PE, pe), (RE, re), (CO, co), (AP, ap), (IN, inte), (CP, cp)] if b])
+M = {}
+M['patrouille'] = dict(page='simulation.html', titre='Patrouille multi-robot',
+ env="Un terrain découpé en cases, avec des obstacles.", adequat="aucune case n'est délaissée au-delà d'un seuil.",
+ acteur='Robot', a=[('Perçoit', "les cases et les robots jusqu'à une distance ρ"), ('Décide', 'la case à visiter, puis son prochain pas'), ('Agit', "avance d'une case si elle est libre")],
+ aide='Case du terrain', b=[('En SNC', 'quand elle est délaissée trop longtemps'), ('Criticité', 'oisiveté : cycles depuis le dernier passage')],
+ percoit='oisiveté des cases proches', aidepar='visite la case : son oisiveté revient à 0',
+ regle="Viser la case la plus délaissée parmi celles dont on est responsable, c'est-à-dire pour lesquelles on est mieux placé que les robots perçus.",
+ forme='Permanente : les attentes restent sous une borne.', loc='Locale : rayon de perception ρ.', ecart='Mêmes règles. La borne explicite demande que ρ couvre tout le terrain.',
+ aria="Modèle AMAS de la patrouille : des robots perçoivent les cases proches et visitent la plus délaissée dont ils sont responsables.",
+ cartes=[c(AG, 'Robot', "Cases et robots à une distance d'au plus ρ.", "Oisiveté des cases perçues ; cases dont il est responsable.", "Se déplacer d'une case ; calculer un plus court chemin.", "Choisir la case la plus oisive dont il est responsable.", "Indirectes : il tient compte de la position et du rang des robots perçus.", "<b>Concurrence</b> : deux robots pour une même case, évitée par la responsabilité. <b>Conflit</b> : deux robots pour un même pas, tranché par le rang."),
+  c(AI, 'Case', cp="Elle n'agit pas. Son oisiveté monte d'un par cycle et retombe à 0 quand un robot l'occupe.")])
+M['recharge'] = dict(page='recharge.html', titre='Recharge de véhicules électriques',
+ env="Un transformateur de capacité limitée, une journée en créneaux, le soleil.", adequat="la capacité est tenue et chaque véhicule critique charge.",
+ acteur='Agrégateur', a=[('Perçoit', 'les demandes du créneau et la marge de chaque véhicule'), ('Décide', 'quels véhicules couper'), ('Agit', 'attribue les places de charge')],
+ aide='Véhicule', b=[('En SNC', "quand il ne peut plus attendre et n'a pas de place"), ('Criticité', '1 si critique et sans place, 0 sinon')],
+ percoit='demande et marge restante', aidepar='donne une place de charge',
+ regle="S'il n'y a pas assez de places, couper d'abord les véhicules qui ont le plus de marge. Ceux qui ne peuvent plus atteindre leur cible cèdent leur place.",
+ forme="Réparation : elle s'arrête dans chaque créneau.", loc="Centralisée : l'agrégateur voit toutes les demandes du créneau.", ecart="La preuve fait aussi céder les places entre véhicules, sans agrégateur.",
+ aria="Modèle AMAS de la recharge : l'agrégateur donne les places de charge aux véhicules qui ont le moins de marge.",
+ cartes=[c(AG, 'Agrégateur', "Véhicules demandeurs, créneaux restants et besoin de chacun, capacité.", "Marge (laxité) de chaque demandeur.", "Attribuer ou couper une place.", "Classer les demandeurs par marge croissante.", "Reçoit les demandes, renvoie les coupures.", "<b>Conflit</b> : plus de demandes que de places, résolu par la coupure des moins critiques."),
+  c(AG + ' et aidé', 'Véhicule', "Son état de charge, ses créneaux restants, les récompenses passées.", "Valeur estimée de chaque créneau, apprise jour après jour.", "Demander à charger.", "Choisir les meilleurs créneaux pour son besoin.", "Demande à l'agrégateur ; dans la preuve, cède sa place à un véhicule critique.", "Un véhicule qui ne peut plus réussir cède sa place (<b>inutilité</b>)."),
+  c(EP, 'Transformateur', cp="Fixe le nombre de places par créneau.")])
+M['edt'] = dict(page='emploi-du-temps.html', titre='Emploi du temps',
+ env="Créneaux, salles, enseignants et groupes, avec leurs contraintes.", adequat="tous les cours sont placés (la preuve laisse ce jugement neutre).",
+ acteur='Cours', a=[('Perçoit', 'les créneaux et salles occupés, et ses contraintes'), ('Décide', 'un placement, ou une place à obtenir'), ('Agit', 'se place, ou se déplace pour céder sa place')],
+ aide='Cours non placé', b=[('En SNC', "tant qu'il n'a pas de place dans un emploi du temps cohérent"), ('Criticité', '1 + une difficulté quelconque ; 0 une fois placé')],
+ percoit='cours non placé et ses options', aidepar='cède sa place en se relogeant',
+ regle="Traiter d'abord le cours le plus critique. Il se place s'il le peut ; sinon, un seul cours gênant se reloge ailleurs et lui laisse sa place.",
+ forme="Réparation : elle s'arrête, parfois avant que tout soit placé.", loc="Globale : les occupations de tous les créneaux et salles.", ecart="Mêmes actions. La simulation utilise une criticité plus riche que la preuve.",
+ t1='QUI AGIT', t2='QUI EST AIDÉ (même type)',
+ aria="Modèle AMAS de l'emploi du temps : un cours placé se déplace pour céder sa place à un cours non placé.",
+ cartes=[c(AG + ' et aidé', 'Cours', "Occupation des salles, des enseignants et des groupes par créneau.", "Nombre de réservations encore possibles, pour lui et pour les autres cours non placés.", "Se placer, se retirer, vérifier la compatibilité.", "Préférer le placement qui gêne le moins les autres cours non placés.", "Demande à un cours gênant de se reloger.", "<b>Conflit</b> : deux cours pour une même ressource, résolu par une cession. <b>Incompétence</b> : aucune option, signalée."),
+  c(EP, 'Salle, créneau, enseignant, groupe', cp="Portent les contraintes : capacité, disponibilité, un cours à la fois.")])
+M['feux'] = dict(page='feux-toulouse.html', titre='Feux coopératifs à Toulouse',
+ env="Six carrefours, des voies de capacité limitée, des arrivées de véhicules.", adequat="aucune voie n'attend le vert au-delà d'un seuil.",
+ acteur='Carrefour', a=[('Perçoit', 'ses files et la place libre en sortie'), ('Décide', 'garder ou changer de phase'), ('Agit', 'met au vert des voies compatibles')],
+ aide="Voie d'approche", b=[('En SNC', 'quand ses véhicules attendent trop longtemps'), ('Criticité', 'attente : décisions depuis le dernier vert')],
+ percoit='files et attentes', aidepar='donne le vert',
+ regle="Donner le vert à la phase qui contient la voie la plus critique. Ne pas servir une voie dont la sortie est pleine.",
+ forme='Permanente, plus un partage du temps de vert.', loc='Locale : ses voies et celles où elles débouchent.', ecart='La simulation ajoute la longueur de file et un vert minimal : borne non transférée.',
+ aria="Modèle AMAS des feux : chaque carrefour donne le vert à la phase qui contient la voie la plus critique.",
+ cartes=[c(AG, 'Carrefour', "Files de ses voies, attente du premier véhicule, remplissage des voies en sortie.", "Criticité de chaque voie, donc de chaque phase.", "Changer de phase sans mettre au vert deux mouvements incompatibles.", "Comparer la phase en cours et l'autre, après un vert minimal.", "Indirectes : il remplit ou vide les voies de ses voisins.", "<b>Conflit</b> : deux mouvements incompatibles, évité par construction. <b>Inutilité</b> : un vert vers une sortie pleine, écarté."),
+  c(AI, "Voie d'approche", cp="Elle n'agit pas. Sa criticité monte tant que des véhicules attendent."),
+  c(EP, 'Véhicule', cp="Suit son trajet de voie en voie.")])
+M['symbiose'] = dict(page='symbiose.html', titre='Symbiose industrielle',
+ env="Dix-huit entreprises, des distances, des stocks limités, l'enfouissement.", adequat="les besoins sont couverts par de la matière recyclée.",
+ acteur='Lot de matière', a=[('Perçoit', 'les preneurs de sa matière : qualité exigée, besoin, distance'), ('Décide', 'un preneur, ou attendre'), ('Agit', "va chez le preneur ; sa qualité baisse à l'usage")],
+ aide='Entreprise preneuse', b=[('En SNC', "tant que son besoin n'est pas couvert"), ('Criticité', 'la quantité qui lui manque'), ('Le lot aussi est critique', "par la qualité qu'il lui reste à valoriser")],
+ percoit='besoins et qualité exigée', aidepar='livre de la matière recyclée',
+ regle="Les lots les plus critiques choisissent d'abord. Chacun va au preneur le plus exigeant qu'il peut satisfaire, puis au plus en manque, puis au plus proche.",
+ forme="Réparation (cascades), et partage d'une ressource.", loc="Globale : tous les preneurs de la matière.", ecart="La simulation attribue les lots un par un ; la preuve fait céder entre preneurs.",
+ aria="Modèle AMAS de la symbiose : des lots de matière cherchent un preneur et perdent de la qualité à chaque usage.",
+ cartes=[c(AG + ' et aidé', 'Lot de matière', "Preneurs de sa matière, remplissage du stock où il se trouve.", "Sa qualité, son âge, l'urgence de quitter son stock.", "Être livré ; attendre un preneur plus exigeant.", "Éviter d'être dégradé trop tôt.", "Avec les preneurs, par leurs besoins restants.", "<b>Improductivité</b> : aucun preneur, il attend ou il est enfoui. <b>Inutilité</b> : un usage trop peu exigeant, évité si possible."),
+  c(AI, 'Entreprise preneuse', "Ses besoins du jour.", co="Accepter un lot de qualité suffisante, dans la limite de son besoin.", inte="Dans la preuve, cède à une autre ce qu'elle a en trop.", cp="<b>Incompétence</b> : besoin non couvert, comblé par de la matière neuve."),
+  c(EP, 'Stock', cp="Déborde vers l'enfouissement.")])
+M['secours'] = dict(page='secours.html', titre='Secours sur un incendie',
+ env="Un site, un feu qui se propage, des hôpitaux aux lits limités.", adequat="chaque urgence a une place ; aucune attente ne dépasse un seuil.",
+ acteur='Équipe, ambulance', a=[('Perçoit', 'les victimes, leur urgence, le feu, les lits'), ('Décide', 'la victime à extraire ou à embarquer'), ('Agit', 'se déplace hors du feu, porte, évacue')],
+ aide='Victime', b=[('En SNC', "tant qu'elle attend trop longtemps ou sans place"), ('Criticité (preuve)', "attente, en départs d'ambulance"), ('Criticité (simulation)', 'urgence vitale, puis attente')],
+ percoit='urgence et position', aidepar='extrait puis évacue la victime',
+ regle="La victime la plus critique est aidée par l'équipe libre la plus proche. Une équipe ne va jamais dans une case en feu ni voisine du feu, quelle que soit l'urgence.",
+ forme='Permanente, plus un partage des places.', loc='Globale : positions et état de toutes les victimes.', ecart="La preuve sert la plus longue attente ; la simulation, la plus urgente.",
+ aria="Modèle AMAS des secours : l'équipe libre la plus proche aide la victime la plus urgente, sans entrer dans la zone du feu.",
+ cartes=[c(AG, 'Équipe', "Victimes sur le site, cases en feu et leur voisinage, autres équipes libres.", "Urgence des victimes, zone sûre.", "Se déplacer d'une case, porter une victime.", "Rejoindre la victime attribuée par un chemin sûr.", "Pas deux équipes pour une même victime.", "<b>Concurrence</b> : évitée par l'attribution. Une équipe dont la case devient dangereuse se replie."),
+  c(AG, 'Ambulance', "Victimes au poste médical, niveaux de soins et lits des hôpitaux.", "Criticité des victimes en attente.", "Embarquer, transporter.", "Prendre la plus critique et l'hôpital compatible le plus proche.", "Partage les lits avec les autres ambulances.", "<b>Incompétence</b> : aucun hôpital compatible, la victime attend."),
+  c(AI, 'Victime', cp="Elle n'agit pas. Son état se dégrade avec le temps, plus vite près du feu."),
+  c(EP, 'Feu, hôpital', cp="Le feu se propage de proche en proche ; l'hôpital offre un niveau de soins et des lits.")])
+M['tarif'] = dict(page='pricing.html', titre='Tarification B2B',
+ env="Des clients qui demandent des devis, des coûts qui changent.", adequat="la grille est cohérente : planchers, plafonds, pas d'inversion.",
+ acteur='Palier de prix', a=[('Perçoit', 'son plancher, son plafond, le prix du palier suivant'), ('Décide', "s'il est en défaut"), ('Agit', 'remonte au plancher, ou au prix du suivant')],
+ aide='Palier en défaut', b=[('En SNC', "sous son plancher, ou moins cher qu'un plus gros volume"), ('Criticité', '2k + 1 ou 2k + 2, où k est le rang du palier ; 0 sans défaut')],
+ percoit='prix du palier suivant', aidepar='corrige le défaut',
+ regle="Tout palier en défaut remonte son prix, dans n'importe quel ordre. La correction se propage vers les plus petits volumes, jamais dans l'autre sens.",
+ forme="Réparation : elle s'arrête sur une grille cohérente.", loc='Locale : le palier et son voisin de plus gros volume.', ecart='Même réparation. Le choix des prix rentables est hors de ce modèle.',
+ t2='QUI EST AIDÉ (lui-même)',
+ aria="Modèle AMAS de la tarification : un palier de prix en défaut remonte au prix du palier suivant.",
+ cartes=[c(AG + ' et aidé', 'Palier de prix', "Plancher, plafond, prix du palier de volume supérieur ; devis gagnés et perdus.", "Courbe de demande apprise à partir des devis.", "Fixer son prix.", "Ajuster son prix, par petits pas, vers le plus rentable.", "Une hausse entraîne les plus petits volumes, une baisse les plus gros.", "<b>Conflit</b> : inversion de prix entre paliers, réparée. <b>Inutilité</b> : vente sous le plancher, impossible dans une grille cohérente."),
+  c(AG, 'Capacité', "Rythme des ventes d'un produit.", "Tension entre ventes et capacité.", "Renchérir le produit pour les paliers.", "Monter quand les ventes dépassent la cible.", "Avec tous les paliers du produit.", "Présente dans la simulation, absente de la preuve."),
+  c(EP, 'Client', cp="Accepte ou refuse un devis.")])
+M['gp'] = dict(page='processus-gaussiens.html', titre='Processus gaussiens locaux',
+ env="Une fonction inconnue, observée point par point avec du bruit.", adequat="non défini dans la preuve, qui porte sur l'arrêt.",
+ acteur='Zone', a=[('Perçoit', 'ses points et le nombre de points de sa voisine'), ('Décide', 'se couper, fusionner, ou rester'), ('Agit', 'se remplace par deux zones, ou fusionne')],
+ aide='Zone mal dimensionnée', b=[('En SNC', 'plus de N points, ou assez peu pour fusionner'), ('Criticité', 'points − N + 1 si surchargée ; 1 si petite ; 0 sinon')],
+ percoit='nombre de points', aidepar='se coupe en deux, ou absorbe sa voisine',
+ regle="Une zone surchargée se coupe là où deux modèles expliquent mieux les données qu'un seul. Deux petites zones voisines fusionnent.",
+ forme="Agents créés et supprimés : la réorganisation s'arrête.", loc='Locale : sa zone et sa voisine.', ecart='Mêmes pas. La simulation ne fusionne que des modèles qui se ressemblent.',
+ t2='QUI EST AIDÉ (elle-même)',
+ aria="Modèle AMAS des processus gaussiens locaux : une zone qui porte trop de points se coupe en deux zones.",
+ cartes=[c(AG + ' et aidé', 'Zone', "Les points qui tombent dans son intervalle ; la taille de ses voisines.", "Un processus gaussien ajusté à ses propres points.", "Prédire, se couper, fusionner.", "Choisir le point de coupe qui explique le mieux les données.", "Avec ses deux voisines.", "<b>Surcharge</b> : se coupe. <b>Inutilité</b> : trop petite, elle fusionne. La cardinalité du système change."),
+  c(EP, 'Observation', cp="Arrive une à une et revient à la zone qui la contient.")])
+M['classif'] = dict(page='classifieur.html', titre='Classifieur par agents contexte',
+ env="Des exemples étiquetés, présentés un par un.", adequat="l'exemple présenté est bien classé.",
+ acteur='Agent contexte', a=[('Perçoit', "l'exemple et sa classe, sa zone, ses contre-exemples"), ('Décide', "s'il se trompe, ou s'il peut couvrir l'exemple"), ('Agit', "se rétracte, s'étend, ou un agent est créé")],
+ aide='Exemple présenté', b=[('En SNC', "si un agent valide se trompe de classe, ou si aucun n'est valide"), ('Criticité', 'pas de valeur graduée : en défaut ou non')],
+ percoit="l'exemple et sa classe", aidepar="couvre l'exemple avec la bonne classe",
+ regle="Tout agent valide d'une autre classe se rétracte pour exclure l'exemple. Si personne de la bonne classe ne le couvre, un agent s'étend ou un nouveau est créé.",
+ forme='Un épisode par exemple : un seul pas suffit.', loc='Locale, sauf le choix de l\'agent le plus proche.', ecart='Mêmes règles. Rien n\'est démontré sur l\'ensemble des exemples.',
+ aria="Modèle AMAS du classifieur : un agent contexte d'une autre classe se rétracte pour exclure l'exemple présenté.",
+ cartes=[c(AG, 'Agent contexte', "L'exemple présenté et sa classe.", "Sa zone de validité, sa classe, les contre-exemples qui l'ont fait se rétracter.", "Proposer sa classe, se rétracter, s'étendre.", "Choisir la coupe qui garde la plus grande zone.", "Vote avec les autres agents valides.", "<b>Conflit</b> : il se rétracte. <b>Incompétence</b> : le plus proche s'étend, ou un agent est créé. <b>Inutilité</b> : zone trop petite, il disparaît."),
+  c(AI, 'Exemple', cp="Il n'agit pas. Il révèle qui se trompe.")])
+M['ctx'] = dict(page='contextes-gp.html', titre='Agents contexte à processus gaussien',
+ env="Une fonction de deux variables, observée avec du bruit.", adequat="l'observation est couverte et bien prédite par chaque agent valide.",
+ acteur='Agent contexte', a=[('Perçoit', "l'observation, sa zone, sa prédiction et son incertitude"), ('Décide', 'si son erreur est acceptable'), ('Agit', "se rétracte, s'étend, se coupe, apprend")],
+ aide='Observation présentée', b=[('En SNC', "si un agent valide se trompe trop, ou si aucun n'est valide"), ('Criticité', 'pas de valeur graduée : en défaut ou non')],
+ percoit="l'observation", aidepar='la couvre avec une prédiction acceptable',
+ regle="Un agent dont l'erreur dépasse trois écarts-types se rétracte. Si personne n'est valide, un agent s'étend ou est créé. Les agents valides combinent leurs prédictions.",
+ forme='Un épisode par observation : un seul pas suffit.', loc="Locale, sauf le choix de l'agent le plus proche.", ecart="Mêmes règles de zone. La coupe des agents surchargés n'est pas dans la preuve.",
+ aria="Modèle AMAS des agents contexte à processus gaussien : un agent juge son erreur à l'aune de sa propre incertitude.",
+ cartes=[c(AG, 'Agent contexte', "L'observation présentée.", "Sa zone rectangulaire, son processus gaussien, les points où il s'est trompé.", "Prédire une valeur et une incertitude ; se rétracter, s'étendre, se couper.", "Accepter une erreur d'au plus trois écarts-types.", "Ses prédictions sont combinées à celles des autres, pondérées par leur précision.", "<b>Inexactitude</b> : il se rétracte. <b>Incompétence</b> : un agent s'étend ou est créé. <b>Surcharge</b> : il se coupe. La <b>concurrence</b> est traitée par la fusion des prédictions."),
+  c(AI, 'Observation', cp="Elle n'agit pas. Elle révèle qui se trompe.")])
+M['entrepot'] = dict(page='entrepot.html', titre='Entrepôt robotisé',
+ env="Des allées d'une case de large, des postes, des commandes, des pannes.", adequat="aucune commande n'attend au-delà d'un seuil.",
+ acteur='Robot', a=[('Perçoit', 'le plan, les autres robots et leur criticité'), ('Décide', 'son prochain pas, ou s\'écarter'), ('Agit', 'avance, suit, pousse, porte')],
+ aide='Commande', b=[('En SNC', 'quand elle attend trop longtemps'), ('Criticité', 'son attente'), ('Le robot en hérite', "puis la transmet à ceux qui le gênent")],
+ percoit='la commande la plus ancienne', aidepar="prélève l'article et le livre",
+ regle="Le robot le plus critique passe d'abord. Celui qui le gêne hérite de sa criticité et s'écarte, jusqu'à une case libre au bout de la file.",
+ forme='Permanente, plus un partage du temps des robots.', loc='Globale : plan et positions de toute la flotte.', ecart="Mêmes règles de déplacement. Le délai de service des commandes est supposé.",
+ aria="Modèle AMAS de l'entrepôt : le robot le plus critique pousse une file de robots jusqu'à une case libre.",
+ cartes=[c(AG + ' et aidé', 'Robot', "Plan de l'entrepôt, positions et criticités des autres robots, robots en panne.", "Sa commande, son but, la criticité dont il hérite.", "Avancer d'une case, suivre, pousser, prélever, déposer.", "Choisir un pas sur un plus court chemin, ou s'écarter.", "Transmet sa criticité au robot qui le gêne, de proche en proche.", "<b>Conflit</b> : deux robots pour une case, tranché par la criticité. <b>Concurrence</b> : une commande, un seul robot."),
+  c(AI, 'Commande', cp="Elle n'agit pas. La plus ancienne est servie d'abord, par le robot libre le plus proche."),
+  c(EP, 'Rayonnage, poste, robot en panne', cp="Obstacles ou lieux de passage.")])
+M['fourmis'] = dict(page='fourmis.html', titre='Fourmis fourrageuses',
+ env="Un terrain inconnu, des sources qui apparaissent et disparaissent.", adequat="toute la nourriture est rapportée au nid.",
+ acteur='Fourmi', a=[('Perçoit', 'sa case et ses voisines : nourriture, marques, jetons'), ('Décide', 'récolter, suivre une piste, ou chercher'), ('Agit', 'se déplace, porte, marque, dépose des jetons')],
+ aide='Case, nid', b=[('En SNC', "tant qu'il reste de la nourriture à récolter ou à livrer"), ('Criticité', 'travail restant'), ('La fourmi chargée aussi', 'par le trajet qui lui reste')],
+ percoit='traces et nourriture proches', aidepar='récolte et livre au nid',
+ regle="Aider si l'on sait où : récolter, rentrer, déposer. Sinon apprendre : aller vers la case la moins marquée, ou suivre une piste en consommant un jeton.",
+ forme="Réparation : aider ou apprendre.", loc='Locale : sa case, ses voisines, la direction du nid.', ecart="Mêmes règles. Le contrôleur appris choisit ses pas dans une enveloppe prouvée.",
+ aria="Modèle AMAS des fourmis : une fourmi récolte et rentre, ou cherche en laissant des marques sur le terrain.",
+ cartes=[c(AG + ' et aidé', 'Fourmi', "Nourriture, marques et jetons de sa case et de ses voisines ; direction du nid.", "Presque aucune : sa charge et la quantité laissée à la source. La mémoire est dans le terrain.", "Se déplacer, récolter, porter, marquer.", "Choisir la case la moins marquée, ou la piste la plus fournie.", "Indirectes, par les traces (stigmergie).", "<b>Improductivité</b> : elle ne trouve rien, elle marque pour les autres. <b>Inutilité</b> : trop de fourmis pour une source, évitée en limitant les jetons."),
+  c(AI, 'Case, nid', cp="Ils n'agissent pas. Ils portent la nourriture, les marques et les jetons."),
+  c(EP, 'Obstacle', cp="Limite les déplacements.")])
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis']
+CSS = '''<style id="modele-style">
+/* Modèle AMAS : schéma commun et fiches d'agents */
+.modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.modele-fig .defile { overflow-x: auto; border-radius: 12px; }
+.modele-fig svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.modele-fig figcaption { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; align-items: start; }
+.fiche { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.fiche-tete { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.fiche-tete span { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.fiche-tete b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.fiche.agit .fiche-tete span { color: var(--series-1); } .fiche.aide .fiche-tete span { color: var(--contra); }
+.fiche dl { margin: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.fiche dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+'''
+def fiches(k):
+    o = ''
+    for typ, nom, champs in M[k]['cartes']:
+        cl = 'agit' if typ.startswith(AG) else 'aide' if typ == AI else 'passif'
+        o += '<article class="fiche %s"><div class="fiche-tete"><span>%s</span><b>%s</b></div><dl>%s</dl></article>\n' % (cl, typ, nom, ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (a if cl == 'agit' else 'Comportement' if a == CP and len(champs) == 1 else a, b) for a, b in champs))
+    return '<div class="fiches">\n' + o + '</div>'
+def figure(k, lien=True):
+    return '<figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran">%s</div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l\'environnement.</span><a href="%smodeles/%s.svg" target="_blank" rel="noopener">Image SVG</a><a href="%smodeles/%s.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>' % (schema(k, M[k]), B, k, B, k)
+NOTE = "Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement."
+def section(k):
+    return '''  <!-- modele:debut -->
+%s  <section class="props" aria-labelledby="modele">
+    <h2 id="modele" style="scroll-margin-top: 64px">Le modèle AMAS</h2>
+    %s
+    <p>%s</p>
+    <h3>Fiches d'agents</h3>
+    <p>Présentation inspirée de la méthode ADELFE : perceptions, représentations, compétences, aptitude, interactions, et coopération avec les situations non coopératives. Le nom donné à chaque situation est une lecture proposée.</p>
+    %s
+  </section>
+  <!-- modele:fin -->
+
+''' % (CSS, figure(k), NOTE, fiches(k))
+def inserer(k):
+    f = 'docs/' + M[k]['page']; s = open(f).read()
+    s = re.sub(r'  <!-- modele:debut -->.*?<!-- modele:fin -->\n\n', '', s, flags=re.S)
+    if '<!-- criticite:debut -->' in s: i = s.index('  <!-- criticite:debut -->')
+    else: i = s.rindex('\n', 0, s.rindex('<section', 0, s.index('id="criticite"'))) + 1
+    s = s[:i] + section(k) + s[i:]
+    if 'href="#modele"' not in s: s = s.replace('<a href="#criticite">', '<a href="#modele">Le modèle AMAS</a>\n      <a href="#criticite">', 1)
+    open(f, 'w').write(s)
+def ensemble():
+    src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
+    css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les douze schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
+.mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
+.mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.mod-tete a { font-size: 0.9rem; }
+details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details[open] > summary { margin-bottom: 8px; }
+</style>
+
+''', 1)
+    lignes = '\n'.join('<tr><td><a href="#m-%s">%s</a></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (k, M[k]['titre'], M[k]['acteur'], M[k]['aide'], dict(M[k]['b']).get('Criticité') or dict(M[k]['b'])['Criticité (preuve)'], M[k]['forme'].split(' :')[0].rstrip('.'), M[k]['loc'].split(' :')[0].split(',')[0].rstrip('.')) for k in ORDRE)
+    mods = '\n'.join('''  <section class="mod" id="m-%s" aria-labelledby="t-%s">
+    <div class="mod-tete"><h2 id="t-%s">%s</h2><a href="%s%s">Ouvrir la simulation</a><a href="%s%s#criticite">Où est la criticité ?</a></div>
+    %s
+    <details><summary>Fiches d'agents</summary>%s</details>
+  </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
+    body = '''<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · douze applications</span>
+    <h1>Le modèle AMAS de chaque application</h1>
+    <p class="lede">Le même gabarit pour douze systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <nav class="sommaire" aria-label="Applications">%s</nav>
+  </header>
+  <section class="props" aria-labelledby="lire">
+    <h2 id="lire">Comment lire un schéma</h2>
+    <p>%s</p>
+    <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
+  </section>
+  <section class="props" aria-labelledby="comp">
+    <h2 id="comp">Les douze modèles en un tableau</h2>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
+%s
+    </tbody></table></div>
+  </section>
+%s
+</div>
+''' % (''.join('<a href="#m-%s">%s</a>' % (k, M[k]['titre']) for k in ORDRE), NOTE, lignes, mods)
+    open('docs/modeles.html', 'w').write(css + CSS + body)
+if __name__ == '__main__':
+    os.makedirs('docs/modeles', exist_ok=True)
+    for k in ORDRE:
+        open('docs/modeles/%s.svg' % k, 'w').write(fige(schema(k, M[k])).replace('<svg ', '<svg width="1920" height="1075" ', 1))
+        inserer(k)
+    ensemble()
+    print('ok', len(ORDRE))

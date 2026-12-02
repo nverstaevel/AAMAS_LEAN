@@ -184,6 +184,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/" aria-current="page">Chaîne de preuve</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
 <span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
@@ -451,6 +452,38 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <div class="chips"><a class="chip" href="#e-cerf-minimum-local">cerf_minimum_local</a><a class="chip" href="#e-cerf-non-competent">cerf_non_competent</a><a class="chip" href="#e-convergence-collective">convergence_collective</a><a class="chip" href="#e-cerf-competent-collectif">cerf_competent_collectif</a></div>
       </div>
     </article>
+
+    <article class="step">
+      <span class="num">8</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Criticité et ignorance</h3><span class="module">AMAS/Ignorance.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Un agent détecte ses SNC et les répare. Le cas d'un agent qui ignore où est le problème n'est pas traité à part.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li class="contra-line">Un agent qui cherche ne change aucune criticité : la règle d'aide au plus critique est fausse pour les fourmis fourrageuses.</li>
+              <li>Règle étendue : aider un agent critique, ou réduire l'ignorance sans aggraver aucune criticité.</li>
+              <li>Terminaison, convergence et adéquation démontrées ; la règle d'origine est le cas sans ignorance.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-terminaison-ignorance">terminaison_ignorance</a><a class="chip" href="#e-adequation-ignorance">adequation_ignorance</a><a class="chip" href="#e-aide-critique-sans-ignorance">aide_critique_sans_ignorance</a><a class="chip" href="#e-chercher">chercher_n_aide_personne</a></div>
+      </div>
+    </article>
+
+    <article class="step">
+      <span class="num">9</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Les applications comme instances</h3><span class="module">AMAS/Partage, Permanent, Evolution, Instances.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Théorie existante</h4>
+            <p>Chaque application définit sa criticité et sa règle, dont le respect est vérifié par l'expérience. L'ensemble des agents peut évoluer, sans traitement formel.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Partage d'une ressource : le protocole de cession respecte la règle et réussit exactement quand les besoins tiennent dans la ressource.</li>
+              <li>Systèmes permanents : coopératifs et adéquats à une tolérance près ; la tolérance est nécessaire pour la patrouille.</li>
+              <li>Agents créés et supprimés : terminaison par le même ordre multi-ensemble, avec un nombre d'agents variable.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-partage-converge">partage_converge</a><a class="chip" href="#e-regime-cooperatif">regime_cooperatif</a><a class="chip" href="#e-evolution-termine">evolution_termine</a></div>
+      </div>
+    </article>
   </section>
 
   <section class="summary" aria-label="Bilan">
@@ -465,7 +498,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
     <div class="panel">
       <h2>Encore ouvert</h2>
       <ul>
-        <li>Évolution : agents et liens variables, pour résoudre le conflit irréductible.</li>
+        <li>Évolution : la terminaison est démontrée quand des agents sont créés ou supprimés ; reste à prouver qu'une évolution résout le conflit irréductible.</li>
         <li>Émergence : fonction calculée à partir des agents, couplage déduit des agents d'interface.</li>
         <li>Auto-stabilisation en environnement dynamique.</li>
         <li>Criticité réelle avec seuil de décroissance, coalitions de taille bornée.</li>
@@ -527,6 +560,18 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
           <tr id="e-cerf-minimum-local"><td class="name">cerf_minimum_local</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Chasse au cerf : depuis (false, false), aucune réparation individuelle n'est conforme, alors que (true, true) est coopératif.</td></tr>
           <tr id="e-cerf-non-competent"><td class="name">cerf_non_competent</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>La chasse au cerf n'est pas compétente individuellement, quel que soit le voisinage.</td></tr>
           <tr id="e-cerf-competent-collectif"><td class="name">cerf_competent_collectif</td><td class="kind"><span class="kindtag ex">Exemple</span></td><td>La chasse au cerf est compétente collectivement : les deux agents passent ensemble à true.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Vitesse.lean</th></tr>
+          <tr id="e-reparations-bornees"><td class="name">reparations_bornees</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si l'agent aidé est toujours un plus critique de tout le système, il y a au plus n × M réparations, pour n agents de criticité initiale au plus M.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Ignorance.lean · AMAS/FourmisAmas.lean</th></tr>
+          <tr id="e-terminaison-ignorance"><td class="name">terminaison_ignorance</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Des réparations qui aident un agent critique ou réduisent l'ignorance ne peuvent pas durer indéfiniment.</td></tr>
+          <tr id="e-adequation-ignorance"><td class="name">adequation_ignorance</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Avec le progrès et le couplage, elles mènent à un état fonctionnellement adéquat.</td></tr>
+          <tr id="e-aide-critique-sans-ignorance"><td class="name">aide_critique_sans_ignorance</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>La règle d'aide au plus critique est exactement le cas où l'ignorance est toujours nulle.</td></tr>
+          <tr id="e-chercher"><td class="name">chercher_n_aide_personne</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Une fourmi qui cherche ne change la criticité d'aucun agent : la règle d'origine est fausse pour ce système.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Partage.lean · Permanent.lean · Evolution.lean</th></tr>
+          <tr id="e-partage-converge"><td class="name">partage_converge</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si la somme des besoins tient dans la ressource, les cessions entre agents satisfont tous les besoins.</td></tr>
+          <tr id="e-partage-sans-competence"><td class="name">partage_sans_competence</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Sinon, aucun état n'est coopératif et aucune criticité n'est compétente.</td></tr>
+          <tr id="e-regime-cooperatif"><td class="name">regime_cooperatif</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si l'agent le plus critique est servi en au plus D pas, le système est coopératif et adéquat à chaque décision, à tolérance n × D.</td></tr>
+          <tr id="e-evolution-termine"><td class="name">evolution_termine</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Remplacer un agent par des agents moins critiques, ou en fusionner deux, ne peut pas durer indéfiniment.</td></tr>
         </tbody>
       </table>
     </div>

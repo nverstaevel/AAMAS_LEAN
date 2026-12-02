@@ -143,6 +143,7 @@ td.c { text-align: center; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html" aria-current="page">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
 <span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
@@ -162,9 +163,10 @@ td.c { text-align: center; }
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
     <h1>Douze applications, et ce qu'elles apprennent à la théorie</h1>
-    <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous instancie ce cadre sur un système concret, prouve en Lean des propriétés de ce système, et le compare en simulation à une autre approche. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
+    <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous prouve en Lean des propriétés d'un système concret et le compare en simulation à une autre approche. Chacune entre dans le cadre sous l'une de quatre formes : réparer puis s'arrêter, rester coopératif en permanence, créer et supprimer des agents, ou apprendre exemple par exemple ; <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html#a-title">le détail et les limites sont ici</a>. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Théorie et démarche</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Les douze modèles en schémas</a>
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
       <a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean (GitHub)</a>
     </div>
@@ -183,73 +185,73 @@ td.c { text-align: center; }
         <span class="num">1</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille multi-robot</a>
         <p>Des robots gardent un terrain sans se gêner ni oublier de case.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Simulation →</a><a href="#app-1">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Patrouille.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html#criticite">Criticité</a><a href="#app-1">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Patrouille.lean" target="_blank" rel="noopener">Patrouille.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">2</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules électriques</a>
         <p>Couper en priorité les véhicules qui ont le plus de marge.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Simulation →</a><a href="#app-2">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Recharge.lean" target="_blank" rel="noopener">Recharge.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html#criticite">Criticité</a><a href="#app-2">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Recharge.lean" target="_blank" rel="noopener">Recharge.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">3</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
         <p>Des cours qui se placent et se cèdent leur place sans jamais violer une contrainte.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Simulation →</a><a href="#app-3">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/EmploiDuTemps.lean" target="_blank" rel="noopener">EmploiDuTemps.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html#criticite">Criticité</a><a href="#app-3">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/EmploiDuTemps.lean" target="_blank" rel="noopener">EmploiDuTemps.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">4</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux sur les boulevards de Toulouse</a>
         <p>Six carrefours qui servent la file la plus en attente.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Simulation →</a><a href="#app-4">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Feux.lean" target="_blank" rel="noopener">Feux.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html#criticite">Criticité</a><a href="#app-4">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Feux.lean" target="_blank" rel="noopener">Feux.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">5</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle</a>
         <p>Des sous-produits qui trouvent preneur plutôt que l'enfouissement.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Simulation →</a><a href="#app-5">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Symbiose.lean" target="_blank" rel="noopener">Symbiose.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html#criticite">Criticité</a><a href="#app-5">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Symbiose.lean" target="_blank" rel="noopener">Symbiose.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">6</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie</a>
         <p>Équipes et ambulances coordonnées par l'urgence des victimes.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Simulation →</a><a href="#app-6">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Secours.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html#criticite">Criticité</a><a href="#app-6">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Secours.lean" target="_blank" rel="noopener">Secours.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">7</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification B2B</a>
         <p>Vingt-sept prix qui apprennent la demande sans jamais casser la cohérence de la grille.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Simulation →</a><a href="#app-7">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Tarification.lean" target="_blank" rel="noopener">Tarification.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html#criticite">Criticité</a><a href="#app-7">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Tarification.lean" target="_blank" rel="noopener">Tarification.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">8</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux</a>
         <p>Des agents qui se partagent une régression, chacun avec son processus gaussien.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Simulation →</a><a href="#app-8">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ExpertsLocaux.lean" target="_blank" rel="noopener">ExpertsLocaux.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html#criticite">Criticité</a><a href="#app-8">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ExpertsLocaux.lean" target="_blank" rel="noopener">ExpertsLocaux.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">9</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur par agents contexte</a>
         <p>Des agents contexte qui se répartissent l'espace pour classer, face à XCSF.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Simulation →</a><a href="#app-9">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Classifieur.lean" target="_blank" rel="noopener">Classifieur.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html#criticite">Criticité</a><a href="#app-9">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Classifieur.lean" target="_blank" rel="noopener">Classifieur.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">10</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte à GP local</a>
         <p>Chaque agent contexte porte un processus gaussien local, face au rBCM, à SGPR, à LGPR et à XCSF.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Simulation →</a><a href="#app-10">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ContextesGP.lean" target="_blank" rel="noopener">ContextesGP.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html#criticite">Criticité</a><a href="#app-10">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/ContextesGP.lean" target="_blank" rel="noopener">ContextesGP.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">11</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé (démonstration phare)</a>
         <p>Seize robots qui ne se percutent jamais, face à PIBT, avec pannes et surcharge certifiée.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Simulation →</a><a href="#app-11">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Entrepot.lean" target="_blank" rel="noopener">Entrepot.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html#criticite">Criticité</a><a href="#app-11">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Entrepot.lean" target="_blank" rel="noopener">Entrepot.lean</a></span>
       </li>
       <li class="quick-card">
         <span class="num">12</span>
         <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses</a>
         <p>Le cas d'étude de la thèse de Z. Graja : finir le travail sans supposer que le hasard aide.</p>
-        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Simulation →</a><a href="#app-12">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Fourmis.lean</a></span>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html#criticite">Criticité</a><a href="#app-12">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Fourmis.lean</a></span>
       </li>
     </ul>
   </section>
@@ -269,6 +271,7 @@ td.c { text-align: center; }
         <thead>
           <tr>
             <th scope="col">Application</th>
+            <th scope="col">Forme dans le cadre</th>
             <th scope="col">Terminaison par potentiel</th>
             <th scope="col">Pas d'état coopératif</th>
             <th scope="col">Criticité bornée en régime permanent</th>
@@ -277,18 +280,18 @@ td.c { text-align: center; }
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Patrouille</th><td class="dash">non : la patrouille ne s'arrête pas</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> P4, avec délai ; perception partielle par périodicité</td><td><span class="mark m-inst">Oui</span> P1 à P3</td><td class="dash">–</td></tr>
-          <tr><th scope="row">Recharge</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> R3</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-sim">Règle</span> véhicules déjà en échec</td></tr>
-          <tr><th scope="row">Emploi du temps</th><td><span class="mark m-inst">Instance</span> E2</td><td><span class="mark m-neg">Certificat</span> E4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> E1</td><td><span class="mark m-sim">Criticité</span> règle bloquante</td></tr>
-          <tr><th scope="row">Feux</th><td class="dash">non : le trafic ne s'arrête pas</td><td><span class="mark m-neg">Certificat</span> T4</td><td><span class="mark m-new">Nouveau</span> T3</td><td><span class="mark m-inst">Oui</span> T1, T2</td><td class="dash">–</td></tr>
-          <tr><th scope="row">Symbiose</th><td><span class="mark m-inst">Instance</span> C3</td><td><span class="mark m-neg">Certificat</span> C4, chiffré</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> C1, C2</td><td><span class="mark m-sim">Données</span> gisement déséquilibré</td></tr>
-          <tr><th scope="row">Secours</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> S4</td><td><span class="mark m-inst">Réutilise</span> T3 → S3</td><td><span class="mark m-inst">Réutilise</span> C2 → S2</td><td><span class="mark m-sim">Hypothèse</span> repli de S1</td></tr>
-          <tr><th scope="row">Contextes GP</th><td class="dash">–</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> R1 à R3 pour tout modèle local ; R4 fusion</td><td class="dash">–</td></tr>
-          <tr><th scope="row">Classifieur</th><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> K4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> K1 à K3, toute forme de zone</td><td><span class="mark m-sim">Limite</span> croissance sous bruit</td></tr>
-          <tr><th scope="row">GP locaux</th><td><span class="mark m-new">Nouveau</span> G3, agents créés et supprimés</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> G1, G2 pour tout modèle local</td><td class="dash">–</td></tr>
-          <tr><th scope="row">Tarification</th><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
-          <tr><th scope="row">Entrepôt</th><td class="dash">non : les commandes ne s'arrêtent pas</td><td><span class="mark m-neg">Certificat</span> W4, chiffré</td><td><span class="mark m-inst">Instance</span> W3 ; <span class="mark m-new">Nouveau</span> W6, vivacité du plus critique</td><td><span class="mark m-inst">Oui</span> W1, W2, W5 pour toute flotte</td><td><span class="mark m-sim">Règle</span> suivi interdit, gel en surcharge</td></tr>
-          <tr><th scope="row">Fourmis</th><td><span class="mark m-new">Nouveau</span> F5, bornée, sans criticité</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> F3 à F6, pour tout ordre d'action</td><td><span class="mark m-sim">Hypothèse</span> équité forte, piste permanente</td></tr>
+          <tr><th scope="row">Patrouille</th><td>Permanente, règle démontrée</td><td class="dash">non : la patrouille ne s'arrête pas</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> P4, avec délai ; perception partielle par périodicité</td><td><span class="mark m-inst">Oui</span> P1 à P3</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Recharge</th><td>Réparation d'un créneau, règle démontrée</td><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> R3</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-sim">Règle</span> véhicules déjà en échec</td></tr>
+          <tr><th scope="row">Emploi du temps</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> E2</td><td><span class="mark m-neg">Certificat</span> E4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> E1</td><td><span class="mark m-sim">Criticité</span> règle bloquante</td></tr>
+          <tr><th scope="row">Feux</th><td>Permanente, règle démontrée ; partage du vert</td><td class="dash">non : le trafic ne s'arrête pas</td><td><span class="mark m-neg">Certificat</span> T4</td><td><span class="mark m-new">Nouveau</span> T3</td><td><span class="mark m-inst">Oui</span> T1, T2</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Symbiose</th><td>Réparation (cascades), règle démontrée ; partage</td><td><span class="mark m-inst">Instance</span> C3</td><td><span class="mark m-neg">Certificat</span> C4, chiffré</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> C1, C2</td><td><span class="mark m-sim">Données</span> gisement déséquilibré</td></tr>
+          <tr><th scope="row">Secours</th><td>Permanente, service supposé ; partage</td><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> S4</td><td><span class="mark m-inst">Réutilise</span> T3 → S3</td><td><span class="mark m-inst">Réutilise</span> C2 → S2</td><td><span class="mark m-sim">Hypothèse</span> repli de S1</td></tr>
+          <tr><th scope="row">Contextes GP</th><td>Épisode par observation</td><td class="dash">–</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> R1 à R3 pour tout modèle local ; R4 fusion</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Classifieur</th><td>Épisode par exemple</td><td class="dash">–</td><td><span class="mark m-neg">Certificat</span> K4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> K1 à K3, toute forme de zone</td><td><span class="mark m-sim">Limite</span> croissance sous bruit</td></tr>
+          <tr><th scope="row">GP locaux</th><td>Agents créés et supprimés</td><td><span class="mark m-new">Nouveau</span> G3, agents créés et supprimés</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> G1, G2 pour tout modèle local</td><td class="dash">–</td></tr>
+          <tr><th scope="row">Tarification</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
+          <tr><th scope="row">Entrepôt</th><td>Permanente, service supposé ; partage</td><td class="dash">non : les commandes ne s'arrêtent pas</td><td><span class="mark m-neg">Certificat</span> W4, chiffré</td><td><span class="mark m-inst">Instance</span> W3 ; <span class="mark m-new">Nouveau</span> W6, vivacité du plus critique</td><td><span class="mark m-inst">Oui</span> W1, W2, W5 pour toute flotte</td><td><span class="mark m-sim">Règle</span> suivi interdit, gel en surcharge</td></tr>
+          <tr><th scope="row">Fourmis</th><td>Réparation, aider ou apprendre</td><td><span class="mark m-new">Nouveau</span> F8, criticité et ignorance ; F5, bornée</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> F7, pour toute politique ; F3 à F6, pour tout ordre d'action</td><td><span class="mark m-sim">Hypothèse</span> équité forte, piste permanente</td></tr>
         </tbody>
       </table>
     </div>
@@ -560,22 +563,25 @@ td.c { text-align: center; }
         <div class="app-head"><span class="num">12</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-sim">Hypothèse</span></span></div>
         <div class="col">
           <p>Reprise du cas d'étude de la thèse de Zaineb Graja (2015). Des fourmis rapportent au nid une nourriture dont elles ignorent l'emplacement. La thèse démontre la convergence et la résilience sous une hypothèse d'équité forte ; ici, deux règles coopératives la remplacent. Comparé aux règles d'origine, à CPFA, à DDSA et à un contrôleur appris par neuroévolution.</p>
-          <span class="label">Prouvé (AMAS/Fourmis.lean)</span>
+          <span class="label">Prouvé (AMAS/Fourmis.lean, AMAS/FourmisAmas.lean)</span>
           <ul class="thms">
             <li><b>F1</b><span>Sans marque, sans mémoire et sans hasard, une partie du terrain peut rester inexplorée, quel que soit le nombre de fourmis.</span></li>
             <li><b>F2</b><span>Une piste permanente vers une source vide, en cul-de-sac, retient les fourmis pour toujours.</span></li>
             <li><b>F3, F4</b><span>La nourriture se conserve ; chaque fourmi peut toujours agir.</span></li>
             <li><b>F5</b><span>Avec des marques d'exploration et une piste consommée, tout est récolté en un nombre de pas borné.</span></li>
             <li><b>F6</b><span>La même borne vaut après tout changement de la nourriture.</span></li>
+            <li><b>F7</b><span>Une enveloppe étend la garantie à toute politique, apprise ou hostile, qui paie ses détours avec un crédit.</span></li>
+            <li><b>F8</b><span>Les mêmes fourmis comme instance de la théorie : SNC, criticité explicite, couplage, et adéquation fonctionnelle atteinte.</span></li>
           </ul>
         </div>
         <div class="col">
           <div class="apport">
             <span class="label">Apport à la théorie</span>
-            <p>Le cadre suppose qu'un agent perçoit ses situations non coopératives. Une fourmi qui explore n'en perçoit aucune : elle ignore où est la nourriture. F5 montre qu'une <strong>trace laissée dans l'environnement</strong> remplace alors la criticité, avec une autre mesure de progrès.</p>
+            <p>Le cadre suppose qu'un agent perçoit ses situations non coopératives. Une fourmi qui explore n'en perçoit aucune : elle ignore où est la nourriture. La règle d'origine y est démontrée fausse. Le cadre a donc été étendu : une réparation peut aider un agent critique, ou <strong>réduire l'ignorance</strong>. Les fourmis en sont une instance complète (F8), où les traces laissées sur le terrain mesurent ce qui est connu.</p>
             <p>La <strong>résilience</strong> y est démontrée avec une borne, sans remise à zéro : c'est un premier cas d'environnement qui change, l'une des pistes ouvertes du cadre.</p>
+            <p>Avec F7, la preuve ne porte plus sur une règle mais sur une <strong>enveloppe</strong> : elle garantit le résultat d'un comportement qu'on n'a pas écrit, ici un réseau de neurones.</p>
           </div>
-          <p class="mesure"><span class="label">Mesuré</span>Cinq grosses sources : 521 cycles, contre 601 pour CPFA, 1 541 pour DDSA et 1 258 pour la meilleure version des règles de Graja. Le contrôleur appris est plus rapide partout (478 cycles ici), sans garantie. La borne démontrée est très pessimiste.</p>
+          <p class="mesure"><span class="label">Mesuré</span>Cinq grosses sources : 521 cycles, contre 601 pour CPFA, 1 541 pour DDSA et 1 258 pour la meilleure version des règles de Graja. Le contrôleur appris est plus rapide partout (478 cycles ici). Sous l'enveloppe, il garde sa vitesse, et une politique de sabotage finit ses 80 essais au lieu d'aucun. Les bornes démontrées sont très pessimistes.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Fourmis.lean</a></div>
         </div>
       </article>
@@ -593,8 +599,8 @@ td.c { text-align: center; }
       </li>
       <li>
         <h3>L'impossibilité devient un signal</h3>
-        <p>Le résultat négatif « sans état coopératif, aucune criticité n'est compétente » apparaît dans sept applications. Il fournit à chaque fois un certificat que l'AMAS peut calculer, et dans la symbiose une quantité : ce qu'il faut ajouter de l'extérieur. C'est l'appel à l'évolution du système, que la théorie annonçait sans le formaliser.</p>
-        <span class="src">E4, T4, C4, S4, K4, B4, W4 ; R3 sous une autre forme</span>
+        <p>Le résultat négatif « sans état coopératif, aucune criticité n'est compétente » est utilisé par six applications. Il fournit à chaque fois un certificat que l'AMAS peut calculer, et dans la symbiose une quantité : ce qu'il faut ajouter de l'extérieur. C'est l'appel à l'évolution du système, que la théorie annonçait sans le formaliser.</p>
+        <span class="src">E4, T4, C4, S4, B4, W4 ; K4 et R3 ont une preuve propre</span>
       </li>
       <li>
         <h3>Sûreté et efficacité se séparent</h3>

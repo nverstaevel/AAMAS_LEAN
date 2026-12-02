@@ -23,7 +23,10 @@ On montre ici :
     chaque pas de suivi en consomme un ;
   - F3 `conservation`, F4 `non_blocage`, F5 `recolte_complete` (borne
     explicite, sans équité ni hasard), F6 `resilience` (la même borne depuis
-    tout état atteint, après toute perturbation de la nourriture).
+    tout état atteint, après toute perturbation de la nourriture) ;
+* F7 `politique_quelconque` : la garantie tient encore quand une politique
+  quelconque, apprise ou hostile, choisit les déplacements, pourvu qu'elle paie
+  ses écarts aux marques avec un crédit borné.
 
 La règle de marquage est celle de LRTA* (Korf 1990), étudiée pour des robots
 « fourmis » par Koenig et ses collègues ; ce qui est ajouté est son couplage
@@ -627,6 +630,244 @@ theorem resilience (cases : List T.Case) (hc : ∀ c, c ∈ cases)
   intro hne
   have := recolte_complete cases hc fourmis hfn hf h hl M t hM
     (Nat.pos_of_ne_zero hne)
+  omega
+
+/-! ## F7 : la garantie pour une politique quelconque
+
+Les règles précédentes imposent à la fourmi d'aller vers une voisine de marque
+minimale. On ne l'impose plus : une **politique quelconque** (apprise, hasardeuse
+ou hostile) choisit la voisine, pourvu que la fourmi puisse payer le détour.
+
+Quand la fourmi quitte `v`, soit `w0` une voisine de marque minimale et `w` la
+voisine choisie, avec `u w ≤ u w0 + s` : `s` est l'écart à la règle. La marque de
+`v` est relevée comme avant, et le crédit de la fourmi vérifie
+
+  `crédit' + 1 + m × s ≤ crédit + m`
+
+Suivre la règle (`s = 0`) rapporte jusqu'à `m − 1` ; s'en écarter coûte. Une
+récolte rend au plus `C`. -/
+
+/-- État de l'enveloppe : l'état du système et le crédit de chaque fourmi. -/
+structure EtatEnv (T : Terrain) (Fourmi : Type) where
+  s  : Etat T Fourmi
+  cr : Fourmi → Nat
+
+/-- Un pas d'une fourmi qui cherche, choisi par une politique quelconque. -/
+inductive Choix (m : Nat) : EtatEnv T Fourmi → EtatEnv T Fourmi → Prop
+  | mk (x : EtatEnv T Fourmi) (f : Fourmi) (w0 w : T.Case) (s c : Nat)
+      (hp : x.s.porte f = none) (hq : x.s.q (x.s.pos f) = 0)
+      (hv0 : T.voisin (x.s.pos f) w0)
+      (hmin : ∀ y, T.voisin (x.s.pos f) y → x.s.u w0 ≤ x.s.u y)
+      (hv : T.voisin (x.s.pos f) w) (hs : x.s.u w ≤ x.s.u w0 + s)
+      (hc : c + 1 + m * s ≤ x.cr f + m) :
+      Choix m x { s := { x.s with u := marque x.s.u (x.s.pos f) w0,
+                                  pos := maj x.s.pos f w },
+                  cr := maj x.cr f c }
+
+/-- Les autres pas, inchangés. Le crédit total augmente d'au plus `C`. -/
+def AutreEnv (fourmis : List Fourmi) (g D C : Nat) (x y : EtatEnv T Fourmi) : Prop :=
+  Autre g D x.s y.s ∧ somme fourmis y.cr ≤ somme fourmis x.cr + C
+
+inductive SuiteEnv (fourmis : List Fourmi) (m g D C : Nat) :
+    Nat → Nat → EtatEnv T Fourmi → EtatEnv T Fourmi → Prop
+  | refl (x : EtatEnv T Fourmi) : SuiteEnv fourmis m g D C 0 0 x x
+  | choix {e a : Nat} {x y z : EtatEnv T Fourmi} :
+      Choix m x y → SuiteEnv fourmis m g D C e a y z →
+      SuiteEnv fourmis m g D C (e + 1) a x z
+  | autre {e a : Nat} {x y z : EtatEnv T Fourmi} :
+      AutreEnv fourmis g D C x y → SuiteEnv fourmis m g D C e a y z →
+      SuiteEnv fourmis m g D C e (a + 1) x z
+
+/-- L'enveloppe ne bloque jamais la politique : suivre la règle est toujours
+abordable dès que `m ≥ 1`. -/
+theorem enveloppe_non_bloquante (m : Nat) (hm : 1 ≤ m) (x : EtatEnv T Fourmi)
+    (f : Fourmi) (hp : x.s.porte f = none) (hq : x.s.q (x.s.pos f) = 0) :
+    ∃ y, Choix m x y := by
+  obtain ⟨w, hw, hmin⟩ := voisine_min x.s.u (x.s.pos f)
+  exact ⟨_, .mk x f w w 0 (x.cr f) hp hq hw hmin hw (by omega) (by omega)⟩
+
+theorem choix_lisse {m : Nat} {x y : EtatEnv T Fourmi} (h : Choix m x y)
+    (hu : Lisse x.s.u) : Lisse y.s.u := by
+  cases h with
+  | mk f w0 w s c hp hq hv0 hmin hv hs hc => exact marque_lisse _ hu _ _ hmin
+
+theorem autre_marques {g D : Nat} {s s' : Etat T Fourmi} (h : Autre g D s s') :
+    s'.u = s.u := by
+  cases h <;> rfl
+
+theorem suite_env_lisse {fourmis : List Fourmi} {m g D C e a : Nat}
+    {x y : EtatEnv T Fourmi} (h : SuiteEnv fourmis m g D C e a x y)
+    (hu : Lisse x.s.u) : Lisse y.s.u := by
+  induction h with
+  | refl => exact hu
+  | choix hx _ ih => exact ih (choix_lisse hx hu)
+  | autre hx _ ih =>
+    apply ih
+    rw [autre_marques hx.1]
+    exact hu
+
+/-- Le compte d'un pas choisi librement : ce que le détour fait perdre est payé
+par le crédit. -/
+theorem choix_gagne (cases : List T.Case) (hc : ∀ c, c ∈ cases)
+    (fourmis : List Fourmi) (hfn : fourmis.Nodup) (hf : ∀ f, f ∈ fourmis)
+    {m : Nat} {x y : EtatEnv T Fourmi} (h : Choix m x y) :
+    m * niveau fourmis y.s + somme fourmis y.cr +
+        m * (fourmis.length * somme cases x.s.u) + 1 ≤
+      m * niveau fourmis x.s + somme fourmis x.cr +
+        m * (fourmis.length * somme cases y.s.u) := by
+  cases h with
+  | mk f w0 w s c hp hq hv0 hmin hv hs hcr =>
+    have hne : w ≠ x.s.pos f := fun e =>
+      T.irrefl (x.s.pos f) (by rw [e] at hv; exact hv)
+    have hmax : Nat.max (x.s.u (x.s.pos f)) (x.s.u w0 + 1) =
+      max (x.s.u (x.s.pos f)) (x.s.u w0 + 1) := rfl
+    obtain ⟨δ, hδ⟩ : ∃ δ, Nat.max (x.s.u (x.s.pos f)) (x.s.u w0 + 1) =
+        x.s.u (x.s.pos f) + δ :=
+      ⟨Nat.max (x.s.u (x.s.pos f)) (x.s.u w0 + 1) - x.s.u (x.s.pos f), by omega⟩
+    have hu : ∀ c, x.s.u c ≤ marque x.s.u (x.s.pos f) w0 c ∧
+        marque x.s.u (x.s.pos f) w0 c ≤ x.s.u c + δ := by
+      intro c
+      unfold marque
+      by_cases h : c = x.s.pos f
+      · subst h; rw [maj_eq, hδ]; omega
+      · rw [maj_ne _ _ _ _ h]; omega
+    have h1 : somme cases x.s.u + δ ≤ somme cases (marque x.s.u (x.s.pos f) w0) :=
+      somme_gain cases _ _ δ (x.s.pos f) (hc _) (fun c => (hu c).1)
+        (by unfold marque; rw [maj_eq, hδ]; exact Nat.le_refl _)
+    -- les autres fourmis montent d'au plus δ ; la fourmi `f` de δ + s - 1
+    have h2 : somme fourmis
+        (fun b => marque x.s.u (x.s.pos f) w0 (maj x.s.pos f w b)) + 1 ≤
+        niveau fourmis x.s + fourmis.length * δ + s := by
+      have e1 := somme_un fourmis hfn (fun b => x.s.u (x.s.pos b) + δ)
+        (fun b => if b = f then x.s.u w else x.s.u (x.s.pos b) + δ) f (hf f)
+        (fun b hb => by simp [hb])
+      have e2 : somme fourmis (fun b => marque x.s.u (x.s.pos f) w0 (maj x.s.pos f w b)) ≤
+          somme fourmis (fun b => if b = f then x.s.u w else x.s.u (x.s.pos b) + δ) := by
+        have := somme_borne fourmis
+          (fun b => if b = f then x.s.u w else x.s.u (x.s.pos b) + δ)
+          (fun b => marque x.s.u (x.s.pos f) w0 (maj x.s.pos f w b)) 0
+          (fun b => by
+            by_cases hb : b = f
+            · subst hb
+              simp only [maj_eq, ite_true]
+              unfold marque
+              rw [maj_ne _ _ _ _ hne]
+              exact Nat.le_refl _
+            · simp only [maj_ne _ _ _ _ hb, hb, ite_false]
+              exact (hu _).2)
+        simpa using this
+      have e3 := somme_borne fourmis (fun b => x.s.u (x.s.pos b))
+        (fun b => x.s.u (x.s.pos b) + δ) δ (fun _ => Nat.le_refl _)
+      simp only [ite_true] at e1
+      simp only [niveau]
+      omega
+    have h3 := somme_un fourmis hfn x.cr (maj x.cr f c) f (hf f)
+      (fun b hb => maj_ne _ _ _ _ hb)
+    rw [maj_eq] at h3
+    have h4 := Nat.mul_le_mul_left m h2
+    have h5 := Nat.mul_le_mul_left m (Nat.mul_le_mul_left fourmis.length h1)
+    simp only [Nat.mul_add, Nat.mul_one] at h4 h5
+    show m * somme fourmis
+          (fun b => marque x.s.u (x.s.pos f) w0 (maj x.s.pos f w b)) +
+        somme fourmis (maj x.cr f c) + m * (fourmis.length * somme cases x.s.u) + 1 ≤
+      m * niveau fourmis x.s + somme fourmis x.cr +
+        m * (fourmis.length * somme cases (marque x.s.u (x.s.pos f) w0))
+    omega
+
+theorem source_intacte_env {fourmis : List Fourmi} {m g D C e a : Nat}
+    {x y : EtatEnv T Fourmi} (t : T.Case)
+    (h : SuiteEnv fourmis m g D C e a x y) :
+    y.s.q t ≤ x.s.q t ∧ (0 < y.s.q t → y.s.u t = x.s.u t) := by
+  induction h with
+  | refl => exact ⟨Nat.le_refl _, fun _ => rfl⟩
+  | choix hx _ ih =>
+    cases hx with
+    | mk f w0 w s c hp hq hv0 hmin hv hs hc =>
+      rename_i x0 _ _
+      refine ⟨ih.1, fun h => (ih.2 h).trans ?_⟩
+      have hpos : 0 < x0.s.q t := Nat.lt_of_lt_of_le h ih.1
+      have hne : t ≠ x0.s.pos f := fun e => by rw [e, hq] at hpos; omega
+      exact maj_ne _ _ _ _ hne
+  | autre hx _ ih =>
+    have h1 := source_intacte t (Suite.autre hx.1 (Suite.refl _))
+    exact ⟨Nat.le_trans ih.1 h1.1,
+      fun h => (ih.2 h).trans (h1.2 (Nat.lt_of_lt_of_le h ih.1))⟩
+
+theorem bilan_env (cases : List T.Case) (hc : ∀ c, c ∈ cases)
+    (fourmis : List Fourmi) (hfn : fourmis.Nodup) (hf : ∀ f, f ∈ fourmis)
+    {m g D C e a : Nat} {x y : EtatEnv T Fourmi}
+    (h : SuiteEnv fourmis m g D C e a x y) (hu : Lisse x.s.u) :
+    reserve cases fourmis g D y.s + a ≤ reserve cases fourmis g D x.s ∧
+    m * niveau fourmis y.s + m * (fourmis.length * somme cases x.s.u) + e ≤
+      m * niveau fourmis x.s + somme fourmis x.cr +
+        m * (fourmis.length * somme cases y.s.u) + a * (m + C) := by
+  -- on garde le crédit final dans l'invariant, puis on l'oublie
+  have key : reserve cases fourmis g D y.s + a ≤ reserve cases fourmis g D x.s ∧
+      m * niveau fourmis y.s + somme fourmis y.cr +
+          m * (fourmis.length * somme cases x.s.u) + e ≤
+        m * niveau fourmis x.s + somme fourmis x.cr +
+          m * (fourmis.length * somme cases y.s.u) + a * (m + C) := by
+    induction h with
+    | refl => exact ⟨Nat.le_refl _, by omega⟩
+    | choix hx _ ih =>
+      have h1 := choix_gagne cases hc fourmis hfn hf hx
+      have h2 := ih (choix_lisse hx hu)
+      have h3 : ∀ {x y : EtatEnv T Fourmi}, Choix m x y →
+          reserve cases fourmis g D y.s = reserve cases fourmis g D x.s := by
+        intro x y h; cases h; rfl
+      rw [h3 hx] at h2
+      omega
+    | autre hx _ ih =>
+      have h1 := reserve_autre cases hc fourmis hfn hf hx.1
+      obtain ⟨hu', h2⟩ := autre_perd fourmis hfn hf hu hx.1
+      have h3 := ih (hu' ▸ hu)
+      have h4 := hx.2
+      have h5 := Nat.mul_le_mul_left m h2
+      rw [Nat.mul_add, Nat.mul_one] at h5
+      rw [hu'] at h3
+      rw [Nat.succ_mul]
+      omega
+  exact ⟨key.1, by omega⟩
+
+/-- **F7. Récolte complète sous une politique quelconque.** Quelle que soit la
+politique qui choisit les déplacements dans l'enveloppe, s'il reste de la
+nourriture sur `t`, la longueur de la suite est bornée. La borne ne dépend que de
+`m`, de `C` et du crédit initial, pas de la politique. -/
+theorem politique_quelconque (cases : List T.Case) (hc : ∀ c, c ∈ cases)
+    (fourmis : List Fourmi) (hfn : fourmis.Nodup) (hf : ∀ f, f ∈ fourmis)
+    {m g D C e a : Nat} {x y : EtatEnv T Fourmi}
+    (h : SuiteEnv fourmis m g D C e a x y) (hu : Lisse x.s.u) (M : Nat)
+    (t : T.Case) (hM : ∀ c, ∃ n, n ≤ M ∧ Chemin T n c t) (hreste : 0 < y.s.q t) :
+    e + a ≤ m * (2 * (fourmis.length * (M * (cases.length + 1)))) +
+      somme fourmis x.cr + reserve cases fourmis g D x.s * (m + C + 1) := by
+  obtain ⟨h1, h2⟩ := bilan_env cases hc fourmis hfn hf h hu
+  have hu' := suite_env_lisse h hu
+  have ht : y.s.u t = x.s.u t := (source_intacte_env t h).2 hreste
+  have born : ∀ (v : T.Case → Nat), Lisse v → ∀ c, v c ≤ v t + M ∧ v t ≤ v c + M := by
+    intro v hv c
+    obtain ⟨n, hn, hch⟩ := hM c
+    have := lisse_chemin v hv hch
+    omega
+  have a1 := somme_const_le cases y.s.u (x.s.u t + M)
+    (fun c => ht ▸ (born _ hu' c).1)
+  have a2 := somme_const_ge cases x.s.u (x.s.u t) M (fun c => (born _ hu c).2)
+  have b1 := somme_const_le fourmis (fun f => x.s.u (x.s.pos f)) (x.s.u t + M)
+    (fun f => (born _ hu _).1)
+  have b2 := somme_const_ge fourmis (fun f => y.s.u (y.s.pos f)) (x.s.u t) M
+    (fun f => ht ▸ (born _ hu' _).2)
+  have c1 := Nat.mul_le_mul_left fourmis.length a1
+  have c2 := Nat.mul_le_mul_left fourmis.length a2
+  -- écart total des deux comptes, avant multiplication par `m`
+  have d : niveau fourmis x.s + fourmis.length * somme cases y.s.u ≤
+      niveau fourmis y.s + fourmis.length * somme cases x.s.u +
+        2 * (fourmis.length * (M * (cases.length + 1))) := by
+    simp only [niveau]
+    simp only [Nat.mul_add, Nat.mul_one, Nat.mul_comm M cases.length] at *
+    omega
+  have d' := Nat.mul_le_mul_left m d
+  have r := Nat.mul_le_mul_right (m + C + 1) (Nat.le_trans (Nat.le_add_left a _) h1)
+  rw [Nat.mul_add a (m + C) 1, Nat.mul_one] at r
+  simp only [Nat.mul_add m] at d'
   omega
 
 end Regles

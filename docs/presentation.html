@@ -106,6 +106,9 @@ section { display: flex; flex-direction: column; gap: 18px; }
 .reuse { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 0.86rem; color: var(--muted); align-items: baseline; }
 .reuse .chip { font-family: var(--font-mono); font-size: 0.78rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: var(--bg); white-space: nowrap; }
 
+.links-cadre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.links-cadre > div { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 0.9rem; }
+
 /* Avant / après */
 .ba { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
 .ba-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
@@ -211,7 +214,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
   .ba-head .after { display: none; }
   .ba-head { display: none; }
   .story li { grid-template-columns: 1fr; }
-  .versus, .results, .related, .roles { grid-template-columns: 1fr; }
+  .versus, .results, .related, .roles, .links-cadre { grid-template-columns: 1fr; }
   .contrib { padding: 18px 16px; }
   .next { grid-template-columns: 1fr; }
 }
@@ -234,6 +237,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html" aria-current="page">Présentation</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
 <span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
@@ -255,8 +259,8 @@ section { display: flex; flex-direction: column; gap: 18px; }
     <h1>Prouver ce que garantit un système multi-agent adaptatif</h1>
     <p class="lede">La théorie des AMAS<sup class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</sup> dit qu'un système dont les agents restent coopératifs s'organise de lui-même pour remplir sa fonction. Ce projet traduit cette théorie en énoncés mathématiques vérifiés par Lean, puis la met à l'épreuve sur des applications simulées et comparées à l'état de l'art. Son apport principal est de formaliser la <strong>criticité</strong> et le <strong>mécanisme de résolution</strong> des situations non coopératives, jusque-là conçus et évalués application par application, et de démontrer de façon générique qu'ils font converger le système. Le travail a été mené en une journée avec un LLM (Claude Code), dans une boucle où Lean vérifie chaque preuve et où la simulation réfute les règles qui ne marchent pas. Cette page présente la théorie, cet apport, ce que la preuve a changé, et la méthode de travail.</p>
     <ul class="facts" aria-label="Le projet en chiffres">
-      <li><b>26</b> modules Lean</li>
-      <li><b>250+</b> théorèmes</li>
+      <li><b>32</b> modules Lean</li>
+      <li><b>300+</b> théorèmes</li>
       <li><b>0</b> <code>sorry</code></li>
       <li><b>3</b> axiomes, les standard</li>
       <li><b>12</b> applications simulées</li>
@@ -317,8 +321,22 @@ section { display: flex; flex-direction: column; gap: 18px; }
       <div class="res"><h3>Quand rien ne peut marcher</h3><p>Sans état coopératif, aucune criticité n'est compétente. Les applications en tirent un certificat calculable : le signal qu'il faut faire évoluer le système.</p><span class="thm">sans_etat_cooperatif</span></div>
     </div>
 
-    <p class="intro">Pour les systèmes qui ne s'arrêtent jamais (trafic, patrouille, entrepôt), le même mécanisme donne une autre garantie : si l'agent le plus critique est toujours servi en au plus <em>D</em> pas, aucune criticité ne dépasse une borne explicite (<code>criticite_bornee_delai</code>). Ces résultats génériques sont réutilisés ou prolongés dans les applications :</p>
-    <div class="reuse"><span class="chip">T3 feux</span><span class="chip">P4 patrouille</span><span class="chip">S3 secours</span><span class="chip">W3 entrepôt</span><span class="chip">E2, C3, B3 terminaison</span><span class="chip">E4, T4, C4, S4, K4, B4, W4 certificats</span><span class="chip">W6 vivacité du plus critique</span></div>
+    <p class="intro">Pour les systèmes qui ne s'arrêtent jamais (trafic, patrouille, entrepôt), le même mécanisme donne une autre garantie : si l'agent le plus critique est toujours servi en au plus <em>D</em> pas, aucune criticité ne dépasse une borne explicite (<code>criticite_bornee_delai</code>).</p>
+
+    <h3>Quand l'agent ne sait pas où est le problème</h3>
+    <p class="intro">La règle suppose que chaque réparation aide un agent critique. Un agent qui cherche n'aide personne tant qu'il n'a rien trouvé. Le cadre a donc été étendu : une réparation peut <strong>aider</strong>, ou <strong>apprendre</strong>, c'est-à-dire réduire une mesure d'ignorance sans aggraver aucune criticité. La convergence et l'adéquation restent démontrées (<code>convergence_ignorance</code>, <code>adequation_ignorance</code>), et la règle d'origine en est exactement le cas sans ignorance. Cette extension est venue des <a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">fourmis fourrageuses</a>.</p>
+
+    <h3>Comment chaque application entre dans le cadre</h3>
+    <p class="intro">Une application n'est une instance que si sa règle de criticité est <strong>démontrée à partir de son protocole</strong>, et non posée par définition. Les douze applications ont été reprises dans ce sens (<code>AMAS/Instances.lean</code>). Elles se rangent en quatre formes.</p>
+    <div class="links-cadre">
+      <div><span class="verdict v-ok">Réparer puis s'arrêter</span><p><strong>Recharge</strong> (attribuer les places d'un créneau), <strong>tarification</strong> (réparer la grille), <strong>emploi du temps</strong> (placements et cessions), <strong>cascades de la symbiose</strong>, <strong>fourmis</strong> (avec l'ignorance). Agents, SNC et criticité sont définis ; le protocole respecte la règle, donc il termine.</p><p class="muted">Recharge, tarification et fourmis atteignent aussi l'adéquation, sous des hypothèses explicites. L'emploi du temps peut s'arrêter avec des cours non placés.</p></div>
+      <div><span class="verdict v-ok">Ne jamais s'arrêter</span><p><strong>Patrouille</strong>, <strong>feux</strong>, <strong>entrepôt</strong>, <strong>secours</strong>. De nouvelles attentes apparaissent sans cesse : on demande donc qu'aucune criticité ne dépasse un seuil. Pour la patrouille, il est démontré qu'exiger zéro attente partout est impossible dès qu'il y a plus de cases que de robots. Le système est alors coopératif et adéquat <em>en permanence</em>.</p><p class="muted">Démontré à partir du protocole pour la patrouille et les feux. Pour l'entrepôt et les secours, le service du plus critique dans un délai reste une hypothèse.</p></div>
+      <div><span class="verdict v-ok">Créer et supprimer des agents</span><p><strong>Processus gaussiens locaux</strong>. Le nombre d'agents varie : une zone surchargée est remplacée par deux zones moins critiques, deux petites zones fusionnent. La terminaison est démontrée pour tout système de ce type.</p><p class="muted">Une petite zone isolée peut rester en SNC : on démontre l'arrêt, pas la coopération de tous.</p></div>
+      <div><span class="verdict v-cond">Apprendre exemple par exemple</span><p><strong>Classifieur</strong> et <strong>agents contexte à GP</strong>. Face à un exemple, les SNC sont le conflit et l'incompétence ; un seul pas mène au milieu coopératif <em>pour cet exemple</em>.</p><p class="muted">Rien n'est démontré sur l'ensemble des exemples : en apprendre un peut en dérégler un autre.</p></div>
+    </div>
+    <p class="intro">Chaque application est aussi dessinée sur un même gabarit (environnement, qui agit, qui est aidé, règle, information utilisée) : <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">les douze modèles AMAS en schémas</a>.</p>
+    <p class="intro"><strong>Une même structure, cinq applications.</strong> Places de charge, places d'évacuation, temps de vert, temps des robots et matière recyclée se partagent de la même façon : un agent en manque prend une unité libre, ou en reçoit une d'un agent qui a plus que son besoin. Ce protocole respecte la règle de criticité et satisfait tous les besoins <strong>si et seulement si</strong> leur somme tient dans la ressource ; sinon, le certificat d'impossibilité s'applique (<code>AMAS/Partage.lean</code>).</p>
+    <p class="intro"><strong>Ce qui est simulé.</strong> Les simulations de la recharge, de la tarification, de l'emploi du temps, des processus gaussiens locaux, des agents contexte, de la patrouille et des fourmis appliquent les règles modélisées en Lean, d'après une lecture de leur code. Pour les feux, la symbiose, les secours et l'entrepôt, le partage par cession est un modèle démontré ; leurs simulations utilisent d'autres règles d'attribution.</p>
   </section>
 
   <section aria-labelledby="c-title">
@@ -357,12 +375,12 @@ section { display: flex; flex-direction: column; gap: 18px; }
     <ol class="loop">
       <li>
         <h3>Formaliser l'application</h3>
-        <p>Agents, situations non coopératives, criticité et règle de décision sont écrits en Lean, en réutilisant les définitions du cadre.</p>
+        <p>Agents, situations non coopératives, criticité et règle de décision sont écrits en Lean, avec les définitions du cadre quand le système s'y prête.</p>
         <span class="out">Produit : un module <code>AMAS/….lean</code></span>
       </li>
       <li>
         <h3>Prouver les garanties</h3>
-        <p>Sûreté valable pour toute heuristique, terminaison par potentiel, criticité bornée, ou certificat d'impossibilité. Souvent, c'est une instance directe d'un théorème du cadre.</p>
+        <p>Sûreté valable pour toute heuristique, terminaison par potentiel, criticité bornée, ou certificat d'impossibilité. Quand c'est possible, c'est une instance d'un théorème du cadre ; sinon, une preuve propre à l'application.</p>
         <span class="out">Produit : des théorèmes nommés, sans <code>sorry</code></span>
       </li>
       <li>
@@ -474,8 +492,8 @@ section { display: flex; flex-direction: column; gap: 18px; }
     <p class="intro">Trois lignes de travaux touchent à ce projet. Elles situent ce qu'il ajoute.</p>
     <div class="related">
       <div><h3>La théorie et la méthode AMAS</h3><p>Énoncé de la théorie et du théorème de l'adéquation fonctionnelle<sup class="cite">[<a href="#ref-1">1</a>]</sup>, décision locale coopérative<sup class="cite">[<a href="#ref-2">2</a>]</sup>, synthèse<sup class="cite">[<a href="#ref-3">3</a>]</sup>, méthode de conception ADELFE<sup class="cite">[<a href="#ref-4">4</a>]</sup>.</p><p class="gap">Ici : les notions sont définies en Lean, le théorème est démontré, et ses limites sont précisées (réciproque fausse sans couplage).</p></div>
-      <div><h3>La criticité</h3><p>Mesure locale de la difficulté d'un agent, utilisée pour prioriser les actions et répartir la charge ; évaluée sur des robots de transport et des systèmes de systèmes<sup class="cite">[<a href="#ref-5">5</a>, <a href="#ref-6">6</a>]</sup>.</p><p class="gap">Ici : la règle de criticité est une condition formelle, et le potentiel qu'elle induit prouve la convergence pour toute application.</p></div>
-      <div><h3>La vérification de SMA auto-organisateurs</h3><p>Développement par raffinement en Event-B, avec preuves vérifiées par l'outil Rodin pour les propriétés locales. La convergence et la résilience sont établies avec les règles de TLA, sous hypothèses d'équité, sur un cas d'étude : le fourragement de fourmis<sup class="cite">[<a href="#ref-7">7</a>, <a href="#ref-8">8</a>, <a href="#ref-13">13</a>]</sup>. Les variants de convergence (nourriture restante, somme des distances au but) sont propres au cas d'étude, et la criticité n'y intervient pas. <a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Ce cas est repris ici</a>, avec une borne à la place de l'équité.</p><p class="gap">Ici : un potentiel générique, déduit de la règle de criticité, qui prouve la convergence pour toute application, réutilisé par onze applications.</p></div>
+      <div><h3>La criticité</h3><p>Mesure locale de la difficulté d'un agent, utilisée pour prioriser les actions et répartir la charge ; évaluée sur des robots de transport et des systèmes de systèmes<sup class="cite">[<a href="#ref-5">5</a>, <a href="#ref-6">6</a>]</sup>.</p><p class="gap">Ici : la règle de criticité est une condition formelle, et le potentiel qu'elle induit prouve la convergence de tout système qui la respecte.</p></div>
+      <div><h3>La vérification de SMA auto-organisateurs</h3><p>Développement par raffinement en Event-B, avec preuves vérifiées par l'outil Rodin pour les propriétés locales. La convergence et la résilience sont établies avec les règles de TLA, sous hypothèses d'équité, sur un cas d'étude : le fourragement de fourmis<sup class="cite">[<a href="#ref-7">7</a>, <a href="#ref-8">8</a>, <a href="#ref-13">13</a>]</sup>. Les variants de convergence (nourriture restante, somme des distances au but) sont propres au cas d'étude, et la criticité n'y intervient pas. <a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Ce cas est repris ici</a>, avec une borne à la place de l'équité, et une enveloppe qui étend la garantie à un contrôleur appris.</p><p class="gap">Ici : un potentiel générique, déduit de la règle de criticité, qui prouve la convergence de tout système qui respecte la règle. Le cas des fourmis est traité par son extension à l'ignorance.</p></div>
     </div>
   </section>
 

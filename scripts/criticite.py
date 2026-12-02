@@ -1,0 +1,142 @@
+# Insère dans chaque page d'application la section « Où est la criticité ? »
+# (agents, SNC, criticité prouvée, criticité simulée, rôle, apport, limites).
+# Usage, depuis la racine du dépôt : python3 scripts/criticite.py
+# Pour modifier un texte : le changer dans PAGES, puis relancer le script.
+import re
+LEAN = 'https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/'
+m = lambda t: '<span class="mono">%s</span>' % t
+PAGES = {
+ 'simulation.html': dict(
+  intro="Une case du terrain devient critique quand personne n'y passe. Les robots, eux, n'ont pas de criticité propre : ils aident les cases.",
+  lignes=[("Case", "son oisiveté dépasse la tolérance (n + 1) × ρ, pour n cases et un rayon de perception ρ", "son <b>oisiveté</b> : les cycles écoulés depuis le dernier passage", "la même")],
+  role="Chaque robot vise la case la plus critique parmi celles qu'il perçoit et dont il est responsable, c'est-à-dire pour lesquelles il est mieux placé que les robots qu'il perçoit. Les autres cases comptent pour 0 à ses yeux : la criticité est <strong>estimée localement</strong>. Les égalités sont départagées par une priorité fixe des cases.",
+  apport="La patrouille ne s'arrête jamais, donc la criticité ne tombe pas à zéro partout : "+m('patrouille_jamais_stricte')+" démontre que c'est impossible dès qu'il y a plus de cases que de robots. La bonne garantie est une <strong>borne permanente</strong>. "+m('patrouille_permanente')+" l'obtient à partir du protocole local : le service de la case la plus critique n'est pas supposé, il est déduit.",
+  limite="La borne explicite demande une perception qui couvre le terrain. Avec une perception partielle, on démontre qu'une borne existe, sans valeur utilisable.",
+  lean=['Patrouille', 'Permanent', 'Instances']),
+ 'recharge.html': dict(
+  intro="Un véhicule est critique quand il ne peut plus attendre : il lui reste juste assez de créneaux pour atteindre sa cible.",
+  lignes=[("Véhicule", "il est critique et n'a pas de place dans ce créneau", "1 s'il est critique et sans place, 0 sinon", "sa <b>laxité</b>, créneaux restants moins créneaux de charge nécessaires : plus elle est faible, plus il est critique")],
+  role="Quand la demande dépasse la capacité, on coupe d'abord les véhicules les moins critiques. Les véhicules qui ne peuvent plus atteindre leur cible cèdent leur place : c'est une correction venue de la simulation.",
+  apport="Les places d'un créneau sont une <strong>ressource à partager</strong>. "+m('recharge_converge')+" démontre que des cessions de places mènent à une attribution où tous les véhicules critiques chargent, dès qu'ils ne sont pas plus nombreux que les places. "+m('coupure_critique_cooperative')+" montre que la règle simulée atteint cet état d'un seul coup. S'il y a trop de véhicules critiques, un échec est inévitable (R3).",
+  limite="Le raisonnement porte sur <strong>un créneau</strong>. Rien n'est démontré sur la journée entière : servir les plus critiques maintenant peut créer une surcharge plus tard.",
+  lean=['Recharge', 'Partage', 'Instances']),
+ 'emploi-du-temps.html': dict(
+  intro="Un cours est critique tant qu'il n'est pas placé, et d'autant plus qu'il lui reste peu de possibilités.",
+  lignes=[("Cours", "il n'est pas placé dans un emploi du temps cohérent", "0 s'il est placé, sinon 1 + une difficulté <b>quelconque</b>", "9 × nombre de cours non placés + une difficulté de 0 à 8, qui croît quand ses réservations possibles se raréfient")],
+  role="Elle fixe l'ordre des cours à traiter, et départage les placements : on préfère celui qui complique le moins la vie des autres cours non placés. Un cours placé peut céder sa place à un cours critique s'il se reloge ailleurs.",
+  apport="Deux leçons. D'abord, une criticité purement locale bloquait tout : chaque placement rendait un autre cours aussi critique. Ajouter la pression globale (le nombre de cours restants) a levé le blocage. Ensuite, "+m('protocole_cooperatif')+" démontre que la criticité la plus simple, <strong>1 si le cours n'est pas placé</strong>, suffit : tout placement et toute cession respectent la règle, donc le protocole termine. La difficulté sert à l'efficacité, pas à la garantie.",
+  limite="Le protocole peut s'arrêter avec des cours non placés. S'il n'existe aucun emploi du temps complet, c'est inévitable (E4) ; s'il en existe un, rien ne garantit qu'il soit trouvé.",
+  lean=['EmploiDuTemps', 'Instances']),
+ 'feux-toulouse.html': dict(
+  intro="Une voie devient critique quand ses véhicules attendent. C'est elle, et non le carrefour, qui a besoin d'aide.",
+  lignes=[("Voie d'approche", "elle attend depuis au moins n décisions, pour n voies au carrefour", "son <b>attente</b> : les décisions écoulées depuis son dernier vert, si des véhicules attendent", "1 + attente du premier véhicule + 2 × véhicules prêts + jusqu'à 10 si la voie est remplie à plus de 60 % ; 0 si sa sortie est bloquée"),
+          ("Voie, dans le partage du cycle", "son temps de vert n'écoule pas sa demande", "le temps de vert qui lui manque", "non utilisée")],
+  role="Le carrefour compare la voie la plus critique de chaque phase et donne le vert à la phase qui la contient, après un temps de vert minimal.",
+  apport="C'est ici que le cadre a gagné sa notion de <strong>criticité bornée</strong>. Le trafic ne s'arrête jamais : aider le plus critique ne ramène pas les attentes à zéro, mais les empêche de croître sans fin ("+m('feux_permanents')+"). Le partage du temps de vert est, lui, une ressource à partager : toutes les demandes sont écoulées quand leurs besoins tiennent dans le cycle ("+m('temps_converge')+").",
+  limite="La criticité simulée ajoute à l'attente la longueur de la file et le remplissage, et le changement de phase prend du temps. La borne démontrée <strong>ne s'applique donc pas telle quelle</strong> à la simulation, où l'attente est mesurée. Le partage par cessions n'est pas simulé.",
+  lean=['Feux', 'Partage', 'Instances']),
+ 'symbiose.html': dict(
+  intro="Deux sortes d'agents ont besoin d'aide : les matières qui cherchent un usage, et les entreprises qui cherchent de la matière.",
+  lignes=[("Lot de matière", "il lui reste de la qualité à valoriser", "sa <b>qualité restante</b>", "10 × remplissage du stock de son site + âge / 4 + 2 s'il est de la plus basse qualité"),
+          ("Entreprise preneuse", "son besoin n'est pas couvert par de la matière recyclée", "la quantité qui lui manque", "la part de son besoin encore non couverte")],
+  role="Les lots les plus critiques choisissent d'abord. Chacun va au preneur le plus exigeant qu'il peut satisfaire, puis au plus en manque, puis au plus proche. Un lot de bonne qualité peut attendre un preneur exigeant, tant que son stock n'est pas critique.",
+  apport="Prendre la qualité comme criticité fait de chaque usage une aide au sens du cadre, et la cascade termine pour cette raison ("+m('cascade_aide_critique')+"). Du côté des preneurs, "+m('circularite_ssi')+" démontre que la boucle se ferme <strong>exactement</strong> quand le gisement couvre les besoins : le certificat C4 n'est pas seulement un signal d'échec, c'est la frontière du possible.",
+  limite="La criticité simulée d'un lot parle de place et d'âge, pas de qualité : elle évite l'enfouissement. La simulation attribue les lots un par un, sans les cessions entre preneurs du modèle démontré.",
+  lean=['Symbiose', 'Partage', 'Instances']),
+ 'secours.html': dict(
+  intro="La criticité d'une victime est son urgence. Elle augmente avec le temps, que l'on agisse ou non.",
+  lignes=[("Victime au poste médical", "elle attend plus de départs que la tolérance", "son <b>attente</b>, en départs d'ambulance", "1000 / temps de survie estimé + 0,2 × attente"),
+          ("Urgence absolue", "elle n'a pas de place d'évacuation avant son délai", "1 sans place, 0 sinon", "non utilisée"),
+          ("Victime sur le site", "non modélisée en Lean", "aucune", "1000 / temps de survie estimé + 2 si elle est blessée + 30 / distance au feu")],
+  role="Elle décide quelle victime extraire, puis laquelle embarquer. L'urgence domine ; le terme d'attente évite d'oublier durablement une victime moins grave.",
+  apport="Cette application montre que les résultats se <strong>réutilisent</strong> : l'attente bornée vient des feux, les places d'évacuation du partage d'une ressource ("+m('secours_converge')+"), et le débordement du certificat d'impossibilité. La sécurité des secouristes (S1), elle, ne dépend pas de la criticité : aucune urgence ne peut la faire céder.",
+  limite="La borne sur l'attente suppose que chaque départ emmène la victime qui attend <strong>depuis le plus longtemps</strong>. La simulation emmène la plus urgente : la borne n'y est pas garantie. Choisir entre urgence et ancienneté est un arbitrage que la théorie ne tranche pas.",
+  lean=['Secours', 'Partage', 'Permanent', 'Instances']),
+ 'pricing.html': dict(
+  intro="Un prix est critique quand il rend la grille incohérente, et la position du palier dans la grille compte autant que l'erreur.",
+  lignes=[("Palier de prix", "son prix est sous son plancher, ou sous celui d'un plus gros volume", "0 sans défaut ; sinon 2k + 1 avec un défaut et <b>2k + 2</b> avec les deux, où k est le rang du palier (0 = plus petit volume)", "non calculée : tout palier en défaut se répare, dans l'ordre de parcours")],
+  role="Elle n'existe que dans la preuve. Remonter un prix peut mettre en défaut le palier de volume juste inférieur. Les gros volumes sont donc jugés plus critiques : les réparer peut gêner un palier moins critique, jamais un palier plus critique.",
+  apport="La criticité n'a pas à être une grandeur métier. Ici, elle encode le <strong>sens de propagation</strong> des réparations. C'est ce qui permet à "+m('remonte_aide_critique')+" d'établir la règle, et à "+m('tarification_adequate')+" d'en déduire que la réparation atteint une grille cohérente, s'il en existe une au-dessus de la grille de départ. Aucun agent n'a besoin de calculer cette criticité : n'importe quel ordre de réparation convient.",
+  limite="Elle ne guide que la <strong>réparation</strong> de la grille après un choc. Le choix des prix rentables relève de l'apprentissage et du prix de la capacité, sans lien démontré avec la criticité.",
+  lean=['Tarification', 'Instances']),
+ 'processus-gaussiens.html': dict(
+  intro="Une zone est critique quand elle porte trop de points, car le coût de son modèle explose. Elle l'est un peu aussi quand elle est trop petite pour se justifier.",
+  lignes=[("Zone", "elle a plus de N points, ou assez peu pour pouvoir fusionner", "<b>points − N + 1</b> si elle est surchargée ; 1 si elle a au plus N / 2 points ; 0 sinon", "les mêmes seuils déclenchent coupes et fusions, sans calculer de valeur")],
+  role="Dans la preuve, elle compare les zones avant et après une réorganisation. Dans la simulation, la surcharge déclenche une coupe, placée là où les deux modèles expliquent le mieux les données, et deux petites zones voisines fusionnent si leurs modèles se ressemblent.",
+  apport="Le cadre supposait un ensemble fixe d'agents. Ici, des agents naissent et disparaissent : une zone est remplacée par deux zones <strong>moins critiques</strong>, ou deux zones par une seule, pas plus critique. La terminaison est démontrée pour tout système de ce type ("+m('evolution_termine')+"), et les GP locaux en sont une instance ("+m('gp_termine')+"), sans condition sur N.",
+  limite="On démontre que la réorganisation s'arrête, pas que tous les agents deviennent coopératifs : une petite zone sans voisine assez petite garde une criticité de 1. La criticité ne dit rien de la qualité des prédictions.",
+  lean=['ExpertsLocaux', 'Evolution', 'Instances']),
+ 'classifieur.html': dict(
+  intro="C'est l'application où la criticité est la plus pauvre : un agent contexte est en défaut sur l'exemple présenté, ou il ne l'est pas.",
+  lignes=[("Agent contexte", "<b>conflit</b> : il est valide sur l'exemple, avec une autre classe", "pas de valeur graduée : en défaut ou non", "la même"),
+          ("Exemple présenté", "<b>incompétence</b> : aucun agent n'est valide sur lui", "pas de valeur graduée : en défaut ou non", "aucun agent <em>de la bonne classe</em> n'est valide")],
+  role="Il n'y a pas d'ordre de priorité. Tous les agents en conflit se rétractent, puis un agent de la bonne classe s'étend ou un nouvel agent est créé. La SNC suffit à dire qui doit agir.",
+  apport="Cette application montre ce que le cadre permet de dire <strong>sans criticité graduée</strong>. "+m('classifieur_ssi')+" établit que « aucune SNC pour cet exemple » équivaut à « l'exemple est bien classé », et "+m('classifieur_episode')+" qu'un seul pas d'apprentissage y mène.",
+  limite="Rien n'est démontré sur l'ensemble des exemples : se rétracter peut abandonner un exemple déjà appris. Il faudrait une mesure de progrès sur tout le jeu de données, sans doute une ignorance comme pour les fourmis. C'est une question ouverte.",
+  lean=['Classifieur', 'Permanent', 'Instances']),
+ 'contextes-gp.html': dict(
+  intro="Comme pour le classifieur, un agent est en défaut ou non sur l'observation présentée. La différence est que chaque agent juge son erreur à l'aune de sa propre incertitude.",
+  lignes=[("Agent contexte", "<b>inexactitude</b> : il est valide sur l'observation et sa prédiction n'est pas acceptable", "pas de valeur graduée ; « acceptable » est un critère quelconque", "acceptable si l'erreur est d'au plus 3 écarts-types prédits, ou si l'agent a moins de 8 points"),
+          ("Observation présentée", "<b>incompétence</b> : aucun agent n'est valide sur elle", "pas de valeur graduée", "la même")],
+  role="La SNC déclenche la rétractation, l'extension ou la création. La <strong>concurrence</strong> entre agents valides n'est pas traitée comme une SNC : leurs prédictions sont combinées en les pondérant par leur précision.",
+  apport="L'incertitude du processus gaussien sert de <strong>critère de coopération</strong> : un agent incertain a le droit de se tromper davantage. "+m('contextes_episode')+" démontre qu'un pas d'apprentissage supprime toutes les SNC pour l'observation présentée, quel que soit le modèle local.",
+  limite="Rien n'est démontré sur l'ensemble des observations, d'autant que les modèles sont réajustés en cours de route. Une criticité graduée, par exemple l'erreur en nombre d'écarts-types, serait naturelle ; elle n'est ni utilisée ni étudiée ici.",
+  lean=['ContextesGP', 'Permanent', 'Instances']),
+ 'entrepot.html': dict(
+  intro="La criticité naît dans les commandes, puis passe aux robots qui les portent, et de robot en robot quand ils se gênent.",
+  lignes=[("Commande", "elle attend plus longtemps que la tolérance n × D", "son <b>attente</b>", "son attente"),
+          ("Robot", "non modélisée : W5 et W6 sont des preuves propres à l'entrepôt", "aucune valeur ; W6 porte sur un robot désigné, prioritaire", "1000 + attente de sa commande + 500 s'il est chargé ; 0 sans commande"),
+          ("Zone de prélèvement (W4)", "le temps des robots ne couvre pas son travail", "le temps de robot qui lui manque", "non utilisée : le certificat compare le travail total à la flotte")],
+  role="La commande la plus ancienne prend le robot libre le plus proche. Ensuite, un robot qui en gêne un plus critique <strong>hérite de sa criticité</strong> et s'écarte, de proche en proche. Le plus critique pousse une file jusqu'à une case libre.",
+  apport="Aider le plus critique devient une <strong>garantie de vivacité</strong> : "+m('vivacite_plus_critique')+" (W6) démontre qu'il atteint son but, tant qu'une file mène à une case libre. L'héritage fait circuler la criticité entre agents, alors que le cadre la suppose propre à chacun. Pour l'attente des commandes, "+m('service_permanent')+" donne une borne permanente.",
+  limite="Cette borne suppose que la commande la plus ancienne est servie en au plus D cycles, ce que la simulation ne garantit pas. Le bonus de 500 d'un robot chargé peut aussi faire passer une commande devant une plus ancienne. L'héritage de criticité n'est pas formalisé comme une règle du cadre.",
+  lean=['Entrepot', 'Partage', 'Permanent', 'Instances']),
+}
+def section(p):
+    d = PAGES[p]
+    rows = '\n'.join('          <tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % l for l in d['lignes'])
+    liens = ' · '.join('<a href="%s%s.lean" target="_blank" rel="noopener">%s.lean</a>' % (LEAN, f, f) for f in d['lean'])
+    return '''  <!-- criticite:debut -->
+  <section class="props" aria-labelledby="criticite">
+    <h2 id="criticite" style="scroll-margin-top: 64px">Où est la criticité ?</h2>
+    <p>%s</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Agent</th><th scope="col">En situation non coopérative quand…</th><th scope="col">Criticité dans la preuve</th><th scope="col">Criticité dans la simulation</th></tr></thead>
+        <tbody>
+%s
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <ul>
+        <li><strong>Son rôle.</strong> %s</li>
+        <li><strong>Son apport à la théorie.</strong> %s</li>
+        <li><strong>Ce qu'elle ne dit pas.</strong> %s</li>
+      </ul>
+      <p class="note">Preuves : %s</p>
+    </div>
+  </section>
+  <!-- criticite:fin -->
+
+''' % (d['intro'], rows, d['role'], d['apport'], d['limite'], liens)
+if __name__ == '__main__':
+    for p in PAGES:
+        f = 'docs/' + p
+        s = open(f).read()
+        s = re.sub(r'  <!-- criticite:debut -->.*?<!-- criticite:fin -->\n\n', '', s, flags=re.S)
+        i = s.index('Ce qui est prouvé, ce qui est mesuré</h2>')
+        i = s.rindex('<section', 0, i)
+        i = s.rindex('\n', 0, i) + 1
+        s = s[:i] + section(p) + s[i:]
+        # lien dans l'en-tête
+        if 'href="#criticite"' not in s:
+            j = s.index('</header>')
+            k = s.rfind('</div>', 0, j)
+            a = '<a href="#criticite">Où est la criticité ?</a>'
+            if k > s.index('<header>') and 'class="links"' in s[s.index('<header>'):j]:
+                s = s[:k].rstrip() + '\n      ' + a + '\n    ' + s[k:]
+            else:
+                s = s[:j].rstrip() + '\n    <p>' + a + '</p>\n  ' + s[j:]
+        open(f, 'w').write(s)
+    print('ok', len(PAGES))

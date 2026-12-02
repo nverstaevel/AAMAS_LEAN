@@ -61,6 +61,8 @@ jobs:
           envelopper docs/fourmis.html _site/fourmis.html
           envelopper docs/entrepot.html _site/entrepot.html
           envelopper docs/presentation.html _site/presentation.html
+          envelopper docs/modeles.html _site/modeles.html
+          cp -r docs/modeles _site/modeles
 
       - uses: actions/configure-pages@v6
 

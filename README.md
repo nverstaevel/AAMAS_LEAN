@@ -85,6 +85,17 @@ CPFA, DDSA et un contrôleur appris) :
 
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 est inséré par `python3 scripts/menu.py` (liste des pages dans le script).
+Chaque page d'application a une section « Où est la criticité ? » : agents,
+situations non coopératives, criticité prouvée et criticité simulée, rôle, apport
+et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
+fourmis, écrite dans la page).
+
+**Les douze modèles AMAS en schémas** :
+<https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
+Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
+est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
+(gabarit et dessins). Les images pour diapositives sont dans `docs/modeles/` : SVG
+écrits par le script, PNG par `swift scripts/svg2png.swift docs/modeles/*.svg` (macOS).
 
 ## Compiler
 
@@ -112,6 +123,11 @@ secondes.
 | `AMAS/Outils.lean` | Sommes et maximum sur les listes |
 | `AMAS/Criticite.lean` | Criticité ; règle d'aide au plus critique ⇒ **potentiel** |
 | `AMAS/Vitesse.lean` | Au plus `n × M` réparations si l'on aide un plus critique **global** ; contre-exemples pour le maximum seul et pour la règle générale |
+| `AMAS/Ignorance.lean` | Extension : **aider ou apprendre** (criticité et ignorance) ⇒ terminaison, convergence, adéquation |
+| `AMAS/Partage.lean` | Partage d'une ressource par cessions : règle démontrée, convergence, certificat |
+| `AMAS/Permanent.lean` | Régime permanent : coopératif à une tolérance près |
+| `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
+| `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
 | `AMAS/Progres.lean` | **Compétence locale** ⇒ progrès ; résultat négatif |
 | `AMAS/Coalitions.lean` | **Compétence collective** (coalitions de voisins) |
@@ -126,7 +142,8 @@ secondes.
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
 | `AMAS/Entrepot.lean` | Démonstration phare : entrepôt robotisé (sûreté sans collision ni échange, pannes, latence bornée, renforts nécessaires, déplacement en file, vivacité du plus critique) |
-| `AMAS/Fourmis.lean` | Application : fourmis fourrageuses de Graja (limites des règles d'origine, récolte complète et résilience bornées, sans équité) |
+| `AMAS/Fourmis.lean` | Application : fourmis fourrageuses de Graja (limites des règles d'origine, récolte complète et résilience bornées, sans équité, enveloppe pour une politique quelconque) |
+| `AMAS/FourmisAmas.lean` | Les fourmis comme instance de la théorie (SNC, criticité explicite, ignorance, couplage) |
 | `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
@@ -232,6 +249,52 @@ compétence individuelle  ⊊  compétence collective  ⊊  existence d'un état
 > l'inclusion découlerait d'un analogue collectif de
 > `competence_etat_cooperatif`, et la stricte d'un contre-exemple : ni l'une
 > ni l'autre ne sont encore formalisées (voir « Pistes »).
+
+### 6 bis. Criticité et ignorance (`Ignorance`)
+
+La règle `AideCritique` demande que chaque réparation aide un agent critique.
+Un agent qui cherche n'aide personne. La règle étendue `AideOuApprend` admet
+aussi les réparations qui réduisent une mesure d'**ignorance** sans aggraver
+aucune criticité.
+
+* `ignorance_decroit` : potentiel `(P + 1) × Σ (n+1)^criticité + ignorance`, où
+  `P` borne la remontée de l'ignorance quand on aide.
+* `terminaison_ignorance`, `convergence_ignorance`, `adequation_ignorance` :
+  avec des hypothèses demandées seulement sous un invariant.
+* `aide_critique_sans_ignorance` : la règle d'origine est exactement le cas où
+  l'ignorance est nulle.
+
+### 6 ter. Les applications comme instances (`Partage`, `Permanent`, `Evolution`, `Instances`)
+
+Une application est une instance si sa règle de criticité est **démontrée à
+partir de son protocole**, et non posée par définition des réparations.
+
+* `Partage` : des agents se partagent une ressource en se cédant des unités.
+  `partage_aide` (la règle est respectée), `partage_converge` (tous les besoins
+  satisfaits si leur somme tient), `partage_sans_competence` (sinon, certificat).
+* `Permanent` : coopération à tolérance `B`. `regime_cooperatif` : un service en au
+  plus `D` pas donne un système coopératif et adéquat à toutes les décisions.
+* `Evolution` : agents créés et supprimés. `evolution_termine`.
+
+| Application | Forme | Résultat (`AMAS/Instances.lean`) | Règle |
+|---|---|---|---|
+| Recharge | Réparation d'un créneau | `recharge_converge`, `coupure_critique_cooperative` | Démontrée |
+| Tarification | Réparation | `remonte_aide_critique`, `tarification_adequate` | Démontrée |
+| Emploi du temps | Réparation | `protocole_cooperatif` (puis E2) | Démontrée ; arrêt possible avant la fin |
+| Symbiose | Cascades ; partage | `cascade_aide_critique`, `circularite_ssi` | Démontrée |
+| Fourmis | Aider ou apprendre | `fourmis_aide_ou_apprend`, `fourmis_adequation` | Démontrée |
+| Patrouille | Permanente | `patrouille_permanente`, `patrouille_jamais_stricte` | Démontrée |
+| Feux | Permanente ; partage | `feux_permanents`, `temps_converge` | Démontrée |
+| Entrepôt | Permanente ; partage | `service_permanent`, `temps_converge` | Service supposé |
+| Secours | Permanente ; partage | `service_permanent`, `secours_converge` | Service supposé |
+| GP locaux | Agents variables | `pas_est_evolution`, `gp_termine` | Démontrée ; terminaison seulement |
+| Classifieur | Épisode par exemple | `classifieur_episode` | Un pas, pour l'exemple présenté |
+| Contextes GP | Épisode par observation | `contextes_episode` | Un pas, pour l'observation présentée |
+
+Pour les feux, la symbiose, les secours et l'entrepôt, le partage par cession est
+un modèle démontré, pas la règle d'attribution codée dans la simulation. Les
+propriétés de déplacement de l'entrepôt (W5, W6) restent des preuves propres à
+l'application.
 
 ### 7. Application : patrouille multi-robot (`Patrouille`)
 
@@ -532,10 +595,24 @@ résilience reposent sur une hypothèse d'équité forte.
 * `resilience` (F6) : la même borne vaut depuis tout état atteint et après
   tout changement de la nourriture, sans effacer les marques.
 
+* `politique_quelconque`, `enveloppe_non_bloquante` (F7) : on n'impose plus la
+  règle. Une politique quelconque, apprise ou hostile, choisit les
+  déplacements, pourvu que la fourmi paie ses écarts aux marques avec un
+  crédit borné. La récolte reste complète en un nombre de pas borné
+  indépendamment de la politique.
+
+* `fourmis_terminaison`, `fourmis_adequation`, `fourmis_arret` (F8,
+  `FourmisAmas`) : le même système comme instance de la théorie. Les cases, les
+  fourmis et le nid sont des agents, avec leurs SNC et leur criticité.
+  `chercher_n_aide_personne` montre que la règle d'origine y est fausse ;
+  `fourmis_aide_ou_apprend` établit la règle étendue.
+
 Ce qui n'est ni nécessaire ni suffisant : recruter par une piste, éviter la
 concurrence. Simulation comparative : `docs/fourmis.html`. Le contrôleur appris
-par neuroévolution y est plus rapide que l'AMAS (2 à 18 % selon le terrain),
-sans garantie.
+par neuroévolution y est plus rapide que l'AMAS écrit à la main. Placé tel quel
+dans l'enveloppe de F7, il garde sa vitesse et gagne la garantie ; des
+politiques de sabotage, qui ne finissent jamais seules, y finissent toujours
+dans les essais (80 sur 80).
 
 ## Axiomes
 
@@ -551,7 +628,8 @@ sans garantie.
 * La fonction du système est un champ libre : elle n'est pas calculée à
   partir du comportement des agents (pas d'émergence).
 * Le couplage reste une hypothèse globale.
-* L'ensemble des agents est fixe, donc l'évolution n'est pas modélisée.
+* L'ensemble des agents est fixe dans `Dynamique` ; `Evolution` traite la
+  terminaison quand des agents sont créés ou supprimés, pas l'adéquation.
 * La criticité est entière. Avec des réels, il faudrait une décroissance
   d'au moins un seuil `ε > 0`.
 * L'environnement est statique : pas d'auto-stabilisation après
@@ -562,7 +640,8 @@ sans garantie.
 
 ## Pistes
 
-1. **Évolution** : agents et liens variables ; prouver qu'une évolution
+1. **Évolution** : la terminaison avec agents créés et supprimés est démontrée
+   (`Evolution`) ; avec des liens variables aussi, prouver qu'une évolution
    résout le conflit irréductible.
 2. Montrer une coalition **non bornée** nécessaire (compétence collective
    stricte) et relier la taille des coalitions à la structure du problème.

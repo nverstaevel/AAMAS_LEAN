@@ -64,6 +64,7 @@ jobs:
           envelopper docs/cuisine.html _site/cuisine.html
           envelopper docs/colonie.html _site/colonie.html
           envelopper docs/apprenti.html _site/apprenti.html
+          envelopper docs/brigade.html _site/brigade.html
           envelopper docs/entrepot.html _site/entrepot.html
           envelopper docs/presentation.html _site/presentation.html
           envelopper docs/modeles.html _site/modeles.html

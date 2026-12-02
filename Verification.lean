@@ -215,3 +215,10 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Habitudes.essaye_bientot
 #print axioms AMAS.Habitudes.optimum_local
 #print axioms AMAS.Habitudes.optimum_local_seulement
+#print axioms AMAS.Brigade.enchere_presque_optimale
+#print axioms AMAS.Brigade.encheres_finies
+#print axioms AMAS.Brigade.laisse_de_cote
+#print axioms AMAS.Brigade.peut_pousser
+#print axioms AMAS.Brigade.tour_possible_n
+#print axioms AMAS.Brigade.service_borne_n
+#print axioms AMAS.Brigade.brigade_permanente

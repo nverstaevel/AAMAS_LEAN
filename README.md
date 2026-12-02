@@ -27,7 +27,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des dix-sept applications et de leur apport à la théorie** :
+**Présentation des dix-huit applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -103,6 +103,10 @@ entraînement et mesures : `scripts/colonie/`).
 <https://nverstaevel.github.io/AAMAS_LEAN/apprenti.html> (source : `docs/apprenti.html`,
 code et mesures : `scripts/apprenti/`).
 
+**Une brigade de cuisiniers, avec ou sans chef** :
+<https://nverstaevel.github.io/AAMAS_LEAN/brigade.html> (source : `docs/brigade.html`,
+code et mesures : `scripts/brigade/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
 rangées par thème dans le script). Il se lance en dernier.
@@ -111,7 +115,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les dix-sept modèles AMAS en schémas** :
+**Les dix-huit modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -151,6 +155,7 @@ secondes.
 | `AMAS/Degats.lean` | Rattrapage d'un monde qui change ; servir le plus grand manque ⇒ réserves jamais vides |
 | `AMAS/Regles.lean` | Apprendre les règles d'un jeu de partie en partie : nombre borné de parties ratées (`docs/apprenti.html`) |
 | `AMAS/Habitudes.lean` | Ajuster son comportement entre les parties : jamais pire, optimum local en temps borné |
+| `AMAS/Brigade.lean` | Cuisine à N cuisiniers sans chef : enchères presque optimales, le plus critique avance toujours (`docs/brigade.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -745,6 +750,20 @@ meilleures ou moins bonnes.
 
 Application : deux cuisiniers qui découvrent les règles (`docs/apprenti.html`).
 
+### 24. Une brigade sans chef (`Brigade`)
+
+* `enchere_presque_optimale` (A1), `encheres_finies` (A2) : par enchères, l'affectation est la
+  meilleure à `ε` près par agent, en un nombre borné d'offres.
+* `laisse_de_cote` (A3) : si la part de proximité est plafonnée à `B`, un besoin laissé de côté
+  n'attend pas plus de `B + ε` de plus que tout besoin servi.
+* `peut_pousser`, `tour_possible_n` (A4) : le plus critique avance toujours, quel que soit le nombre
+  d'agents, si la salle reste d'un seul tenant sans une case et s'il reste une case libre.
+* `service_borne_n` (A5), `brigade_permanente` (A6) : aucune commande n'attend `n (D + B + ε)` tours.
+
+A6 suppose que le plus critique garde son besoin jusqu'à l'avoir servi, et une information commune.
+
+Application : une brigade de cuisiniers (`docs/brigade.html`).
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -785,8 +804,8 @@ Application : deux cuisiniers qui découvrent les règles (`docs/apprenti.html`)
 5. Passage à **Mathlib** (`Finset`, `Multiset`) pour remplacer `Outils` et
    réutiliser l'ordre multi-ensemble de Dershowitz–Manna.
 6. **Entrepôt** : absence d'interblocage pour tous les robots à la fois ;
-   condition suffisante pour l'hypothèse de W6 (connexité de la grille privée
-   des robots en panne) ; attente bornée de chaque commande en combinant W3
+   reprendre pour W6 la condition suffisante démontrée pour la brigade
+   (`peut_pousser`), avec des robots en panne ; attente bornée de chaque commande en combinant W3
    et W6.
 7. **Lien preuve–simulation** : faire vérifier par un exécutable Lean des
    traces exportées des simulations, plutôt que par un moniteur réécrit en

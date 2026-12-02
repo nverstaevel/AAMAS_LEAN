@@ -1,0 +1,638 @@
+<title>La brigade</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : les deux cuisines l'une au-dessus de l'autre, les réglages dessous ; puis la règle, les preuves, les mesures et les limites. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* PIBT */
+  --series-3: #1baf7a;
+  --shelf: #5a6476; --station: #c98500; --order: #c98500;   /* sans coopération */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.pitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pitch-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--series-1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pitch-card p { font-size: 0.9rem; color: var(--muted); }
+.wh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+canvas.wh-cv { display: block; max-width: 100%; }
+.wh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.wh-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wh-key i { display: inline-block; }
+.k-shelf { width: 12px; height: 12px; background: var(--shelf); }
+.k-station { width: 12px; height: 12px; background: var(--station); }
+.k-order { width: 6px; height: 6px; background: var(--order); }
+.k-robot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--series-1); }
+.k-fail { color: var(--contra); font-style: normal; font-weight: 700; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+@media (max-width: 1000px) { .wh, .pitch { grid-template-columns: 1fr; } }
+/* Brigade : deux cuisines l'une au-dessus de l'autre, les réglages dessous */
+.duel { display: flex; flex-direction: column; gap: 16px; }
+.camp { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.camp .tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 18px; }
+.camp .titre { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
+.camp .points { font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.camp .points small { font-family: var(--font-body); font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.salle { border-radius: 10px; overflow-x: auto; background: #2a2320; }
+.salle canvas { display: block; width: 100%; }
+.reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.carte p.note { margin: 0; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; }
+button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+.sous { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.carte .ctl { flex-direction: row; align-items: center; gap: 8px; }
+.carte .ctl input { flex: 1; min-width: 0; }
+.cle { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.82rem; color: var(--muted); }
+.cle span { display: inline-flex; align-items: center; gap: 6px; }
+.cle i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.paires div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 0.9rem; }
+.paires b { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 3px; }
+</style>
+<style id="site-nav-style">
+/* Menu commun : quelques liens, et un panneau qui range les applications par thème */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1420px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 22px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+.site-nav-in > a, .site-nav summary { padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav summary:hover { color: var(--fg); }
+.site-nav-in > a[aria-current="page"], .site-nav details.ici > summary { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; margin-right: 6px; }
+.site-nav .ext { margin-left: auto; }
+.site-nav summary { color: var(--muted); font-size: 0.9rem; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.site-nav details[open] summary::after { transform: rotate(225deg); margin-bottom: -1px; }
+.site-nav .court { display: none; }
+.panneau { position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14); max-height: calc(100vh - 60px); overflow-y: auto; }
+.panneau-in { max-width: 1420px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.panneau h3 { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.panneau ul { list-style: none; margin: 0; padding: 0; }
+.panneau li a { display: block; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; white-space: normal; color: var(--fg); }
+.panneau li a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; line-height: 1.35; }
+.panneau li a:hover { background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau li a[aria-current="page"] { font-weight: 600; background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau .projet { display: none; }
+.panneau .tout { grid-column: 1 / -1; }
+.panneau .tout a { color: var(--series-1, currentColor); }
+@media (max-width: 860px) {
+  .site-nav-in > a:not(.brand) { display: none; }
+  .site-nav-in { justify-content: space-between; }
+  .site-nav .long { display: none; } .site-nav .court { display: inline; }
+  .panneau-in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panneau .projet { display: block; }
+}
+@media (min-width: 560px) and (max-width: 860px) { .panneau-in { grid-template-columns: 1fr 1fr; } }
+/* Sommaire de la page : colonne à gauche sur grand écran, bouton en bas sinon */
+.page h2[id], .page h3[id], .page section[id], .page header[id], .page [data-ancre] { scroll-margin-top: 64px; }
+.som { font-family: var(--font-body); }
+.som a { display: block; color: var(--muted); text-decoration: none; font-size: 0.85rem; line-height: 1.35; padding: 5px 10px; border-left: 2px solid var(--line); }
+.som a.n2 { padding-left: 22px; font-size: 0.8rem; }
+.som a:hover { color: var(--fg); }
+.som a.actif { color: var(--fg); font-weight: 600; border-left-color: var(--series-1, currentColor); }
+.som-titre { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; padding-left: 12px; }
+@media (min-width: 1180px) {
+  .som { position: fixed; top: 46px; bottom: 0; left: max(0px, calc((100vw - 1420px) / 2)); width: 222px; padding: 30px 6px 24px 16px; overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+  .som-b { display: none; }
+  .page { margin-left: calc(max(0px, (100vw - 1420px) / 2) + 222px) !important; margin-right: auto !important; max-width: min(1180px, calc(100vw - 222px - 16px)) !important; }
+}
+@media (max-width: 1179px) {
+  .som { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 19; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .som-b { font: 600 0.86rem var(--font-body); background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); }
+  .som-l { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; max-height: min(62vh, 520px); width: min(320px, calc(100vw - 24px)); box-sizing: border-box; overflow-y: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+  .som.ouvert .som-l { display: block; }
+  .page { padding-bottom: 90px !important; }
+}
+@media print { .site-nav, .som { display: none; } }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
+<details class="apps ici"><summary><span class="long">Applications : La brigade</span><span class="court">Menu</span></summary><div class="panneau"><div class="panneau-in">
+<div class="projet"><h3>Le projet</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation<span>La théorie, la démarche, les travaux proches</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve<span>Les théorèmes du cadre, un par un</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles<span>Chaque application en un schéma</span></a></li><li><a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a></li></ul></div>
+<div><h3>Apprendre et jouer</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/brigade.html" aria-current="page">La brigade<span>Jusqu'à 24 cuisiniers, avec ou sans chef</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/apprenti.html">Apprendre à cuisiner<span>Une équipe découvre les règles, partie après partie</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">Criticité apprise<span>Une colonie découvre ce qui est critique</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html">Cuisine coopérative<span>Deux cuisiniers sur le banc Overcooked</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Cache-cache<span>Un fort prouvé face à des agents appris</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur<span>Des agents contexte apprennent des classes</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux<span>Des zones qui se coupent et fusionnent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte et GP<span>Prédire en connaissant son incertitude</span></a></li></ul></div>
+<div><h3>Robots et essaims</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Essaim qui se répare<span>Des milliers de robots tiennent une forme</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé<span>Des robots qui se cèdent le passage</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille<span>Garder un terrain sans oublier de case</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses<span>Finir le travail sans compter sur le hasard</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie<span>Évacuer les victimes à temps</span></a></li></ul></div>
+<div><h3>Partager et planifier</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules<span>Qui couper quand le réseau sature</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps<span>Des cours qui se cèdent leur place</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux à Toulouse<span>Des carrefours qui coopèrent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle<span>Les déchets des uns, matière des autres</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification<span>Une grille de prix qui se répare</span></a></li></ul></div>
+<div class="tout"><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Toutes les applications et leur apport à la théorie →</a></div>
+</div></div></details>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#regle-title">Décider sans chef, en trois temps</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-quand-tout-va-bien" class="n2">Quand tout va bien, le chef gagne un peu</a><a href="#s-trop-de-cuisiniers" class="n2">Trop de cuisiniers</a><a href="#s-quand-ca-va-mal" class="n2">Quand ça va mal</a><a href="#s-jusqu-ou-faut-il-voir" class="n2">Jusqu'où faut-il voir ?</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
+<div class="page">
+  <header id="haut">
+    <span class="eyebrow">Théorie des AMAS · application 18 · La brigade et preuve en Lean 4</span>
+    <h1>Une brigade sans chef</h1>
+    <p class="lede">Jusqu'à vingt-quatre cuisiniers dans des couloirs d'une case de large. En haut, un chef voit tout et donne les ordres. En bas, personne ne commande : chacun voit à cinq cases et parle à ses voisins. Même départ, mêmes ennuis. Que perd-on sans chef, et <strong>qu'est-ce qu'on y gagne</strong> ?</p>
+    <div class="links">
+      <a href="#props-title">Ce qui est prouvé</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Brigade.lean" target="_blank" rel="noopener">Brigade.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+      <a href="#modele">Le modèle AMAS</a>
+      <a href="#criticite">Où est la criticité ?</a>
+    </div>
+  </header>
+
+  <section id="simulation" class="jeu duel" aria-label="La simulation">
+    <div class="camp"><div class="tete"><span class="titre">Avec un chef</span><span class="points" id="p-0"></span></div><div class="salle"><canvas id="c-0" role="img" aria-label="La cuisine dirigée par un chef"></canvas></div><p class="note" id="d-0"></p></div>
+    <div class="camp"><div class="tete"><span class="titre">Sans chef : l'AMAS</span><span class="points" id="p-1"></span></div><div class="salle"><canvas id="c-1" role="img" aria-label="La cuisine sans chef, où chacun décide avec ce qu'il voit"></canvas></div><p class="note" id="d-1">Cliquez sur un cuisinier pour voir ce qu'il voit.</p></div>
+    <div class="cle"><span><i style="background:#3f8ef0"></i>cuisinier</span><span><i style="background:#3f8ef0;box-shadow:0 0 0 2px #e5484d"></i>le plus critique</span><span><i style="background:#8a8f98"></i>en panne</span><span><i style="background:#b060d0"></i>n'obéit pas</span><span>Anneau d'une marmite : vert, la soupe est prête ; rouge, sa commande attend depuis longtemps</span></div>
+    <div class="reglages">
+      <div class="carte">
+        <span class="sous">Cuisiniers (la cuisine grandit avec eux)</span><div class="segs" id="g-n" role="group" aria-label="Nombre de cuisiniers"></div>
+        <div class="segs"><button type="button" id="b-foule" aria-pressed="false">Entasser deux fois plus de monde</button></div>
+        <div class="segs"><button type="button" id="b-neuf">Nouvelle partie</button><button type="button" id="b-pause">Pause</button></div>
+        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="2" max="40" value="10"></div>
+      </div>
+      <div class="carte">
+        <span class="sous">Ennuis, les mêmes pour les deux</span>
+        <div class="segs"><button type="button" id="b-panne" aria-pressed="false">Un quart en panne</button><button type="button" id="b-rebelle" aria-pressed="false">Un quart n'obéit pas</button></div>
+        <div class="ctl"><label for="r-perte">Messages perdus</label><input type="range" id="r-perte" min="0" max="97" value="0"><output id="o-perte" class="mono">0 %</output></div>
+        <p class="note" id="note-perte">Les ordres du chef et les conversations entre voisins se perdent dans la même proportion.</p>
+      </div>
+      <div class="carte">
+        <span class="sous">Parties terminées sur cette page</span>
+        <p id="bilan" class="note">Aucune pour l'instant.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="regle-title">
+    <h2 id="regle-title">Décider sans chef, en trois temps</h2>
+    <div class="paires">
+      <div><b>Qui fait quoi ? Une enchère</b>Chaque cuisinier vise le besoin qui vaut le plus pour lui : une attente longue, un poste proche. Deux cuisiniers sur le même besoin sont en conflit. Son prix monte, et l'un des deux va voir ailleurs.</div>
+      <div><b>Qui passe ? Le plus critique</b>Celui dont la commande attend depuis le plus longtemps garde sa route. Ceux qui le gênent se décalent, et poussent à leur tour les suivants.</div>
+      <div><b>Qui s'engage ? Le plus critique aussi</b>Il garde son besoin jusqu'à l'avoir servi. Les autres peuvent changer d'avis à chaque tour. Sans cet engagement, une équipe peut faire demi-tour sans fin.</div>
+    </div>
+    <p>Le chef, lui, calcule l'affectation qui coûte le moins de trajet au total, puis réserve les cases que chacun traversera pendant les douze prochains tours. Quand des messages se perdent, un cuisinier poursuit le dernier ordre reçu, et le passage se négocie entre voisins, comme dans l'AMAS.</p>
+  </section>
+
+  <!-- modele:debut -->
+<style id="modele-style">
+/* Modèle AMAS : schéma commun et fiches d'agents */
+.modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.modele-fig .defile { overflow-x: auto; border-radius: 12px; }
+.modele-fig svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.modele-fig figcaption { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; align-items: start; }
+.fiche { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.fiche-tete { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.fiche-tete span { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.fiche-tete b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.fiche.agit .fiche-tete span { color: var(--series-1); } .fiche.aide .fiche-tete span { color: var(--contra); }
+.fiche dl { margin: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.fiche dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+  <section class="props" aria-labelledby="modele">
+    <h2 id="modele" style="scroll-margin-top: 64px">Le modèle AMAS</h2>
+    <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modèle AMAS de la brigade : des cuisiniers sans chef se répartissent les besoins par enchères, et le plus critique pousse les autres."><rect x="8" y="8" width="984" height="544" rx="16" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="28" y="34" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">ENVIRONNEMENT</text><text x="28" y="55" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Des commandes sans fin, dans des couloirs d&#x27;une case de</text><text x="28" y="72.92" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">large.</text><rect x="520" y="20" width="450" height="56" rx="8" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="534" y="41" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Adéquat quand</text><text x="534" y="60" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">aucune commande n&#x27;attend au-delà d&#x27;un seuil.</text><polyline points="640,112 640,89.52" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="640.0,82.0 644.5,91.4 635.5,91.4" style="fill:var(--muted, #5a6476)"/><text x="630" y="102" text-anchor="end" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">fonction réalisée</text><polyline points="850,80 850,100.5" style="fill:none;stroke:var(--good, #1d7a46);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="850.0,108.0 845.5,98.6 854.5,98.6" style="fill:var(--good, #1d7a46)"/><text x="860" y="102" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">retour</text><rect x="24" y="114" width="952" height="346" rx="14" style="fill:var(--bg, #f5f6f8);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:2"/><text x="42" y="137" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">SYSTÈME MULTI-AGENT</text><rect x="42" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--series-1, #2a78d6);stroke-width:2.5"/><text x="56" y="171" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI AGIT</text><text x="56" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Cuisinier</text><text x="56" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Perçoit</text><text x="56" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">ce qui est à cinq cases, et ce que</text><text x="56" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">disent ses voisins</text><text x="56" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Décide</text><text x="56" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">quel besoin viser, d&#x27;après sa valeur</text><text x="56" y="304.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">et son prix</text><text x="56" y="328" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Agit</text><text x="56" y="344" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">porte, sert, cède ou pousse</text><rect x="694" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:2.5"/><text x="708" y="171" text-anchor="start" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI EST AIDÉ</text><text x="708" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Besoin</text><text x="708" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">En SNC</text><text x="708" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">quand il attend trop longtemps</text><text x="708" y="255.5" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Criticité</text><text x="708" y="271.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">son attente, plus une proximité</text><text x="708" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">plafonnée</text><g transform="translate(330 128)"><rect x="14" y="24" width="312" height="112" rx="8" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><rect x="60" y="66" width="92" height="28" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><rect x="190" y="66" width="92" height="28" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><circle cx="70" cy="12" r="11" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:3"/><circle cx="170" cy="12" r="11" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><circle cx="270" cy="12" r="11" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><circle cx="110" cy="156" r="11" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><circle cx="230" cy="156" r="11" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:1.5"/><circle cx="38" cy="45" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="104" cy="45" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:3"/><circle cx="136" cy="45" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="170" cy="80" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="216" cy="45" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="250" cy="115" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="170" cy="115" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="90" cy="115" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="300" cy="80" r="9" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><polyline points="96,37 80,20" style="fill:none;stroke:var(--contra, #c0352b);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 2"/><polyline points="148,45 155.5,55.57" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="160.0,62.0 150.5,56.7 158.2,51.2" style="fill:var(--series-1, #2a78d6)"/><polyline points="216,34 180,17" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 3"/><polyline points="130,34 160,17" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 3"/><text x="170" y="182" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">un prix monte là où deux cuisiniers se disputent</text></g><polyline points="690,346 319.5,346" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="312.0,346.0 321.4,341.5 321.4,350.5" style="fill:var(--muted, #5a6476)"/><text x="500" y="339" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">attente des marmites, positions</text><polyline points="310,371 679.6,371" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><polygon points="688.0,371.0 677.5,376.0 677.5,366.0" style="fill:var(--series-1, #2a78d6)"/><text x="500" y="364" text-anchor="middle" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">apporte, sort la soupe, sert</text><rect x="42" y="384" width="916" height="68" rx="10" style="fill:var(--series-1, #2a78d6);fill-opacity:0.1;stroke:none;stroke-width:1.5"/><text x="58" y="404" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Règle coopérative</text><text x="58" y="423" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Viser le besoin qui vaut le plus, son prix déduit. Le plus critique pousse les autres et garde son besoin jusqu&#x27;à l&#x27;avoir servi.</text><text x="28" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Forme dans le cadre</text><text x="28" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Permanente, avec des enchères.</text><text x="344" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Information utilisée</text><text x="344" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Locale : cinq cases, et les souvenirs des</text><text x="344" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">voisins.</text><text x="660" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Preuve et simulation</text><text x="660" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">La preuve suppose une information commune. Le</text><text x="660" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">programme refait les enchères à chaque tour.</text></svg></div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l'environnement.</span><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/brigade.svg" target="_blank" rel="noopener">Image SVG</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/brigade.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>
+    <p>Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement.</p>
+    <h3>Fiches d'agents</h3>
+    <p>Présentation inspirée de la méthode ADELFE : perceptions, représentations, compétences, aptitude, interactions, et coopération avec les situations non coopératives. Le nom donné à chaque situation est une lecture proposée.</p>
+    <div class="fiches">
+<article class="fiche agit"><div class="fiche-tete"><span>Agent coopératif</span><b>Cuisinier</b></div><dl><div><dt>Perceptions</dt><dd>Les postes et les cuisiniers à cinq cases.</dd></div><div><dt>Représentations</dt><dd>Le dernier état connu de chaque marmite, la position et l'engagement des autres.</dd></div><div><dt>Compétences</dt><dd>Se déplacer, prendre, poser, servir.</dd></div><div><dt>Aptitude</dt><dd>Estimer la valeur de chaque besoin, et enchérir.</dd></div><div><dt>Interactions</dt><dd>Directes et locales : souvenirs échangés avec ceux qu'il voit, passage négocié entre voisins.</dd></div><div><dt>Coopération</dt><dd><b>Concurrence</b> : deux cuisiniers visent le même besoin, le prix monte. <b>Conflit</b> : la case est prise, le moins critique se décale. <b>Improductivité</b> : un cuisinier n'avance plus, on compte moins sur lui.</dd></div></dl></article>
+<article class="fiche aide"><div class="fiche-tete"><span>Agent aidé</span><b>Besoin</b></div><dl><div><dt>Comportement</dt><dd>Il n'agit pas. Son attente monte d'un par tour, et son prix monte quand on se le dispute.</dd></div></dl></article>
+</div>
+  </section>
+  <!-- modele:fin -->
+
+  <!-- criticite:debut -->
+  <section class="props" aria-labelledby="criticite">
+    <h2 id="criticite" style="scroll-margin-top: 64px">Où est la criticité ?</h2>
+    <p>Ce sont toujours les <b>besoins</b> des marmites qui sont critiques : un oignon qui manque, une soupe à sortir, une soupe à servir.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Agent</th><th scope="col">En situation non coopérative quand…</th><th scope="col">Criticité dans la preuve</th><th scope="col">Criticité dans la simulation</th></tr></thead>
+        <tbody>
+          <tr><td>Besoin</td><td>il attend plus longtemps que la tolérance</td><td>son <b>attente</b>, plus une part de proximité plafonnée, propre à chaque cuisinier</td><td>la même, avec un poids de 0,2 pour l'attente ; 0 s'il est trop tôt pour y aller</td></tr>
+          <tr><td>Cuisinier</td><td>un autre veut le même besoin, ou occupe la case où il va</td><td>aucune : il hérite du rang du besoin qu'il sert</td><td>la même chose ; celui qui s'est engagé passe devant tous</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <ul>
+        <li><strong>Son rôle.</strong> Elle sert trois fois. Dans l'<strong>enchère</strong>, elle donne la valeur d'un besoin, et le prix monte quand deux cuisiniers se le disputent. Dans les <strong>couloirs</strong>, le plus critique pousse les autres. Et seul le plus critique <strong>s'engage</strong> à finir avant de changer.</li>
+        <li><strong>Son apport à la théorie.</strong> La criticité ne dit plus seulement qui aider d'abord, elle répartit tout le monde. <span class="mono">enchere_presque_optimale</span> montre que l'affectation vaut celle d'un chef, à ε près. <span class="mono">laisse_de_cote</span> montre que cette efficacité ne fait oublier personne, parce que la proximité est plafonnée. <span class="mono">peut_pousser</span> démontre, pour un nombre quelconque de cuisiniers, le passage que la page de l'entrepôt supposait.</li>
+        <li><strong>Ce qu'elle ne dit pas.</strong> Avec une vue locale, chacun calcule avec ses propres souvenirs : deux cuisiniers peuvent se croire le plus critique. La preuve suppose une information commune.</li>
+      </ul>
+      <p class="note">Preuves : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Brigade.lean" target="_blank" rel="noopener">Brigade.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Cuisine.lean" target="_blank" rel="noopener">Cuisine.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a></p>
+    </div>
+  </section>
+  <!-- criticite:fin -->
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">Portée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>A1.</strong> Sans chef, l'affectation obtenue est la meilleure, à ε près par cuisinier</td><td class="lean">enchere_presque_optimale</td><td><span class="badge b-proved">Prouvé</span> à l'équilibre des enchères, pour les valeurs que se donnent les cuisiniers</td></tr>
+        <tr><td><strong>A2.</strong> Les enchères s'arrêtent : au plus m (V + 1) offres pour m besoins</td><td class="lean">encheres_finies</td><td><span class="badge b-proved">Prouvé</span> V est la plus grande valeur, une offre monte le prix d'au moins 1</td></tr>
+        <tr><td><strong>A3.</strong> Un besoin laissé de côté n'attend pas plus de B + ε de plus que tout besoin pris en charge</td><td class="lean">laisse_de_cote</td><td><span class="badge b-proved">Prouvé</span> la part de proximité est plafonnée à B</td></tr>
+        <tr><td><strong>A4.</strong> Le plus critique avance à chaque tour, quel que soit le nombre de cuisiniers</td><td class="lean">peut_pousser, tour_possible_n</td><td><span class="badge b-proved">Prouvé</span> s'il reste une case libre, et si la salle reste d'un seul tenant sans la case du plus critique</td></tr>
+        <tr><td><strong>A5.</strong> Son service dure au plus son trajet, sa cuisson et ses gestes</td><td class="lean">service_borne_n</td><td><span class="badge b-proved">Prouvé</span> quoi que fassent les autres, pourvu qu'ils se décalent</td></tr>
+        <tr><td><strong>A6.</strong> Aucune commande n'attend n (D + B + ε) tours, sans fin</td><td class="lean">brigade_permanente</td><td><span class="badge b-proved">Prouvé</span> si le plus critique garde son besoin jusqu'à l'avoir servi</td></tr>
+        <tr><td>Le score, la résistance aux pannes et aux messages perdus</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
+      </tbody></table></div>
+    <p>A6 réunit deux résultats d'autres pages : une priorité « attente plus part plafonnée » n'oublie personne (<a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">colonie</a>), et le plus critique pousse les autres (<a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">entrepôt</a>). A4 va plus loin que l'entrepôt, où l'existence d'un passage était supposée.</p>
+
+    <h3 id="s-quand-tout-va-bien">Quand tout va bien, le chef gagne un peu</h3>
+    <p>Points en 400 tours, 20 par soupe. Moyennes sur 40 départs réservés (10 pour trente-deux cuisiniers). La cuisine grandit avec l'équipe. Le poids donné à l'attente est réglé de la même façon pour le chef et pour l'AMAS, sur d'autres départs.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Cuisiniers</th><th scope="col">Chef rapide</th><th scope="col">AMAS, vue complète</th><th scope="col">AMAS, vue à 5 cases</th><th scope="col">La plus ancienne d'abord</th><th scope="col">Sans se répartir le travail</th><th scope="col">Sans céder le passage</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td><strong>330</strong></td><td>278</td><td>278</td><td>310</td><td>226</td><td>194</td></tr>
+        <tr><td>4</td><td><strong>473</strong></td><td>452</td><td>454</td><td>409</td><td>248</td><td>124</td></tr>
+        <tr><td>8</td><td><strong>940</strong></td><td>898</td><td>896</td><td>716</td><td>316</td><td>204</td></tr>
+        <tr><td>16</td><td><strong>1 880</strong></td><td>1 830</td><td>1 820</td><td>1 267</td><td>336</td><td>400</td></tr>
+        <tr><td>32</td><td><strong>3 826</strong></td><td>3 688</td><td>3 666</td><td>2 092</td><td>308</td><td>648</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>Je m'attendais à voir le chef s'essouffler. C'est faux.</strong> Même à trente-deux, il calcule en moins de cinq millièmes de seconde par tour. Seul le plan exact devient hors de portée : la cuisine à huit a déjà environ 10<sup>33</sup> états.</li>
+      <li><strong>L'AMAS suit de près</strong> à partir de quatre cuisiniers : 2 à 5 % de moins que le chef. À deux, il perd 16 %, dont la moitié à cause de l'engagement.</li>
+      <li><strong>Servir toujours la plus ancienne commande passe mal à l'échelle.</strong> C'était ma règle dans la cuisine à deux. À trente-deux, elle perd 45 % : on traverse toute la salle pour une commande à peine plus vieille.</li>
+      <li><strong>Sans coopération, tout s'effondre.</strong> Si chacun choisit sans tenir compte des autres, trente-deux cuisiniers font à peine mieux que deux ou quatre.</li>
+    </ul></div>
+
+    <h3 id="s-trop-de-cuisiniers">Trop de cuisiniers</h3>
+    <p>La même cuisine de 39 cases, de plus en plus pleine.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Cuisiniers dans la même cuisine</th><th scope="col">Chef rapide</th><th scope="col">AMAS, vue complète</th><th scope="col">AMAS, vue à 5 cases</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>292</td><td>288</td><td>274</td></tr>
+        <tr><td>4</td><td>537</td><td>530</td><td>514</td></tr>
+        <tr><td>8</td><td>940</td><td>898</td><td>896</td></tr>
+        <tr><td>12</td><td>1 136</td><td>1 100</td><td>1 092</td></tr>
+        <tr><td>16</td><td>1 164</td><td>1 149</td><td>1 152</td></tr>
+        <tr><td>24</td><td>1 106</td><td>1 102</td><td>1 109</td></tr>
+        <tr><td>32</td><td>970</td><td>982</td><td>960</td></tr>
+        <tr><td>36</td><td>845</td><td>864</td><td>866</td></tr>
+      </tbody></table></div>
+    <p>Les écarts de 10 à 15 points sont dans l'incertitude des mesures. Au-delà de seize, chaque cuisinier ajouté gêne plus qu'il n'aide, avec ou sans chef. L'équipe ne se bloque pourtant jamais, même à trente-six pour 39 cases. Dans cette foule, l'avance du chef disparaît.</p>
+
+    <h3 id="s-quand-ca-va-mal">Quand ça va mal</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Seize cuisiniers</th><th scope="col">Chef rapide</th><th scope="col">AMAS, vue à 5 cases</th></tr></thead>
+      <tbody>
+        <tr><td>Tout va bien</td><td><strong>1 880</strong></td><td>1 820</td></tr>
+        <tr><td>Un quart en panne au tour 100</td><td>648</td><td>660</td></tr>
+        <tr><td>Un quart n'obéit pas</td><td><strong>1 072</strong></td><td>1 010</td></tr>
+        <tr><td>50 % des messages perdus</td><td>1 446</td><td><strong>1 799</strong></td></tr>
+        <tr><td>90 % des messages perdus</td><td>738</td><td><strong>1 614</strong></td></tr>
+        <tr><td>97 % des messages perdus</td><td>250</td><td><strong>1 315</strong></td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>L'AMAS ne résiste pas mieux aux pannes ni à la désobéissance.</strong> Les deux équipes voient les pannes, et comptent moins sur un cuisinier qui n'avance plus. Un cuisinier arrêté dans un couloir gêne tout le monde de la même façon.</li>
+      <li><strong>Il résiste nettement mieux aux messages perdus.</strong> Un ordre perdu laisse un cuisinier avec une consigne dépassée. Une conversation perdue entre voisins laisse un souvenir un peu vieux, et les yeux restent ouverts.</li>
+    </ul></div>
+
+    <h3 id="s-jusqu-ou-faut-il-voir">Jusqu'où faut-il voir ?</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Un cuisinier voit à</th><th scope="col">1 case</th><th scope="col">2 cases</th><th scope="col">3 cases</th><th scope="col">5 cases</th><th scope="col">8 cases</th><th scope="col">tout</th></tr></thead>
+      <tbody>
+        <tr><td>Points, à seize</td><td>1 210</td><td>1 518</td><td>1 726</td><td>1 820</td><td><strong>1 832</strong></td><td>1 830</td></tr>
+      </tbody></table></div>
+    <p>Voir à cinq cases suffit, si l'on échange ses souvenirs avec ceux qu'on voit.</p>
+
+    <div class="notes">
+      <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>
+      <ul>
+        <li><strong>L'argument « un chef ne passe pas à l'échelle » ne tient pas ici.</strong> Un chef approché suffit, et il est rapide. L'avantage de s'en passer est de ne dépendre d'aucune liaison.</li>
+        <li><strong>Une enchère est une coopération.</strong> Un conflit entre deux cuisiniers est une situation non coopérative, et la hausse du prix la répare. L'optimum n'est calculé par personne.</li>
+        <li><strong>La preuve a corrigé le programme.</strong> Une partie à quatre cuisiniers restait à 80 points : les rôles étaient redistribués à chaque tour, et l'équipe faisait demi-tour sans fin. L'énoncé supposait que le plus critique garde son besoin. Je l'ai ajouté, et le pire score à quatre est passé à 420.</li>
+      </ul>
+      <h3 id="s-les-limites">Les limites</h3>
+      <ul>
+        <li><strong>Ce n'est plus tout à fait Overcooked.</strong> Les gestes et la cuisson sont les mêmes, mais les cartes sont de moi, et les chocs sont réglés deux à deux. Dans le jeu d'origine, un choc arrête tout le monde.</li>
+        <li><strong>Le chef est de ma fabrication.</strong> Il combine deux méthodes classiques (affectation hongroise et trajets réservés). Un meilleur chef existe sans doute, et je n'ai pas comparé à un apprentissage multi-agent.</li>
+        <li><strong>Les voisins arrivent toujours à se céder le passage.</strong> Je n'ai pas fait perdre ces messages-là, ni pour l'AMAS ni pour les cuisiniers du chef. Un chef qui enverrait son plan à l'avance résisterait aussi mieux.</li>
+        <li><strong>Le programme s'écarte un peu de la preuve.</strong> Seul le plus critique s'engage, les autres enchères sont refaites à chaque tour. Avec une vue locale, deux cuisiniers peuvent se croire le plus critique. Et une panne peut couper un couloir : l'hypothèse de A4 tombe alors.</li>
+        <li><strong>La borne de A6 est large</strong>, et je ne l'ai pas comparée aux attentes observées.</li>
+      </ul>
+      <p class="note">Les enchères viennent de D. Bertsekas, A distributed algorithm for the assignment problem, 1979. Le déplacement par héritage de priorité vient de K. Okumura et coll., Priority Inheritance with Backtracking for Iterative Multi-agent Path Finding, 2019. Les règles de cuisine viennent de M. Carroll et coll., NeurIPS 2019.</p>
+    </div>
+  </section>
+</div>
+<script id="brigade-core">
+/* ===== Une cuisine à N cuisiniers : les gestes d'Overcooked, des cartes extensibles, et des chocs réglés deux à deux ===== */
+const CUISSON = 20, DUREE = 400, VALEUR = 20, DX = [0, 0, 1, -1], DY = [-1, 1, 0, 0], RESTE = 4, AGIR = 5, RIEN = 0, OIGNON = 1, ASSIETTE = 2, SOUPE = 3, LOIN = 9999;
+function alea(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// M travées de quatre cases : deux couloirs d'une case de large, reliés par un passage entre deux îlots.
+function plan(M) {
+  const H = M === 1 ? ['OPXD'] : [], B = M === 1 ? ['XPXS'] : []; for (let i = 0; i < M && M > 1; i++) { H.push(i % 2 ? 'XPXD' : 'XOPX'); B.push(i % 2 ? 'XPOX' : 'XPXS'); }
+  return ['X' + H.join('') + 'XX', 'X' + ' '.repeat(4 * M + 1) + 'X', 'X' + ' XXX'.repeat(M) + ' X', 'X' + ' '.repeat(4 * M + 1) + 'X', 'X' + B.join('') + 'XX'];
+}
+class Carte {
+  constructor(g) { this.g = g; this.H = g.length; this.L = g[0].length; this.n = this.H * this.L; this.t = [...g.join('')]; const de = k => this.t.map((v, i) => v === k ? i : -1).filter(i => i >= 0); this.pots = de('P'); this.O = de('O'); this.D = de('D'); this.S = de('S'); this.X = de('X'); this.V = de(' '); this.dd = [-this.L, this.L, 1, -1];
+    this.vois = new Map(this.V.map(v => [v, this.dd.map((d, u) => [v + d, u]).filter(([z]) => this.t[z] === ' ')])); this.dist = new Map(); for (const s of this.V) { const D = new Int16Array(this.n).fill(LOIN), q = [s]; D[s] = 0; for (let i = 0; i < q.length; i++) for (const [z] of this.vois.get(q[i])) if (D[z] === LOIN) { D[z] = D[q[i]] + 1; q.push(z); } this.dist.set(s, D); }
+    this.abord = new Map(); for (let f = 0; f < this.n; f++) if (this.t[f] !== ' ') { const l = this.dd.map((d, u) => [f - d, u]).filter(([z]) => z >= 0 && z < this.n && this.t[z] === ' ' && z + this.dd[this.dd.indexOf(f - z)] === f); if (l.length) this.abord.set(f, l); } } // cases d'où l'on atteint un poste, et dans quelle direction
+  // tours pour agir sur le poste f depuis la case p, tourné vers o
+  temps(p, o, f) { let m = LOIN; for (const [z, u] of this.abord.get(f) || []) { const d = this.dist.get(p)[z], k = d + (d === 0 && o === u ? 0 : 1) + 1; if (k < m) m = k; } return m; }
+}
+class Cuisine {
+  constructor(c, N, r) { this.c = c; this.N = N; const V = c.V.slice(); for (let i = V.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [V[i], V[j]] = [V[j], V[i]]; } this.pos = V.slice(0, N); this.or = this.pos.map(() => r() * 4 | 0); this.tient = Array(N).fill(0); this.obj = new Uint8Array(c.n); this.nb = new Uint8Array(c.n); this.tic = new Int8Array(c.n).fill(-1); this.ne = new Int16Array(c.n); this.neM = new Int16Array(N); this.t = 0; this.score = 0; this.geste = 0; this.mort = new Uint8Array(N); }
+  copie() { const q = Object.create(Cuisine.prototype); Object.assign(q, this); for (const k of ['pos', 'or', 'tient', 'obj', 'nb', 'tic', 'ne', 'neM', 'mort']) q[k] = this[k].slice(); return q; }
+  utile(p, f = this.pos[p] + this.c.dd[this.or[p]]) { const k = this.c.t[f], h = this.tient[p]; return k === 'X' ? !!h !== !!this.obj[f] : k === 'O' || k === 'D' ? !h : k === 'P' ? (h === OIGNON && this.tic[f] < 0 && this.nb[f] < 3) || (h === ASSIETTE && this.tic[f] >= CUISSON) : k === 'S' && h === SOUPE; }
+  interagir(p) { const f = this.pos[p] + this.c.dd[this.or[p]], k = this.c.t[f], h = this.tient[p]; if (!this.utile(p, f)) return;
+    if (k === 'X') { if (h) { this.obj[f] = h; this.tient[p] = 0; this.ne[f] = this.neM[p]; } else { this.tient[p] = this.obj[f]; this.obj[f] = 0; this.neM[p] = this.ne[f]; } } else if (k === 'O') this.tient[p] = OIGNON; else if (k === 'D') this.tient[p] = ASSIETTE;
+    else if (k === 'P') { if (h === OIGNON) { this.nb[f]++; this.tient[p] = 0; if (this.nb[f] === 3) this.tic[f] = 0; } else { this.nb[f] = 0; this.tic[f] = -1; this.tient[p] = SOUPE; this.neM[p] = this.ne[f]; this.ne[f] = this.t; } } else { this.tient[p] = 0; this.score += VALEUR; } }
+  tour(a) { const { c, N } = this, v = Array(N); for (let p = 0; p < N; p++) { if (this.mort[p]) { v[p] = this.pos[p]; continue; } if (a[p] === AGIR) this.interagir(p); v[p] = this.pos[p]; if (a[p] < 4) { const z = this.pos[p] + c.dd[a[p]]; if (c.t[z] === ' ') v[p] = z; this.or[p] = a[p]; } }
+    // Les chocs : on annule un pas vers une case disputée, occupée par quelqu'un qui reste, ou un échange de places.
+    const occ = new Map(this.pos.map((z, p) => [z, p])); for (let ch = true; ch;) { ch = false; const vers = new Map(); for (let p = 0; p < N; p++) vers.set(v[p], (vers.get(v[p]) || 0) + 1); for (let p = 0; p < N; p++) if (v[p] !== this.pos[p]) { const q = occ.get(v[p]); if (vers.get(v[p]) > 1 || (q !== undefined && q !== p && (v[q] === v[p] || v[q] === this.pos[p]))) { v[p] = this.pos[p]; ch = true; this.geste++; } } } this.pos = v;
+    for (const f of c.pots) if (this.tic[f] >= 0 && this.tic[f] < CUISSON) this.tic[f]++; this.t++; }
+}
+/* ===== Ce qu'il y a à faire, et sa criticité : l'attente de la commande, comme dans la cuisine à deux ===== */
+const MARGE = { soupe: 1, suite: 7, patience: 8 };
+function besoins(G) { const B = []; for (const p of G.c.pots) { const t = G.tic[p], age = 1 + G.t - G.ne[p]; if (t < 0) for (let k = G.nb[p]; k < 3; k++) B.push({ o: OIGNON, p, age, delai: 0 }); else { B.push({ o: ASSIETTE, p, age, delai: CUISSON - t }); for (let k = 0; k < 3; k++) B.push({ o: OIGNON, p, age: 1, delai: CUISSON - t + 2, suite: 1 }); } } return B; }
+// Temps pour qu'un cuisinier satisfasse un besoin, et le premier poste où aller.
+function aide(G, a, b, sources) { const c = G.c, p = G.pos[a], o = G.or[a], h = G.tient[a]; if (h === b.o) return [c.temps(p, o, b.p), b.p]; let m = LOIN, q = -1; const S = sources[b.o]; if (h === RIEN) { for (const f of S) { const t = c.temps(p, o, f); if (t >= m) continue; const [z] = c.abord.get(f)[0], k = t + c.temps(z, -1, b.p); if (k < m) { m = k; q = f; } } return [m, q]; } return [LOIN, -1]; }
+const proche = (G, a, F) => { let m = LOIN, b = -1; for (const f of F) { const t = G.c.temps(G.pos[a], G.or[a], f); if (t < m) { m = t; b = f; } } return [m, b]; };
+/* Répartition : le besoin le plus critique d'abord, au cuisinier qui le satisfait le plus vite. */
+function repartir(G, qui = null, retard = null, biais = null) {
+  const { c, N } = G, but = Array.from({ length: N }, () => ({ f: -1, cr: 0 })), libres = new Set(); const src = { [OIGNON]: c.O.slice(), [ASSIETTE]: c.D.slice() }, vides = []; for (const f of c.X) if (c.abord.has(f)) { if (G.obj[f] === OIGNON || G.obj[f] === ASSIETTE) src[G.obj[f]].push(f); else if (!G.obj[f]) vides.push(f); }
+  for (let a = 0; a < N; a++) { if (qui && !qui[a]) continue; if (G.tient[a] === SOUPE) but[a] = { f: proche(G, a, c.S)[1], cr: 1 + G.t - G.neM[a], t: proche(G, a, c.S)[0] }; else libres.add(a); }
+  for (const f of c.X) if (G.obj[f] === SOUPE) { let m = LOIN, b = -1; for (const a of libres) if (!G.tient[a]) { const t = c.temps(G.pos[a], G.or[a], f); if (t < m) { m = t; b = a; } } if (b >= 0) { libres.delete(b); but[b] = { f, cr: 1 + G.t - G.ne[f], t: m }; } }
+  const B = besoins(G); B.sort((x, y) => y.age - x.age || x.delai - y.delai); const tp = (a, b) => { const r = aide(G, a, b, src); return [r[0] + (retard && retard[a] > MARGE.patience ? 4 * retard[a] : 0) + (biais ? biais[a * G.c.n + b.p] : 0), r[1]]; };
+  for (const b of B) { if (!libres.size) break; let m = LOIN, w = -1, f = -1; for (const a of libres) { const [t, q] = tp(a, b); if (t < m) { m = t; w = a; f = q; } } if (w < 0) continue; if (b.delai && m + (b.suite ? MARGE.suite : MARGE.soupe) < b.delai) continue; libres.delete(w); but[w] = { f, cr: b.age, t: m, b }; if (f !== b.p && c.t[f] === 'X') { const i = src[b.o].indexOf(f); src[b.o].splice(i, 1); } } // un objet sur un comptoir ne sert qu'une fois
+  for (const a of libres) if (G.tient[a]) { const [t, f] = proche(G, a, vides); but[a] = { f, cr: 0, t, pose: 1 }; } // un objet dont personne n'a besoin se pose
+  return but;
+}
+/* Déplacement : le plus critique choisit sa case, et pousse ceux qui la gênent (héritage de priorité, comme à l'entrepôt). */
+function pousser(G, but, ordre) {
+  const { c, N } = G, act = Array(N).fill(RESTE), v = Array(N).fill(-1), pris = new Map(), occ = new Map(G.pos.map((z, p) => [z, p])); for (let p = 0; p < N; p++) if (G.mort[p]) { v[p] = G.pos[p]; pris.set(v[p], p); }
+  const D = (a, z) => { const b = but[a]; if (b.f < 0) return z === G.pos[a] ? 0 : 1; let m = LOIN; for (const [q] of c.abord.get(b.f)) m = Math.min(m, c.dist.get(z)[q]); return m; };
+  const place = (a, par) => { const p = G.pos[a], L = [[p, RESTE], ...c.vois.get(p)].map(([z, u]) => [D(a, z) + (z !== p && occ.has(z) ? .4 : 0) + (z === p ? .2 : 0), z, u]).sort((x, y) => x[0] - y[0]);
+    for (const [, z, u] of L) { if (pris.has(z) || (par >= 0 && z === G.pos[par])) continue; pris.set(z, a); v[a] = z; act[a] = u; const q = occ.get(z); if (q !== undefined && q !== a && v[q] < 0 && !place(q, a)) { pris.set(z, q); continue; } return true; } v[a] = p; act[a] = RESTE; pris.set(p, a); return false; };
+  for (const a of ordre) if (v[a] < 0) place(a, -1);
+  for (let a = 0; a < N; a++) if (v[a] === G.pos[a] && !G.mort[a]) { const b = but[a]; act[a] = RESTE; if (b.f < 0) continue; const s = c.abord.get(b.f).find(([z]) => z === G.pos[a]); if (s) act[a] = G.or[a] !== s[1] ? s[1] : G.utile(a, b.f) ? AGIR : RESTE; }
+  return act;
+}
+const parCrit = but => but.map((b, a) => a).sort((x, y) => !!but[y].eng - !!but[x].eng || but[y].cr - but[x].cr || x - y);
+// Le cuisinier dont le besoin attend le plus s'engage ; s'il porte une soupe, il n'a rien à choisir.
+const engage = but => { let m = 0, a = -1; but.forEach((b, i) => { if (b.eng) { m = 1e9; a = i; } else if (b.cr > m && b.f >= 0) { m = b.cr; a = i; } }); return a >= 0 && but[a].b ? new Map([[a, { o: but[a].b.o, p: but[a].b.p }]]) : null; };
+class Amas { constructor() { this.ret = null; } agir(G) { // chacun fait ce même calcul pour lui ; on le fait une fois ici
+    if (!this.ret) { this.ret = new Int16Array(G.N); this.e = []; } const but = repartir(G, null, this.ret); for (let a = 0; a < G.N; a++) { const e = G.pos[a] + '|' + G.or[a] + '|' + G.tient[a]; if (e === this.e[a]) { if (but[a].f >= 0 && !(but[a].b && but[a].b.delai)) this.ret[a] = Math.min(60, this.ret[a] + 1); } else this.ret[a] = Math.max(0, this.ret[a] - 5); this.e[a] = e; } this.but = but; return pousser(G, but, parCrit(but)); } }
+/* L'AMAS avec proximité : la priorité d'un couple (cuisinier, besoin) est l'attente du besoin, plus une part plafonnée qui
+   récompense le cuisinier proche. La paire la plus prioritaire se forme, puis la suivante. Chacun refait ce calcul pour lui. */
+const PROX = { poids: 3, plafond: 180 };
+function apparier(G, retard = null, P = PROX) {
+  const { c, N } = G, but = Array.from({ length: N }, () => ({ f: -1, cr: 0 })), libre = Array(N).fill(true), src = { [OIGNON]: c.O.slice(), [ASSIETTE]: c.D.slice() }, vides = [], L = []; for (const f of c.X) if (c.abord.has(f)) { const o = G.obj[f]; if (o === OIGNON || o === ASSIETTE) src[o].push(f); else if (!o) vides.push(f); }
+  const prio = (age, t) => age + Math.max(0, P.plafond - P.poids * t); for (let a = 0; a < N; a++) if (G.tient[a] === SOUPE) { const [t, f] = proche(G, a, c.S); but[a] = { f, cr: 1 + G.t - G.neM[a], t }; libre[a] = false; } else if (G.mort[a]) libre[a] = false;
+  const B = besoins(G); for (const f of c.X) if (G.obj[f] === SOUPE) B.push({ o: SOUPE, p: f, age: 1 + G.t - G.ne[f], delai: 0 });
+  for (let a = 0; a < N; a++) if (libre[a]) B.forEach((b, j) => { let t, f; if (b.o === SOUPE) { if (G.tient[a]) return; t = c.temps(G.pos[a], G.or[a], b.p); f = b.p; } else [t, f] = aide(G, a, b, src); if (t >= LOIN) return; if (b.delai && t + (b.suite ? MARGE.suite : MARGE.soupe) < b.delai) return; const ret = retard && retard[a] > MARGE.patience ? 4 * retard[a] : 0; L.push({ a, j, t, f, p: prio(b.age, Math.max(t, b.delai) + ret) }); });
+  L.sort((x, y) => y.p - x.p || x.t - y.t || x.a - y.a); const pris = new Set(), obj = new Set(); for (const x of L) { if (!libre[x.a] || pris.has(x.j) || obj.has(x.f)) continue; const b = B[x.j]; libre[x.a] = false; pris.add(x.j); but[x.a] = { f: x.f, cr: b.age, t: x.t, b }; if (c.t[x.f] === 'X') obj.add(x.f); }
+  for (let a = 0; a < N; a++) if (libre[a] && G.tient[a]) { const [t, f] = proche(G, a, vides); but[a] = { f, cr: 0, t, pose: 1 }; } return but;
+}
+/* L'AMAS avec enchères. Chaque cuisinier vise le besoin qui a pour lui la plus grande valeur, son prix déduit. Deux cuisiniers
+   sur le même besoin sont en conflit : le plus offrant le garde, son prix monte, l'autre se tourne ailleurs. */
+const ENCH = { age: .3, eps: .5, plafond: 60 };
+function encheres(G, retard = null, P = ENCH, stat = null, eng = null) {
+  const { c, N } = G, but = Array.from({ length: N }, () => ({ f: -1, cr: 0 })), src = { [OIGNON]: c.O.slice(), [ASSIETTE]: c.D.slice() }, vides = [], L = []; for (const f of c.X) if (c.abord.has(f)) { const o = G.obj[f]; if (o === OIGNON || o === ASSIETTE) src[o].push(f); else if (!o) vides.push(f); }
+  for (let a = 0; a < N; a++) if (G.tient[a] === SOUPE) { const [t, f] = proche(G, a, c.S); but[a] = { f, cr: 1 + G.t - G.neM[a], t }; } else if (!G.mort[a]) L.push(a); const B = besoins(G); for (const f of c.X) if (G.obj[f] === SOUPE) B.push({ o: SOUPE, p: f, age: 1 + G.t - G.ne[f], delai: 0 });
+  // L'engagement : le plus critique garde son besoin jusqu'à l'avoir servi, et passe devant tout le monde.
+  if (eng) for (const [a, e] of eng) { const i = L.indexOf(a), j = B.findIndex(b => b.o === e.o && b.p === e.p && !b.suite); if (i < 0 || j < 0) continue; const b = B[j], [t, f] = b.o === SOUPE ? (G.tient[a] ? [LOIN, -1] : [c.temps(G.pos[a], G.or[a], b.p), b.p]) : aide(G, a, b, src); if (t >= LOIN) continue; but[a] = { f, cr: b.age, t, b, eng: 1 }; L.splice(i, 1); B.splice(j, 1); if (c.t[f] === 'X') { const q = src[b.o] && src[b.o].indexOf(f); if (q >= 0) src[b.o].splice(q, 1); } }
+  const m = B.length, V = L.map(a => B.map(b => { const [t, f] = b.o === SOUPE ? (G.tient[a] ? [LOIN, -1] : [c.temps(G.pos[a], G.or[a], b.p), b.p]) : aide(G, a, b, src); if (t >= LOIN || (b.delai && t + (b.suite ? MARGE.suite : MARGE.soupe) < b.delai)) return null; return { t, f, v: P.age * b.age + Math.max(0, P.plafond - Math.max(t, b.delai) - (retard && retard[a] > MARGE.patience ? 4 * retard[a] : 0)) }; }));
+  const prix = new Float64Array(m), chez = new Int16Array(m).fill(-1), A = new Int16Array(L.length).fill(-1), file = L.map((_, i) => i); let n = 0; while (file.length) { const i = file.pop(); let v1 = 0, v2 = 0, j1 = -1; for (let j = 0; j < m; j++) { const x = V[i][j]; if (!x) continue; const v = x.v - prix[j]; if (v > v1) { v2 = v1; v1 = v; j1 = j; } else if (v > v2) v2 = v; } if (j1 < 0) continue; n++; prix[j1] += v1 - v2 + P.eps; if (chez[j1] >= 0) { A[chez[j1]] = -1; file.push(chez[j1]); } chez[j1] = i; A[i] = j1; } if (stat) { stat.n += n; stat.k++; stat.max = Math.max(stat.max, n); }
+  L.forEach((a, i) => { if (A[i] >= 0) { const x = V[i][A[i]], b = B[A[i]]; but[a] = { f: x.f, cr: b.age, t: x.t, b }; } else if (G.tient[a]) { const [t, f] = proche(G, a, vides); but[a] = { f, cr: 0, t, pose: 1 }; } }); return but;
+}
+class AmasEnchere { constructor(P) { this.P = { ...ENCH, ...P }; this.stat = { n: 0, k: 0, max: 0 }; } agir(G) { if (!this.ret) { this.ret = new Int16Array(G.N); this.e = []; } const but = this.but = encheres(G, this.ret, this.P, this.stat, this.eng); if (!this.P.libre) this.eng = engage(but); if (this.eng) for (const a of this.eng.keys()) but[a].eng = 1; suivi(this, G, but); return pousser(G, but, parCrit(but)); } }
+class AmasProche { constructor(P) { this.P = { ...PROX, ...P }; } agir(G) { if (!this.ret) { this.ret = new Int16Array(G.N); this.e = []; } const but = this.but = apparier(G, this.ret, this.P); suivi(this, G, but); return pousser(G, but, parCrit(but)); } }
+// Un cuisinier qui n'avance pas vers ce qu'on attend de lui prend du retard : les autres comptent moins sur lui.
+function suivi(E, G, but) { for (let a = 0; a < G.N; a++) { const e = G.pos[a] + '|' + G.or[a] + '|' + G.tient[a]; if (e === E.e[a]) { if (but[a].f >= 0 && !(but[a].b && but[a].b.delai)) E.ret[a] = Math.min(60, E.ret[a] + 1); } else E.ret[a] = Math.max(0, E.ret[a] - 5); E.e[a] = e; } }
+/* La version locale : un cuisinier voit à R cases, et échange ses souvenirs avec ceux qu'il voit. Il décide avec ce qu'il croit. */
+class AmasLocal {
+  constructor(R = 6, P, choix = encheres) { this.R = R; this.perte = 0; this.r = alea(11); this.choix = choix; this.P = { ...(choix === encheres ? ENCH : PROX), ...P }; }
+  agir(G) {
+    const { c, N } = G, n = c.n; if (!this.m) { this.m = G.pos.map(() => ({ vu: new Int16Array(n).fill(-1), nb: new Uint8Array(n), tic: new Int8Array(n).fill(-1), ne: new Int16Array(n), obj: new Uint8Array(n), qui: Array.from({ length: N }, () => ({ t: -99 })), ret: new Int16Array(N), e: [] })); this.F = [...c.abord.keys()]; }
+    const d = (a, f) => Math.abs(G.pos[a] % c.L - f % c.L) + Math.abs((G.pos[a] / c.L | 0) - (f / c.L | 0)); for (let a = 0; a < N; a++) { const m = this.m[a]; for (const f of this.F) if (d(a, f) <= this.R) { m.vu[f] = G.t; m.nb[f] = G.nb[f]; m.tic[f] = G.tic[f]; m.ne[f] = G.ne[f]; m.obj[f] = G.obj[f]; } for (let b = 0; b < N; b++) if (d(a, G.pos[b]) <= this.R) m.qui[b] = { t: G.t, pos: G.pos[b], or: G.or[b], h: G.tient[b], ne: G.neM[b], eng: this.m[b].eng }; }
+    for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) if (d(a, G.pos[b]) <= this.R && (!this.perte || this.r() >= this.perte)) { const x = this.m[a], y = this.m[b]; for (const f of this.F) if (x.vu[f] !== y.vu[f]) { const [s, q] = x.vu[f] > y.vu[f] ? [x, y] : [y, x]; for (const k of ['vu', 'nb', 'tic', 'ne', 'obj']) q[k][f] = s[k][f]; } for (let i = 0; i < N; i++) if (x.qui[i].t > y.qui[i].t) y.qui[i] = x.qui[i]; else x.qui[i] = y.qui[i]; }
+    const but = []; for (let a = 0; a < N; a++) { const m = this.m[a], ids = [a]; for (let b = 0; b < N; b++) if (b !== a && G.t - m.qui[b].t < 15) ids.push(b); ids.sort((x, y) => x - y); const Q = { c, t: G.t, N: ids.length, pos: ids.map(i => m.qui[i].pos), or: ids.map(i => m.qui[i].or), tient: ids.map(i => m.qui[i].h), neM: ids.map(i => m.qui[i].ne), mort: ids.map(() => 0), nb: m.nb, ne: m.ne, obj: m.obj, tic: new Int8Array(n) }; for (const f of this.F) Q.tic[f] = m.tic[f] < 0 ? -1 : Math.min(CUISSON, m.tic[f] + G.t - m.vu[f]);
+      const E = { ret: new Int16Array(ids.length), e: [] }; ids.forEach((i, k) => { E.ret[k] = m.ret[i]; E.e[k] = m.e[i]; }); const eg = new Map(); ids.forEach((i, k) => { const e = i === a ? m.eng : m.qui[i].eng; if (e) eg.set(k, e); }); const bt = this.choix(Q, E.ret, this.P, null, eg), moi = ids.indexOf(a); if (this.choix === encheres) { const g = engage(bt); m.eng2 = bt[moi].eng ? m.eng : g && g.has(moi) ? g.get(moi) : null; if (m.eng2) bt[moi].eng = 1; } suivi(E, Q, bt); ids.forEach((i, k) => { m.ret[i] = E.ret[k]; m.e[i] = E.e[k]; }); but.push(bt[ids.indexOf(a)]); }
+    for (const m of this.m) m.eng = m.eng2; this.but = but; return pousser(G, but, parCrit(but)); // céder le passage ne demande que de se parler entre voisins
+  }
+}
+/* Deux façons de perdre la coopération : ne pas se répartir le travail, ou ne pas céder le passage. */
+class SansPartage { agir(G) { const but = []; for (let a = 0; a < G.N; a++) but.push(repartir(G, G.pos.map((_, i) => i === a))[a]); return pousser(G, but, parCrit(but)); } }
+class SansCeder { constructor(r = alea(7)) { this.r = r; } agir(G) { const { c, N } = G, but = repartir(G), act = []; for (let a = 0; a < N; a++) { const b = but[a]; if (b.f < 0) { act.push(RESTE); continue; } const s = c.abord.get(b.f).find(([z]) => z === G.pos[a]); if (s) { act.push(G.or[a] !== s[1] ? s[1] : G.utile(a, b.f) ? AGIR : RESTE); continue; } let m = LOIN, u = RESTE; for (const [z, w] of c.vois.get(G.pos[a])) { if (G.pos.includes(z)) continue; for (const [q] of c.abord.get(b.f)) if (c.dist.get(z)[q] < m) { m = c.dist.get(z)[q]; u = w; } } act.push(this.r() < .2 ? this.r() * 4 | 0 : u); } return act; } }
+/* Le chef rapide : l'affectation de moindre coût total (méthode hongroise), puis des trajets réservés dans l'espace et le temps. */
+function hongrois(A, n, m) { const u = Array(n + 1).fill(0), v = Array(m + 1).fill(0), p = Array(m + 1).fill(0), w = Array(m + 1).fill(0); for (let i = 1; i <= n; i++) { p[0] = i; let j0 = 0; const mi = Array(m + 1).fill(Infinity), us = Array(m + 1).fill(false); do { us[j0] = true; const i0 = p[j0]; let d = Infinity, j1 = 0; for (let j = 1; j <= m; j++) if (!us[j]) { const x = A[i0 - 1][j - 1] - u[i0] - v[j]; if (x < mi[j]) { mi[j] = x; w[j] = j0; } if (mi[j] < d) { d = mi[j]; j1 = j; } } for (let j = 0; j <= m; j++) if (us[j]) { u[p[j]] += d; v[j] -= d; } else mi[j] -= d; j0 = j1; } while (p[j0]); do { const j1 = w[j0]; p[j0] = p[j1]; j0 = j1; } while (j0); } const r = Array(n).fill(-1); for (let j = 1; j <= m; j++) if (p[j]) r[p[j] - 1] = j - 1; return r; }
+class Chef {
+  constructor(o = {}) { this.o = { age: .3, fen: 12, reserve: 1, ...o }; }
+  agir(G) { if (!this.ret) { this.ret = new Int16Array(G.N); this.e = []; } const but = this.choisit(G); suivi(this, G, but); this.but = but; const { c, N } = G, o = this.o, ordre = parCrit(but); if (!o.reserve) return pousser(G, but, ordre); return this.trajets(G, but, ordre); }
+  choisit(G) {
+    const { c, N } = G, o = this.o, but = repartir(G, G.pos.map((_, a) => !G.mort[a])), src = { [OIGNON]: c.O.slice(), [ASSIETTE]: c.D.slice() }; for (const f of c.X) if (c.abord.has(f) && (G.obj[f] === OIGNON || G.obj[f] === ASSIETTE)) src[G.obj[f]].push(f);
+    const L = []; for (let a = 0; a < N; a++) if (!G.mort[a] && G.tient[a] !== SOUPE && !(but[a].f >= 0 && G.obj[but[a].f] === SOUPE)) L.push(a); const B = besoins(G);
+    if (L.length && B.length) { const m = B.length + L.length, A = L.map(a => { const l = Array(m).fill(500); B.forEach((b, j) => { const [t] = aide(G, a, b, src); if (t < LOIN && !(b.delai && t + (b.suite ? MARGE.suite : MARGE.soupe) < b.delai)) l[j] = Math.max(t, b.delai) - o.age * b.age + (this.ret && this.ret[a] > MARGE.patience ? 4 * this.ret[a] : 0); }); return l; }), R = hongrois(A, L.length, m), vides = c.X.filter(f => c.abord.has(f) && !G.obj[f]);
+      L.forEach((a, i) => { const b = B[R[i]]; if (b && A[i][R[i]] < 500) { const [t, f] = aide(G, a, b, src); but[a] = { f, cr: b.age, t, b }; } else if (G.tient[a]) { const [t, f] = proche(G, a, vides); but[a] = { f, cr: 0, t, pose: 1 }; } else but[a] = { f: -1, cr: 0 }; }); }
+    return but;
+  }
+  trajets(G, but, ordre) {
+    const { c, N } = G, o = this.o, W = o.fen, pris = new Set(), act = Array(N).fill(RESTE), K = (z, t) => z * 64 + t, ar = (x, y, t) => -(x * 100000 + y) * 64 - t - 1; for (let a = 0; a < N; a++) if (G.mort[a]) for (let t = 0; t <= W; t++) pris.add(K(G.pos[a], t)); else pris.add(K(G.pos[a], 0)); let rate = 0;
+    for (const a of ordre) { if (G.mort[a]) continue; const b = but[a], ab = b.f >= 0 ? c.abord.get(b.f) : null, h = z => ab ? Math.min(...ab.map(([q]) => c.dist.get(z)[q])) : z === G.pos[a] ? 0 : .5; let F = [{ z: G.pos[a], g: 0, u: -1, p: null }], vu = null; // recherche en largeur, tour par tour, avec le coût restant en fin de fenêtre
+      for (let t = 1; t <= W; t++) { vu = new Map(); for (const x of F) for (const [z, u] of [[x.z, RESTE], ...c.vois.get(x.z)]) { if (pris.has(K(z, t)) || pris.has(ar(z, x.z, t))) continue; const g = x.g + h(z) + (z !== x.z ? .01 : 0), y = vu.get(z); if (!y || g < y.g) vu.set(z, { z, g, u, p: x }); } F = [...vu.values()]; if (!F.length) break; }
+      if (!F.length) { rate = 1; break; } let m = F[0]; for (const x of F) if (x.g < m.g) m = x; let t = W; for (let x = m; x.p; x = x.p, t--) { pris.add(K(x.z, t)); pris.add(ar(x.p.z, x.z, t)); if (!x.p.p) act[a] = x.u; } }
+    if (rate) { this.rates = (this.rates || 0) + 1; return pousser(G, but, ordre); } for (let a = 0; a < N; a++) if (act[a] === RESTE && but[a].f >= 0) { const s = c.abord.get(but[a].f).find(([z]) => z === G.pos[a]); if (s) act[a] = G.or[a] !== s[1] ? s[1] : G.utile(a, but[a].f) ? AGIR : RESTE; } return act;
+  }
+}
+// Le même chef, dont les ordres n'arrivent pas toujours : sans nouvel ordre, un cuisinier poursuit le dernier reçu.
+class ChefRadio extends Chef { constructor(perte, o) { super({ ...o, reserve: 0 }); this.perte = perte; this.r = alea(11); } agir(G) { if (!this.ret) { this.ret = new Int16Array(G.N); this.e = []; this.recu = []; } const but = this.choisit(G); suivi(this, G, but); for (let a = 0; a < G.N; a++) if (!this.recu[a] || this.r() >= this.perte) this.recu[a] = but[a]; return pousser(G, this.recu, parCrit(this.recu)); } }
+/* Le chef qui simule : à chaque tour, il essaie K façons de répartir le travail, joue la suite H tours, et garde la meilleure. */
+class ChefSimule {
+  constructor(o = {}) { this.o = { K: 12, H: 50, ...o }; this.r = alea(o.graine || 5); this.b = null; }
+  note(G, biais) { const Q = G.copie(), s = Q.score; while (Q.t < Math.min(DUREE, G.t + this.o.H)) { const but = repartir(Q, null, null, biais); Q.tour(pousser(Q, but, parCrit(but))); } let v = Q.score - s; if (Q.t < DUREE) { for (const f of Q.c.pots) v += Q.tic[f] < 0 ? 4 * Q.nb[f] : 12 + Q.tic[f] * .15; for (const h of Q.tient) v += h === SOUPE ? 18 : h ? 1 : 0; } return v; }
+  agir(G) { const n = G.N * G.c.n; if (!this.b) this.b = new Int16Array(n); for (let i = 0; i < n; i++) if (this.b[i] && this.r() < .02) this.b[i] = 0; let m = this.note(G, this.b); for (let k = 0; k < this.o.K; k++) { const q = this.b.slice(); for (let j = 0; j < 1 + (this.r() * 3 | 0); j++) q[(this.r() * G.N | 0) * G.c.n + G.c.pots[this.r() * G.c.pots.length | 0]] = (this.r() < .5 ? -1 : 1) * (5 + this.r() * 25 | 0); const v = this.note(G, q); if (v > m) { m = v; this.b = q; } } const but = this.but = repartir(G, null, null, this.b); return pousser(G, but, parCrit(but)); }
+}
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), calme = matchMedia('(prefers-reduced-motion: reduce)').matches, T = [$('c-0'), $('c-1')], X2 = T.map(t => t.getContext('2d')), BLEU = '#3f8ef0';
+let n = 8, foule = false, panne = false, rebelle = false, perte = 0, pause = calme, vitesse = 10, graine = Math.random() * 1e6 | 0, carte, G = [], E = [], av = [], bulles = [], rebelles = new Set(), hasard, acc = 0, fin = 0, visible = true, choisi = -1, hist = [], Z = [20, 20], duree = [0, 0], sale = false;
+const N = () => foule ? 2 * n : n;
+function chef() { return perte ? new ChefRadio(perte, { age: .2 }) : new Chef({ age: .2 }); }
+function nouvelle() {
+  graine++; carte = new Carte(plan(n / 2)); G = [0, 1].map(() => new Cuisine(carte, N(), alea(graine))); const a = new AmasLocal(5, { age: .2 }); a.perte = perte; E = [chef(), a]; av = G.map(g => g.pos.slice()); bulles = [[], []]; hasard = [alea(graine + 9), alea(graine + 9)]; choisi = -1; fin = 0; acc = 0; duree = [0, 0]; sale = panne || rebelle || perte > 0; ennuis(); taille(); affiche();
+}
+function ennuis() { const k = Math.round(N() / 4); for (const g of G) for (let i = 0; i < k; i++) g.mort[i] = panne ? 1 : 0; rebelles = new Set(rebelle ? [...Array(k).keys()].map(i => N() - 1 - i) : []); if (panne || rebelle || perte) sale = true; }
+function tour() {
+  if (G[0].t >= DUREE) { if (!fin) { hist.push({ n: N(), s: G.map(g => g.score), sale }); bilan(); } if (++fin > vitesse * 4) nouvelle(); return; }
+  G.forEach((g, i) => { const t0 = performance.now(), a = E[i].agir(g); duree[i] += .1 * (performance.now() - t0 - duree[i]); for (const r of rebelles) a[r] = hasard[i]() * 6 | 0; av[i] = g.pos.slice(); const h = g.tient.slice(), s = g.score; g.tour(a); if (g.score > s) h.forEach((o, p) => { if (o === SOUPE && !g.tient[p]) bulles[i].push({ p: g.pos[p], v: 1 }); }); }); affiche();
+}
+function affiche() { G.forEach((g, i) => { $('p-' + i).innerHTML = g.score.toLocaleString('fr-FR') + ' <small>points, ' + (g.t >= DUREE ? 'terminé' : 'tour ' + g.t + ' sur ' + DUREE) + '</small>'; }); $('d-0').textContent = 'Il voit tout. ' + (perte ? 'Sans nouvel ordre, un cuisinier poursuit le dernier reçu.' : 'Tous ses ordres arrivent.'); $('d-1').textContent = choisi >= 0 ? 'La zone claire montre ce que ce cuisinier voit. Ailleurs, il se fie à ses souvenirs et à ceux de ses voisins.' : 'Cliquez sur un cuisinier pour voir ce qu\'il voit.'; }
+function bilan() { const l = hist.slice(-6).reverse(); $('bilan').innerHTML = l.map(h => `${h.n} cuisiniers${h.sale ? ', avec des ennuis' : ''} : chef <b>${h.s[0].toLocaleString('fr-FR')}</b>, AMAS <b>${h.s[1].toLocaleString('fr-FR')}</b>`).join('<br>') || 'Aucune pour l\'instant.'; }
+/* Dessin */
+function taille() { const d = Math.min(2, devicePixelRatio || 1); T.forEach((t, i) => { const w = t.parentElement.clientWidth, z = Math.max(15, Math.min(58, w / carte.L)), W = z * carte.L; t.style.width = Math.max(W, w) + 'px'; t.style.height = z * carte.H + 'px'; t.width = Math.round(Math.max(W, w) * d); t.height = Math.round(z * carte.H * d); Z[i] = z * d; }); }
+function objet(x, o, a, b, s) { const rond = (a, b, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(a, b, r, 0, 6.3); x.fill(); }; if (o === OIGNON) { rond(a, b, s * .28, '#e0a63c'); x.strokeStyle = '#6f9a3c'; x.lineWidth = s * .09; x.beginPath(); x.moveTo(a, b - s * .22); x.lineTo(a + s * .05, b - s * .36); x.stroke(); } else if (o) { rond(a, b, s * .33, '#f4f1ea'); rond(a, b, s * .23, o === SOUPE ? '#e07b2c' : '#dcd7cc'); } }
+function peindre(i, al) {
+  const x = X2[i], g = G[i], c = carte, z = Z[i], ox = (T[i].width - z * c.L) / 2, X = f => ox + f % c.L * z, Y = f => (f / c.L | 0) * z, rond = (a, b, r, f) => { x.fillStyle = f; x.beginPath(); x.arc(a, b, r, 0, 6.3); x.fill(); }; x.fillStyle = '#2a2320'; x.fillRect(0, 0, T[i].width, T[i].height);
+  for (let f = 0; f < c.n; f++) { const a = X(f), b = Y(f), k = c.t[f], mx = a + z / 2, my = b + z / 2; if (k === ' ') { x.fillStyle = (f % c.L + (f / c.L | 0)) % 2 ? '#efe4d2' : '#e6d8c2'; x.fillRect(a, b, z + .6, z + .6); continue; } x.fillStyle = k === 'S' ? '#3f8f5f' : '#a9825a'; x.beginPath(); x.roundRect(a + z * .04, b + z * .04, z * .92, z * .92, z * .1); x.fill();
+    if (k === 'O') { for (const [u, v] of [[-.17, -.1], [.17, -.08], [0, .16]]) objet(x, OIGNON, mx + u * z, my + v * z, z * .55); } else if (k === 'D') { objet(x, ASSIETTE, mx, my + z * .06, z * .95); objet(x, ASSIETTE, mx, my - z * .06, z * .95); } else if (k === 'S') { x.strokeStyle = '#fff'; x.lineWidth = z * .09; x.lineCap = 'round'; x.beginPath(); x.moveTo(mx - z * .2, my); x.lineTo(mx + z * .2, my); x.moveTo(mx + z * .04, my - z * .16); x.lineTo(mx + z * .2, my); x.lineTo(mx + z * .04, my + z * .16); x.stroke(); }
+    else if (k === 'P') { const t = g.tic[f], age = g.t - g.ne[f]; rond(mx, my, z * .4, '#33373f'); rond(mx, my, z * .3, t >= 0 ? (t >= CUISSON ? '#e07b2c' : '#b5642a') : '#4a505b'); if (t < 0) for (let j = 0; j < g.nb[f]; j++) objet(x, OIGNON, mx + [-.12, .12, 0][j] * z, my + [-.05, -.05, .12][j] * z, z * .42); const v = t >= CUISSON ? 1 : t >= 0 ? t / CUISSON : Math.min(1, age / 100); if (v > 0) { x.strokeStyle = t >= CUISSON ? '#59d18c' : t >= 0 ? '#ffd166' : '#e5484d'; x.lineWidth = z * .08; x.beginPath(); x.arc(mx, my, z * .4, -1.57, -1.57 + 6.283 * v); x.stroke(); } } else if (g.obj[f]) objet(x, g.obj[f], mx, my, z * .85); }
+  const but = E[i].recu || E[i].but; let crit = -1; if (but && g.t < DUREE) { let m = 0; for (let p = 0; p < g.N; p++) if (but[p] && !g.mort[p] && !rebelles.has(p)) { const v = (but[p].eng ? 1e5 : 0) + but[p].cr; if (v > m) { m = v; crit = p; } } if (crit >= 0 && but[crit].f >= 0) { const f = but[crit].f; x.strokeStyle = '#e5484d'; x.globalAlpha = .8; x.lineWidth = z * .07; x.setLineDash([z * .16, z * .13]); x.beginPath(); x.moveTo(X(g.pos[crit]) + z / 2, Y(g.pos[crit]) + z / 2); x.lineTo(X(f) + z / 2, Y(f) + z / 2); x.stroke(); x.setLineDash([]); x.globalAlpha = 1; } }
+  for (let p = 0; p < g.N; p++) { const a = av[i][p], b = g.pos[p], u = X(a) + (X(b) - X(a)) * al + z / 2, v = Y(a) + (Y(b) - Y(a)) * al + z / 2, dx = DX[g.or[p]], dy = DY[g.or[p]]; rond(u, v, z * .36, g.mort[p] ? '#8a8f98' : rebelles.has(p) ? '#b060d0' : BLEU); if (p === crit) { x.strokeStyle = '#e5484d'; x.lineWidth = z * .09; x.beginPath(); x.arc(u, v, z * .42, 0, 6.3); x.stroke(); } rond(u - dx * z * .05, v - dy * z * .05, z * .2, '#fff'); if (g.tient[p]) objet(x, g.tient[p], u + dx * z * .32, v + dy * z * .32, z * .62); }
+  if (i === 1 && choisi >= 0) { const q = g.pos[choisi], cx = q % c.L, cy = q / c.L | 0; x.fillStyle = 'rgba(20,16,14,.62)'; for (let f = 0; f < c.n; f++) if (Math.abs(f % c.L - cx) + Math.abs((f / c.L | 0) - cy) > 5) x.fillRect(X(f), Y(f), z + .6, z + .6); x.strokeStyle = '#ffd166'; x.lineWidth = z * .09; x.beginPath(); x.arc(X(q) + z / 2, Y(q) + z / 2, z * .46, 0, 6.3); x.stroke(); }
+  for (const b of bulles[i]) { x.globalAlpha = Math.min(1, b.v * 1.5); x.fillStyle = '#1d7a46'; x.font = '700 ' + Math.max(z * .5, 16) + 'px "IBM Plex Sans", sans-serif'; x.textAlign = 'center'; x.fillText('+20', X(b.p) + z / 2, Y(b.p) - z * (.1 + (1 - b.v) * .5)); x.globalAlpha = 1; b.v -= .025; } bulles[i] = bulles[i].filter(b => b.v > 0);
+}
+let avant = 0; function boucle(t) { requestAnimationFrame(boucle); const dt = Math.min(.1, (t - avant) / 1000); avant = t; if (!visible) return; if (!pause) { acc += dt * vitesse; const t0 = performance.now(); while (acc >= 1 && performance.now() - t0 < 30) { acc -= 1; tour(); } if (acc > 1) acc = 0; } for (const i of [0, 1]) peindre(i, pause ? 1 : Math.min(1, acc)); }
+new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; }).observe($('simulation'));
+/* Commandes */
+const marche = () => { pause = false; $('b-pause').textContent = 'Pause'; };
+for (const k of [2, 4, 8, 16, 24]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; b.dataset.v = k; b.setAttribute('aria-pressed', k === n); b.onclick = () => { n = k; for (const q of $('g-n').children) q.setAttribute('aria-pressed', q === b); if (n > 16 && foule) { foule = false; $('b-foule').setAttribute('aria-pressed', false); } $('b-foule').disabled = n > 16; marche(); nouvelle(); }; $('g-n').append(b); }
+const bascule = (id, f) => { $(id).onclick = () => { const v = $(id).getAttribute('aria-pressed') !== 'true'; $(id).setAttribute('aria-pressed', v); f(v); }; };
+bascule('b-foule', v => { foule = v; marche(); nouvelle(); }); bascule('b-panne', v => { panne = v; marche(); ennuis(); }); bascule('b-rebelle', v => { rebelle = v; marche(); ennuis(); });
+$('r-perte').oninput = e => { perte = +e.target.value / 100; $('o-perte').textContent = e.target.value + ' %'; E[0] = chef(); E[1].perte = perte; if (perte) sale = true; affiche(); };
+$('b-neuf').onclick = () => { marche(); nouvelle(); }; $('b-pause').onclick = () => { pause = !pause; $('b-pause').textContent = pause ? 'Reprendre' : 'Pause'; }; $('r-vitesse').oninput = e => { vitesse = +e.target.value; }; $('r-vitesse').value = vitesse; $('r-perte').value = 0; if (pause) $('b-pause').textContent = 'Reprendre';
+T[1].onclick = e => { const r = T[1].getBoundingClientRect(), z = Z[1] * r.width / T[1].width, ox = (r.width - z * carte.L) / 2, x = (e.clientX - r.left - ox) / z, y = (e.clientY - r.top) / z; let m = 1, b = -1; G[1].pos.forEach((q, p) => { const d = Math.hypot(q % carte.L + .5 - x, (q / carte.L | 0) + .5 - y); if (d < m) { m = d; b = p; } }); choisi = b === choisi ? -1 : b; affiche(); };
+addEventListener('resize', taille); nouvelle(); window.__brigade = { tour, get G() { return G; }, get E() { return E; }, get hist() { return hist; }, get duree() { return duree; }, partie() { while (G[0].t < DUREE) tour(); tour(); return G.map(g => g.score); }, choisir(p) { choisi = p; affiche(); } }; requestAnimationFrame(boucle);
+})();
+</script>
+<script id="site-nav-script">
+(() => { const d = document.querySelector('.site-nav details'), s = document.getElementById('som'), b = s && s.querySelector('.som-b'), ferme = () => { s.classList.remove('ouvert'); b.setAttribute('aria-expanded', 'false'); };
+document.addEventListener('click', e => { if (d && d.open && !d.contains(e.target)) d.open = false; if (s && !s.contains(e.target)) ferme(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (d) d.open = false; if (s) ferme(); } });
+if (!s) return; b.addEventListener('click', () => b.setAttribute('aria-expanded', s.classList.toggle('ouvert')));
+const L = [...s.querySelectorAll('a')], C = L.map(a => document.getElementById(a.getAttribute('href').slice(1))); let prevu = false, avant = -1;
+const suit = () => { prevu = false; let k = 0; C.forEach((c, i) => { if (c && c.getBoundingClientRect().top <= 120) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = L.length - 1; if (k === avant) return; avant = k; L.forEach((a, i) => { a.classList.toggle('actif', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const l = s.querySelector('.som-l'), z = l.scrollHeight > l.clientHeight + 4 ? l : s; if (z.scrollHeight > z.clientHeight + 4) { const r = L[k].getBoundingClientRect(), q = z.getBoundingClientRect(); if (r.top < q.top + 40 || r.bottom > q.bottom - 40) z.scrollTop += r.top - q.top - q.height / 2; } };
+L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); C[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); try { history.replaceState(null, '', a.hash); } catch (_) {} })); addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suit); } }, { passive: true }); addEventListener('resize', suit); suit(); })();
+</script>

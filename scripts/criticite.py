@@ -131,6 +131,14 @@ PAGES = {
   apport="La théorie s'applique à un second niveau : les agents sont les règles, et "+m('cooperatif_adequat')+" montre qu'un milieu coopératif de règles rend la partie réussie. "+m('parties_ratees')+" borne le nombre d'échecs. "+m('croyance_fausse')+" donne une situation non coopérative nouvelle : ne plus trouver de plan. "+m('essaye_bientot')+" réutilise la garantie de la colonie.",
   limite="Pour les habitudes, viser la plus critique ne fait pas mieux que choisir au hasard : le temps perdu montre le symptôme, pas la cause. Seule la part d'attente est vraiment utile.",
   lean=['Regles', 'Habitudes', 'Apprentissage']),
+ 'brigade.html': dict(
+  intro="Ce sont toujours les <b>besoins</b> des marmites qui sont critiques : un oignon qui manque, une soupe à sortir, une soupe à servir.",
+  lignes=[("Besoin", "il attend plus longtemps que la tolérance", "son <b>attente</b>, plus une part de proximité plafonnée, propre à chaque cuisinier", "la même, avec un poids de 0,2 pour l'attente ; 0 s'il est trop tôt pour y aller"),
+          ("Cuisinier", "un autre veut le même besoin, ou occupe la case où il va", "aucune : il hérite du rang du besoin qu'il sert", "la même chose ; celui qui s'est engagé passe devant tous")],
+  role="Elle sert trois fois. Dans l'<strong>enchère</strong>, elle donne la valeur d'un besoin, et le prix monte quand deux cuisiniers se le disputent. Dans les <strong>couloirs</strong>, le plus critique pousse les autres. Et seul le plus critique <strong>s'engage</strong> à finir avant de changer.",
+  apport="La criticité ne dit plus seulement qui aider d'abord, elle répartit tout le monde. "+m('enchere_presque_optimale')+" montre que l'affectation vaut celle d'un chef, à ε près. "+m('laisse_de_cote')+" montre que cette efficacité ne fait oublier personne, parce que la proximité est plafonnée. "+m('peut_pousser')+" démontre, pour un nombre quelconque de cuisiniers, le passage que la page de l'entrepôt supposait.",
+  limite="Avec une vue locale, chacun calcule avec ses propres souvenirs : deux cuisiniers peuvent se croire le plus critique. La preuve suppose une information commune.",
+  lean=['Brigade', 'Cuisine', 'Apprentissage']),
 }
 def section(p):
     d = PAGES[p]

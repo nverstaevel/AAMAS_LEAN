@@ -31,6 +31,8 @@ import AMAS.CacheCache
 import AMAS.Cuisine
 import AMAS.Apprentissage
 import AMAS.Degats
+import AMAS.Regles
+import AMAS.Habitudes
 import AMAS.Partage
 import AMAS.Permanent
 import AMAS.Evolution

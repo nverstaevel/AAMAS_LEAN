@@ -295,7 +295,7 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
       <div class="plateau" id="plateau"><canvas id="toile" role="img" aria-label="Cuisine vue de dessus : deux cuisiniers, des marmites, des caisses d'oignons, des assiettes et un guichet de service."></canvas></div>
       <p class="note" id="aide" hidden>Flèches ou ZQSD : avancer et se tourner. Espace : prendre, poser, servir. Votre cuisinier est cerclé de noir.</p>
       <div class="manette" id="manette" role="group" aria-label="Commandes du cuisinier"><span></span><button type="button" data-k="0" aria-label="Haut">↑</button><span></span><button type="button" data-k="3" aria-label="Gauche">←</button><button type="button" data-k="5" class="large">Agir</button><button type="button" data-k="2" aria-label="Droite">→</button><span></span><button type="button" data-k="1" aria-label="Bas">↓</button><span></span></div>
-      <div class="echelle" id="echelle" aria-label="Score comparé à un résultat publié et à l'optimum calculé"></div>
+      <div class="echelle" id="echelle" aria-label="Score comparé à un résultat publié et au meilleur score connu"></div>
     </div>
     <div class="cote">
       <div class="carte">
@@ -406,17 +406,17 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
       </tbody></table></div>
 
     <h3 id="s-avec-son-jumeau">Avec son jumeau</h3>
-    <p>Points en 400 tours (20 par soupe), sur les cinq cartes d'origine [1]. PPO est entraîné par mes soins, deux fois par carte, pendant 10 millions de décisions (6 millions avec des départs variés). L'AMAS a un seul réglage pour les cinq cartes. L'optimum est calculé exactement par programmation dynamique, avec les comptoirs utiles ; pour le comptoir central, deux comptoirs seulement, donc un minimum.</p>
+    <p>Points en 400 tours (20 par soupe), sur les cinq cartes d'origine [1]. PPO est entraîné par mes soins, deux fois par carte, pendant 10 millions de décisions (6 millions avec des départs variés). L'AMAS a un seul réglage pour les cinq cartes. Le meilleur score connu vient d'un calcul exact (programmation dynamique) qui n'utilise qu'une partie des comptoirs, ou d'une partie trouvée depuis. <strong>Ce n'est pas l'optimum</strong> : on peut peut-être faire mieux.</p>
     <div class="table-wrap"><table>
-      <thead><tr><th scope="col">Carte</th><th scope="col">AMAS</th><th scope="col">PPO</th><th scope="col">PPO, départs variés</th><th scope="col">PPO publié [2]</th><th scope="col">Humains [1]</th><th scope="col">Optimum calculé</th></tr></thead>
+      <thead><tr><th scope="col">Carte</th><th scope="col">AMAS</th><th scope="col">PPO</th><th scope="col">PPO, départs variés</th><th scope="col">PPO publié [2]</th><th scope="col">Humains [1]</th><th scope="col">Meilleur score connu</th></tr></thead>
       <tbody>
-        <tr><td>Cuisine étroite</td><td><strong>260</strong></td><td>228</td><td>240</td><td>259</td><td>104</td><td>260</td></tr>
-        <tr><td>Avantages asymétriques</td><td>480</td><td><strong>490</strong></td><td>480</td><td>278</td><td>160</td><td>500</td></tr>
+        <tr><td>Cuisine étroite</td><td><strong>260</strong></td><td>228</td><td>240</td><td>259</td><td>104</td><td>280</td></tr>
+        <tr><td>Avantages asymétriques</td><td>480</td><td><strong>490</strong></td><td>480</td><td>278</td><td>160</td><td>520</td></tr>
         <tr><td>Anneau</td><td>280</td><td>320</td><td><strong>330</strong></td><td>214</td><td>93</td><td>360</td></tr>
         <tr><td>Coordination forcée</td><td>280</td><td>306</td><td><strong>319</strong></td><td>199</td><td>113</td><td>360</td></tr>
-        <tr><td>Comptoir central</td><td><strong>240</strong></td><td>229</td><td>188</td><td>163</td><td>71</td><td>320 ou plus</td></tr>
+        <tr><td>Comptoir central</td><td><strong>240</strong></td><td>229</td><td>188</td><td>163</td><td>71</td><td>320</td></tr>
       </tbody></table></div>
-    <p><strong>PPO gagne sur trois cartes sur cinq.</strong> Avec son double, il peut apprendre une chorégraphie. L'AMAS atteint l'optimum sur la cuisine étroite, et reste environ un cinquième sous l'optimum sur l'anneau et la coordination forcée. Sur le comptoir central, un des deux entraînements PPO atteint 280, l'autre 179. Les humains sont 12 à 19 équipes par carte, recrutées en ligne par les auteurs du jeu ; leur score est ramené à 400 tours.</p>
+    <p><strong>PPO gagne sur trois cartes sur cinq.</strong> Avec son double, il peut apprendre une chorégraphie. L'AMAS est devant PPO sur la cuisine étroite, à 20 points du meilleur score connu, et environ un cinquième sous ce score sur l'anneau et la coordination forcée. Sur le comptoir central, un des deux entraînements PPO atteint 280, l'autre 179. Les humains sont 12 à 19 équipes par carte, recrutées en ligne par les auteurs du jeu ; leur score est ramené à 400 tours.</p>
 
     <h3 id="s-avec-un-partenaire-inconnu">Avec un partenaire inconnu</h3>
     <p>Le partenaire imite des humains, à partir de la moitié des parties enregistrées par les auteurs du jeu. Personne ne l'a rencontré à l'entraînement. Le « PPO entraîné avec un imitateur » a appris avec un autre, tiré de l'autre moitié : c'est la méthode de l'article d'origine. Moyennes sur 200 parties.</p>
@@ -466,6 +466,7 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
       </ul>
       <h3 id="s-les-limites">Les limites</h3>
       <ul>
+        <li><strong>Correction.</strong> Cette page annonçait un « optimum calculé » de 260 points pour la cuisine étroite et de 500 pour les avantages asymétriques. C'était faux : des parties à 280 et 520 ont été trouvées depuis, et rejouées sans écart dans le jeu vérifié. Le calcul interdisait certains comptoirs.</li>
         <li><strong>L'AMAS n'apprend pas.</strong> Il connaît la recette, le plan et le temps de cuisson. PPO les découvre, avec une aide : les distances vers les postes lui sont données.</li>
         <li><strong>Trois marges et quelques règles de politesse ont été réglées</strong> sur ces cinq cartes, qui servent aussi d'entraînement aux agents appris. Aucune carte n'a été gardée pour un test à part.</li>
         <li><strong>Les scores publiés viennent d'une autre version du jeu</strong> [2]. Ils servent de repère, surtout pour les avantages asymétriques, où mon PPO fait bien mieux.</li>
@@ -685,7 +686,7 @@ class CuisinierAppris { constructor(net, geo, rnd) { this.net = net; this.geo = 
 (() => {
 const $ = id => document.getElementById(id), toile = $('toile'), x2 = toile.getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches, B = JSON.parse($('reseaux').textContent);
 const decode = e => { const s = atob(e.w), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const q = new Int16Array(u.buffer), n = new Reseau(64); for (let i = 0; i < n.n; i++) n.w[i] = q[i] * e.k; return n; };
-const REP = { cramped_room: [13, 259], asymmetric_advantages: [25, 278], coordination_ring: [18, 214], forced_coordination: [18, 199], counter_circuit: [16, 163] }, COUL = ['#3f8ef0', '#e8743b'];
+const REP = { cramped_room: [14, 259], asymmetric_advantages: [26, 278], coordination_ring: [18, 214], forced_coordination: [18, 199], counter_circuit: [16, 163] }, COUL = ['#3f8ef0', '#e8743b'];
 const geos = {}, nets = {}; let nom = 'cramped_room', roles = ['amas', 'amas'], desordre = false, pause = calme, vitesse = 8, G, geo, J, obs, av, acc = 0, fin = 0, ordre = 4, visible = true, graine = Math.random() * 1e6 | 0, bulle = [0, 0], suite = 4;
 // Un joueur qui imite des humains : il bouge au hasard s'il reste coincé.
 class Imitateur extends CuisinierAppris { debut() { this.e = ''; this.n = 0; } agir(G, p) { const e = G.pos[p] + ',' + G.or[p] + ',' + G.tient[p]; this.n = e === this.e ? this.n + 1 : 0; this.e = e; if (this.n >= 4 && this.rnd() < .5) return this.rnd() * 4 | 0; return super.agir(G, p); } }
@@ -709,7 +710,7 @@ function affiche() {
   const m = Math.max(...L.map(l => l.a), 1), K = L.map(l => `<div class="cmd${l.a === m ? ' max' : ''}"><span>${l.n} : ${l.e}</span><span class="mono">${l.a}</span><span class="barre"><i style="width:${Math.min(100, l.a / 1.2)}%"></i></span><span class="qui">${l.q.map(p => { const x = ch[p]; if (!x) return ''; const o = { oignon: 1, soupe: 2, servir: 3 }[x.b.t]; return `<b style="color:${COUL[p]}">●</b> ${x.relais ? 'passe un objet par le comptoir' : FAIT[x.b.t][G.tient[p] === o ? 1 : 0]}`; }).join(' &nbsp; ')}</span></div>`); $('liste').innerHTML = K.join('');
   $('points').innerHTML = G.score + ' <small>points, ' + G.score / 20 + (G.score > 20 ? ' soupes' : ' soupe') + '</small>'; $('horloge').textContent = G.t >= DUREE ? 'terminé' : 'tour ' + G.t + ' sur ' + DUREE; const b = $('fait'); if (b) b.style.width = Math.min(100, G.score / b.dataset.max * 100) + '%';
 }
-function echelle() { const [o, p] = REP[nom], max = (o ? o * 20 : 300), y = v => v / max * 100; $('echelle').innerHTML = `<div class="axe"></div><div class="fait" id="fait" data-max="${max}"></div>` + [[p, 'PPO publié ' + p], ...(o ? [[max, (nom === 'counter_circuit' ? 'optimum : au moins ' : 'optimum calculé ') + max]] : [])].map(([v, t]) => `<div class="rep${v === max ? ' bout' : ' haut' + (v > max * .8 ? ' droite' : '')}" style="left:calc(${y(v)}% - 1px)"><span>${t}</span></div>`).join(''); $('fait').style.width = Math.min(100, G.score / max * 100) + '%'; }
+function echelle() { const [o, p] = REP[nom], max = (o ? o * 20 : 300), y = v => v / max * 100; $('echelle').innerHTML = `<div class="axe"></div><div class="fait" id="fait" data-max="${max}"></div>` + [[p, 'PPO publié ' + p], ...(o ? [[max, 'meilleur connu ' + max]] : [])].map(([v, t]) => `<div class="rep${v === max ? ' bout' : ' haut' + (v > max * .8 ? ' droite' : '')}" style="left:calc(${y(v)}% - 1px)"><span>${t}</span></div>`).join(''); $('fait').style.width = Math.min(100, G.score / max * 100) + '%'; }
 /* Dessin */
 let Z = 60, ox = 0, oy = 0; function taille() { const r = $('plateau').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); toile.width = Math.round(r.width * d); toile.height = Math.round(r.height * d); if (!G) return; Z = Math.min(toile.width / G.c.L, toile.height / G.c.H) * .97; ox = (toile.width - Z * G.c.L) / 2; oy = (toile.height - Z * G.c.H) / 2; }
 const rr = (x, y, w, h, r, f) => { x2.fillStyle = f; x2.beginPath(); x2.roundRect(x, y, w, h, r); x2.fill(); }, rond = (x, y, r, f) => { x2.fillStyle = f; x2.beginPath(); x2.arc(x, y, r, 0, 6.3); x2.fill(); };

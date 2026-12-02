@@ -145,6 +145,8 @@ secondes.
 | `AMAS/Permanent.lean` | Régime permanent : coopératif à une tolérance près |
 | `AMAS/Apprentissage.lean` | Criticité apprise : ce qui reste garanti quand elle est estimée, fausse ou hostile |
 | `AMAS/Degats.lean` | Rattrapage d'un monde qui change ; servir le plus grand manque ⇒ réserves jamais vides |
+| `AMAS/Regles.lean` | Apprendre les règles d'un jeu de partie en partie : nombre borné de parties ratées (prototype `scripts/apprenti`) |
+| `AMAS/Habitudes.lean` | Ajuster son comportement entre les parties : jamais pire, optimum local en temps borné |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |

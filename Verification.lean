@@ -204,3 +204,14 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Degats.promesses
 #print axioms AMAS.Degats.sans_degats
 #print axioms AMAS.Degats.surcharge
+#print axioms AMAS.Regles.sans_surprise
+#print axioms AMAS.Regles.cooperatif_adequat
+#print axioms AMAS.Regles.parties_a_surprise
+#print axioms AMAS.Regles.parties_ratees
+#print axioms AMAS.Regles.toujours_un_plan
+#print axioms AMAS.Regles.croyance_fausse
+#print axioms AMAS.Regles.impasse
+#print axioms AMAS.Habitudes.jamais_pire
+#print axioms AMAS.Habitudes.essaye_bientot
+#print axioms AMAS.Habitudes.optimum_local
+#print axioms AMAS.Habitudes.optimum_local_seulement

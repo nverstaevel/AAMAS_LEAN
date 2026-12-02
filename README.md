@@ -27,7 +27,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des quatorze applications et de leur apport à la théorie** :
+**Présentation des quinze applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -91,14 +91,19 @@ mesures : `scripts/essaim-mesures.js`).
 <https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html> (source : `docs/cache-cache.html`,
 entraînement et mesures : `scripts/cache-cache/`).
 
+**Cuisine coopérative, sur le banc d'essai Overcooked** :
+<https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html> (source : `docs/cuisine.html`,
+entraînement et mesures : `scripts/cuisine/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
-est inséré par `python3 scripts/menu.py` (liste des pages dans le script).
+et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
+rangées par thème dans le script). Il se lance en dernier.
 Chaque page d'application a une section « Où est la criticité ? » : agents,
 situations non coopératives, criticité prouvée et criticité simulée, rôle, apport
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les quatorze modèles AMAS en schémas** :
+**Les quinze modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -154,6 +159,7 @@ secondes.
 | `AMAS/FourmisAmas.lean` | Les fourmis comme instance de la théorie (SNC, criticité explicite, ignorance, couplage) |
 | `AMAS/Essaim.lean` | Application : essaim qui remplit une forme et se répare (règle démontrée, adéquation, borne polynomiale, certificat de manque) |
 | `AMAS/CacheCache.lean` | Application : cache-cache (fort qui tient contre tout adversaire, surf, filet pour une politique quelconque) |
+| `AMAS/Cuisine.lean` | Application : cuisine coopérative (passage cédé au plus critique, durée de service déduite, attentes bornées, plafond) |
 | `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
@@ -295,6 +301,7 @@ partir de son protocole**, et non posée par définition des réparations.
 | Fourmis | Aider ou apprendre | `fourmis_aide_ou_apprend`, `fourmis_adequation` | Démontrée |
 | Essaim | Réparation (`AMAS/Essaim.lean`) | `essaim_aide_critique`, `essaim_adequat` | Démontrée |
 | Cache-cache | Réparation (`AMAS/CacheCache.lean`) | `chantier_aide`, `chantier_converge` | Démontrée ; durées des tâches données |
+| Cuisine | Permanente (`AMAS/Cuisine.lean`) | `cuisine_permanente` | Service déduit, si l'autre cède |
 | Patrouille | Permanente | `patrouille_permanente`, `patrouille_jamais_stricte` | Démontrée |
 | Feux | Permanente ; partage | `feux_permanents`, `temps_converge` | Démontrée |
 | Entrepôt | Permanente ; partage | `service_permanent`, `temps_converge` | Service supposé |
@@ -661,6 +668,22 @@ rampe, on saute un mur, ou on monte sur une caisse libre et on se déplace avec 
 
 Le plan de secours d'une carte est vérifié par le programme à chaque partie. Il n'est pas
 démontré que les cacheurs trouvent toujours un plan quand il en existe un.
+
+### 21. Application : cuisine coopérative (`Cuisine`)
+
+Deux cuisiniers, d'après Overcooked. Les agents aidés sont les commandes, et leur
+criticité est leur temps d'attente.
+
+* `peut_ceder`, `passage`, `impasse_bloque` (O1) : le moins critique peut toujours céder
+  le passage s'il n'y a pas d'impasse, et le plus critique avance alors à chaque tour.
+* `service_borne` (O2) : un service dure au plus son trajet, sa cuisson et ses gestes.
+* `cuisine_permanente` (O3) : servir la commande qui attend le plus rend le système
+  coopératif en permanence, à tolérance `n × D`.
+* `marmite_plafond` (O4) : une marmite rend au plus une soupe par 21 tours.
+* `juste_a_temps` (O5) : partir quand le besoin devient critique ne retarde rien.
+
+Hypothèses : l'autre cède, la salle n'a pas d'impasse (faux pour deux des cinq cartes,
+où les cuisiniers sont séparés et ne se gênent pas), et un service est suivi à la fois.
 
 ## Axiomes
 

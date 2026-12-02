@@ -164,43 +164,78 @@ canvas.map { width: 100%; display: block; }
 </style>
 
 <style id="site-nav-style">
-/* Menu commun à toutes les pages du site */
+/* Menu commun : quelques liens, et un panneau qui range les applications par thème */
 .site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
-.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
-.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
-.site-nav a:hover { color: var(--fg); }
-.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
-.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
-.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
-.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav-in { max-width: 1420px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 22px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+.site-nav-in > a, .site-nav summary { padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav summary:hover { color: var(--fg); }
+.site-nav-in > a[aria-current="page"], .site-nav details.ici > summary { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; margin-right: 6px; }
 .site-nav .ext { margin-left: auto; }
+.site-nav summary { color: var(--muted); font-size: 0.9rem; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.site-nav details[open] summary::after { transform: rotate(225deg); margin-bottom: -1px; }
+.site-nav .court { display: none; }
+.panneau { position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14); max-height: calc(100vh - 60px); overflow-y: auto; }
+.panneau-in { max-width: 1420px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.panneau h3 { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.panneau ul { list-style: none; margin: 0; padding: 0; }
+.panneau li a { display: block; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; white-space: normal; color: var(--fg); }
+.panneau li a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; line-height: 1.35; }
+.panneau li a:hover { background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau li a[aria-current="page"] { font-weight: 600; background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau .projet { display: none; }
+.panneau .tout { grid-column: 1 / -1; }
+.panneau .tout a { color: var(--series-1, currentColor); }
+@media (max-width: 860px) {
+  .site-nav-in > a:not(.brand) { display: none; }
+  .site-nav-in { justify-content: space-between; }
+  .site-nav .long { display: none; } .site-nav .court { display: inline; }
+  .panneau-in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panneau .projet { display: block; }
+}
+@media (min-width: 560px) and (max-width: 860px) { .panneau-in { grid-template-columns: 1fr 1fr; } }
+/* Sommaire de la page : colonne à gauche sur grand écran, bouton en bas sinon */
+.page h2[id], .page h3[id], .page section[id], .page header[id], .page [data-ancre] { scroll-margin-top: 64px; }
+.som { font-family: var(--font-body); }
+.som a { display: block; color: var(--muted); text-decoration: none; font-size: 0.85rem; line-height: 1.35; padding: 5px 10px; border-left: 2px solid var(--line); }
+.som a.n2 { padding-left: 22px; font-size: 0.8rem; }
+.som a:hover { color: var(--fg); }
+.som a.actif { color: var(--fg); font-weight: 600; border-left-color: var(--series-1, currentColor); }
+.som-titre { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; padding-left: 12px; }
+@media (min-width: 1180px) {
+  .som { position: fixed; top: 46px; bottom: 0; left: max(0px, calc((100vw - 1420px) / 2)); width: 222px; padding: 30px 6px 24px 16px; overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+  .som-b { display: none; }
+  .page { margin-left: calc(max(0px, (100vw - 1420px) / 2) + 222px) !important; margin-right: auto !important; max-width: min(1180px, calc(100vw - 222px - 16px)) !important; }
+}
+@media (max-width: 1179px) {
+  .som { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 19; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .som-b { font: 600 0.86rem var(--font-body); background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); }
+  .som-l { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; max-height: min(62vh, 520px); width: min(320px, calc(100vw - 24px)); box-sizing: border-box; overflow-y: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+  .som.ouvert .som-l { display: block; }
+  .page { padding-bottom: 90px !important; }
+}
+@media print { .site-nav, .som { display: none; } }
 </style>
 <nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
 <a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
-<span class="sep" aria-hidden="true"></span>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Démo : essaim</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Démo : cache-cache</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
-<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html" aria-current="page">Feux</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
-<a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis</a>
+<details class="apps ici"><summary><span class="long">Applications : Feux à Toulouse</span><span class="court">Menu</span></summary><div class="panneau"><div class="panneau-in">
+<div class="projet"><h3>Le projet</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation<span>La théorie, la démarche, les travaux proches</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve<span>Les théorèmes du cadre, un par un</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles<span>Chaque application en un schéma</span></a></li><li><a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a></li></ul></div>
+<div><h3>Apprendre et jouer</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html">Cuisine coopérative<span>Deux cuisiniers sur le banc Overcooked</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Cache-cache<span>Un fort prouvé face à des agents appris</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur<span>Des agents contexte apprennent des classes</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux<span>Des zones qui se coupent et fusionnent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte et GP<span>Prédire en connaissant son incertitude</span></a></li></ul></div>
+<div><h3>Robots et essaims</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Essaim qui se répare<span>Des milliers de robots tiennent une forme</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé<span>Des robots qui se cèdent le passage</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille<span>Garder un terrain sans oublier de case</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses<span>Finir le travail sans compter sur le hasard</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie<span>Évacuer les victimes à temps</span></a></li></ul></div>
+<div><h3>Partager et planifier</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules<span>Qui couper quand le réseau sature</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps<span>Des cours qui se cèdent leur place</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html" aria-current="page">Feux à Toulouse<span>Des carrefours qui coopèrent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle<span>Les déchets des uns, matière des autres</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification<span>Une grille de prix qui se répare</span></a></li></ul></div>
+<div class="tout"><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Toutes les applications et leur apport à la théorie →</a></div>
+</div></div></details>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#courbes">Les courbes</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-fidelite-au-modele-lean-et-ce-qui-est-si" class="n2">Fidélité au modèle Lean, et ce qui est simplifié</a></nav></aside>
 <div class="page">
-  <header>
+  <header id="haut">
     <span class="eyebrow">Théorie des AMAS · application vérifiée en Lean 4</span>
     <h1>Feux coopératifs sur les boulevards de Toulouse</h1>
     <p class="lede">Six carrefours des boulevards, de Compans-Caffarelli au Palais-de-Justice, chacun traversé par une rue transversale. Chaque carrefour choisit seul sa phase de feux (boulevard ou transversale), en ne voyant que ses files et les voies qui le touchent. Les trois contrôleurs reçoivent exactement les mêmes véhicules, aux mêmes instants, pendant l'heure de pointe du matin (7 h 00 à 9 h 30).</p>
@@ -212,7 +247,7 @@ canvas.map { width: 100%; display: block; }
     </div>
   </header>
 
-  <section class="controls" aria-label="Réglages">
+  <section id="simulation" class="controls" aria-label="Réglages">
     <div class="btns">
       <button id="play" class="primary" type="button">Pause</button>
       <button id="end" type="button">Aller à 9 h 30</button>
@@ -259,7 +294,7 @@ canvas.map { width: 100%; display: block; }
   </section>
   <p class="note map-key"><span><i class="k-green"></i>feu vert</span><span><i class="k-red"></i>feu rouge</span><span><i class="k-car"></i>véhicule</span><span><i class="k-full"></i>voie pleine : remontée de file</span>Plan schématique, distances non respectées.</p>
 
-  <section class="charts">
+  <section id="courbes" class="charts">
     <div class="chart-panel">
       <h2>Véhicules en attente</h2>
       <div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Max-pressure</span><span><i style="background:var(--series-3)"></i>Plan fixe</span></div>
@@ -355,7 +390,7 @@ canvas.map { width: 100%; display: block; }
       </table>
     </div>
     <div class="notes">
-      <h3>Fidélité au modèle Lean, et ce qui est simplifié</h3>
+      <h3 id="s-fidelite-au-modele-lean-et-ce-qui-est-si">Fidélité au modèle Lean, et ce qui est simplifié</h3>
       <ul>
         <li>Un pas dure 2 s. Chaque sens du boulevard et de chaque transversale est une voie équivalente qui écoule un véhicule par pas au vert (1 800 véhicules par heure). Les véhicules vont tout droit ; à chaque carrefour, 15 % des véhicules du boulevard le quittent après l'avoir traversé (tourne-à-droite sans conflit). Les tourne-à-gauche ne sont pas modélisés.</li>
         <li>La demande est synthétique : une pointe vers 8 h 15, tirée au hasard avec la même graine pour les trois contrôleurs. Ce ne sont pas des comptages réels de Toulouse Métropole.</li>
@@ -784,4 +819,13 @@ function stats(S) {
   if (reduceMotion) setPlaying(false);
   requestAnimationFrame(loop);
 })();
+</script>
+<script id="site-nav-script">
+(() => { const d = document.querySelector('.site-nav details'), s = document.getElementById('som'), b = s && s.querySelector('.som-b'), ferme = () => { s.classList.remove('ouvert'); b.setAttribute('aria-expanded', 'false'); };
+document.addEventListener('click', e => { if (d && d.open && !d.contains(e.target)) d.open = false; if (s && !s.contains(e.target)) ferme(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (d) d.open = false; if (s) ferme(); } });
+if (!s) return; b.addEventListener('click', () => b.setAttribute('aria-expanded', s.classList.toggle('ouvert')));
+const L = [...s.querySelectorAll('a')], C = L.map(a => document.getElementById(a.getAttribute('href').slice(1))); let prevu = false, avant = -1;
+const suit = () => { prevu = false; let k = 0; C.forEach((c, i) => { if (c && c.getBoundingClientRect().top <= 120) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = L.length - 1; if (k === avant) return; avant = k; L.forEach((a, i) => { a.classList.toggle('actif', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const l = s.querySelector('.som-l'), z = l.scrollHeight > l.clientHeight + 4 ? l : s; if (z.scrollHeight > z.clientHeight + 4) { const r = L[k].getBoundingClientRect(), q = z.getBoundingClientRect(); if (r.top < q.top + 40 || r.bottom > q.bottom - 40) z.scrollTop += r.top - q.top - q.height / 2; } };
+L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); C[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); try { history.replaceState(null, '', a.hash); } catch (_) {} })); addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suit); } }, { passive: true }); addEventListener('resize', suit); suit(); })();
 </script>

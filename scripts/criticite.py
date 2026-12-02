@@ -106,6 +106,14 @@ PAGES = {
   apport="La préparation est une instance de la théorie : "+m('chantier_aide')+" donne la règle, et "+m('chantier_progres')+" démontre que les attentes entre cacheurs ne créent jamais de blocage. L'apport est ailleurs : "+m('filet')+" permet à une politique <strong>apprise ou hostile</strong> de jouer librement tant qu'un plan de secours peut encore finir à temps. Après le lâcher, la garantie ne dépend plus de la criticité : "+m('fort_tient')+" vaut contre tout adversaire.",
   limite="L'instance prend les durées des tâches comme données : les trajets sur la grille n'y figurent pas. La garantie d'une carte vient du plan simulé d'avance par le programme, qui est vérifié à chaque partie et non démontré une fois pour toutes.",
   lean=['CacheCache', 'Criticite']),
+ 'cuisine.html': dict(
+  intro="Les cuisiniers n'ont pas de criticité propre. Ce sont les <b>commandes</b> qui en ont une : chaque marmite qui se vide ouvre une nouvelle commande, qui attend jusqu'à ce que sa soupe soit servie.",
+  lignes=[("Commande", "elle attend plus longtemps que la tolérance n × D", "son <b>attente</b>, en tours", "la même, tant que quelqu'un peut agir utilement pour elle ; 0 s'il est trop tôt ; 1 pour la commande suivante"),
+          ("Cuisinier", "l'autre occupe la case dont il a besoin", "aucune : il hérite du rang de la commande qu'il sert", "la même chose ; à égalité, le premier cuisinier passe")],
+  role="Trois décisions en découlent. <strong>Quoi faire</strong> : la commande qui attend le plus est servie d'abord, par le cuisinier le mieux placé ; l'autre prend la suivante. <strong>Qui passe</strong> : celui qui sert la commande la plus critique garde sa route, l'autre s'écarte de tout son trajet. <strong>Quand ne rien faire</strong> : une criticité nulle veut dire que personne n'a besoin de partir.",
+  apport="C'est la même criticité que l'oisiveté de la patrouille, et la même garantie : "+m('cuisine_permanente')+" borne l'attente de toutes les commandes. Pour l'entrepôt et les secours, la durée d'un service restait supposée. Ici elle est <strong>déduite</strong> : "+m('service_borne')+" montre qu'un service dure au plus son trajet, sa cuisson et ses gestes, parce que l'autre cède le passage. Une première version utilisait des niveaux réglés à la main (soupe, service, marmite froide). L'attente seule donne des scores équivalents.",
+  limite="La preuve suit un service à la fois, alors que les deux cuisiniers en avancent deux en parallèle. Elle suppose que l'autre cède ; un partenaire inconnu peut refuser. La borne n × D est très large par rapport aux attentes observées.",
+  lean=['Cuisine', 'Permanent', 'Bornitude']),
 }
 def section(p):
     d = PAGES[p]

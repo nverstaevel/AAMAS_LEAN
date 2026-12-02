@@ -1,12 +1,56 @@
 <style id="site-nav-style">
-/* Menu commun à toutes les pages du site */
+/* Menu commun : quelques liens, et un panneau qui range les applications par thème */
 .site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
-.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
-.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
-.site-nav a:hover { color: var(--fg); }
-.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
-.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
-.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
-.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav-in { max-width: 1420px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 22px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+.site-nav-in > a, .site-nav summary { padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav summary:hover { color: var(--fg); }
+.site-nav-in > a[aria-current="page"], .site-nav details.ici > summary { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; margin-right: 6px; }
 .site-nav .ext { margin-left: auto; }
+.site-nav summary { color: var(--muted); font-size: 0.9rem; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.site-nav details[open] summary::after { transform: rotate(225deg); margin-bottom: -1px; }
+.site-nav .court { display: none; }
+.panneau { position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14); max-height: calc(100vh - 60px); overflow-y: auto; }
+.panneau-in { max-width: 1420px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.panneau h3 { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.panneau ul { list-style: none; margin: 0; padding: 0; }
+.panneau li a { display: block; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; white-space: normal; color: var(--fg); }
+.panneau li a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; line-height: 1.35; }
+.panneau li a:hover { background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau li a[aria-current="page"] { font-weight: 600; background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau .projet { display: none; }
+.panneau .tout { grid-column: 1 / -1; }
+.panneau .tout a { color: var(--series-1, currentColor); }
+@media (max-width: 860px) {
+  .site-nav-in > a:not(.brand) { display: none; }
+  .site-nav-in { justify-content: space-between; }
+  .site-nav .long { display: none; } .site-nav .court { display: inline; }
+  .panneau-in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panneau .projet { display: block; }
+}
+@media (min-width: 560px) and (max-width: 860px) { .panneau-in { grid-template-columns: 1fr 1fr; } }
+/* Sommaire de la page : colonne à gauche sur grand écran, bouton en bas sinon */
+.page h2[id], .page h3[id], .page section[id], .page header[id], .page [data-ancre] { scroll-margin-top: 64px; }
+.som { font-family: var(--font-body); }
+.som a { display: block; color: var(--muted); text-decoration: none; font-size: 0.85rem; line-height: 1.35; padding: 5px 10px; border-left: 2px solid var(--line); }
+.som a.n2 { padding-left: 22px; font-size: 0.8rem; }
+.som a:hover { color: var(--fg); }
+.som a.actif { color: var(--fg); font-weight: 600; border-left-color: var(--series-1, currentColor); }
+.som-titre { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; padding-left: 12px; }
+@media (min-width: 1180px) {
+  .som { position: fixed; top: 46px; bottom: 0; left: max(0px, calc((100vw - 1420px) / 2)); width: 222px; padding: 30px 6px 24px 16px; overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+  .som-b { display: none; }
+  .page { margin-left: calc(max(0px, (100vw - 1420px) / 2) + 222px) !important; margin-right: auto !important; max-width: min(1180px, calc(100vw - 222px - 16px)) !important; }
+}
+@media (max-width: 1179px) {
+  .som { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 19; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .som-b { font: 600 0.86rem var(--font-body); background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); }
+  .som-l { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; max-height: min(62vh, 520px); width: min(320px, calc(100vw - 24px)); box-sizing: border-box; overflow-y: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+  .som.ouvert .som-l { display: block; }
+  .page { padding-bottom: 90px !important; }
+}
+@media print { .site-nav, .som { display: none; } }
 </style>

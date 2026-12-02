@@ -1,4 +1,4 @@
-# Modèles AMAS des quatorze applications : schéma commun et fiches d'agents.
+# Modèles AMAS des quinze applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -166,7 +166,17 @@ M['cache'] = dict(page='cache-cache.html', titre='Cache-cache',
  cartes=[c(AG, 'Cacheur', "Carte, objets, verrous, coéquipier, temps restant.", "Le plan commun : la file de tâches de chacun.", "Se déplacer, prendre, poser, verrouiller un objet.", "Faire la première tâche non finie de sa file.", "Indirectes, par l'état du fort ; le plan est calculé de la même façon par les deux.", "<b>Concurrence</b> : deux cacheurs pour une même caisse, évitée par le plan. <b>Conflit</b> : enfermer un coéquipier dehors, évité en l'attendant."),
   c(AI, 'Tâche du fort', cp="Elle n'agit pas. <b>Improductivité</b> tant qu'elle n'est pas finie. Sa criticité baisse d'un à chaque tour de travail utile."),
   c(EP, 'Chercheur', cp="Adversaire, hors de la coopération. La preuve ne lui suppose aucune stratégie.")])
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache']
+M['cuisine'] = dict(page='cuisine.html', titre='Cuisine coopérative',
+ env="Une cuisine étroite, des marmites, des clients qui attendent sans fin.", adequat="aucune commande n'attend au-delà d'un seuil.",
+ acteur='Cuisinier', a=[('Perçoit', "la cuisine, les marmites et son coéquipier"), ('Décide', "quelle commande servir, ou s'écarter"), ('Agit', "avance, prend, pose, sert")],
+ aide='Commande', b=[('En SNC', "quand elle attend trop longtemps"), ('Criticité', "les tours écoulés depuis que sa marmite s'est vidée")],
+ percoit='attente et besoin de chaque commande', aidepar='apporte oignons et assiette, sert la soupe',
+ regle="Servir la commande qui attend le plus, si l'on est le mieux placé. Laisser le passage à celui qui sert la plus critique. Ne rien faire trop tôt.",
+ forme="Permanente : les attentes restent sous une borne.", loc="Globale : toute la cuisine est visible des deux, comme dans le jeu d'origine.", ecart="Même criticité. La preuve suit un service à la fois et suppose que l'autre cède.",
+ aria="Modèle AMAS de la cuisine : deux cuisiniers servent la commande qui attend le plus et se cèdent le passage.",
+ cartes=[c(AG, 'Cuisinier', "Positions, objets, marmites, ce que porte l'autre.", "L'attente de chaque commande ; le retard éventuel de son partenaire.", "Se déplacer, prendre, poser, servir ; passer un objet par un comptoir.", "Choisir la commande la plus critique qu'il peut aider au plus tôt.", "Indirectes : chacun voit ce que l'autre porte et où il va.", "<b>Conflit</b> : deux cuisiniers pour une même case, le moins critique s'écarte. <b>Concurrence</b> : un même oignon visé deux fois, évitée par la répartition. <b>Inutilité</b> : préparer trop tôt, évitée par une criticité nulle."),
+  c(AI, 'Commande', cp="Elle n'agit pas. Son attente monte d'un par tour et disparaît quand la soupe est servie.")])
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -216,7 +226,7 @@ def inserer(k):
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
     css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
-    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les quatorze schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les quinze schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
     css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
 .mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
 .mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
@@ -233,9 +243,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · quatorze applications</span>
+    <span class="eyebrow">Théorie des AMAS · quinze applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour quatorze systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour quinze systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">
@@ -244,7 +254,7 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
     <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
   </section>
   <section class="props" aria-labelledby="comp">
-    <h2 id="comp">Les quatorze modèles en un tableau</h2>
+    <h2 id="comp">Les quinze modèles en un tableau</h2>
     <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
 %s
     </tbody></table></div>

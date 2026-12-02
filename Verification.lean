@@ -178,3 +178,12 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.CacheCache.chantier_aide
 #print axioms AMAS.CacheCache.chantier_progres
 #print axioms AMAS.CacheCache.chantier_converge
+#print axioms AMAS.Cuisine.trajet_borne
+#print axioms AMAS.Cuisine.peut_ceder
+#print axioms AMAS.Cuisine.impasse_bloque
+#print axioms AMAS.Cuisine.passage
+#print axioms AMAS.Cuisine.tour_possible
+#print axioms AMAS.Cuisine.service_borne
+#print axioms AMAS.Cuisine.cuisine_permanente
+#print axioms AMAS.Cuisine.marmite_plafond
+#print axioms AMAS.Cuisine.juste_a_temps

@@ -222,3 +222,4 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Brigade.tour_possible_n
 #print axioms AMAS.Brigade.service_borne_n
 #print axioms AMAS.Brigade.brigade_permanente
+#print axioms AMAS.Dynamique.Criticite.aideCritique_ssi_altisen

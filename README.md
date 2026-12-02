@@ -150,6 +150,7 @@ secondes.
 | `AMAS/Dynamique.lean` | Réparation locale des SNC ; **terminaison** et **convergence** sous potentiel |
 | `AMAS/Outils.lean` | Sommes et maximum sur les listes |
 | `AMAS/Criticite.lean` | Criticité ; règle d'aide au plus critique ⇒ **potentiel** |
+| `AMAS/Altisen.lean` | La règle d'aide au plus critique est équivalente au critère d'Altisen, Corbineau et Devismes |
 | `AMAS/Vitesse.lean` | Au plus `n × M` réparations si l'on aide un plus critique **global** ; contre-exemples pour le maximum seul et pour la règle générale |
 | `AMAS/Ignorance.lean` | Extension : **aider ou apprendre** (criticité et ignorance) ⇒ terminaison, convergence, adéquation |
 | `AMAS/Partage.lean` | Partage d'une ressource par cessions : règle démontrée, convergence, certificat |
@@ -876,9 +877,17 @@ Application : une brigade de cuisiniers (`docs/brigade.html`).
   Lean 4 Theorem Prover and Programming Language*, CADE-28, LNCS 12699, 2021
   ([doi](https://doi.org/10.1007/978-3-030-79876-5_37)).
 
+* **Terminaison générique** : Altisen, Corbineau, Devismes, *A Framework for
+  Certified Self-Stabilization*, LMCS, 2017
+  ([arXiv](https://arxiv.org/abs/1610.08685)), en Coq. Leur critère, appliqué à
+  la criticité, est équivalent à notre règle (`aideCritique_ssi_altisen`). Harks,
+  Klimm, Möhring, 2009 ([arXiv](https://arxiv.org/abs/0909.0347)) étudient une
+  propriété voisine en théorie des jeux.
+
+Le détail, avec un avis sur la nouveauté de chaque idée, est dans
+[`notes/etat-de-l-art.md`](notes/etat-de-l-art.md).
+
 Ce que ce projet ajoute, à notre connaissance : une formalisation mécanisée
-du théorème de l'adéquation fonctionnelle et de sa réciproque, et des
-théorèmes **génériques** sur la criticité et le mécanisme de résolution
-(potentiel, convergence, parallélisme, compétence, criticité bornée),
-valables pour toute application qui respecte la règle, là où les travaux
-précédents évaluent ou prouvent la convergence application par application.
+du théorème de l'adéquation fonctionnelle et de sa réciproque, et le lien entre
+la coopération des AMAS et une terminaison générique déjà connue ailleurs :
+règle de voisinage, compétence, impossibilité, criticité bornée, adéquation.

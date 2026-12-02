@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 D = os.path.dirname(os.path.abspath(__file__))
 BASE = 'https://nverstaevel.github.io/AAMAS_LEAN/'
 PROJET = [
+  ('synthese.html', 'synthese.html', 'Synthèse', "Ce qui est garanti, et quand choisir un AMAS"),
   ('presentation.html', 'presentation.html', 'Présentation', "La théorie, la démarche, les travaux proches"),
   ('chaine-de-preuve.html', '', 'Chaîne de preuve', "Les théorèmes du cadre, un par un"),
   ('modeles.html', 'modeles.html', 'Modèles', "Chaque application en un schéma"),

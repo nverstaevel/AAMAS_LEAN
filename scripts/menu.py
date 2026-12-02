@@ -19,6 +19,7 @@ PAGES = [
   ('processus-gaussiens.html', 'processus-gaussiens.html', 'GP locaux', 'app'),
   ('classifieur.html', 'classifieur.html', 'Classifieur', 'app'),
   ('contextes-gp.html', 'contextes-gp.html', 'Contextes GP', 'app'),
+  ('fourmis.html', 'fourmis.html', 'Fourmis', 'app'),
 ]
 CSS = open(D + '/menu-style.html').read().rstrip('\n')
 def nav(current):

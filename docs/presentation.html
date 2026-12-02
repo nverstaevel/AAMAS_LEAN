@@ -246,6 +246,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis</a>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
 <div class="page">
@@ -254,11 +255,11 @@ section { display: flex; flex-direction: column; gap: 18px; }
     <h1>Prouver ce que garantit un système multi-agent adaptatif</h1>
     <p class="lede">La théorie des AMAS<sup class="cite">[<a href="#ref-1">1</a>, <a href="#ref-3">3</a>]</sup> dit qu'un système dont les agents restent coopératifs s'organise de lui-même pour remplir sa fonction. Ce projet traduit cette théorie en énoncés mathématiques vérifiés par Lean, puis la met à l'épreuve sur des applications simulées et comparées à l'état de l'art. Son apport principal est de formaliser la <strong>criticité</strong> et le <strong>mécanisme de résolution</strong> des situations non coopératives, jusque-là conçus et évalués application par application, et de démontrer de façon générique qu'ils font converger le système. Le travail a été mené en une journée avec un LLM (Claude Code), dans une boucle où Lean vérifie chaque preuve et où la simulation réfute les règles qui ne marchent pas. Cette page présente la théorie, cet apport, ce que la preuve a changé, et la méthode de travail.</p>
     <ul class="facts" aria-label="Le projet en chiffres">
-      <li><b>25</b> modules Lean</li>
+      <li><b>26</b> modules Lean</li>
       <li><b>250+</b> théorèmes</li>
       <li><b>0</b> <code>sorry</code></li>
       <li><b>3</b> axiomes, les standard</li>
-      <li><b>11</b> applications simulées</li>
+      <li><b>12</b> applications simulées</li>
       <li><b>1</b> journée, avec un LLM</li>
     </ul>
   </header>
@@ -474,7 +475,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
     <div class="related">
       <div><h3>La théorie et la méthode AMAS</h3><p>Énoncé de la théorie et du théorème de l'adéquation fonctionnelle<sup class="cite">[<a href="#ref-1">1</a>]</sup>, décision locale coopérative<sup class="cite">[<a href="#ref-2">2</a>]</sup>, synthèse<sup class="cite">[<a href="#ref-3">3</a>]</sup>, méthode de conception ADELFE<sup class="cite">[<a href="#ref-4">4</a>]</sup>.</p><p class="gap">Ici : les notions sont définies en Lean, le théorème est démontré, et ses limites sont précisées (réciproque fausse sans couplage).</p></div>
       <div><h3>La criticité</h3><p>Mesure locale de la difficulté d'un agent, utilisée pour prioriser les actions et répartir la charge ; évaluée sur des robots de transport et des systèmes de systèmes<sup class="cite">[<a href="#ref-5">5</a>, <a href="#ref-6">6</a>]</sup>.</p><p class="gap">Ici : la règle de criticité est une condition formelle, et le potentiel qu'elle induit prouve la convergence pour toute application.</p></div>
-      <div><h3>La vérification de SMA auto-organisateurs</h3><p>Développement par raffinement en Event-B, avec preuves vérifiées par l'outil Rodin pour les propriétés locales. La convergence et la résilience sont établies avec les règles de TLA, sous hypothèses d'équité, sur un cas d'étude : le fourragement de fourmis<sup class="cite">[<a href="#ref-7">7</a>, <a href="#ref-8">8</a>, <a href="#ref-13">13</a>]</sup>. Les variants de convergence (nourriture restante, somme des distances au but) sont propres au cas d'étude, et la criticité n'y intervient pas.</p><p class="gap">Ici : un potentiel générique, déduit de la règle de criticité, qui prouve la convergence pour toute application, réutilisé par onze applications.</p></div>
+      <div><h3>La vérification de SMA auto-organisateurs</h3><p>Développement par raffinement en Event-B, avec preuves vérifiées par l'outil Rodin pour les propriétés locales. La convergence et la résilience sont établies avec les règles de TLA, sous hypothèses d'équité, sur un cas d'étude : le fourragement de fourmis<sup class="cite">[<a href="#ref-7">7</a>, <a href="#ref-8">8</a>, <a href="#ref-13">13</a>]</sup>. Les variants de convergence (nourriture restante, somme des distances au but) sont propres au cas d'étude, et la criticité n'y intervient pas. <a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Ce cas est repris ici</a>, avec une borne à la place de l'équité.</p><p class="gap">Ici : un potentiel générique, déduit de la règle de criticité, qui prouve la convergence pour toute application, réutilisé par onze applications.</p></div>
     </div>
   </section>
 
@@ -501,7 +502,7 @@ section { display: flex; flex-direction: column; gap: 18px; }
     <h2 id="n-title">Pour aller plus loin</h2>
     <div class="next">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/"><strong>Chaîne de preuve</strong><span>Les étapes de la démonstration du cadre, une par une, avec tous les énoncés.</span></a>
-      <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html"><strong>Applications</strong><span>Les onze applications et ce que chacune apporte à la théorie.</span></a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html"><strong>Applications</strong><span>Les douze applications et ce que chacune apporte à la théorie.</span></a>
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html"><strong>Démo : entrepôt</strong><span>La boucle complète, en simulation interactive.</span></a>
       <a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener"><strong>Code Lean ↗</strong><span>Les modules, le README et le script de vérification.</span></a>
     </div>

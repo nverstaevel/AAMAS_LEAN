@@ -155,12 +155,13 @@ td.c { text-align: center; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis</a>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
-    <h1>Onze applications, et ce qu'elles apprennent à la théorie</h1>
+    <h1>Douze applications, et ce qu'elles apprennent à la théorie</h1>
     <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous instancie ce cadre sur un système concret, prouve en Lean des propriétés de ce système, et le compare en simulation à une autre approche. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Théorie et démarche</a>
@@ -244,6 +245,12 @@ td.c { text-align: center; }
         <p>Seize robots qui ne se percutent jamais, face à PIBT, avec pannes et surcharge certifiée.</p>
         <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Simulation →</a><a href="#app-11">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Entrepot.lean" target="_blank" rel="noopener">Entrepot.lean</a></span>
       </li>
+      <li class="quick-card">
+        <span class="num">12</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses</a>
+        <p>Le cas d'étude de la thèse de Z. Graja : finir le travail sans supposer que le hasard aide.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Simulation →</a><a href="#app-12">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Fourmis.lean</a></span>
+      </li>
     </ul>
   </section>
 
@@ -281,6 +288,7 @@ td.c { text-align: center; }
           <tr><th scope="row">GP locaux</th><td><span class="mark m-new">Nouveau</span> G3, agents créés et supprimés</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> G1, G2 pour tout modèle local</td><td class="dash">–</td></tr>
           <tr><th scope="row">Tarification</th><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
           <tr><th scope="row">Entrepôt</th><td class="dash">non : les commandes ne s'arrêtent pas</td><td><span class="mark m-neg">Certificat</span> W4, chiffré</td><td><span class="mark m-inst">Instance</span> W3 ; <span class="mark m-new">Nouveau</span> W6, vivacité du plus critique</td><td><span class="mark m-inst">Oui</span> W1, W2, W5 pour toute flotte</td><td><span class="mark m-sim">Règle</span> suivi interdit, gel en surcharge</td></tr>
+          <tr><th scope="row">Fourmis</th><td><span class="mark m-new">Nouveau</span> F5, bornée, sans criticité</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> F3 à F6, pour tout ordre d'action</td><td><span class="mark m-sim">Hypothèse</span> équité forte, piste permanente</td></tr>
         </tbody>
       </table>
     </div>
@@ -548,6 +556,30 @@ td.c { text-align: center; }
         </div>
       </article>
 
+      <article class="app" id="app-12">
+        <div class="app-head"><span class="num">12</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-sim">Hypothèse</span></span></div>
+        <div class="col">
+          <p>Reprise du cas d'étude de la thèse de Zaineb Graja (2015). Des fourmis rapportent au nid une nourriture dont elles ignorent l'emplacement. La thèse démontre la convergence et la résilience sous une hypothèse d'équité forte ; ici, deux règles coopératives la remplacent. Comparé aux règles d'origine, à CPFA, à DDSA et à un contrôleur appris par neuroévolution.</p>
+          <span class="label">Prouvé (AMAS/Fourmis.lean)</span>
+          <ul class="thms">
+            <li><b>F1</b><span>Sans marque, sans mémoire et sans hasard, une partie du terrain peut rester inexplorée, quel que soit le nombre de fourmis.</span></li>
+            <li><b>F2</b><span>Une piste permanente vers une source vide, en cul-de-sac, retient les fourmis pour toujours.</span></li>
+            <li><b>F3, F4</b><span>La nourriture se conserve ; chaque fourmi peut toujours agir.</span></li>
+            <li><b>F5</b><span>Avec des marques d'exploration et une piste consommée, tout est récolté en un nombre de pas borné.</span></li>
+            <li><b>F6</b><span>La même borne vaut après tout changement de la nourriture.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Le cadre suppose qu'un agent perçoit ses situations non coopératives. Une fourmi qui explore n'en perçoit aucune : elle ignore où est la nourriture. F5 montre qu'une <strong>trace laissée dans l'environnement</strong> remplace alors la criticité, avec une autre mesure de progrès.</p>
+            <p>La <strong>résilience</strong> y est démontrée avec une borne, sans remise à zéro : c'est un premier cas d'environnement qui change, l'une des pistes ouvertes du cadre.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Cinq grosses sources : 521 cycles, contre 601 pour CPFA, 1 541 pour DDSA et 1 258 pour la meilleure version des règles de Graja. Le contrôleur appris est plus rapide partout (478 cycles ici), sans garantie. La borne démontrée est très pessimiste.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Fourmis.lean</a></div>
+        </div>
+      </article>
+
     </div>
   </section>
 
@@ -577,7 +609,7 @@ td.c { text-align: center; }
       <li>
         <h3>La simulation réfute des hypothèses</h3>
         <p>Plusieurs fois, la simulation a montré qu'une hypothèse ou une règle formalisée ne tenait pas : véhicules condamnés servis en priorité, criticité bloquante, équipes sans repli, règle de déplacement trop stricte et gel des robots en surcharge. Dans l'entrepôt, chaque défaut a été corrigé par une nouvelle preuve (W5, W6). La théorie est réfutable, et la formalisation rend les hypothèses assez précises pour être mises en défaut.</p>
-        <span class="src">Recharge, Emploi du temps, Secours, Entrepôt</span>
+        <span class="src">Recharge, Emploi du temps, Secours, Entrepôt, Fourmis</span>
       </li>
       <li>
         <h3>L'AMAS n'est pas toujours le meilleur, mais il est garanti</h3>

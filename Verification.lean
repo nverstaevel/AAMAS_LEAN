@@ -110,3 +110,10 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.regle_generale_depasse
 #print axioms AMAS.Dynamique.Criticite.reparations_bornees
 #print axioms AMAS.Dynamique.Criticite.convergence_rapide
+#print axioms AMAS.Fourmis.exploration_sans_memoire
+#print axioms AMAS.Fourmis.piste_fantome
+#print axioms AMAS.Fourmis.marque_lisse
+#print axioms AMAS.Fourmis.conservation
+#print axioms AMAS.Fourmis.non_blocage
+#print axioms AMAS.Fourmis.recolte_complete
+#print axioms AMAS.Fourmis.resilience

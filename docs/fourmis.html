@@ -1,0 +1,714 @@
+<title>Fourmis fourrageuses prouvées</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : ce que la preuve a révélé en trois cartes, réglages, trois colonies côte à côte sur le même
+   terrain, courbes, puis quelles règles sont nécessaires ou suffisantes, résultats et limites. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* Graja */
+  --series-3: #1baf7a;
+  --shelf: #5a6476; --station: #c98500; --order: #c98500;   
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.pitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pitch-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--series-1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pitch-card p { font-size: 0.9rem; color: var(--muted); }
+.wh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+canvas.wh-cv { display: block; max-width: 100%; }
+.wh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.wh-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wh-key i { display: inline-block; }
+.k-shelf { width: 12px; height: 12px; background: var(--shelf); }
+.k-station { width: 12px; height: 12px; background: var(--station); }
+.k-order { width: 6px; height: 6px; background: var(--order); }
+.k-robot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--series-1); }
+.k-fail { color: var(--contra); font-style: normal; font-weight: 700; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+.k-home { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--fg); }
+.k-food { width: 10px; height: 10px; border-radius: 50%; background: var(--order); }
+.k-ant { width: 8px; height: 8px; border-radius: 50%; background: var(--series-1); }
+.k-trail { width: 8px; height: 8px; background: var(--series-1); opacity: 0.5; }
+.k-mark { width: 12px; height: 12px; background: var(--muted); opacity: 0.25; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.yes { color: var(--good); font-weight: 600; } .no { color: var(--contra); font-weight: 600; }
+.refs { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; max-width: 92ch; }
+.refs li { overflow-wrap: anywhere; }
+fieldset.ctl { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+fieldset.ctl legend { font-size: 0.8rem; font-weight: 500; color: var(--muted); padding: 0; }
+fieldset.ctl div { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+fieldset.ctl label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--fg); }
+@media (max-width: 1000px) { .wh, .pitch { grid-template-columns: 1fr; } }
+</style>
+
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html" aria-current="page">Fourmis</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · le cas d'étude de Z. Graja, repris en Lean 4</span>
+    <h1>Des fourmis qui finissent toujours le travail, sans compter sur la chance</h1>
+    <p class="lede">Trente fourmis doivent rapporter au nid une nourriture dont elles ignorent l'emplacement. Dans sa thèse (2015), Zaineb Graja démontre que sa colonie y parvient et qu'elle trouve les sources ajoutées en route, en supposant que l'exploration au hasard finit par tomber sur la nourriture. Cette page reprend son modèle, montre ce qui manque à ses règles pour se passer de cette hypothèse, et démontre quelles règles coopératives suffisent.</p>
+    <div class="links"><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Code Lean : AMAS/Fourmis.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">La démarche</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a></div>
+  </header>
+
+  <section class="pitch" aria-label="Ce que la preuve a révélé">
+    <div class="pitch-card"><h3>Une hypothèse d'équité cachait un piège</h3><p>Une piste de phéromone permanente qui mène à une source vide, en cul-de-sac, retient les fourmis pour toujours, même si elles choisissent au hasard une fois au bout. L'évaporation, classée parmi les perturbations dans la thèse, est en fait ce qui les libère.</p></div>
+    <div class="pitch-card"><h3>Deux règles suffisent</h3><p>Marquer le terrain exploré, et consommer la piste en la suivant. Toute la nourriture est alors récoltée en un nombre de pas borné, quels que soient le terrain, l'ordre d'action des fourmis et leurs choix. Sans hasard, sans évaporation.</p></div>
+    <div class="pitch-card"><h3>La résilience vient avec</h3><p>La même borne vaut depuis tout état atteint et après tout changement de la nourriture. Les marques n'ont pas besoin d'être effacées : une source ajoutée sur un terrain déjà exploré est trouvée.</p></div>
+  </section>
+
+  <section class="controls" aria-label="Réglages">
+    <div class="btns">
+      <button id="play" class="primary" type="button">Pause</button>
+      <button id="end" type="button">Aller à la fin</button>
+      <button id="reset" type="button">Recommencer</button>
+      <button id="next" type="button">Autre terrain</button>
+      <button id="add" type="button">Ajouter une source</button>
+    </div>
+    <div class="ctl"><label for="kind">Terrain</label><select id="kind">
+      <option value="amas">Cinq grosses sources</option><option value="disperse">Nourriture dispersée</option><option value="laby">Labyrinthe</option><option value="perturb">Perturbations : sources ajoutées et retirées</option><option value="serpent">Serpentin (jamais vu au réglage)</option></select></div>
+    <div class="ctl"><label for="ref">Troisième colonie</label><select id="ref"><option value="neuro">Contrôleur appris</option><option value="cpfa">CPFA</option><option value="ddsa">DDSA</option></select></div>
+    <div class="ctl"><label for="speed">Vitesse <output id="speed-out">20</output> cycles/s</label><input id="speed" type="range" min="1" max="200" value="20"></div>
+    <fieldset class="ctl"><legend>Règles de l'AMAS</legend><div><label for="marques"><input id="marques" type="checkbox" checked>marques d'exploration</label><label for="piste"><input id="piste" type="checkbox" checked>piste</label><label for="consomme"><input id="consomme" type="checkbox" checked>piste consommée</label></div></fieldset>
+    <fieldset class="ctl"><legend>Règles de Graja</legend><div><label for="evap"><input id="evap" type="checkbox" checked>évaporation</label><label for="avoid"><input id="avoid" type="checkbox" checked>éviter la concurrence</label></div></fieldset>
+    <span class="iter"><span id="clock">cycle 0</span> · terrain <span id="seed-out">101</span></span>
+  </section>
+  <div id="warn" class="cert" hidden><strong>Garantie retirée.</strong> Sans marques d'exploration ou avec une piste permanente, les hypothèses de F5 et F6 ne sont plus remplies : la colonie peut ne jamais finir.</div>
+
+  <section class="wh">
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-1)"></span><h2 id="amas-title">AMAS</h2></div>
+      <p class="sim-desc" id="amas-desc">Une fourmi va vers la case voisine la moins marquée, puis relève la marque de la case quittée. Chargée, elle laisse sur son retour au plus deux jetons par case, jamais plus que la source n’a d’unités. Suivre la piste consomme un jeton par pas.</p>
+      <canvas class="wh-cv" id="cv-amas" aria-label="Terrain de la colonie : AMAS"></canvas>
+      <div class="metrics" id="met-amas"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-2)"></span><h2 id="graja-title">Règles de Graja (2015)</h2></div>
+      <p class="sim-desc" id="graja-desc">La fourmi suit la phéromone la plus forte en s’éloignant du nid, sinon marche au hasard. Elle dépose de la phéromone au retour s’il reste de la nourriture. Option : éviter les cases occupées.</p>
+      <canvas class="wh-cv" id="cv-graja" aria-label="Terrain de la colonie : Règles de Graja (2015)"></canvas>
+      <div class="metrics" id="met-graja"></div>
+    </article>
+    <article class="sim">
+      <div class="sim-head"><span class="dot" style="background: var(--series-3)"></span><h2 id="ref-title">Contrôleur appris</h2></div>
+      <p class="sim-desc" id="ref-desc"></p>
+      <canvas class="wh-cv" id="cv-ref" aria-label="Terrain de la colonie : Contrôleur appris"></canvas>
+      <div class="metrics" id="met-ref"></div>
+    </article>
+  </section>
+  <p class="note wh-key"><span><i class="k-home"></i>nid</span><span><i class="k-food"></i>nourriture, ou fourmi chargée</span><span><i class="k-ant"></i>fourmi</span><span><i class="k-trail"></i>piste</span><span><i class="k-mark"></i>marque d'exploration (AMAS, contrôleur appris) ou case visitée</span><span><i class="k-shelf"></i>mur</span></p>
+
+  <section class="charts">
+    <div class="chart-panel"><h2>Nourriture ramenée au nid</h2><div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Graja</span><span><i style="background:var(--series-3)"></i><span class="ref-name">Contrôleur appris</span></span></div><div class="chart-wrap"><svg class="chart" id="ch-q" role="img" aria-label="Part de la nourriture ramenée au fil des cycles"></svg><div class="tip" hidden></div></div></div>
+    <div class="chart-panel"><h2>Terrain visité</h2><div class="legend"><span><i style="background:var(--series-1)"></i>AMAS</span><span><i style="background:var(--series-2)"></i>Graja</span><span><i style="background:var(--series-3)"></i><span class="ref-name">Contrôleur appris</span></span></div><div class="chart-wrap"><svg class="chart" id="ch-v" role="img" aria-label="Part des cases visitées au fil des cycles"></svg><div class="tip" hidden></div></div></div>
+  </section>
+
+  <section class="props" aria-labelledby="p-title">
+    <h2 id="p-title">Quelles règles sont nécessaires, lesquelles suffisent</h2>
+    <p>Réponse prouvée en Lean quand c'est possible, mesurée sinon. « Nécessaire » s'entend au sens précis de chaque théorème.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Règle coopérative</th><th scope="col">Nécessaire ?</th><th scope="col">Suffisante ?</th><th scope="col">Ce qui l'établit</th></tr></thead>
+      <tbody>
+        <tr><td>Laisser une trace de l'exploration</td><td><span class="yes">Oui</span>, sauf mémoire ou hasard. Au hasard, aucune borne n'est démontrée ici.</td><td><span class="yes">Oui</span>, avec une piste consommée ou sans piste</td><td><span class="badge b-proved">Prouvé</span> <span class="mono">exploration_sans_memoire</span> (F1), <span class="mono">recolte_complete</span> (F5)</td></tr>
+        <tr><td>Faire disparaître les pistes (consommation ou évaporation)</td><td><span class="yes">Oui</span> dès qu'une piste impose sa direction et finit en cul-de-sac</td><td><span class="no">Non</span> seule : sans marques, l'AMAS ne finit que 65 essais sur 80 avant 4 000 cycles</td><td><span class="badge b-proved">Prouvé</span> <span class="mono">piste_fantome</span> (F2) ; <span class="badge b-measured">Mesuré</span></td></tr>
+        <tr><td>Recruter par une piste</td><td><span class="no">Non</span> pour finir : F5 vaut aussi avec zéro jeton. Utile pour aller vite.</td><td><span class="no">Non</span> seule</td><td><span class="badge b-proved">Prouvé</span> F5 avec <span class="mono">g = 0</span> ; <span class="badge b-measured">Mesuré</span></td></tr>
+        <tr><td>Éviter la concurrence (jugée « primordiale » pour la résilience dans la thèse)</td><td><span class="no">Non</span> : F6 s'en passe</td><td><span class="no">Non</span> : sans évaporation, 7 essais finis sur 80</td><td><span class="badge b-proved">Prouvé</span> <span class="mono">resilience</span> (F6) ; <span class="badge b-measured">Mesuré</span></td></tr>
+        <tr><td>Ne pas appeler plus de fourmis que la source n'a d'unités</td><td><span class="no">Non</span> pour finir</td><td><span class="no">Non</span> seule ; accélère les grosses sources (521 cycles contre 717)</td><td><span class="badge b-measured">Mesuré</span></td></tr>
+      </tbody></table></div>
+
+    <h2>Ce qui est prouvé</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">Thèse de Z. Graja (2015)</th></tr></thead>
+      <tbody>
+        <tr><td><b>F1.</b> Sans marque, sans mémoire et sans hasard, si le nid sépare le terrain en deux, une case n'est jamais visitée, quel que soit le nombre de fourmis</td><td class="lean">exploration_sans_memoire</td><td>Couvert par le hasard et l'équité forte</td></tr>
+        <tr><td><b>F2.</b> Une piste permanente, en cul-de-sac sur une source vide, retient les fourmis pour toujours</td><td class="lean">piste_fantome</td><td>L'hypothèse d'équité forte exclut ce cas</td></tr>
+        <tr><td><b>F3.</b> La nourriture se conserve : terrain, fourmis, nid</td><td class="lean">conservation</td><td>Définie dans l'événement observateur</td></tr>
+        <tr><td><b>F4.</b> Chaque fourmi peut toujours agir</td><td class="lean">non_blocage</td><td>Propriété de non-blocage, vérifiée avec Rodin</td></tr>
+        <tr><td><b>F5.</b> Toute la nourriture est récoltée en un nombre de pas borné explicitement, pour tout ordre d'action et tout choix à marque égale</td><td class="lean">recolte_complete</td><td>Convergence par des variants et les règles de TLA, sous équité forte, sans borne</td></tr>
+        <tr><td><b>F6.</b> La même borne vaut depuis tout état atteint, après tout changement de la nourriture</td><td class="lean">resilience</td><td>Détection d'une source ajoutée, sous équité forte, sans borne</td></tr>
+      </tbody></table></div>
+    <p><strong>Pourquoi ça marche.</strong> Les marques de deux cases voisines diffèrent toujours d'au plus 1 (<span class="mono">marque_lisse</span>). Une case qui garde de la nourriture garde aussi sa marque, donc tout le terrain plafonne autour d'elle. Or chaque pas d'exploration fait monter d'au moins 1 la quantité « nombre de fourmis × somme des marques − marques sous les fourmis ». L'exploration ne peut donc pas durer. Les autres pas sont payés d'avance : chaque unité de nourriture finance un nombre fini de jetons et de pas de retour.</p>
+
+    <h2>Résultats mesurés</h2>
+    <p>Nombre moyen de cycles pour tout ramener, avec intervalle à 95 %, sur 20 terrains réservés (101 à 120), 30 fourmis. Un essai non fini compte pour 4 000 cycles. Les réglages de toutes les approches ont été choisis sur d'autres terrains. Ces chiffres sont mesurés, pas prouvés.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Approche</th><th scope="col">Cinq sources</th><th scope="col">Dispersée</th><th scope="col">Labyrinthe</th><th scope="col">Perturbations*</th></tr></thead>
+      <tbody>
+          <tr><td>AMAS (règles prouvées)</td><td class="num">521 ± 38</td><td class="num">493 ± 17</td><td class="num">715 ± 71</td><td class="num">2 592 ± 28</td></tr>
+          <tr><td>Contrôleur appris</td><td class="num"><strong>478 ± 27</strong></td><td class="num"><strong>418 ± 9</strong></td><td class="num"><strong>631 ± 86</strong></td><td class="num"><strong>2 534 ± 23</strong></td></tr>
+          <tr><td>CPFA</td><td class="num">601 ± 44</td><td class="num">686 ± 38</td><td class="num">1 341 ± 336 · fini 19/20</td><td class="num">2 600 ± 26</td></tr>
+          <tr><td>DDSA</td><td class="num">1 540 ± 155</td><td class="num">946 ± 46</td><td class="num">2 183 ± 418 · fini 18/20</td><td class="num">2 981 ± 153 · fini 19/20</td></tr>
+          <tr><td>Graja, sans évitement</td><td class="num">1 258 ± 182</td><td class="num">3 661 ± 167 · fini 13/20</td><td class="num">2 192 ± 408 · fini 18/20</td><td class="num">2 716 ± 71</td></tr>
+          <tr><td>Graja, avec évitement de la concurrence</td><td class="num">1 392 ± 229</td><td class="num">1 366 ± 150</td><td class="num">2 428 ± 454 · fini 16/20</td><td class="num">2 757 ± 49</td></tr>
+      </tbody></table></div>
+    <p class="note">* La dernière source est ajoutée au cycle 2 400 : aucune approche ne peut finir avant. Délai moyen de découverte d'une source ajoutée : AMAS 23 cycles (au pire 108), contrôleur appris 24 (235), CPFA 23 (141), Graja avec évitement 44 (586).</p>
+    <p><strong>Hors du domaine de réglage.</strong> Deux situations qu'aucune approche n'a vues pendant son réglage, limitées à 12 000 cycles.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Approche</th><th scope="col">Serpentin, 30 fourmis</th><th scope="col">Labyrinthe, 5 fourmis</th></tr></thead>
+      <tbody>
+          <tr><td>AMAS (règles prouvées)</td><td class="num">2 207 ± 233</td><td class="num">3 965 ± 405</td></tr>
+          <tr><td>Contrôleur appris</td><td class="num"><strong>1 999 ± 245</strong></td><td class="num"><strong>3 218 ± 336</strong></td></tr>
+          <tr><td>CPFA</td><td class="num">5 008 ± 1 418 · fini 19/20</td><td class="num">4 910 ± 817</td></tr>
+          <tr><td>DDSA</td><td class="num">7 906 ± 1 502 · fini 15/20</td><td class="num">3 493 ± 516</td></tr>
+          <tr><td>Graja, sans évitement</td><td class="num">11 132 ± 1 006 · fini 3/20</td><td class="num">9 810 ± 1 291 · fini 9/20</td></tr>
+          <tr><td>Graja, avec évitement de la concurrence</td><td class="num">6 260 ± 1 032</td><td class="num">7 492 ± 1 033 · fini 18/20</td></tr>
+      </tbody></table></div>
+    <p><strong>En retirant les règles une par une</strong>, sur les mêmes 20 terrains. « Jamais fini » donne la part de nourriture ramenée en 4 000 cycles.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Variante</th><th scope="col">Cinq sources</th><th scope="col">Dispersée</th><th scope="col">Labyrinthe</th><th scope="col">Perturbations</th></tr></thead>
+      <tbody>
+          <tr><td>Toutes les règles</td><td class="num">521 ± 38</td><td class="num">493 ± 17</td><td class="num">715 ± 71</td><td class="num">2 592 ± 28</td></tr>
+          <tr><td>Sans marques d’exploration (au hasard)</td><td class="num">1 767 ± 420 · fini 19/20</td><td class="num">2 960 ± 290 · fini 18/20</td><td class="num">3 382 ± 378 · fini 10/20</td><td class="num">2 972 ± 231 · fini 18/20</td></tr>
+          <tr><td>Piste permanente (non consommée)</td><td class="num">jamais fini · 36 %</td><td class="num">jamais fini · 24 %</td><td class="num">jamais fini · 33 %</td><td class="num">jamais fini · 26 %</td></tr>
+          <tr><td>Sans piste du tout</td><td class="num">701 ± 48</td><td class="num">518 ± 23</td><td class="num">963 ± 100</td><td class="num">2 753 ± 39</td></tr>
+          <tr><td>Appel fixe : 2 jetons tant qu’il reste de la nourriture</td><td class="num">717 ± 51</td><td class="num">472 ± 14</td><td class="num">912 ± 71</td><td class="num">2 584 ± 30</td></tr>
+          <tr><td>Sans éviter les cases occupées</td><td class="num">527 ± 41</td><td class="num">497 ± 17</td><td class="num">742 ± 77</td><td class="num">2 586 ± 24</td></tr>
+          <tr><td>Graja sans évaporation</td><td class="num">jamais fini · 18 %</td><td class="num">jamais fini · 7 %</td><td class="num">jamais fini · 14 %</td><td class="num">jamais fini · 18 %</td></tr>
+          <tr><td>Graja sans évaporation, avec évitement</td><td class="num">3 720 ± 297 · fini 4/20</td><td class="num">jamais fini · 62 %</td><td class="num">3 803 ± 223 · fini 3/20</td><td class="num">jamais fini · 72 %</td></tr>
+      </tbody></table></div>
+
+    <div class="notes">
+      <h3>Ce qu'il faut retenir, et les limites</h3>
+      <ul>
+        <li><strong>Le contrôleur appris est le plus rapide, pas l'AMAS.</strong> L'AMAS met 2 à 18 % de cycles de plus que lui sur les quatre terrains de réglage, et reste derrière hors du domaine d'apprentissage. Il a demandé 25 minutes de calcul sur huit cœurs, et rien ne garantit qu'il finisse sur un terrain donné. L'AMAS offre une garantie démontrée pour un surcoût modéré, avec deux règles lisibles.</li>
+        <li><strong>L'AMAS devance CPFA et DDSA</strong> sur les terrains de réglage, sauf face à CPFA sous perturbations, où l'écart n'est pas significatif. Avec 5 fourmis dans le labyrinthe, DDSA est devant.</li>
+        <li><strong>La règle d'exploration n'est pas nouvelle.</strong> C'est celle de LRTA* [4], étudiée pour des robots « fourmis » par Koenig et ses collègues [5]. Ce qui est ajouté : son couplage avec une piste consommée à chaque pas, l'appel limité aux unités restantes, et la preuve de l'ensemble avec une borne qui résiste aux perturbations. Je n'ai pas fait de recherche exhaustive sur les pistes consommées ; des fourmis réelles posent des signaux « sens interdit » [6].</li>
+        <li><strong>La borne de F5 est très pessimiste</strong> : des millions de pas, alors que quelques milliers suffisent (compteur affiché sous la simulation). Elle prouve que le travail se termine, pas qu'il est rapide.</li>
+        <li><strong>F5 porte sur la récolte.</strong> Le dépôt final au nid demande en plus que chaque fourmi chargée agisse à chaque cycle, ce que fait la simulation.</li>
+        <li><strong>Trois règles essayées et écartées</strong>, faute de gain net : rappeler au nid les fourmis qui explorent sans succès, rejoindre une piste voisine, marquer d'avance les abords du nid.</li>
+        <li><strong>La lecture de la thèse est la mienne.</strong> Le modèle Event-B laisse ouverts la taille du terrain, les seuils de perception et le taux d'évaporation : je les ai fixés ou réglés. Pris à la lettre, l'événement de la figure 6.13 s'éloigne toujours du nid à poids égal ; cette version ne finit aucun des 80 essais. J'ai comparé la version du texte, qui explore au hasard.</li>
+        <li><strong>Les références sont réimplémentées sur une grille.</strong> CPFA et DDSA sont conçus pour des robots en espace continu ; je leur donne gratuitement le plus court chemin vers leurs cibles. ForMIC [8] et S-MADRL [9], les approches par apprentissage les plus récentes, demandent d'une douzaine d'heures à plusieurs jours de calcul sur GPU : je ne les ai pas reproduites. Le contrôleur appris en reprend l'idée, à petite échelle.</li>
+        <li><strong>Simplifications communes.</strong> Plusieurs fourmis peuvent occuper une case, comme dans le modèle d'origine, et toutes connaissent la direction du nid.</li>
+      </ul>
+      <h3>Protocole de réglage</h3>
+      <ul>
+        <li>AMAS : environ 140 configurations essayées sur les terrains 1 à 24. Deux règles ont été ajoutées pendant ce réglage : l'appel limité et la préférence pour les cases peu occupées.</li>
+        <li>CPFA : 900 essais de recherche aléatoire sur les terrains 1 à 6, puis 150 pas d'affinage sur les terrains 1 à 24. Graja : 80 à 120 essais selon la variante, puis 20 à 40 pas d'affinage, sur les mêmes terrains. DDSA : écartement des spirales parmi 3.</li>
+        <li>Contrôleur appris : 66 paramètres, 200 générations de 64 candidats, sur les terrains 1001 à 1400 ; version retenue sur les terrains 1 à 6.</li>
+      </ul>
+      <h3>Références</h3>
+      <ol class="refs">
+        <li>Z. Graja. <em>Vérification formelle des systèmes multi-agents auto-adaptatifs.</em> Thèse, Universités de Toulouse III et de Sfax, 2015, chapitre 6. <a href="https://theses.hal.science/tel-01320778" target="_blank" rel="noopener">tel-01320778</a></li>
+        <li>J. P. Hecker, M. E. Moses. <em>Beyond pheromones: evolving error-tolerant, flexible, and scalable ant-inspired robot swarms.</em> Swarm Intelligence, 2015 (CPFA). <a href="https://doi.org/10.1007/s11721-015-0104-z" target="_blank" rel="noopener">doi</a></li>
+        <li>G. M. Fricke, J. P. Hecker, A. D. Griego, L. T. Tran, M. E. Moses. <em>A distributed deterministic spiral search algorithm for swarms.</em> IROS 2016 (DDSA). <a href="https://doi.org/10.1109/iros.2016.7759652" target="_blank" rel="noopener">doi</a></li>
+        <li>R. E. Korf. <em>Real-time heuristic search.</em> Artificial Intelligence 42, 1990 (LRTA*). <a href="https://doi.org/10.1016/0004-3702(90)90054-4" target="_blank" rel="noopener">doi</a></li>
+        <li>S. Koenig, B. Szymanski, Y. Liu. <em>Efficient and inefficient ant coverage methods.</em> Annals of Mathematics and Artificial Intelligence 31, 2001. <a href="https://doi.org/10.1023/a:1016665115585" target="_blank" rel="noopener">doi</a></li>
+        <li>E. J. H. Robinson, D. E. Jackson, M. Holcombe, F. L. W. Ratnieks. <em>‘No entry’ signal in ant foraging.</em> Nature 438, 2005. <a href="https://doi.org/10.1038/438442a" target="_blank" rel="noopener">doi</a></li>
+        <li>J. Ericksen, M. Moses, S. Forrest. <em>Automatically evolving a general controller for robot swarms.</em> IEEE SSCI 2017 (NeatFA). <a href="https://doi.org/10.1109/ssci.2017.8285399" target="_blank" rel="noopener">doi</a></li>
+        <li>S. Shaw, E. Wenzel, A. Walker, G. Sartoretti. <em>ForMIC: Foraging via Multiagent RL with Implicit Communication.</em> 2022. <a href="https://arxiv.org/abs/2006.08152" target="_blank" rel="noopener">arXiv:2006.08152</a></li>
+        <li>K. O. Aina, S. Ha. <em>Deep Reinforcement Learning for Multi-Agent Coordination.</em> Artificial Life and Robotics, 2025 (S-MADRL). <a href="https://doi.org/10.1007/s10015-025-01089-z" target="_blank" rel="noopener">doi</a></li>
+      </ol>
+    </div>
+  </section>
+</div>
+<script id="fourmis-core">
+/* ===== Fourmis fourrageuses : moteur commun ===== */
+const GW = 41, GH = 27, N_ANTS = 30, TMAX = 4000;
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+function rng(seed) { let a = (seed * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const cell = (x, y) => y * GW + x;
+
+/* Monde : murs, nid, nourriture, perturbations. Identique pour toutes les stratégies. */
+function genWorld(kind, seed) {
+  const R = rng(seed * 7919 + { amas: 1, disperse: 2, laby: 3, perturb: 4, serpent: 5 }[kind]);
+  const wall = new Uint8Array(GW * GH), nest = cell(20, 13);
+  const ri = (n) => Math.floor(R() * n);
+  if (kind === 'laby') {
+    // cloisons avec ouvertures, qui forment des culs-de-sac
+    for (const x of [6, 13, 27, 34]) { const g1 = 1 + ri(11), g2 = 15 + ri(11); for (let y = 0; y < GH; y++) if (y !== g1 && y !== g2) wall[cell(x, y)] = 1; }
+    for (const y of [8, 18]) for (let x = 0; x < GW; x++) if (![3, 10, 20, 30, 37].includes(x) && R() < 0.85) wall[cell(x, y)] = 1;
+  } else if (kind === 'serpent') {
+    // long couloir replié, le nid au milieu : un seul passage, en haut ou en bas, entre deux colonnes
+    for (let x = 2, i = 0; x < GW; x += 4, i++) { if (x === 20) continue; for (let y = 0; y < GH; y++) if (i % 2 ? y > 1 : y < GH - 2) wall[cell(x, y)] = 1; }
+  } else {
+    for (let k = 0; k < 14; k++) { const x = ri(GW - 5), y = ri(GH - 5), h = R() < 0.5, l = 3 + ri(5); for (let i = 0; i < l; i++) { const X = h ? x + i : x, Y = h ? y : y + i; if (X < GW && Y < GH && Math.abs(X - 20) + Math.abs(Y - 13) > 3) wall[cell(X, Y)] = 1; } }
+  }
+  wall[nest] = 0;
+  const nb = []; for (let c = 0; c < GW * GH; c++) { const x = c % GW, y = (c - x) / GW, a = [-1, -1, -1, -1]; if (!wall[c]) for (let d = 0; d < 4; d++) { const X = x + DX[d], Y = y + DY[d]; if (X >= 0 && Y >= 0 && X < GW && Y < GH && !wall[cell(X, Y)]) a[d] = cell(X, Y); } nb.push(a); }
+  const bfs = (t) => { const d = new Int32Array(GW * GH).fill(1e9); d[t] = 0; const q = [t]; for (let h = 0; h < q.length; h++) for (const n of nb[q[h]]) if (n >= 0 && d[n] > d[q[h]] + 1) { d[n] = d[q[h]] + 1; q.push(n); } return d; };
+  const dNest = bfs(nest);
+  const free = []; for (let c = 0; c < GW * GH; c++) if (dNest[c] < 1e9 && dNest[c] >= 8) free.push(c);
+  const food = new Int32Array(GW * GH), events = [];
+  const pile = (q) => { let c; do c = free[ri(free.length)]; while (food[c]); return [c, q]; };
+  const put = (a) => { food[a[0]] += a[1]; };
+  if (kind === 'amas') for (let i = 0; i < 5; i++) put(pile(50));
+  else if (kind === 'disperse') for (let i = 0; i < 125; i++) put(pile(2));
+  else if (kind === 'laby' || kind === 'serpent') for (let i = 0; i < 5; i++) put(pile(50));
+  else { for (let i = 0; i < 3; i++) put(pile(40)); for (const t of [600, 1200, 1800, 2400]) { events.push({ t, add: pile(40) }); } events.push({ t: 400, remove: true }); }
+  return { kind, seed, wall, nest, nb, dNest, bfs, food, events, nFree: free.length };
+}
+
+function createSim(W, strat, opts = {}) {
+  const n = GW * GH, S = { W, strat, o: opts, t: 0, food: W.food.slice(), R: rng(W.seed * 104729 + 17), nest: 0, harvested: 0, removed: 0, added: 0,
+    u: new Int32Array(n), tok: [0, 1, 2, 3].map(() => new Int32Array(n)), ph: new Float64Array(n), ph2: new Float64Array(n), crowd: new Uint8Array(n),
+    visited: new Uint8Array(n), nVisited: 0, hist: [], found: [], wp: [], explo: 0, autre: 0, vide: 0, mono: 0, bfsC: new Map() };
+  S.total = S.food.reduce((a, b) => a + b, 0);
+  S.ants = Array.from({ length: opts.n || N_ANTS }, (_, i) => ({ i, pos: W.nest, load: 0, from: -1, dir: (S.R() * 4) | 0, mode: 'nest', head: 0, tgt: -1, since: 0, left: 0, sf: -1, sfc: 0, arm: null, k: 0 }));
+  S.crowd[W.nest] = S.ants.length;
+  return S;
+}
+const distMap = (S, c) => { let d = S.bfsC.get(c); if (!d) { d = S.W.bfs(c); if (S.bfsC.size > 400) S.bfsC.clear(); S.bfsC.set(c, d); } return d; };
+const pickMin = (S, list, f) => { let b = Infinity, r = []; for (const x of list) { const v = f(x); if (v < b) { b = v; r = [x]; } else if (v === b) r.push(x); } return r.length ? r[(S.R() * r.length) | 0] : -1; };
+const dirs = (S, c) => { const r = []; for (let d = 0; d < 4; d++) if (S.W.nb[c][d] >= 0) r.push(d); return r; };
+function move(S, a, d) {
+  const c = S.W.nb[a.pos][d]; S.crowd[a.pos]--; S.crowd[c]++; a.from = a.pos; a.pos = c; a.dir = d;
+  if (!S.visited[c]) { S.visited[c] = 1; S.nVisited++; }
+}
+/* Perception de la nourriture : la case et ses voisines, comme chez Graja. Récolte en entrant sur la case. */
+function grab(S, a) {
+  let c = -1, dd = -1;
+  if (S.food[a.pos] > 0) c = a.pos; else { let b = 0; for (const d of dirs(S, a.pos)) { const q = S.food[S.W.nb[a.pos][d]]; if (q > b) { b = q; c = S.W.nb[a.pos][d]; dd = d; } } }
+  if (c < 0) return false;
+  if (dd >= 0) move(S, a, dd);
+  S.food[c]--; S.harvested++; a.load = 1; a.left = S.food[c]; a.src = c;
+  const e = S.found.find((f) => f.c === c && f.tf < 0); if (e) e.tf = S.t;
+  return true;
+}
+const homeDir = (S, a) => pickMin(S, dirs(S, a.pos), (d) => S.W.dNest[S.W.nb[a.pos][d]]);
+const toward = (S, a, t) => { const D = distMap(S, t); return pickMin(S, dirs(S, a.pos), (d) => D[S.W.nb[a.pos][d]]); };
+const drop = (S, a) => { a.load = 0; S.nest++; };
+
+/* ----- 1. AMAS : marques d'exploration et piste consommable (règles prouvées, AMAS/Fourmis.lean) ----- */
+function stepAmas(S, a) {
+  const o = S.o, W = S.W, g = o.g ?? 2;
+  if (a.load) {
+    S.autre++;
+    if (a.pos === W.nest) { drop(S, a); return; }
+    const d = homeDir(S, a), back = (d + 2) % 4; move(S, a, d);
+    // appel mesuré, décidé au premier pas : jamais plus de jetons en attente que d'unités restantes
+    if (a.g < 0) a.g = o.appel === false ? (a.left > 0 ? g : 0) : Math.max(0, Math.min(g, a.left - S.tok[back][a.pos]));
+    S.tok[back][a.pos] += a.g;   // jetons pointant vers la source
+    return;
+  }
+  if (grab(S, a)) { S.autre++; a.g = -1; return; }
+  // suivre une piste en consommant un jeton
+  let bd = -1, bt = 0; for (const d of dirs(S, a.pos)) if (S.tok[d][a.pos] > bt) { bt = S.tok[d][a.pos]; bd = d; }
+  if (bd >= 0) { if (o.consomme !== false) S.tok[bd][a.pos]--; S.autre++; move(S, a, bd); return; }
+  // explorer : vers la voisine la moins marquée (à égalité, la moins occupée), puis marquer la case quittée
+  S.explo++;
+  const v = a.pos, L = dirs(S, v);
+  if (o.marques === false) { move(S, a, L[(S.R() * L.length) | 0]); return; }
+  const d = pickMin(S, L, (e) => S.u[W.nb[v][e]] * 100 + (o.foule === false ? 0 : Math.min(99, S.crowd[W.nb[v][e]]))), w = W.nb[v][d];
+  S.u[v] = Math.max(S.u[v], S.u[w] + 1);
+  for (const e of L) if (S.u[v] > S.u[W.nb[v][e]] + 1) S.mono++;   // moniteur de l'invariant prouvé (marque_lisse)
+  move(S, a, d);
+}
+
+/* ----- 2. Règles de Graja (2015) ----- */
+function stepGraja(S, a) {
+  const o = S.o, W = S.W;
+  if (a.load) {
+    if (a.pos === W.nest) { drop(S, a); return; }
+    if (a.left > 0) S.ph[a.pos] += 1;
+    move(S, a, homeDir(S, a)); return;
+  }
+  if (grab(S, a)) return;
+  let L = dirs(S, a.pos);
+  if (o.avoid) { const M = L.filter((d) => S.crowd[W.nb[a.pos][d]] < (o.seuil ?? 3)); if (M.length) L = M; }
+  const lvl = (c) => { const p = S.ph[c]; return p < 0.05 ? 0 : p <= (o.bas ?? 3) ? 1 : 2; };
+  const best = Math.max(...L.map((d) => lvl(W.nb[a.pos][d])));
+  const fav = L.filter((d) => lvl(W.nb[a.pos][d]) === best);
+  if (best === 0 && !o.litteral) move(S, a, fav[(S.R() * fav.length) | 0]);
+  else move(S, a, pickMin(S, fav, (d) => -W.dNest[W.nb[a.pos][d]]));
+}
+
+/* ----- 3. CPFA (Hecker et Moses 2015), sur grille ----- */
+const CPFA0 = { ps: 0.1, pr: 0.002, w: 0.4, lid: 0.03, lsf: 3, llp: 3, lpd: 0.002 };
+function pois(c, l) { let s = 0, p = Math.exp(-l); for (let i = 0; i <= Math.floor(c); i++) { s += p; p *= l / (i + 1); } return Math.min(1, s); }
+function gauss(R) { return Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R()); }
+function headMove(S, a) {
+  const cx = Math.cos(a.head), sy = Math.sin(a.head), px = Math.abs(cx) / (Math.abs(cx) + Math.abs(sy));
+  const d = S.R() < px ? (cx > 0 ? 1 : 3) : (sy > 0 ? 2 : 0);
+  if (S.W.nb[a.pos][d] >= 0) move(S, a, d); else { a.head = S.R() * 2 * Math.PI; const L = dirs(S, a.pos); move(S, a, L[(S.R() * L.length) | 0]); }
+}
+function stepCpfa(S, a) {
+  const P = S.o.p || CPFA0, W = S.W;
+  if (a.load || a.mode === 'giveup') {
+    if (a.pos !== W.nest) { move(S, a, homeDir(S, a)); return; }
+    if (a.load) { drop(S, a); if (S.R() < pois(a.sfc, P.llp)) S.wp.push({ c: a.src, t: S.t }); a.mode = S.R() < pois(a.sfc, P.lsf) ? 'sf' : 'nest'; } else a.mode = 'nest';
+    if (a.mode === 'sf') { a.tgt = a.src; a.mode = 'goto'; }
+    else {
+      S.wp = S.wp.filter((w) => Math.exp(-P.lpd * (S.t - w.t)) > 0.001);
+      let sum = 0; for (const w of S.wp) sum += Math.exp(-P.lpd * (S.t - w.t));
+      if (sum > 0 && S.R() < sum / (sum + 1)) { let r = S.R() * sum; for (const w of S.wp) { r -= Math.exp(-P.lpd * (S.t - w.t)); a.tgt = w.c; if (r <= 0) break; } a.mode = 'goto'; } else { a.mode = 'travel'; a.head = S.R() * 2 * Math.PI; }
+    }
+    return;
+  }
+  if (grab(S, a)) { a.sfc = a.left; return; }
+  if (a.mode === 'nest') { a.mode = 'travel'; a.head = S.R() * 2 * Math.PI; }
+  if (a.mode === 'goto') { if (a.pos === a.tgt) { a.mode = 'inf'; a.since = 0; } else { move(S, a, toward(S, a, a.tgt)); return; } }
+  if (a.mode === 'travel') { if (S.R() < P.ps) a.mode = 'search'; else { headMove(S, a); return; } }
+  if (S.R() < P.pr) { a.mode = 'giveup'; return; }
+  const sd = a.mode === 'inf' ? P.w + (4 * Math.PI - P.w) * Math.exp(-P.lid * a.since++) : P.w;
+  a.head += gauss(S.R) * sd; headMove(S, a);
+}
+
+/* ----- 4. DDSA : spirales entrelacées (Fricke et al. 2016) ----- */
+function ddsaLeg(i, c, N, d) { i++; if (d === 'N' || d === 'E') return c === 0 ? i : c === 1 ? 2 * i + N : ddsaLeg(i - 1, c - 1, N, d) + 2 * N; return c === 0 ? 2 * i : ddsaLeg(i - 1, c, N, 'N') + N; }
+function buildArm(S, i) {
+  const N = S.ants.length, gap = S.o.gap || 1, pts = []; let x = 20, y = 13; const W = S.W;
+  for (let c = 0; c < 12; c++) for (const [d, ax, ay] of [['N', 0, -1], ['E', 1, 0], ['S', 0, 1], ['W', -1, 0]]) { const L = ddsaLeg(i, c, N, d) * gap; for (let k = 0; k < L; k++) { x += ax; y += ay; if (x >= 0 && y >= 0 && x < GW && y < GH) { const q = cell(x, y); if (W.dNest[q] < 1e9) pts.push(q); } } }
+  return pts.length ? pts : [W.nest];
+}
+function stepDdsa(S, a) {
+  const W = S.W; if (!a.arm) a.arm = buildArm(S, a.i);
+  if (a.load) { if (a.pos === W.nest) drop(S, a); else move(S, a, homeDir(S, a)); return; }
+  const p = a.pos; if (grab(S, a)) return;
+  while (a.arm[a.k] === a.pos && a.arm.length > 1) { a.k = (a.k + 1) % a.arm.length; }
+  if (a.arm[a.k] !== a.pos) move(S, a, toward(S, a, a.arm[a.k]));
+}
+
+/* ----- 5. Contrôleur appris : réseau évolué, deux champs de phéromone ----- */
+const NH = 6, NI = 8, NPAR = NH * (NI + 1) + NH + 6;
+function stepNeuro(S, a) {
+  const P = S.o.p, W = S.W, K = NH * (NI + 1) + NH;
+  const sg = (x) => 1 / (1 + Math.exp(-x));
+  if (a.load) { if (a.pos === W.nest) { drop(S, a); return; } S.ph[a.pos] += a.left > 0 ? sg(P[K]) * 4 : sg(P[K + 1]) * 4 - 2; if (S.ph[a.pos] < 0) S.ph[a.pos] = 0; move(S, a, homeDir(S, a)); return; }
+  if (grab(S, a)) return;
+  S.ph2[a.pos] += sg(P[K + 2]) * 4;
+  if (S.ph[a.pos] > 0) S.ph[a.pos] *= sg(P[K + 5] + 3);
+  const L = dirs(S, a.pos), sc = []; let m = -1e9;
+  for (const d of L) {
+    const c = W.nb[a.pos][d], x = [Math.log1p(S.ph[c]), Math.log1p(S.ph2[c]), Math.log1p(S.ph[a.pos]), Math.log1p(S.ph2[a.pos]), W.dNest[c] - W.dNest[a.pos], d === a.dir ? 1 : 0, c === a.from ? 1 : 0, Math.min(4, S.crowd[c]) / 2];
+    let s = 0; for (let h = 0; h < NH; h++) { let z = P[h * (NI + 1) + NI]; for (let i = 0; i < NI; i++) z += P[h * (NI + 1) + i] * x[i]; s += P[NH * (NI + 1) + h] * Math.tanh(z); }
+    sc.push(s); if (s > m) m = s;
+  }
+  let z = 0; const e = sc.map((s) => { const v = Math.exp(3 * (s - m)); z += v; return v; }); let r = S.R() * z, j = 0; while (j < e.length - 1 && (r -= e[j]) > 0) j++;
+  move(S, a, L[j]);
+}
+const STEP = { amas: stepAmas, graja: stepGraja, cpfa: stepCpfa, ddsa: stepDdsa, neuro: stepNeuro };
+
+function step(S) {
+  for (const e of S.W.events) if (e.t === S.t) {
+    if (e.add) { S.food[e.add[0]] += e.add[1]; S.total += e.add[1]; S.added += e.add[1]; S.found.push({ c: e.add[0], t: S.t, tf: -1 }); }
+    if (e.remove) { let b = -1, q = 0; for (let c = 0; c < S.food.length; c++) if (S.food[c] > q) { q = S.food[c]; b = c; } if (b >= 0) { S.total -= q; S.removed += q; S.food[b] = 0; } }
+  }
+  const f = STEP[S.strat], n = S.ants.length, off = S.t % n;
+  for (let k = 0; k < n; k++) f(S, S.ants[(k + off) % n]);
+  if (S.strat === 'graja') { const ev = 1 - (S.o.evap ?? 0.01); for (let c = 0; c < S.ph.length; c++) S.ph[c] *= ev; }
+  if (S.strat === 'neuro') { const K = NH * (NI + 1) + NH, e1 = 1 - 0.1 / (1 + Math.exp(-S.o.p[K + 3])), e2 = 1 - 0.1 / (1 + Math.exp(-S.o.p[K + 4])); for (let c = 0; c < S.ph.length; c++) { S.ph[c] *= e1; S.ph2[c] *= e2; } }
+  S.t++;
+  const done = S.nest >= S.total && !S.W.events.some((e) => e.add && e.t >= S.t);
+  if (done && S.tEnd === undefined) S.tEnd = S.t;
+  if (S.t % 20 === 0) S.hist.push(S.nest / Math.max(1, S.total));
+}
+function run(kind, seed, strat, opts, T = TMAX) { const S = createSim(genWorld(kind, seed), strat, opts); while (S.t < T && S.tEnd === undefined) step(S); return S; }
+const PARAMS = {"cpfa": {"p": {"ps": 0.10902514963269447, "pr": 0.006385826046663422, "w": 0.06800924834001768, "lid": 0.23904801811456308, "lsf": 0.06699108099956057, "llp": 30.01443332037174, "lpd": 0.01121116809094629}}, "ddsa": {"gap": 1}, "neuro": {"p": [-0.9566, 0.5126, 7.2236, 1.6332, 2.1905, -0.469, 2.5049, 1.2232, -0.4366, 2.7296, -0.7145, 6.0271, -0.8871, -0.8774, 2.8134, -1.9801, 1.3526, 0.9747, -1.4287, -0.024, 1.7491, -0.1187, 1.8145, 5.0391, 0.8864, -0.8594, -2.3221, -3.5913, 1.7855, -0.2501, 0.7163, -3.3146, 0.5842, 0.3758, 0.0007, 0.2476, -6.7867, 1.276, 2.7109, -0.7071, 0.6218, -1.1276, 5.0727, 1.9329, 0.0562, 0.1101, 0.6512, 4.3795, 0.2332, 0.2965, 5.4389, 0.0994, 2.6849, 6.5906, -1.2548, 0.0737, 0.9973, -6.2213, -6.0145, -0.8114, 1.8699, -0.1166, 2.0642, -1.3918, -1.9013, -1.4886]}, "Graja": {"evap": 0.058080357079327884, "bas": 8.556152308173603}, "Graja+évite": {"evap": 0.03901448769753312, "bas": 4.446352935436667, "seuil": 1, "avoid": true}};
+</script>
+<script>
+/* ---------- Interface ---------- */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const IDS = ['amas', 'graja', 'ref'];
+  const COL = { amas: '--series-1', graja: '--series-2', ref: '--series-3' };
+  const REFN = { neuro: 'Contrôleur appris', cpfa: 'CPFA', ddsa: 'DDSA' };
+  const REFD = {
+    neuro: 'Petit réseau de neurones (une couche cachée de 6 unités) réglé par neuroévolution sur le même type de terrains, avec deux champs de phéromone. Dans l’esprit de NeatFA (2017), ForMIC (2022) et S-MADRL (2025), sans les reproduire.',
+    cpfa: 'Central-Place Foraging Algorithm (Hecker et Moses, 2015) : marche corrélée, retour sur site, points de phéromone partagés au nid. Ses sept paramètres sont réglés par recherche.',
+    ddsa: 'Distributed Deterministic Spiral Algorithm (Fricke et al., 2016) : des spirales entrelacées autour du nid, sans communication ni recrutement.'
+  };
+  const name = (id) => (id === 'amas' ? 'AMAS' : id === 'graja' ? 'Graja' : REFN[cfg.ref]);
+  const cfg = { kind: 'amas', speed: 20, ref: 'neuro', marques: true, piste: true, consomme: true, evap: true, avoid: true };
+  let seed = 101, W, S = {}, H = {}, playing = true, TV = 2000, nCells = 1, maxD = 1, born = 0, addR = rng(5);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fmt = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+  function reset() {
+    W = genWorld(cfg.kind, seed); TV = cfg.kind === 'perturb' ? 3200 : cfg.kind === 'serpent' ? 4000 : 2000;
+    nCells = 0; maxD = 0; for (const d of W.dNest) if (d < 1e9) { nCells++; if (d > maxD) maxD = d; }
+    const g = cfg.avoid ? PARAMS['Graja+évite'] : PARAMS.Graja;
+    S = {
+      amas: createSim(W, 'amas', { marques: cfg.marques, g: cfg.piste ? 2 : 0, consomme: cfg.consomme }),
+      graja: createSim(W, 'graja', Object.assign({}, g, cfg.evap ? {} : { evap: 0 })),
+      ref: createSim(W, cfg.ref, PARAMS[cfg.ref])
+    };
+    const Q = S.amas.total; born = 2 * N_ANTS * 2 * maxD * (nCells + 1) + 2 * Q * (2 + maxD * 3);
+    H = {}; for (const id of IDS) H[id] = { q: [], v: [] };
+    $('ref-title').textContent = REFN[cfg.ref]; $('ref-desc').textContent = REFD[cfg.ref];
+    $('seed-out').textContent = seed;
+    render();
+  }
+  const over = (s) => s.tEnd !== undefined || s.t >= TV;
+  const allOver = () => IDS.every((id) => over(S[id]));
+  function tick() { for (const id of IDS) { const s = S[id]; if (over(s)) continue; step(s); if (s.t % 10 === 0) { H[id].q.push(100 * s.nest / Math.max(1, s.total)); H[id].v.push(100 * s.nVisited / nCells); } } }
+
+  /* ----- Plan ----- */
+  function draw(id) {
+    const M = S[id], cv = $('cv-' + id);
+    const w = Math.min(cv.parentElement.clientWidth - 34 || 340, 560), cs = w / GW, h = cs * GH, dpr = window.devicePixelRatio || 1;
+    cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = tok('--surface'); g.fillRect(0, 0, w, h);
+    const X = (c) => (c % GW) * cs, Y = (c) => Math.floor(c / GW) * cs, col = tok(COL[id]);
+    const wall = tok('--shelf'), food = tok('--order');
+    let um = 1; if (M.strat === 'amas') for (const v of M.u) if (v > um) um = v;
+    for (let c = 0; c < GW * GH; c++) {
+      if (W.wall[c]) { g.fillStyle = wall; g.fillRect(X(c), Y(c), cs + 0.3, cs + 0.3); continue; }
+      let a = 0; if (M.strat === 'amas') a = M.u[c] ? 0.05 + 0.2 * M.u[c] / um : 0; else if (M.strat === 'neuro') a = Math.min(0.25, M.ph2[c] / 12); else if (M.visited[c]) a = 0.07;
+      if (a > 0) { g.globalAlpha = a; g.fillStyle = tok('--muted'); g.fillRect(X(c), Y(c), cs + 0.3, cs + 0.3); g.globalAlpha = 1; }
+      let p = 0; if (M.strat === 'amas') p = M.tok[0][c] + M.tok[1][c] + M.tok[2][c] + M.tok[3][c]; else p = M.ph[c];
+      if (p > 0.1) { g.globalAlpha = Math.min(0.75, 0.2 + p / 12); g.fillStyle = col; g.fillRect(X(c) + cs * 0.22, Y(c) + cs * 0.22, cs * 0.56, cs * 0.56); g.globalAlpha = 1; }
+      if (M.food[c] > 0) { const r = cs * (0.3 + 0.75 * Math.sqrt(M.food[c] / 50)); g.fillStyle = food; g.beginPath(); g.arc(X(c) + cs / 2, Y(c) + cs / 2, r, 0, 7); g.fill(); }
+    }
+    g.strokeStyle = tok('--fg'); g.lineWidth = 2; g.beginPath(); g.arc(X(W.nest) + cs / 2, Y(W.nest) + cs / 2, cs * 1.1, 0, 7); g.stroke();
+    for (const a of M.ants) { const x = X(a.pos) + cs * (0.5 + 0.24 * Math.cos(a.i * 2.4)), y = Y(a.pos) + cs * (0.5 + 0.24 * Math.sin(a.i * 2.4)); g.beginPath(); g.arc(x, y, Math.max(1.8, cs * 0.26), 0, 7); g.fillStyle = a.load ? food : col; g.fill(); g.strokeStyle = tok('--surface'); g.lineWidth = 0.8; g.stroke(); }
+    g.strokeStyle = tok('--line'); g.lineWidth = 1; g.strokeRect(0.5, 0.5, w - 1, h - 1);
+  }
+
+  /* ----- Indicateurs ----- */
+  function metrics(id) {
+    const M = S[id];
+    const row = (l, v, b, bad) => '<div class="metric"><span class="label">' + l + '</span><span class="value' + (bad ? ' bad' : '') + '">' + v + '</span>' + (b || '') + '</div>';
+    const proved = (t) => '<span class="badge b-proved">Prouvé <span class="mono">' + t + '</span></span>', meas = '<span class="badge b-measured">Mesuré</span>', none = '<span class="badge b-none">Non garanti</span>';
+    const inField = M.food.reduce((a, b) => a + b, 0), carried = M.ants.reduce((a, b) => a + b.load, 0);
+    const full = cfg.marques && cfg.consomme;
+    let h = row('Nourriture ramenée', fmt(M.nest) + ' / ' + fmt(M.total), meas);
+    h += row('Tout est ramené', M.tEnd !== undefined ? 'cycle ' + fmt(M.tEnd) : over(M) ? 'non, au cycle ' + fmt(TV) : 'en cours', id === 'amas' ? (full ? proved('F5') : none) : none, over(M) && M.tEnd === undefined);
+    h += row('Terrain visité', fmt(100 * M.nVisited / nCells) + ' %', meas);
+    if (M.found.length) { const d = M.found.filter((f) => f.tf >= 0).map((f) => f.tf - f.t); h += row('Sources ajoutées trouvées · délai moyen', d.length + ' / ' + M.found.length + (d.length ? ' · ' + fmt(d.reduce((a, b) => a + b, 0) / d.length) + ' cycles' : ''), id === 'amas' && full ? proved('F6') : none); }
+    h += row('Unités perdues ou créées', fmt(M.total - inField - carried - M.nest), id === 'amas' ? proved('F3') : meas, M.total !== inField + carried + M.nest);
+    if (id === 'amas') {
+      h += row('Marques non lisses (moniteur)', fmt(M.mono), cfg.marques ? proved('marque_lisse') : none, M.mono > 0);
+      h += row('Pas effectués · borne F5', fmt(M.explo + M.autre) + ' · ' + fmt(born), full ? proved('F5') : none);
+    }
+    return h;
+  }
+
+  /* ----- Courbes ----- */
+  const NSV = 'http://www.w3.org/2000/svg', charts = {};
+  function el(n, at, p) { const e = document.createElementNS(NSV, n); for (const k in at) e.setAttribute(k, at[k]); if (p) p.appendChild(e); return e; }
+  function lineChart(id, series) {
+    const svg = $(id), Wd = svg.clientWidth || 500, Hh = 220;
+    svg.setAttribute('viewBox', '0 0 ' + Wd + ' ' + Hh); svg.style.height = Hh + 'px'; while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const n = Math.max(...series.map((s) => s.values.length), 1), xm = Math.max(200, Math.ceil(n * 10 / 200) * 200);
+    const nar = Wd < 420, m = { l: 44, r: nar ? 92 : 150, t: 10, b: 24 }, iw = Math.max(10, Wd - m.l - m.r), ih = Hh - m.t - m.b, x = (i) => m.l + (i + 1) * 10 / xm * iw, y = (v) => m.t + ih - v / 100 * ih;
+    for (const v of [0, 25, 50, 75, 100]) { el('line', { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), class: 'gridline' }, svg); el('text', { x: m.l - 6, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }, svg).textContent = v + ' %'; }
+    for (const f of [0, 0.5, 1]) el('text', { x: m.l + f * iw, y: Hh - 6, 'text-anchor': f === 0 ? 'start' : f === 1 ? 'end' : 'middle', class: 'axis' }, svg).textContent = (f ? '' : 'cycle ') + fmt(f * xm);
+    const bg = tok('--surface');
+    for (const s of series) if (s.values.length) el('path', { d: s.values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    const ends = series.filter((s) => s.values.length).map((s) => ({ s, yy: y(s.values[s.values.length - 1]) })).sort((a, b) => a.yy - b.yy);
+    for (let i = 1; i < ends.length; i++) if (ends[i].yy - ends[i - 1].yy < 13) ends[i].yy = ends[i - 1].yy + 13;
+    const lx = Math.max(...series.map((s) => s.values.length ? x(s.values.length - 1) : 0));
+    for (const e of ends) { const L = e.s.values.length - 1; el('circle', { cx: x(L), cy: y(e.s.values[L]), r: 4, fill: e.s.color, stroke: bg, 'stroke-width': 2 }, svg); el('text', { x: lx + 8, y: e.yy + 4, class: 'endlabel' }, svg).textContent = (nar && e.s.name.length > 8 ? 'Appris' : e.s.name) + ' ' + fmt(e.s.values[L]) + ' %'; }
+    charts[id] = Object.assign(charts[id] || {}, { x, y, n, m, iw, ih, Wd, xm, series }); if (charts[id].hover != null) hover(id, charts[id].hover);
+  }
+  function hover(id, i) {
+    const c = charts[id], svg = $(id), tip = svg.parentElement.querySelector('.tip'); if (i >= c.n) { tip.hidden = true; return; }
+    const xi = c.x(i); el('line', { x1: xi, x2: xi, y1: c.m.t, y2: c.m.t + c.ih, class: 'cross' }, svg);
+    let h = '<b>Cycle ' + fmt((i + 1) * 10) + '</b>'; for (const s of c.series) { if (i >= s.values.length) continue; el('circle', { cx: xi, cy: c.y(s.values[i]), r: 4, fill: s.color, stroke: tok('--surface'), 'stroke-width': 2 }, svg); h += '<br>' + s.name + ' : <b>' + fmt(s.values[i]) + ' %</b>'; }
+    tip.innerHTML = h; tip.hidden = false; const r = svg.getBoundingClientRect(); let l = xi + 12; if (l + tip.offsetWidth > r.width) l = xi - tip.offsetWidth - 12; tip.style.left = Math.max(0, l) + 'px'; tip.style.top = '4px';
+  }
+  for (const id of ['ch-q', 'ch-v']) {
+    const svg = $(id);
+    svg.addEventListener('pointermove', (e) => { const c = charts[id]; if (!c) return; const r = svg.getBoundingClientRect(); c.hover = Math.max(0, Math.min(c.n - 1, Math.round((e.clientX - r.left - c.m.l) / c.iw * c.xm / 10) - 1)); drawCharts(); });
+    svg.addEventListener('pointerleave', () => { if (charts[id]) charts[id].hover = null; svg.parentElement.querySelector('.tip').hidden = true; drawCharts(); });
+  }
+  function drawCharts() { const ser = (k) => IDS.slice().reverse().map((id) => ({ name: name(id), color: tok(COL[id]), values: H[id][k] })); lineChart('ch-q', ser('q')); lineChart('ch-v', ser('v')); for (const e of document.querySelectorAll('.ref-name')) e.textContent = REFN[cfg.ref]; }
+
+  function render() {
+    for (const id of IDS) { draw(id); $('met-' + id).innerHTML = metrics(id); }
+    const t = Math.max(...IDS.map((id) => S[id].t)); $('clock').textContent = 'cycle ' + fmt(t) + (allOver() ? ' · terminé' : '');
+    $('warn').hidden = cfg.marques && cfg.consomme; drawCharts();
+  }
+  let last = performance.now(), acc = 0;
+  function loop(ts) {
+    const dt = Math.min(250, ts - last); last = ts;
+    if (playing && !allOver()) { acc += dt / 1000 * cfg.speed; let k = 0; while (acc >= 1 && k < 40) { tick(); acc -= 1; k++; } if (k) render(); }
+    if (playing && allOver()) setPlaying(false);
+    requestAnimationFrame(loop);
+  }
+  function setPlaying(p) { playing = p; $('play').textContent = p ? 'Pause' : 'Lecture'; acc = 0; }
+  $('play').addEventListener('click', () => { if (allOver()) reset(); setPlaying(!playing); });
+  $('end').addEventListener('click', () => { while (!allOver()) tick(); setPlaying(false); render(); });
+  $('reset').addEventListener('click', () => { reset(); setPlaying(true); });
+  $('next').addEventListener('click', () => { seed++; reset(); setPlaying(true); });
+  $('add').addEventListener('click', () => {
+    // même source pour les trois colonies, en cours de route
+    let c; do c = Math.floor(addR() * GW * GH); while (!(W.dNest[c] < 1e9 && W.dNest[c] >= 8) || IDS.some((id) => S[id].food[c] > 0));
+    for (const id of IDS) { const s = S[id]; s.food[c] += 40; s.total += 40; s.found.push({ c, t: s.t, tf: -1 }); s.tEnd = undefined; }
+    TV = Math.max(TV, Math.max(...IDS.map((id) => S[id].t)) + 1500); render(); setPlaying(true);
+  });
+  $('kind').addEventListener('change', (e) => { cfg.kind = e.target.value; reset(); setPlaying(true); });
+  $('ref').addEventListener('change', (e) => { cfg.ref = e.target.value; reset(); setPlaying(true); });
+  for (const k of ['marques', 'piste', 'consomme', 'evap', 'avoid']) $(k).addEventListener('change', (e) => { cfg[k] = e.target.checked; reset(); setPlaying(true); });
+  $('speed').addEventListener('input', (e) => { cfg.speed = +e.target.value; $('speed-out').textContent = e.target.value; });
+  window.addEventListener('resize', render);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+  new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  reset(); if (reduceMotion) setPlaying(false); requestAnimationFrame(loop);
+})();
+</script>

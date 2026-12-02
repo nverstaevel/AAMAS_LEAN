@@ -27,7 +27,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des onze applications et de leur apport à la théorie** :
+**Présentation des douze applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -79,6 +79,10 @@ rBCM, à SGPR/SVGP, à LGPR et à XCSF) :
 <https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html> (source :
 `docs/contextes-gp.html`).
 
+**Simulation des fourmis fourrageuses** (cas d'étude de Z. Graja, comparé à
+CPFA, DDSA et un contrôleur appris) :
+<https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html> (source : `docs/fourmis.html`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 est inséré par `python3 scripts/menu.py` (liste des pages dans le script).
 
@@ -122,6 +126,7 @@ secondes.
 | `AMAS/Feux.lean` | Application : feux coopératifs sur un réseau urbain (sûreté, conservation, attente bornée, saturation) |
 | `AMAS/Symbiose.lean` | Application : symbiose industrielle (conservation de matière, qualité, cascades bornées, limite de la circularité) |
 | `AMAS/Entrepot.lean` | Démonstration phare : entrepôt robotisé (sûreté sans collision ni échange, pannes, latence bornée, renforts nécessaires, déplacement en file, vivacité du plus critique) |
+| `AMAS/Fourmis.lean` | Application : fourmis fourrageuses de Graja (limites des règles d'origine, récolte complète et résilience bornées, sans équité) |
 | `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
@@ -506,6 +511,31 @@ coopération, avec ou sans le moniteur tiré de W1 : `docs/entrepot.html`.
 Limites : l'hypothèse de W6 (une file mène à une case libre) peut tomber
 quand des pannes coupent l'entrepôt ; l'absence d'interblocage pour tous les
 robots simultanément reste mesurée, pas prouvée.
+
+### 18. Application : fourmis fourrageuses (`Fourmis`)
+
+Reprise du cas d'étude de la thèse de Z. Graja (2015), où la convergence et la
+résilience reposent sur une hypothèse d'équité forte.
+
+* `exploration_sans_memoire` (F1) : sans marque, sans mémoire et sans hasard,
+  si le nid sépare le terrain en deux, une case n'est jamais visitée, quel que
+  soit le nombre de fourmis.
+* `piste_fantome` (F2) : une piste permanente, en cul-de-sac sur une source
+  épuisée, retient les fourmis pour toujours, même si elles choisissent au
+  hasard une fois au bout.
+* `conservation` (F3), `non_blocage` (F4).
+* `recolte_complete` (F5) : avec des **marques d'exploration** (règle de
+  LRTA*, Korf 1990) et une **piste consommée** à chaque pas de suivi, toute la
+  nourriture est récoltée en un nombre de pas borné explicitement, pour tout
+  ordre d'action. Ni équité, ni hasard, ni évaporation. La borne est très
+  pessimiste.
+* `resilience` (F6) : la même borne vaut depuis tout état atteint et après
+  tout changement de la nourriture, sans effacer les marques.
+
+Ce qui n'est ni nécessaire ni suffisant : recruter par une piste, éviter la
+concurrence. Simulation comparative : `docs/fourmis.html`. Le contrôleur appris
+par neuroévolution y est plus rapide que l'AMAS (2 à 18 % selon le terrain),
+sans garantie.
 
 ## Axiomes
 

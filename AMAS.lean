@@ -23,3 +23,4 @@ import AMAS.ExpertsLocaux
 import AMAS.Classifieur
 import AMAS.ContextesGP
 import AMAS.Entrepot
+import AMAS.Fourmis

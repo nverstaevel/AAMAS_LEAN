@@ -99,6 +99,13 @@ PAGES = {
   apport="La règle est démontrée à partir du protocole ("+m('essaim_aide_critique')+") et donne d'un coup la terminaison, l'arrivée et la résistance aux blessures. La hiérarchie entre deux sortes d'agents y sert vraiment : sans le rang donné au robot inutile, l'entrée d'un robot violerait la règle. "+m('blocage_certifie')+" donne un <strong>certificat local dans l'état</strong> : un essaim bloqué devant un trou manque de robots.",
   limite="La preuve suppose les distances à jour. Avec une information en retard, "+m('champ_faux_sans_perte')+" garantit seulement que rien n'est perdu. La criticité d'un robot en trop dépend de l'existence d'un trou, une information globale.",
   lean=['Essaim', 'Criticite']),
+ 'cache-cache.html': dict(
+  intro="Pendant la préparation, ce sont les <b>tâches</b> qui sont critiques : ouvertures à boucher, rampe et caisses à neutraliser.",
+  lignes=[("Tâche", "il reste du travail pour la finir", "le nombre de tours de travail qui lui restent", "le tour auquel elle finirait au plus tôt, avec le cacheur et la caisse les mieux placés")],
+  role="La tâche la plus critique est celle qui finirait le plus tard. Elle choisit la première son cacheur et sa caisse. Quatre plans sont comparés (rampe rentrée ou verrouillée, ordre des tâches dans un sens ou dans l'autre), et le plus court est gardé. Une règle s'ajoute : personne ne ferme la dernière ouverture tant qu'un coéquipier est dehors.",
+  apport="La préparation est une instance de la théorie : "+m('chantier_aide')+" donne la règle, et "+m('chantier_progres')+" démontre que les attentes entre cacheurs ne créent jamais de blocage. L'apport est ailleurs : "+m('filet')+" permet à une politique <strong>apprise ou hostile</strong> de jouer librement tant qu'un plan de secours peut encore finir à temps. Après le lâcher, la garantie ne dépend plus de la criticité : "+m('fort_tient')+" vaut contre tout adversaire.",
+  limite="L'instance prend les durées des tâches comme données : les trajets sur la grille n'y figurent pas. La garantie d'une carte vient du plan simulé d'avance par le programme, qui est vérifié à chaque partie et non démontré une fois pour toutes.",
+  lean=['CacheCache', 'Criticite']),
 }
 def section(p):
     d = PAGES[p]

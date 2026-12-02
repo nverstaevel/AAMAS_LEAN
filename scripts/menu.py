@@ -10,6 +10,7 @@ PAGES = [
   ('applications.html', 'applications.html', 'Applications', 'main'),
   ('modeles.html', 'modeles.html', 'Modèles', 'main'),
   ('essaim.html', 'essaim.html', 'Démo : essaim', 'main'),
+  ('cache-cache.html', 'cache-cache.html', 'Démo : cache-cache', 'main'),
   ('entrepot.html', 'entrepot.html', 'Démo : entrepôt', 'main'),
   ('simulation.html', 'simulation.html', 'Patrouille', 'app'),
   ('recharge.html', 'recharge.html', 'Recharge', 'app'),

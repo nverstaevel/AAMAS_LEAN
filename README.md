@@ -27,7 +27,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des treize applications et de leur apport à la théorie** :
+**Présentation des quatorze applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -87,6 +87,10 @@ CPFA, DDSA et un contrôleur appris) :
 <https://nverstaevel.github.io/AAMAS_LEAN/essaim.html> (source : `docs/essaim.html`,
 mesures : `scripts/essaim-mesures.js`).
 
+**Cache-cache face à des agents appris** (d'après Baker et coll., 2019) :
+<https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html> (source : `docs/cache-cache.html`,
+entraînement et mesures : `scripts/cache-cache/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 est inséré par `python3 scripts/menu.py` (liste des pages dans le script).
 Chaque page d'application a une section « Où est la criticité ? » : agents,
@@ -94,7 +98,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les treize modèles AMAS en schémas** :
+**Les quatorze modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -149,6 +153,7 @@ secondes.
 | `AMAS/Fourmis.lean` | Application : fourmis fourrageuses de Graja (limites des règles d'origine, récolte complète et résilience bornées, sans équité, enveloppe pour une politique quelconque) |
 | `AMAS/FourmisAmas.lean` | Les fourmis comme instance de la théorie (SNC, criticité explicite, ignorance, couplage) |
 | `AMAS/Essaim.lean` | Application : essaim qui remplit une forme et se répare (règle démontrée, adéquation, borne polynomiale, certificat de manque) |
+| `AMAS/CacheCache.lean` | Application : cache-cache (fort qui tient contre tout adversaire, surf, filet pour une politique quelconque) |
 | `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
@@ -289,6 +294,7 @@ partir de son protocole**, et non posée par définition des réparations.
 | Symbiose | Cascades ; partage | `cascade_aide_critique`, `circularite_ssi` | Démontrée |
 | Fourmis | Aider ou apprendre | `fourmis_aide_ou_apprend`, `fourmis_adequation` | Démontrée |
 | Essaim | Réparation (`AMAS/Essaim.lean`) | `essaim_aide_critique`, `essaim_adequat` | Démontrée |
+| Cache-cache | Réparation (`AMAS/CacheCache.lean`) | `chantier_aide`, `chantier_converge` | Démontrée ; durées des tâches données |
 | Patrouille | Permanente | `patrouille_permanente`, `patrouille_jamais_stricte` | Démontrée |
 | Feux | Permanente ; partage | `feux_permanents`, `temps_converge` | Démontrée |
 | Entrepôt | Permanente ; partage | `service_permanent`, `temps_converge` | Service supposé |
@@ -638,6 +644,23 @@ robot de la forme bouche un trou plus éloigné que lui de la réserve, et le tr
 
 Hypothèses : distances à jour (sauf N1 et N7), forme d'un seul tenant, appel d'un trou
 entendu de tous. La vitesse de réparation et le rétrécissement ne sont pas prouvés.
+
+### 20. Application : cache-cache (`CacheCache`)
+
+Deux camps portent des caisses et une rampe, et peuvent verrouiller un objet. Depuis la
+rampe, on saute un mur, ou on monte sur une caisse libre et on se déplace avec elle.
+
+* `fort_tient` (J1) : un fort fermé le reste après toute suite d'actions des chercheurs.
+* `jamais_vu` (J2) : aucun regard n'y entre.
+* `surf_perce` (J3) : sans verrouiller les caisses, un chercheur peut entrer.
+* `caisses_necessaires` (J4) : au moins une caisse par ouverture.
+* `filet` (J5) : une politique quelconque, surveillée par un plan de secours, atteint le
+  but avant l'échéance si le plan le pouvait au départ. Théorème indépendant du jeu.
+* `chantier_aide`, `chantier_progres`, `chantier_converge` (J6) : la préparation comme
+  instance de la théorie, avec un ordre entre les tâches.
+
+Le plan de secours d'une carte est vérifié par le programme à chaque partie. Il n'est pas
+démontré que les cacheurs trouvent toujours un plan quand il en existe un.
 
 ## Axiomes
 

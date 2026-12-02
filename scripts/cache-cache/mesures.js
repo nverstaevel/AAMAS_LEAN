@@ -1,0 +1,4 @@
+// node mesures.js nom équipe n : le pire chercheur est choisi sur des cartes de réglage (200001...), puis mesuré sur des cartes réservées (300001...).
+const fs=require('fs'),{evalue}=require('./eval.js');const [,,nom,h,nS]=process.argv,n=+nS||1000,ch=['script',...fs.readdirSync(__dirname+'/reseaux').filter(f=>/^(duel|brD|brF|brA|brM)_\d\.json$/.test(f)).map(f=>'reseaux/'+f)];
+const R={nom,h,n,chercheurs:ch.length};for(const [c,o] of [['2',{}],['3',{ouvertures:3,caisses:4}],['court',{prepa:34}]]){let b=null;const v=h.startsWith('filet')?60:200;for(const s of ch){const r=evalue(h,s,v,200001,o);if(!b||r.vu>b.vu)b={s,vu:r.vu};}const r=evalue(h,b.s,n,300001,o);R[c]={pire:b.s,...r};console.log(nom,c,b.s,r.vu.toFixed(1),'fermé',r.ferme.toFixed(1),'certifié',r.certifie.toFixed(1),'vus malgré certificat',r.vuCertifie,'corrigés',r.corriges.toFixed(1));}
+fs.writeFileSync(__dirname+'/resultats/'+nom+'.json',JSON.stringify(R));

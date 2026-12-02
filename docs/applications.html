@@ -145,6 +145,7 @@ td.c { text-align: center; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html" aria-current="page">Applications</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Démo : essaim</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Démo : cache-cache</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
 <span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
@@ -163,11 +164,11 @@ td.c { text-align: center; }
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
-    <h1>Treize applications, et ce qu'elles apprennent à la théorie</h1>
+    <h1>Quatorze applications, et ce qu'elles apprennent à la théorie</h1>
     <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous prouve en Lean des propriétés d'un système concret et le compare en simulation à une autre approche. Chacune entre dans le cadre sous l'une de quatre formes : réparer puis s'arrêter, rester coopératif en permanence, créer et supprimer des agents, ou apprendre exemple par exemple ; <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html#a-title">le détail et les limites sont ici</a>. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Théorie et démarche</a>
-      <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Les treize modèles en schémas</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Les quatorze modèles en schémas</a>
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
       <a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean (GitHub)</a>
     </div>
@@ -265,6 +266,12 @@ td.c { text-align: center; }
         <p>Des robots remplissent une forme et referment les blessures, sans place attitrée.</p>
         <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html#criticite">Criticité</a><a href="#app-13">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Essaim.lean" target="_blank" rel="noopener">Essaim.lean</a></span>
       </li>
+      <li class="quick-card">
+        <span class="num">14</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Cache-cache</a>
+        <p>Des cacheurs qui coopèrent face à des chercheurs appris, et à vous.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html#criticite">Criticité</a><a href="#app-14">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/CacheCache.lean" target="_blank" rel="noopener">CacheCache.lean</a></span>
+      </li>
     </ul>
   </section>
 
@@ -305,6 +312,7 @@ td.c { text-align: center; }
           <tr><th scope="row">Entrepôt</th><td>Permanente, service supposé ; partage</td><td class="dash">non : les commandes ne s'arrêtent pas</td><td><span class="mark m-neg">Certificat</span> W4, chiffré</td><td><span class="mark m-inst">Instance</span> W3 ; <span class="mark m-new">Nouveau</span> W6, vivacité du plus critique</td><td><span class="mark m-inst">Oui</span> W1, W2, W5 pour toute flotte</td><td><span class="mark m-sim">Règle</span> suivi interdit, gel en surcharge</td></tr>
           <tr><th scope="row">Fourmis</th><td>Réparation, aider ou apprendre</td><td><span class="mark m-new">Nouveau</span> F8, criticité et ignorance ; F5, bornée</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> F7, pour toute politique ; F3 à F6, pour tout ordre d'action</td><td><span class="mark m-sim">Hypothèse</span> équité forte, piste permanente</td></tr>
           <tr><th scope="row">Essaim</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> N2, N3 ; <span class="mark m-new">Nouveau</span> N4, borne polynomiale</td><td><span class="mark m-new">Nouveau</span> N5, le blocage certifie le manque</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> N1, N7, même avec des distances fausses</td><td><span class="mark m-sim">Vitesse</span> décalage en file, approche à vol d'oiseau</td></tr>
+          <tr><th scope="row">Cache-cache</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> J6</td><td><span class="mark m-neg">Certificat</span> J4, une caisse par ouverture</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> J1, J2 contre tout adversaire ; J5, filet pour toute politique</td><td><span class="mark m-sim">Plan</span> quatre plans comparés</td></tr>
         </tbody>
       </table>
     </div>
@@ -620,6 +628,30 @@ td.c { text-align: center; }
           </div>
           <p class="mesure"><span class="label">Mesuré</span>600 robots, six formes : 41 à 89 tours contre 81 à 127 pour l'échange de buts, si les robots peuvent se suivre en file. Sans cela, l'échange de buts est plus rapide sur cinq formes. La réparation ralentit avec la taille : 70 tours pour 1 000 robots, 620 pour 8 000.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Essaim.lean" target="_blank" rel="noopener">Essaim.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app" id="app-14">
+        <div class="app-head"><span class="num">14</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Cache-cache</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-neg">Certificat</span></span></div>
+        <div class="col">
+          <p>Version en 2D du jeu de Baker et coll. (2019), où des agents ont appris à construire des forts, puis à les franchir. Deux cacheurs ferment une pièce avant l'arrivée de deux chercheurs. Comparé à des équipes entraînées par renforcement (PPO).</p>
+          <span class="label">Prouvé (AMAS/CacheCache.lean)</span>
+          <ul class="thms">
+            <li><b>J1, J2</b><span>Un fort fermé tient contre toute suite d'actions des chercheurs, et personne n'y est vu.</span></li>
+            <li><b>J3</b><span>Verrouiller la rampe loin du fort ne suffit pas : une caisse libre permet d'entrer en surfant.</span></li>
+            <li><b>J4</b><span>Il faut au moins une caisse par ouverture, quelle que soit la méthode.</span></li>
+            <li><b>J5</b><span>Une politique quelconque, sous filet, finit avec le fort fermé à temps si un plan le pouvait au départ.</span></li>
+            <li><b>J6</b><span>Les attentes entre cacheurs ne créent jamais de blocage.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>C'est la première application avec un <strong>adversaire</strong>. La coopération sert à atteindre un état ; la garantie qui suit ne dépend plus de personne, ni des règles des cacheurs, ni de celles des chercheurs.</p>
+            <p>Le <strong>filet</strong> simplifie l'enveloppe des fourmis (F7) : il suffit de savoir qu'un plan de secours peut encore finir à temps. Le théorème ne dit rien du jeu et vaut pour tout but à atteindre avant une échéance.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>Parties où un cacheur est vu, face au pire de seize chercheurs : 0 % pour l'AMAS sur la carte d'entraînement, contre 5 à 9 % pour l'équipe apprise ; avec une ouverture de plus, 1,1 % contre plus de 99 %. L'équipe apprise placée sous filet fait mieux que les deux (0 %, puis moins de 1 %). Les agents appris sont modestes, entraînés sur un ordinateur portable.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html"><strong>Ouvrir le jeu →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/CacheCache.lean" target="_blank" rel="noopener">CacheCache.lean</a></div>
         </div>
       </article>
 

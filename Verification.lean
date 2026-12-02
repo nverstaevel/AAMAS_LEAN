@@ -169,3 +169,12 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Essaim.essaim_borne
 #print axioms AMAS.Essaim.travail_polynomial
 #print axioms AMAS.Essaim.champ_faux_sans_perte
+#print axioms AMAS.CacheCache.action_garde
+#print axioms AMAS.CacheCache.fort_tient
+#print axioms AMAS.CacheCache.jamais_vu
+#print axioms AMAS.CacheCache.surf_perce
+#print axioms AMAS.CacheCache.caisses_necessaires
+#print axioms AMAS.CacheCache.filet
+#print axioms AMAS.CacheCache.chantier_aide
+#print axioms AMAS.CacheCache.chantier_progres
+#print axioms AMAS.CacheCache.chantier_converge

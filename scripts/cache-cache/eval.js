@@ -1,0 +1,9 @@
+const fs=require('fs');const src=f=>fs.readFileSync(__dirname+'/'+f,'utf8');
+const L=new Function(src('jeu.js')+src('amas.js')+src('reseau.js')+src('filet.js')+';return {alea,Partie,CacheursAMAS,CampFilet,Reseau,CampAppris,poursuivre,parRampe,parSurf,degager,NOBS,NACH,NACS,NH,NJ}')();
+const {alea,Partie,CacheursAMAS,CampFilet,Reseau,CampAppris,NOBS,NACH,NACS}=L;
+const lire=f=>{const j=JSON.parse(fs.readFileSync(f));const mk=(o,na)=>{if(!o)return null;const b=Buffer.from(o,'base64');const n=new Reseau(NOBS,na,j.nh);n.w.set(new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length)));return n;};return {H:mk(j.H,NACH),S:mk(j.S,NACS)};};
+const script=r=>({debut(){this.m=[0,0,0,0];},agir(G,p){if(G.t%12===0||!this.f)this.m[p]=r()*4|0;this.f=1;return [L.poursuivre,L.parRampe,L.parSurf,L.degager][this.m[p]](G,p);}});
+function camp(d,r,c){if(d==='amas')return new CacheursAMAS();if(d==='script')return script(r);if(d.startsWith('filet:'))return new CampFilet(camp(d.slice(6),r,c));if(d==='hasard')return{debut(){},agir:()=>r()*13|0};return new CampAppris(lire(d)[c],r);}
+function evalue(h,s,n,g0=100001,opt={}){const r=alea(g0),H=camp(h,r,'H'),S=camp(s,r,'S');let vu=0,fr=0,f=0,ce=0,vc=0,co=0,to=0;for(let i=0;i<n;i++){const G=new Partie(alea(g0+i),opt);H.debut(G);S.debut(G);let ok=false;while(!G.fini){const a=[0,1,2,3].map(p=>p<2?H.agir(G,p):G.t<G.prepa?0:S.agir(G,p));G.tour(a);if(G.t===G.prepa)ok=G.ferme();}vu+=G.vu;fr+=G.vus/G.chasse;f+=ok;if(H.certifie){ce++;if(G.vu)vc++;}co+=H.corriges||0;to+=H.tours||0;}return{vu:100*vu/n,temps:100*fr/n,ferme:100*f/n,certifie:100*ce/n,vuCertifie:vc,corriges:to?100*co/to:0};}
+module.exports={evalue,camp,L,lire};
+if(require.main===module){const [,,h,s,n,o]=process.argv;console.log(h,'|',s,JSON.stringify(evalue(h,s,+n||1000,100001,o?JSON.parse(o):{}),(k,v)=>typeof v==='number'?+v.toFixed(1):v));}

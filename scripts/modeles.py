@@ -1,4 +1,4 @@
-# Modèles AMAS des treize applications : schéma commun et fiches d'agents.
+# Modèles AMAS des quatorze applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -155,7 +155,18 @@ M['essaim'] = dict(page='essaim.html', titre='Essaim qui se répare',
  aria="Modèle AMAS de l'essaim : des robots se décalent pour boucher un trou, qui recule vers les robots en trop.",
  cartes=[c(AG + ' et aidé', 'Robot', "Cases voisines, distances à la réserve, appel d'un trou.", "Le plan de la forme et sa position. Aucune place attitrée.", "Se déplacer d'une case vers une case libre.", "Choisir le trou voisin qu'il doit boucher.", "Transmission des distances de voisin à voisin.", "<b>Inutilité</b> : il est en trop alors qu'un trou appelle. <b>Conflit</b> : deux robots pour un même trou, un seul y va."),
   c(AI, 'Place de la forme', cp="Elle n'agit pas. <b>Improductivité</b> tant qu'elle est vide. Sa criticité augmente avec sa distance à la réserve.")])
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim']
+M['cache'] = dict(page='cache-cache.html', titre='Cache-cache',
+ env="Une carte, des caisses, une rampe, et des chercheurs lâchés au tour 44.", adequat="le fort est fermé avant le lâcher : personne n'est vu.",
+ acteur='Cacheur', a=[('Perçoit', "la carte, les objets et son coéquipier"), ('Décide', "quelle tâche servir, avec quelle caisse"), ('Agit', "marche, prend, pose, verrouille")],
+ aide='Tâche du fort', b=[('En SNC', "une ouverture libre, une rampe ou une caisse utilisable contre le fort"), ('Criticité', "le travail qui lui reste")],
+ percoit='ce qui manque au fort', aidepar='bouche, rentre ou verrouille',
+ regle="Servir d'abord la tâche qui finirait le plus tard. Ne pas fermer la dernière ouverture tant qu'un coéquipier est dehors.",
+ forme="Réparation, puis un fort qui tient contre tout adversaire.", loc="Globale : toute la carte est connue des deux cacheurs.", ecart="Mêmes règles du jeu. Le plan est vérifié à chaque partie, pas démontré.",
+ aria="Modèle AMAS du cache-cache : deux cacheurs bouchent les ouvertures d'une pièce, rentrent la rampe et s'enferment avant l'arrivée des chercheurs.",
+ cartes=[c(AG, 'Cacheur', "Carte, objets, verrous, coéquipier, temps restant.", "Le plan commun : la file de tâches de chacun.", "Se déplacer, prendre, poser, verrouiller un objet.", "Faire la première tâche non finie de sa file.", "Indirectes, par l'état du fort ; le plan est calculé de la même façon par les deux.", "<b>Concurrence</b> : deux cacheurs pour une même caisse, évitée par le plan. <b>Conflit</b> : enfermer un coéquipier dehors, évité en l'attendant."),
+  c(AI, 'Tâche du fort', cp="Elle n'agit pas. <b>Improductivité</b> tant qu'elle n'est pas finie. Sa criticité baisse d'un à chaque tour de travail utile."),
+  c(EP, 'Chercheur', cp="Adversaire, hors de la coopération. La preuve ne lui suppose aucune stratégie.")])
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -205,7 +216,7 @@ def inserer(k):
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
     css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
-    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les treize schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les quatorze schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
     css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
 .mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
 .mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
@@ -222,9 +233,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · treize applications</span>
+    <span class="eyebrow">Théorie des AMAS · quatorze applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour treize systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour quatorze systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">
@@ -233,7 +244,7 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
     <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
   </section>
   <section class="props" aria-labelledby="comp">
-    <h2 id="comp">Les treize modèles en un tableau</h2>
+    <h2 id="comp">Les quatorze modèles en un tableau</h2>
     <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
 %s
     </tbody></table></div>

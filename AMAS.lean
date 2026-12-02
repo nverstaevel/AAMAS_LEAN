@@ -27,6 +27,7 @@ import AMAS.Entrepot
 import AMAS.Fourmis
 import AMAS.FourmisAmas
 import AMAS.Essaim
+import AMAS.CacheCache
 import AMAS.Partage
 import AMAS.Permanent
 import AMAS.Evolution

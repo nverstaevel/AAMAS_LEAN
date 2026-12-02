@@ -103,3 +103,10 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Entrepot.poussee_valide
 #print axioms AMAS.Entrepot.poussee_sure
 #print axioms AMAS.Entrepot.vivacite_plus_critique
+#print axioms AMAS.maxi_decroit
+#print axioms AMAS.maxCompte_decroit
+#print axioms AMAS.max_seul_stagne
+#print axioms AMAS.max_compte_stagne
+#print axioms AMAS.regle_generale_depasse
+#print axioms AMAS.Dynamique.Criticite.reparations_bornees
+#print axioms AMAS.Dynamique.Criticite.convergence_rapide

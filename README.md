@@ -107,6 +107,7 @@ secondes.
 | `AMAS/Dynamique.lean` | Réparation locale des SNC ; **terminaison** et **convergence** sous potentiel |
 | `AMAS/Outils.lean` | Sommes et maximum sur les listes |
 | `AMAS/Criticite.lean` | Criticité ; règle d'aide au plus critique ⇒ **potentiel** |
+| `AMAS/Vitesse.lean` | Au plus `n × M` réparations si l'on aide un plus critique **global** ; contre-exemples pour le maximum seul et pour la règle générale |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
 | `AMAS/Progres.lean` | **Compétence locale** ⇒ progrès ; résultat négatif |
 | `AMAS/Coalitions.lean` | **Compétence collective** (coalitions de voisins) |
@@ -175,6 +176,19 @@ strictement, et aucune hausse n'atteint son niveau.
 * Il suffit que l'agent aidé descende et qu'aucune hausse n'atteigne son
   niveau : il n'est pas nécessaire d'aider *le plus* critique. Choisir le
   plus critique est une manière locale de garantir la seconde condition.
+
+Nombre de réparations (`Vitesse`), pour `n` agents de criticité initiale au
+plus `M` :
+
+* `reparations_bornees`, `convergence_rapide` : si l'agent aidé est toujours
+  un plus critique de **tout** le système, il y a au plus `n × M`
+  réparations. La mesure est `n × max + nombre d'agents au max`
+  (`maxCompte_decroit`), bien plus petite que le potentiel exponentiel.
+* `max_seul_stagne` : le maximum seul ne suffit pas. Il ne remonte jamais
+  (`maxi_decroit`), mais peut stagner : (1,1) → (0,1).
+* `max_compte_stagne`, `regle_generale_depasse` : sous la règle générale,
+  celle que donne la décision locale, cette mesure peut stagner et la borne
+  `n × M` est fausse (cinq réparations depuis (2,2)).
 
 ### 5. Parallélisme (`Parallele`)
 

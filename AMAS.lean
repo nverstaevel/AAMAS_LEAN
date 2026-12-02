@@ -3,6 +3,7 @@ import AMAS.Statique
 import AMAS.Reciproque
 import AMAS.Dynamique
 import AMAS.Criticite
+import AMAS.Vitesse
 import AMAS.Parallele
 import AMAS.Progres
 import AMAS.Coalitions

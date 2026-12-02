@@ -26,6 +26,7 @@ import AMAS.ContextesGP
 import AMAS.Entrepot
 import AMAS.Fourmis
 import AMAS.FourmisAmas
+import AMAS.Essaim
 import AMAS.Partage
 import AMAS.Permanent
 import AMAS.Evolution

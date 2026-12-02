@@ -91,6 +91,14 @@ PAGES = {
   apport="Aider le plus critique devient une <strong>garantie de vivacité</strong> : "+m('vivacite_plus_critique')+" (W6) démontre qu'il atteint son but, tant qu'une file mène à une case libre. L'héritage fait circuler la criticité entre agents, alors que le cadre la suppose propre à chacun. Pour l'attente des commandes, "+m('service_permanent')+" donne une borne permanente.",
   limite="Cette borne suppose que la commande la plus ancienne est servie en au plus D cycles, ce que la simulation ne garantit pas. Le bonus de 500 d'un robot chargé peut aussi faire passer une commande devant une plus ancienne. L'héritage de criticité n'est pas formalisé comme une règle du cadre.",
   lean=['Entrepot', 'Partage', 'Permanent', 'Instances']),
+ 'essaim.html': dict(
+  intro="Deux sortes d'agents sont critiques : les places vides de la forme, et les robots qui n'y ont pas leur place.",
+  lignes=[("Place de la forme", "elle est vide : c'est un trou", "1 + sa <b>distance à la réserve</b> ; 0 si elle est occupée", "la même distance, recalculée à chaque tour ou transmise de voisin en voisin"),
+          ("Robot en trop", "il est inutile alors qu'un trou appelle", "M + 1 + son éloignement de la forme, où M majore les distances dans la forme", "non calculée : tous les robots en trop qui peuvent avancer le font")],
+  role="Un trou éloigné est aidé aux dépens d'un trou plus proche de la réserve. La criticité <strong>descend en se déplaçant</strong> : le robot qui se décale libère une place un peu moins critique, et ainsi de suite jusqu'au bord. Le robot inutile est au-dessus de tous les trous : quand il entre, les distances des autres trous peuvent augmenter, mais aucun ne devient aussi critique que lui.",
+  apport="La règle est démontrée à partir du protocole ("+m('essaim_aide_critique')+") et donne d'un coup la terminaison, l'arrivée et la résistance aux blessures. La hiérarchie entre deux sortes d'agents y sert vraiment : sans le rang donné au robot inutile, l'entrée d'un robot violerait la règle. "+m('blocage_certifie')+" donne un <strong>certificat local dans l'état</strong> : un essaim bloqué devant un trou manque de robots.",
+  limite="La preuve suppose les distances à jour. Avec une information en retard, "+m('champ_faux_sans_perte')+" garantit seulement que rien n'est perdu. La criticité d'un robot en trop dépend de l'existence d'un trou, une information globale.",
+  lean=['Essaim', 'Criticite']),
 }
 def section(p):
     d = PAGES[p]

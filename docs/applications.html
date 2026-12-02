@@ -144,6 +144,7 @@ td.c { text-align: center; }
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html" aria-current="page">Applications</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Démo : essaim</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
 <span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
@@ -162,15 +163,20 @@ td.c { text-align: center; }
 <div class="page">
   <header>
     <span class="eyebrow">Théorie des AMAS · formalisation en Lean 4</span>
-    <h1>Douze applications, et ce qu'elles apprennent à la théorie</h1>
+    <h1>Treize applications, et ce qu'elles apprennent à la théorie</h1>
     <p class="lede">La formalisation du théorème de l'adéquation fonctionnelle a produit un cadre générique : situations non coopératives, criticité, potentiel, compétence, résultat d'impossibilité. Chaque application ci-dessous prouve en Lean des propriétés d'un système concret et le compare en simulation à une autre approche. Chacune entre dans le cadre sous l'une de quatre formes : réparer puis s'arrêter, rester coopératif en permanence, créer et supprimer des agents, ou apprendre exemple par exemple ; <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html#a-title">le détail et les limites sont ici</a>. Cette page dit, pour chacune, ce qu'elle apporte à la théorie : ce qu'elle confirme, ce qu'elle ajoute, et ce qu'elle a mis en défaut.</p>
     <div class="links">
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Théorie et démarche</a>
-      <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Les douze modèles en schémas</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Les treize modèles en schémas</a>
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve du cadre</a>
       <a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean (GitHub)</a>
     </div>
   </header>
+  <a class="demo-banner" href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--new, var(--series-1));border-radius:12px;padding:16px 18px">
+    <span style="font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:600">À voir en premier</span>
+    <strong style="font-family:var(--font-display);font-size:1.15rem">Un essaim qui se répare →</strong>
+    <span style="color:var(--muted);font-size:0.92rem">Des milliers de robots prennent une forme, la vôtre si vous voulez. Arrachez-en une partie : la blessure se referme, et Lean démontre qu'elle se referme toujours s'il reste assez de robots.</span>
+  </a>
   <a class="demo-banner" href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--new, var(--series-1));border-radius:12px;padding:16px 18px">
     <span style="font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:600">Démonstration phare</span>
     <strong style="font-family:var(--font-display);font-size:1.15rem">Un entrepôt robotisé dont la coopération est prouvée →</strong>
@@ -253,6 +259,12 @@ td.c { text-align: center; }
         <p>Le cas d'étude de la thèse de Z. Graja : finir le travail sans supposer que le hasard aide.</p>
         <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html#criticite">Criticité</a><a href="#app-12">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Fourmis.lean</a></span>
       </li>
+      <li class="quick-card">
+        <span class="num">13</span>
+        <a class="quick-title" href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Essaim qui se répare</a>
+        <p>Des robots remplissent une forme et referment les blessures, sans place attitrée.</p>
+        <span class="quick-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Simulation →</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html#modele">Modèle</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html#criticite">Criticité</a><a href="#app-13">Apport à la théorie</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Essaim.lean" target="_blank" rel="noopener">Essaim.lean</a></span>
+      </li>
     </ul>
   </section>
 
@@ -292,6 +304,7 @@ td.c { text-align: center; }
           <tr><th scope="row">Tarification</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> B3</td><td><span class="mark m-neg">Certificat</span> B4</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> B1, B2</td><td><span class="mark m-sim">Référence</span> adversaire renforcé</td></tr>
           <tr><th scope="row">Entrepôt</th><td>Permanente, service supposé ; partage</td><td class="dash">non : les commandes ne s'arrêtent pas</td><td><span class="mark m-neg">Certificat</span> W4, chiffré</td><td><span class="mark m-inst">Instance</span> W3 ; <span class="mark m-new">Nouveau</span> W6, vivacité du plus critique</td><td><span class="mark m-inst">Oui</span> W1, W2, W5 pour toute flotte</td><td><span class="mark m-sim">Règle</span> suivi interdit, gel en surcharge</td></tr>
           <tr><th scope="row">Fourmis</th><td>Réparation, aider ou apprendre</td><td><span class="mark m-new">Nouveau</span> F8, criticité et ignorance ; F5, bornée</td><td class="dash">–</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> F7, pour toute politique ; F3 à F6, pour tout ordre d'action</td><td><span class="mark m-sim">Hypothèse</span> équité forte, piste permanente</td></tr>
+          <tr><th scope="row">Essaim</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> N2, N3 ; <span class="mark m-new">Nouveau</span> N4, borne polynomiale</td><td><span class="mark m-new">Nouveau</span> N5, le blocage certifie le manque</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> N1, N7, même avec des distances fausses</td><td><span class="mark m-sim">Vitesse</span> décalage en file, approche à vol d'oiseau</td></tr>
         </tbody>
       </table>
     </div>
@@ -583,6 +596,30 @@ td.c { text-align: center; }
           </div>
           <p class="mesure"><span class="label">Mesuré</span>Cinq grosses sources : 521 cycles, contre 601 pour CPFA, 1 541 pour DDSA et 1 258 pour la meilleure version des règles de Graja. Le contrôleur appris est plus rapide partout (478 cycles ici). Sous l'enveloppe, il garde sa vitesse, et une politique de sabotage finit ses 80 essais au lieu d'aucun. Les bornes démontrées sont très pessimistes.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Fourmis.lean" target="_blank" rel="noopener">Fourmis.lean</a></div>
+        </div>
+      </article>
+
+      <article class="app" id="app-13">
+        <div class="app-head"><span class="num">13</span><h3><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Essaim qui se répare</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-inst">Instance</span></span></div>
+        <div class="col">
+          <p>Des robots identiques remplissent une forme sur un terrain. Quand une partie disparaît, les autres se décalent de proche en proche et le trou ressort du côté des robots en trop. Comparé à l'échange de buts, d'après Wang et Rubenstein (2020).</p>
+          <span class="label">Prouvé (AMAS/Essaim.lean)</span>
+          <ul class="thms">
+            <li><b>N1</b><span>Aucun robot n'est perdu ni superposé.</span></li>
+            <li><b>N2, N3</b><span>Les trois gestes respectent la règle d'aide au plus critique. S'il y a assez de robots, la forme se remplit depuis toute disposition, donc après toute blessure.</span></li>
+            <li><b>N4</b><span>Le nombre de gestes est borné par un polynôme, quel que soit leur ordre.</span></li>
+            <li><b>N5</b><span>Un essaim bloqué devant un trou manque de robots : le signal n'est jamais faux.</span></li>
+            <li><b>N6, N7</b><span>Les robots d'un même tour peuvent utiliser les mêmes distances. Avec des distances fausses, rien n'est perdu.</span></li>
+          </ul>
+        </div>
+        <div class="col">
+          <div class="apport">
+            <span class="label">Apport à la théorie</span>
+            <p>Deux sortes d'agents sont critiques, et leur <strong>hiérarchie</strong> fait tenir la preuve : un robot inutile est plus critique que tous les trous. Son entrée peut donc éloigner les autres trous de la réserve sans violer la règle.</p>
+            <p>L'application était conçue pour le cadre : la terminaison et l'adéquation viennent des théorèmes généraux, seul le progrès est propre à l'essaim.</p>
+          </div>
+          <p class="mesure"><span class="label">Mesuré</span>600 robots, six formes : 41 à 89 tours contre 81 à 127 pour l'échange de buts, si les robots peuvent se suivre en file. Sans cela, l'échange de buts est plus rapide sur cinq formes. La réparation ralentit avec la taille : 70 tours pour 1 000 robots, 620 pour 8 000.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Essaim.lean" target="_blank" rel="noopener">Essaim.lean</a></div>
         </div>
       </article>
 

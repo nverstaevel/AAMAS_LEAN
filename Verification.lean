@@ -157,3 +157,15 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Instances.gp_termine
 #print axioms AMAS.Instances.classifieur_episode
 #print axioms AMAS.Instances.contextes_episode
+#print axioms AMAS.Essaim.robots_conserve
+#print axioms AMAS.Essaim.essaim_aide_critique
+#print axioms AMAS.Essaim.essaim_progres
+#print axioms AMAS.Essaim.cooperatif_ssi_remplie
+#print axioms AMAS.Essaim.essaim_termine
+#print axioms AMAS.Essaim.essaim_arret
+#print axioms AMAS.Essaim.essaim_adequat
+#print axioms AMAS.Essaim.blocage_certifie
+#print axioms AMAS.Essaim.d_comble
+#print axioms AMAS.Essaim.essaim_borne
+#print axioms AMAS.Essaim.travail_polynomial
+#print axioms AMAS.Essaim.champ_faux_sans_perte

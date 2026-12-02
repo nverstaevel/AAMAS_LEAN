@@ -139,6 +139,17 @@ def s_fourmis(p):
     g += C(189, 23, 6, 'act', 'surf', sw=2) + L([(198, 23), (264, 23)], 'act', 2.5, None, p + '-act') + T(232, 40, 'cherche', 'act', 12, 600, 'middle')
     return g + T(170, 182, 'foncé : déjà exploré ; carrés : jetons de piste', 'mut', 12, a='middle')
 
+def s_essaim(p):
+    forme = {(i, j) for j, (a, b) in enumerate([(3, 6), (2, 7), (2, 7), (3, 6)]) for i in range(a, b + 1)}; g = ''; trou = (6, 1)
+    for j in range(4):
+        for i in range(8):
+            f = (i, j) in forme; g += R(10 + i * 40, 4 + j * 40, 38, 38, 'act' if f else 'surf', 'act' if f else 'line', 4, .14 if f else 1, 1)
+            if f and (i, j) != trou: g += C(29 + i * 40, 23 + j * 40, 10, 'warn' if j == 1 and 2 <= i <= 5 else 'act')
+    g += C(29 + 6 * 40, 63, 11, 'surf', 'crit', 1, 3)
+    for i, j in [(1, 1), (0, 1), (0, 2), (1, 3)]: g += C(29 + i * 40, 23 + j * 40, 8, 'mut')
+    for i in range(1, 6): g += L([(29 + i * 40 + 10, 63), (29 + (i + 1) * 40 - 11, 63)], 'fg', 2, None, p + '-fg')
+    return g + T(170, 182, 'chacun se décale : le trou ressort vers la réserve', 'mut', 12, a='middle')
+
 def schema(p, d):
     """Trame commune, 1000 × 560."""
     g = R(8, 8, 984, 544, 'neu', 'line', 16, 1, 1.5)
@@ -164,7 +175,7 @@ def schema(p, d):
     for x, w, k, t in [(28, 300, 'Forme dans le cadre', d['forme']), (344, 300, "Information utilisée", d['loc']), (660, 320, 'Preuve et simulation', d['ecart'])]:
         g += T(x, 484, k, 'mut', 12, 600) + TW(x, 502, t, 46, 'fg', 13, lh=16)[0]
     return '<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="%s">%s</svg>' % (html.escape(d['aria'], True), g)
-SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis)
+SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis, essaim=s_essaim)
 def fige(svg):
     """Remplace les variables CSS par leurs valeurs claires, pour un fichier autonome."""
     for var, val in TOK.values(): svg = svg.replace('var(%s, %s)' % (var, val), val)

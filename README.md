@@ -27,7 +27,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des douze applications et de leur apport à la théorie** :
+**Présentation des treize applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -83,6 +83,10 @@ rBCM, à SGPR/SVGP, à LGPR et à XCSF) :
 CPFA, DDSA et un contrôleur appris) :
 <https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html> (source : `docs/fourmis.html`).
 
+**Essaim qui prend une forme et se répare** (comparé à l'échange de buts) :
+<https://nverstaevel.github.io/AAMAS_LEAN/essaim.html> (source : `docs/essaim.html`,
+mesures : `scripts/essaim-mesures.js`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 est inséré par `python3 scripts/menu.py` (liste des pages dans le script).
 Chaque page d'application a une section « Où est la criticité ? » : agents,
@@ -90,7 +94,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les douze modèles AMAS en schémas** :
+**Les treize modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -144,6 +148,7 @@ secondes.
 | `AMAS/Entrepot.lean` | Démonstration phare : entrepôt robotisé (sûreté sans collision ni échange, pannes, latence bornée, renforts nécessaires, déplacement en file, vivacité du plus critique) |
 | `AMAS/Fourmis.lean` | Application : fourmis fourrageuses de Graja (limites des règles d'origine, récolte complète et résilience bornées, sans équité, enveloppe pour une politique quelconque) |
 | `AMAS/FourmisAmas.lean` | Les fourmis comme instance de la théorie (SNC, criticité explicite, ignorance, couplage) |
+| `AMAS/Essaim.lean` | Application : essaim qui remplit une forme et se répare (règle démontrée, adéquation, borne polynomiale, certificat de manque) |
 | `AMAS/ContextesGP.lean` | Application : agents contexte à processus gaussien local (apprentissage dans la tolérance, points mémorisés, rétractations bornées, fusion des experts) |
 | `AMAS/Classifieur.lean` | Application : classifieur par agents contexte (apprentissage immédiat, contre-exemples, rétractations bornées, données contradictoires) |
 | `AMAS/ExpertsLocaux.lean` | Application : processus gaussiens locaux auto-organisés (partition, interpolation conservée, terminaison avec création et suppression d'agents, charge bornée) |
@@ -283,6 +288,7 @@ partir de son protocole**, et non posée par définition des réparations.
 | Emploi du temps | Réparation | `protocole_cooperatif` (puis E2) | Démontrée ; arrêt possible avant la fin |
 | Symbiose | Cascades ; partage | `cascade_aide_critique`, `circularite_ssi` | Démontrée |
 | Fourmis | Aider ou apprendre | `fourmis_aide_ou_apprend`, `fourmis_adequation` | Démontrée |
+| Essaim | Réparation (`AMAS/Essaim.lean`) | `essaim_aide_critique`, `essaim_adequat` | Démontrée |
 | Patrouille | Permanente | `patrouille_permanente`, `patrouille_jamais_stricte` | Démontrée |
 | Feux | Permanente ; partage | `feux_permanents`, `temps_converge` | Démontrée |
 | Entrepôt | Permanente ; partage | `service_permanent`, `temps_converge` | Service supposé |
@@ -613,6 +619,25 @@ par neuroévolution y est plus rapide que l'AMAS écrit à la main. Placé tel q
 dans l'enveloppe de F7, il garde sa vitesse et gagne la garantie ; des
 politiques de sabotage, qui ne finissent jamais seules, y finissent toujours
 dans les essais (80 sur 80).
+
+### 19. Application : un essaim qui se répare (`Essaim`)
+
+Des robots occupent les cases d'un graphe et doivent remplir une forme connexe.
+Trois gestes entre cases voisines : `approche`, `entre`, `comble`. Dans le dernier, un
+robot de la forme bouche un trou plus éloigné que lui de la réserve, et le trou recule.
+
+* `robots_conserve` (N1) : aucun robot perdu ni superposé.
+* `essaim_aide_critique` (N2) : le protocole respecte la règle d'aide au plus critique.
+* `essaim_adequat`, `essaim_arret` (N3) : avec assez de robots, la forme se remplit
+  depuis toute disposition.
+* `essaim_termine`, `essaim_borne`, `travail_polynomial` (N4) : terminaison, et nombre
+  de gestes borné par un polynôme.
+* `blocage_certifie` (N5) : un essaim bloqué devant un trou manque de robots.
+* `d_comble` (N6) : les gestes d'un même tour peuvent partager les mêmes distances.
+* `champ_faux_sans_perte` (N7) : avec des distances fausses, rien n'est perdu.
+
+Hypothèses : distances à jour (sauf N1 et N7), forme d'un seul tenant, appel d'un trou
+entendu de tous. La vitesse de réparation et le rétrécissement ne sont pas prouvés.
 
 ## Axiomes
 

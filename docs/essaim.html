@@ -1,0 +1,683 @@
+<title>Essaim qui se répare</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : la scène en grand, les commandes et compteurs, les trois gestes, puis preuves, mesures et limites. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* PIBT */
+  --series-3: #1baf7a;
+  --shelf: #5a6476; --station: #c98500; --order: #c98500;   /* sans coopération */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.pitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pitch-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--series-1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pitch-card p { font-size: 0.9rem; color: var(--muted); }
+.wh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+canvas.wh-cv { display: block; max-width: 100%; }
+.wh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.wh-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wh-key i { display: inline-block; }
+.k-shelf { width: 12px; height: 12px; background: var(--shelf); }
+.k-station { width: 12px; height: 12px; background: var(--station); }
+.k-order { width: 6px; height: 6px; background: var(--order); }
+.k-robot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--series-1); }
+.k-fail { color: var(--contra); font-style: normal; font-weight: 700; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+@media (max-width: 1000px) { .wh, .pitch { grid-template-columns: 1fr; } }
+/* Essaim : la scène occupe toute la largeur, les commandes dessous */
+.scene { display: flex; flex-direction: column; gap: 12px; }
+.plateau { position: relative; border-radius: 14px; overflow: hidden; background: #0b0f1c; aspect-ratio: 16 / 9.4; }
+.plateau canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: pan-y; }
+.plateau.dessin canvas { touch-action: none; }
+.legende-scene { position: absolute; left: 18px; bottom: 14px; right: 18px; color: #e9edf8; font-size: clamp(0.9rem, 1.7vw, 1.15rem); font-weight: 500; text-shadow: 0 1px 6px #0b0f1c, 0 0 2px #0b0f1c; pointer-events: none; min-height: 1.5em; }
+.barre { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; align-items: center; }
+.barre.seconde { justify-content: flex-start; }
+.groupe { display: flex; flex-wrap: wrap; gap: 6px; }
+button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+.barre .ctl { flex-direction: row; align-items: center; gap: 8px; }
+.barre input[type="range"] { width: 120px; }
+.compteurs { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.compteurs div { background: var(--surface); padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; }
+.compteurs dt { font-size: 0.78rem; color: var(--muted); }
+.compteurs dd { margin: 0; font-family: var(--font-mono); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.suivi { display: flex; flex-direction: column; gap: 4px; }
+.suivi canvas { width: 100%; height: 84px; display: block; }
+.gestes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gestes figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.gestes svg { width: 100%; max-width: 260px; display: block; margin: 0 auto; }
+.gestes b { font-family: var(--font-display); font-size: 1.02rem; display: block; }
+.gestes figcaption { font-size: 0.9rem; }
+@media (max-width: 760px) {
+  .plateau { aspect-ratio: 4 / 5; }
+  .compteurs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compteurs div:last-child { grid-column: 1 / -1; }
+  .gestes { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+<style id="site-nav-style">
+/* Menu commun à toutes les pages du site */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1180px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 18px; overflow-x: auto; scrollbar-width: thin; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.88rem; font-weight: 500; white-space: nowrap; padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { color: var(--fg); }
+.site-nav a[aria-current="page"] { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; }
+.site-nav .sep { width: 1px; height: 18px; background: var(--line); flex: none; }
+.site-nav .grp { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.site-nav .ext { margin-left: auto; }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<span class="sep" aria-hidden="true"></span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Applications</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html" aria-current="page">Démo : essaim</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Démo : entrepôt</a>
+<span class="sep" aria-hidden="true"></span><span class="grp">Simulations</span>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">GP locaux</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Contextes GP</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis</a>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application 13 · preuve en Lean 4</span>
+    <h1>Un essaim qui se répare</h1>
+    <p class="lede">Des milliers de robots prennent une forme. Arrachez-en une partie : ceux qui restent referment la blessure. Aucun robot n'a de place attitrée, et Lean démontre que la forme se referme toujours s'il reste assez de robots.</p>
+    <div class="links">
+      <a href="#props-title">Ce qui est prouvé</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Essaim.lean" target="_blank" rel="noopener">Essaim.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+      <a href="#modele">Le modèle AMAS</a>
+      <a href="#criticite">Où est la criticité ?</a>
+    </div>
+  </header>
+
+  <section class="scene" aria-label="Simulation">
+    <div class="plateau" id="plateau">
+      <canvas id="toile" role="img" aria-label="Essaim de robots vu de dessus, en train de remplir une forme."></canvas>
+      <p class="legende-scene" id="dire" aria-live="polite"></p>
+    </div>
+    <div class="barre">
+      <div class="groupe" role="group" aria-label="Forme à prendre" id="formes"></div>
+      <div class="groupe" role="group" aria-label="Agir sur l'essaim">
+        <button type="button" id="b-blesse">Blesser</button>
+        <button type="button" id="b-moitie">Arracher la moitié</button>
+        <button type="button" id="b-ajoute">Ajouter 300 robots</button>
+      </div>
+    </div>
+    <div class="barre seconde">
+      <div class="groupe" role="group" aria-label="Geste de la souris ou du doigt">
+        <button type="button" id="o-gomme" aria-pressed="true">Gomme</button>
+        <button type="button" id="o-dessin" aria-pressed="false">Dessiner une forme</button>
+      </div>
+      <button type="button" id="b-auto" aria-pressed="true">Démo automatique</button>
+      <button type="button" id="b-pause">Pause</button>
+      <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="4" max="60" value="22"></div>
+      <div class="ctl"><label for="r-nombre">Robots au départ <output id="v-nombre"></output></label><input type="range" id="r-nombre" min="400" max="4500" step="100"></div>
+      <label class="check ctl"><input type="checkbox" id="c-comble" checked> Les robots de la forme se décalent</label>
+    </div>
+    <dl class="compteurs">
+      <div><dt>Robots</dt><dd id="n-robots"></dd></div>
+      <div><dt>Places dans la forme</dt><dd id="n-places"></dd></div>
+      <div><dt>Trous</dt><dd id="n-trous"></dd></div>
+      <div><dt>Robots en trop</dt><dd id="n-trop"></dd></div>
+      <div><dt>Gestes depuis le dernier événement</dt><dd id="n-gestes"></dd></div>
+    </dl>
+    <div class="suivi"><span class="note">Trous au cours du temps. Trait vertical : une blessure ou une nouvelle forme.</span><canvas id="courbe" role="img" aria-label="Nombre de trous au cours du temps : il remonte à chaque blessure puis redescend à zéro."></canvas></div>
+    <div class="groups"><span><i style="background:linear-gradient(90deg,#35c9d6,#8f7bff)"></i>robot en place</span><span><i style="background:#ffb13d"></i>robot qui vient de se décaler</span><span><i style="background:#66718c"></i>robot en trop (la réserve)</span></div>
+  </section>
+
+  <section class="props" aria-labelledby="regle-title">
+    <h2 id="regle-title">Trois gestes, rien d'autre</h2>
+    <p>Un robot en trop ne peut pas atteindre un trou au milieu de la forme : les autres lui barrent la route. Alors c'est le trou qui se déplace. Chaque robot du chemin se décale d'une case, et le trou ressort du côté de la réserve.</p>
+    <div class="gestes" id="gestes"></div>
+    <p>Un trou connaît sa distance à la réserve, en nombre de cases. Elle se transmet de voisin à voisin : 0 au contact d'un robot en trop, 1 pour la case d'à côté, et ainsi de suite.</p>
+    <p><strong>Quand il manque des robots</strong>, plus aucun geste n'est possible alors qu'il reste des trous. Lean démontre que ce blocage n'arrive que dans ce cas. Il sert donc de signal sûr : la forme doit rétrécir.</p>
+  </section>
+
+  <!-- modele:debut -->
+<style id="modele-style">
+/* Modèle AMAS : schéma commun et fiches d'agents */
+.modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.modele-fig .defile { overflow-x: auto; border-radius: 12px; }
+.modele-fig svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.modele-fig figcaption { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; align-items: start; }
+.fiche { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.fiche-tete { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.fiche-tete span { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.fiche-tete b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.fiche.agit .fiche-tete span { color: var(--series-1); } .fiche.aide .fiche-tete span { color: var(--contra); }
+.fiche dl { margin: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.fiche dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+  <section class="props" aria-labelledby="modele">
+    <h2 id="modele" style="scroll-margin-top: 64px">Le modèle AMAS</h2>
+    <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modèle AMAS de l&#x27;essaim : des robots se décalent pour boucher un trou, qui recule vers les robots en trop."><rect x="8" y="8" width="984" height="544" rx="16" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="28" y="34" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">ENVIRONNEMENT</text><text x="28" y="55" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Un terrain, une forme à remplir, des robots qui</text><text x="28" y="72.92" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">disparaissent.</text><rect x="520" y="20" width="450" height="56" rx="8" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="534" y="41" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Adéquat quand</text><text x="534" y="60" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">chaque place de la forme est occupée.</text><polyline points="640,112 640,89.52" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="640.0,82.0 644.5,91.4 635.5,91.4" style="fill:var(--muted, #5a6476)"/><text x="630" y="102" text-anchor="end" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">fonction réalisée</text><polyline points="850,80 850,100.5" style="fill:none;stroke:var(--good, #1d7a46);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="850.0,108.0 845.5,98.6 854.5,98.6" style="fill:var(--good, #1d7a46)"/><text x="860" y="102" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">retour</text><rect x="24" y="114" width="952" height="346" rx="14" style="fill:var(--bg, #f5f6f8);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:2"/><text x="42" y="137" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">SYSTÈME MULTI-AGENT</text><rect x="42" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--series-1, #2a78d6);stroke-width:2.5"/><text x="56" y="171" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI AGIT</text><text x="56" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Robot</text><text x="56" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Perçoit</text><text x="56" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">les cases voisines et leur distance</text><text x="56" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">à la réserve</text><text x="56" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Décide</text><text x="56" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">avancer, entrer, ou se décaler</text><text x="56" y="311.5" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Agit</text><text x="56" y="327.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">se déplace d&#x27;une case</text><rect x="694" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:2.5"/><text x="708" y="171" text-anchor="start" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI EST AIDÉ</text><text x="708" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Place, robot en trop</text><text x="708" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">En SNC</text><text x="708" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">une place vide ; un robot en trop</text><text x="708" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">tant qu&#x27;un trou appelle</text><text x="708" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Criticité</text><text x="708" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">place : 1 + distance à la réserve</text><text x="708" y="311.5" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Le robot en trop</text><text x="708" y="327.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">est plus critique que tous les trous</text><g transform="translate(330 128)"><rect x="10" y="4" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="4" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="4" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="130" y="4" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="149" cy="23" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="170" y="4" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="189" cy="23" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="210" y="4" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="229" cy="23" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="250" y="4" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="269" cy="23" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="290" y="4" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="10" y="44" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="44" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="44" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="109" cy="63" r="10" style="fill:var(--warn, #9a5b00);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="130" y="44" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="149" cy="63" r="10" style="fill:var(--warn, #9a5b00);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="170" y="44" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="189" cy="63" r="10" style="fill:var(--warn, #9a5b00);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="210" y="44" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="229" cy="63" r="10" style="fill:var(--warn, #9a5b00);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="250" y="44" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><rect x="290" y="44" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="309" cy="63" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="10" y="84" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="84" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="84" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="109" cy="103" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="130" y="84" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="149" cy="103" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="170" y="84" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="189" cy="103" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="210" y="84" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="229" cy="103" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="250" y="84" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="269" cy="103" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="290" y="84" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="309" cy="103" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="10" y="124" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="50" y="124" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="90" y="124" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><rect x="130" y="124" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="149" cy="143" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="170" y="124" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="189" cy="143" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="210" y="124" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="229" cy="143" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="250" y="124" width="38" height="38" rx="4" style="fill:var(--series-1, #2a78d6);fill-opacity:0.14;stroke:var(--series-1, #2a78d6);stroke-width:1"/><circle cx="269" cy="143" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:none;stroke-width:1.5"/><rect x="290" y="124" width="38" height="38" rx="4" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1"/><circle cx="269" cy="63" r="11" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:3"/><circle cx="69" cy="63" r="8" style="fill:var(--muted, #5a6476);fill-opacity:1;stroke:none;stroke-width:1.5"/><circle cx="29" cy="63" r="8" style="fill:var(--muted, #5a6476);fill-opacity:1;stroke:none;stroke-width:1.5"/><circle cx="29" cy="103" r="8" style="fill:var(--muted, #5a6476);fill-opacity:1;stroke:none;stroke-width:1.5"/><circle cx="69" cy="143" r="8" style="fill:var(--muted, #5a6476);fill-opacity:1;stroke:none;stroke-width:1.5"/><polyline points="79,63 90.48,63" style="fill:none;stroke:var(--fg, #1a2130);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="98.0,63.0 88.6,67.5 88.6,58.5" style="fill:var(--fg, #1a2130)"/><polyline points="119,63 130.5,63" style="fill:none;stroke:var(--fg, #1a2130);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="138.0,63.0 128.6,67.5 128.6,58.5" style="fill:var(--fg, #1a2130)"/><polyline points="159,63 170.5,63" style="fill:none;stroke:var(--fg, #1a2130);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="178.0,63.0 168.6,67.5 168.6,58.5" style="fill:var(--fg, #1a2130)"/><polyline points="199,63 210.5,63" style="fill:none;stroke:var(--fg, #1a2130);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="218.0,63.0 208.6,67.5 208.6,58.5" style="fill:var(--fg, #1a2130)"/><polyline points="239,63 250.5,63" style="fill:none;stroke:var(--fg, #1a2130);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="258.0,63.0 248.6,67.5 248.6,58.5" style="fill:var(--fg, #1a2130)"/><text x="170" y="182" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">chacun se décale : le trou ressort vers la réserve</text></g><polyline points="690,346 319.5,346" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="312.0,346.0 321.4,341.5 321.4,350.5" style="fill:var(--muted, #5a6476)"/><text x="500" y="339" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">trous voisins et leur distance à la réserve</text><polyline points="310,371 679.6,371" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><polygon points="688.0,371.0 677.5,376.0 677.5,366.0" style="fill:var(--series-1, #2a78d6)"/><text x="500" y="364" text-anchor="middle" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">bouche le trou, qui recule vers la réserve</text><rect x="42" y="384" width="916" height="68" rx="10" style="fill:var(--series-1, #2a78d6);fill-opacity:0.1;stroke:none;stroke-width:1.5"/><text x="58" y="404" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Règle coopérative</text><text x="58" y="423" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Boucher un trou voisin plus éloigné que soi de la réserve. Un robot en trop avance vers la forme et entre dès qu&#x27;il touche un trou.</text><text x="28" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Forme dans le cadre</text><text x="28" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Réparation : elle s&#x27;arrête, forme remplie s&#x27;il</text><text x="28" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">y a assez de robots.</text><text x="344" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Information utilisée</text><text x="344" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Locale, sauf l&#x27;appel : un robot en trop sait</text><text x="344" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">qu&#x27;un trou existe.</text><text x="660" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Preuve et simulation</text><text x="660" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Mêmes gestes. Distances supposées à jour ; le</text><text x="660" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">rétrécissement n&#x27;est pas prouvé.</text></svg></div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l'environnement.</span><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/essaim.svg" target="_blank" rel="noopener">Image SVG</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/essaim.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>
+    <p>Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement.</p>
+    <h3>Fiches d'agents</h3>
+    <p>Présentation inspirée de la méthode ADELFE : perceptions, représentations, compétences, aptitude, interactions, et coopération avec les situations non coopératives. Le nom donné à chaque situation est une lecture proposée.</p>
+    <div class="fiches">
+<article class="fiche agit"><div class="fiche-tete"><span>Agent coopératif et aidé</span><b>Robot</b></div><dl><div><dt>Perceptions</dt><dd>Cases voisines, distances à la réserve, appel d'un trou.</dd></div><div><dt>Représentations</dt><dd>Le plan de la forme et sa position. Aucune place attitrée.</dd></div><div><dt>Compétences</dt><dd>Se déplacer d'une case vers une case libre.</dd></div><div><dt>Aptitude</dt><dd>Choisir le trou voisin qu'il doit boucher.</dd></div><div><dt>Interactions</dt><dd>Transmission des distances de voisin à voisin.</dd></div><div><dt>Coopération</dt><dd><b>Inutilité</b> : il est en trop alors qu'un trou appelle. <b>Conflit</b> : deux robots pour un même trou, un seul y va.</dd></div></dl></article>
+<article class="fiche aide"><div class="fiche-tete"><span>Agent aidé</span><b>Place de la forme</b></div><dl><div><dt>Comportement</dt><dd>Elle n'agit pas. <b>Improductivité</b> tant qu'elle est vide. Sa criticité augmente avec sa distance à la réserve.</dd></div></dl></article>
+</div>
+  </section>
+  <!-- modele:fin -->
+
+  <!-- criticite:debut -->
+  <section class="props" aria-labelledby="criticite">
+    <h2 id="criticite" style="scroll-margin-top: 64px">Où est la criticité ?</h2>
+    <p>Deux sortes d'agents sont critiques : les places vides de la forme, et les robots qui n'y ont pas leur place.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Agent</th><th scope="col">En situation non coopérative quand…</th><th scope="col">Criticité dans la preuve</th><th scope="col">Criticité dans la simulation</th></tr></thead>
+        <tbody>
+          <tr><td>Place de la forme</td><td>elle est vide : c'est un trou</td><td>1 + sa <b>distance à la réserve</b> ; 0 si elle est occupée</td><td>la même distance, recalculée à chaque tour ou transmise de voisin en voisin</td></tr>
+          <tr><td>Robot en trop</td><td>il est inutile alors qu'un trou appelle</td><td>M + 1 + son éloignement de la forme, où M majore les distances dans la forme</td><td>non calculée : tous les robots en trop qui peuvent avancer le font</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <ul>
+        <li><strong>Son rôle.</strong> Un trou éloigné est aidé aux dépens d'un trou plus proche de la réserve. La criticité <strong>descend en se déplaçant</strong> : le robot qui se décale libère une place un peu moins critique, et ainsi de suite jusqu'au bord. Le robot inutile est au-dessus de tous les trous : quand il entre, les distances des autres trous peuvent augmenter, mais aucun ne devient aussi critique que lui.</li>
+        <li><strong>Son apport à la théorie.</strong> La règle est démontrée à partir du protocole (<span class="mono">essaim_aide_critique</span>) et donne d'un coup la terminaison, l'arrivée et la résistance aux blessures. La hiérarchie entre deux sortes d'agents y sert vraiment : sans le rang donné au robot inutile, l'entrée d'un robot violerait la règle. <span class="mono">blocage_certifie</span> donne un <strong>certificat local dans l'état</strong> : un essaim bloqué devant un trou manque de robots.</li>
+        <li><strong>Ce qu'elle ne dit pas.</strong> La preuve suppose les distances à jour. Avec une information en retard, <span class="mono">champ_faux_sans_perte</span> garantit seulement que rien n'est perdu. La criticité d'un robot en trop dépend de l'existence d'un trou, une information globale.</li>
+      </ul>
+      <p class="note">Preuves : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Essaim.lean" target="_blank" rel="noopener">Essaim.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Criticite.lean" target="_blank" rel="noopener">Criticite.lean</a></p>
+    </div>
+  </section>
+  <!-- criticite:fin -->
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">Portée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>N1.</strong> Aucun robot n'est perdu ni superposé</td><td class="lean">robots_conserve</td><td><span class="badge b-proved">Prouvé</span> tout terrain, toute forme</td></tr>
+        <tr><td><strong>N2.</strong> Les trois gestes respectent la règle « aider le plus critique »</td><td class="lean">essaim_aide_critique</td><td><span class="badge b-proved">Prouvé</span> à partir du protocole</td></tr>
+        <tr><td><strong>N3.</strong> S'il y a assez de robots, la forme se remplit, depuis n'importe quelle disposition, donc après n'importe quelle blessure</td><td class="lean">essaim_adequat, essaim_arret</td><td><span class="badge b-proved">Prouvé</span> forme d'un seul tenant, ordre des gestes quelconque</td></tr>
+        <tr><td><strong>N4.</strong> L'essaim ne s'agite jamais sans fin, et le nombre de gestes est borné par un polynôme</td><td class="lean">essaim_termine, essaim_borne, travail_polynomial</td><td><span class="badge b-proved">Prouvé</span> borne très large</td></tr>
+        <tr><td><strong>N5.</strong> Un essaim bloqué devant un trou manque de robots</td><td class="lean">blocage_certifie</td><td><span class="badge b-proved">Prouvé</span> jamais de fausse alerte</td></tr>
+        <tr><td><strong>N6.</strong> Les robots d'un même tour peuvent utiliser les mêmes distances</td><td class="lean">d_comble</td><td><span class="badge b-proved">Prouvé</span> c'est ce qui permet de se décaler en file</td></tr>
+        <tr><td><strong>N7.</strong> Avec des distances fausses, aucun robot n'est perdu et la forme ne se vide pas</td><td class="lean">champ_faux_sans_perte</td><td><span class="badge b-proved">Prouvé</span> mais pas l'arrivée : elle est mesurée</td></tr>
+        <tr><td>Vitesse de réparation</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
+      </tbody></table></div>
+
+    <h3>Prendre une forme, depuis des positions au hasard</h3>
+    <p>Environ 600 robots, autant que de places, 20 tirages par forme non utilisés pendant la mise au point. « Échange de buts » est ma version simplifiée de l'algorithme de Wang et Rubenstein (2020) [1] : chaque robot reçoit un but unique et l'échange avec un proche quand cela raccourcit leurs trajets. Le trajet minimal est calculé exactement. Les deux méthodes réussissent tous les essais.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Forme</th><th scope="col">Tours, AMAS</th><th scope="col">Tours, échange de buts</th><th scope="col">Trajet, AMAS</th><th scope="col">Trajet, échange</th><th scope="col">Sans décalage : part remplie</th></tr></thead>
+      <tbody>
+        <tr><td>Cœur</td><td><strong>45</strong></td><td>121</td><td>1,16 × le minimum</td><td>1,30 ×</td><td>28 %</td></tr>
+        <tr><td>Papillon</td><td><strong>49</strong></td><td>114</td><td>1,29 × le minimum</td><td>1,44 ×</td><td>30 %</td></tr>
+        <tr><td>AMAS</td><td><strong>67</strong></td><td>96</td><td>1,61 × le minimum</td><td>2,07 ×</td><td>42 %</td></tr>
+        <tr><td>λ</td><td><strong>74</strong></td><td>81</td><td>1,46 × le minimum</td><td>1,67 ×</td><td>35 %</td></tr>
+        <tr><td>Anneau</td><td><strong>41</strong></td><td>90</td><td>1,34 × le minimum</td><td>2,04 ×</td><td>37 %</td></tr>
+        <tr><td>Étoile</td><td><strong>89</strong></td><td>127</td><td>1,30 × le minimum</td><td>1,39 ×</td><td>33 %</td></tr>
+      </tbody></table></div>
+    <p>Ici, un robot peut entrer dans une case qu'un autre quitte au même tour. Si on l'interdit aux deux méthodes, <strong>l'échange de buts est plus rapide sur cinq formes sur six</strong> (86 à 152 tours, contre 118 à 252). L'avantage de l'AMAS tient donc au déplacement en file.</p>
+
+    <h3>Se réparer</h3>
+    <p>Papillon, une réserve de 25 %, une blessure de 20 % de la forme, 20 tirages par taille. Toutes les réparations aboutissent.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Robots</th><th scope="col">250</th><th scope="col">500</th><th scope="col">1 000</th><th scope="col">2 000</th><th scope="col">4 000</th><th scope="col">8 000</th></tr></thead>
+      <tbody>
+        <tr><td>Tours pour prendre la forme</td><td>21</td><td>28</td><td>49</td><td>81</td><td>159</td><td>273</td></tr>
+        <tr><td>Tours pour se réparer</td><td>22</td><td>36</td><td>70</td><td>127</td><td>239</td><td>620</td></tr>
+      </tbody></table></div>
+    <p>Le temps de réparation double à peu près quand l'essaim double : les trous font la queue vers la réserve la plus proche. C'est le principal point à améliorer.</p>
+
+    <h3>Information lente, murs, pénurie</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Épreuve</th><th scope="col">Résultat</th></tr></thead>
+      <tbody>
+        <tr><td>L'information avance d'une seule case par tour (la preuve la suppose à jour)</td><td>60 réussites sur 60 ; 129 tours pour se réparer, contre 79 avec une information immédiate</td></tr>
+        <tr><td>Terrain avec des murs au hasard, blessure de 15 %</td><td>80 réussites sur 80</td></tr>
+        <tr><td>Puis on arrache encore la moitié de la forme</td><td>80 signaux de manque sur 80, aucun à tort ; la forme réduite est remplie à chaque fois</td></tr>
+      </tbody></table></div>
+
+    <div class="notes">
+      <h3>Les limites</h3>
+      <ul>
+        <li><strong>La forme doit être d'un seul tenant.</strong> Si votre dessin ne l'est pas, la page ajoute des couloirs d'une case entre les morceaux.</li>
+        <li><strong>Un robot connaît le plan et sa position.</strong> Il sait aussi qu'un trou existe quelque part : cet appel est supposé entendu de tous.</li>
+        <li><strong>Le rétrécissement n'est pas local.</strong> Le signal est prouvé, mais c'est la page qui constate l'arrêt, compte les robots et choisit la nouvelle taille.</li>
+        <li><strong>Les distances exactes sont une hypothèse</strong> des théorèmes N2 à N6. Avec une information en retard, seule l'absence de perte est démontrée (N7).</li>
+        <li><strong>Le monde est une grille.</strong> Pas d'inertie, pas d'erreur de position, et se suivre en file demande des robots synchronisés.</li>
+        <li><strong>La comparaison est partielle.</strong> L'algorithme de référence est réécrit et simplifié ; la stratégie par décalage vers la moyenne de Sun et coll. [2], qui se passe aussi de buts attribués, n'est pas comparée.</li>
+      </ul>
+      <h3>Ce qui existait déjà</h3>
+      <ul>
+        <li>Former une image avec un grand essaim est un problème connu : mille robots Kilobot en 2014 [3], 1 024 robots simulés et 100 réels chez Wang et Rubenstein [1], des formes qui se régénèrent chez Sun et coll. [2].</li>
+        <li>Wang et Rubenstein démontrent sur papier que leur méthode converge presque sûrement, sans obstacle, avec autant de robots que de places. Ici, la preuve est vérifiée par ordinateur, sans hasard, sur un terrain quelconque, et couvre la blessure et la pénurie.</li>
+        <li>Des preuves de robots mobiles existent dans l'assistant Coq (bibliothèque Pactole). Je n'ai pas trouvé de preuve vérifiée par ordinateur de la réparation d'une forme, mais ma recherche a été rapide.</li>
+      </ul>
+      <p class="note">[1] H. Wang, M. Rubenstein, <a href="https://users.cs.northwestern.edu/~mrubenst/tro20a.pdf" target="_blank" rel="noopener">Shape Formation in Homogeneous Swarms Using Local Task Swapping</a>, IEEE Transactions on Robotics, 2020. [2] G. Sun et coll., <a href="https://www.nature.com/articles/s41467-023-39251-5" target="_blank" rel="noopener">Mean-shift exploration in shape assembly of robot swarms</a>, Nature Communications, 2023. [3] M. Rubenstein, A. Cornejo, R. Nagpal, Programmable self-assembly in a thousand-robot swarm, Science, 2014.</p>
+    </div>
+  </section>
+</div>
+<script id="essaim-core">
+/* ===== Moteur : les trois gestes de AMAS/Essaim.lean sur une grille ===== */
+const INF = 1e9;
+function alea(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+class Essaim {
+  constructor(W, H, seed) {
+    this.W = W; this.H = H; this.n = W * H; this.rnd = alea(seed);
+    this.mur = new Uint8Array(this.n); this.S = new Uint8Array(this.n);
+    this.occ = new Int32Array(this.n).fill(-1);           // robot présent, ou -1
+    this.pos = []; this.prec = []; this.vivant = []; this.morts = [];      // par robot
+    this.g = new Int32Array(this.n); this.d = new Int32Array(this.n);
+    this.file = new Int32Array(this.n); this.bouge = []; this.quitte = new Int32Array(this.n).fill(-1);
+    this.t = 0; this.gestes = 0; this.kappa = INF; this.comblement = true; this.enFile = true; this.file1 = true;
+    this.vois = new Int32Array(this.n * 4).fill(-1);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = y * W + x, v = c * 4;
+      if (x > 0) this.vois[v] = c - 1; if (x < W - 1) this.vois[v + 1] = c + 1; if (y > 0) this.vois[v + 2] = c - W; if (y < H - 1) this.vois[v + 3] = c + W; }
+  }
+  ajoute(c) { const i = this.morts.length ? this.morts.pop() : this.pos.length; this.pos[i] = c; this.prec[i] = c; this.vivant[i] = 1; this.bouge[i] = -1; this.occ[c] = i; return i; }
+  retire(c) { const i = this.occ[c]; if (i >= 0) { this.vivant[i] = 0; this.occ[c] = -1; this.morts.push(i); } return i; }
+  robots() { let k = 0; for (const v of this.vivant) k += v; return k; }
+  // Distance à un ensemble de sources, dans un ensemble de cases.
+  parcours(dist, dans, sources) {
+    const q = this.file, V = this.vois; let a = 0, b = 0; dist.fill(INF);
+    for (const c of sources) if (dist[c]) { dist[c] = 0; q[b++] = c; }
+    while (a < b) { const c = q[a++], k = dist[c] + 1; for (let j = 0; j < 4; j++) { const e = V[c * 4 + j]; if (e >= 0 && dist[e] === INF && dans(e)) { dist[e] = k; q[b++] = e; } } }
+  }
+  forme(S) {
+    this.S.set(S); const src = []; for (let c = 0; c < this.n; c++) if (S[c]) src.push(c);
+    this.taille = src.length; this.parcours(this.g, c => !this.mur[c], src);
+    if (!this.mur.includes(1)) this.volOiseau(src); this.champ(true);
+  }
+  // Sans mur, l'approche suit le carré de la distance à vol d'oiseau : la réserve s'étale autour de la forme
+  // au lieu de faire la queue. Les conditions de la preuve sur g (g_un, g_suit, g_bord) restent vraies.
+  volOiseau(src) {
+    const { W, H, n, g } = this, col = new Int32Array(n).fill(INF);   // distance verticale à la forme, par colonne
+    for (const c of src) col[c] = 0;
+    for (let x = 0; x < W; x++) { for (let y = 1; y < H; y++) col[y * W + x] = Math.min(col[y * W + x], col[(y - 1) * W + x] + 1); for (let y = H - 2; y >= 0; y--) col[y * W + x] = Math.min(col[y * W + x], col[(y + 1) * W + x] + 1); }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let m = INF; for (let X = 0; X < W; X++) { const v = col[y * W + X]; if (v < INF) m = Math.min(m, (X - x) ** 2 + v * v); } g[y * W + x] = m; }
+  }
+  contact(c) { for (let j = 0; j < 4; j++) { const e = this.vois[c * 4 + j]; if (e >= 0 && !this.S[e] && this.occ[e] >= 0) return true; } return false; }
+  // Distance de chaque case de la forme à la réserve. `kappa` = sauts d'information par tour.
+  champ(neuf) {
+    if (neuf || this.kappa >= INF) { const src = []; for (let c = 0; c < this.n; c++) if (this.S[c] && this.contact(c)) src.push(c); this.parcours(this.d, c => this.S[c] === 1, src); return; }
+    const M = this.taille + 1;
+    for (let k = 0; k < this.kappa; k++) { const o = this.d.slice();
+      for (let c = 0; c < this.n; c++) if (this.S[c]) { if (this.contact(c)) { this.d[c] = 0; continue; } let m = M; for (let j = 0; j < 4; j++) { const e = this.vois[c * 4 + j]; if (e >= 0 && this.S[e] && o[e] < m) m = o[e]; } this.d[c] = Math.min(M, m + 1); } }
+  }
+  va(i, b) { const a = this.pos[i]; this.occ[a] = -1; this.occ[b] = i; this.pos[i] = b; this.bouge[i] = this.t; this.quitte[a] = this.t; this.gestes++; }
+  trous() { const l = []; for (let c = 0; c < this.n; c++) if (this.S[c] && this.occ[c] < 0) l.push(c); return l; }
+  melange(l) { for (let i = l.length - 1; i > 0; i--) { const j = this.rnd() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]]; } return l; }
+  // Un tour : chaque robot fait au plus un geste, jamais dans une case quittée pendant le tour.
+  tour() {
+    this.t++; const V = this.vois, avant = this.gestes; for (let i = 0; i < this.pos.length; i++) this.prec[i] = this.pos[i];
+    const T = this.melange(this.trous()); if (!T.length) return 0;
+    this.champ(false);
+    // comble : un robot de la forme, plus près de la réserve, bouche le trou. En file, sa place est
+    // bouchée à son tour : les distances ne changent pas tant que personne n'entre (théorème d_comble).
+    if (this.comblement) { if (this.file1) T.sort((a, b) => this.d[a] - this.d[b]);
+      for (const b0 of T) { let b = b0;
+        for (;;) { let m = -1, k = 0; if (this.d[b] === 0) break;
+          for (let j = 0; j < 4; j++) { const a = V[b * 4 + j]; if (a < 0 || !this.S[a]) continue; const i = this.occ[a]; if (i >= 0 && this.bouge[i] !== this.t && this.d[a] < this.d[b] && this.rnd() * ++k < 1) m = i; }
+          if (m < 0) break; const a = this.pos[m]; this.va(m, b); if (!this.enFile) break; b = a; } } }
+    // entre : un robot en trop bouche un trou qu'il touche
+    for (const b of this.enFile ? this.melange(this.trous()) : T) { if (this.occ[b] >= 0) continue; let m = -1, k = 0;
+      for (let j = 0; j < 4; j++) { const a = V[b * 4 + j]; if (a < 0 || this.S[a]) continue; const i = this.occ[a]; if (i >= 0 && this.bouge[i] !== this.t && this.rnd() * ++k < 1) m = i; }
+      if (m >= 0) this.va(m, b); }
+    // approche : un robot en trop avance vers la forme
+    const X = []; for (let i = 0; i < this.pos.length; i++) if (this.vivant[i] && !this.S[this.pos[i]] && this.bouge[i] !== this.t) X.push(i);
+    this.melange(X).sort((a, b) => this.g[this.pos[a]] - this.g[this.pos[b]]);
+    for (const i of X) { const a = this.pos[i]; let m = -1, k = 0, gm = this.g[a];
+      for (let j = 0; j < 4; j++) { const b = V[a * 4 + j]; if (b < 0 || this.mur[b] || this.S[b] || this.occ[b] >= 0 || (!this.enFile && this.quitte[b] === this.t)) continue; if (this.g[b] < gm) { gm = this.g[b]; m = b; k = 1; } else if (m >= 0 && this.g[b] === gm && this.rnd() * ++k < 1) m = b; }
+      if (m >= 0) this.va(i, m); }
+    return this.gestes - avant;
+  }
+}
+
+/* ===== Formes ===== */
+const seg = (u, v, a, b, c, d, r) => { const x = c - a, y = d - b, t = Math.max(0, Math.min(1, ((u - a) * x + (v - b) * y) / (x * x + y * y))); return Math.hypot(u - a - t * x, v - b - t * y) < r; };
+const FORMES = {
+  coeur: ['Cœur', (u, v) => { const x = u * 1.25, y = -v * 1.25 + .15, a = x * x + y * y - 1; return a * a * a - x * x * y * y * y < 0; }],
+  papillon: ['Papillon', (u, v) => { const a = Math.abs(u), E = (x, y, p, q, t) => { const X = (a - x) * Math.cos(t) + (v - y) * Math.sin(t), Y = (v - y) * Math.cos(t) - (a - x) * Math.sin(t); return (X / p) ** 2 + (Y / q) ** 2 < 1; };
+    return E(.5, -.32, .5, .31, -.55) || E(.4, .36, .37, .25, .6) || (a < .075 && Math.abs(v) < .5) || seg(a, v, .02, -.46, .26, -.86, .03); }],
+  amas: ['AMAS', (u, v) => { const r = .05, L = (x, l) => l.some(s => seg(u, v, x + s[0] * .4, s[1] * .62, x + s[2] * .4, s[3] * .62, r));
+    const A = [[0, .5, .5, -.5], [.5, -.5, 1, .5], [.2, .12, .8, .12]], M = [[0, .5, 0, -.5], [0, -.5, .5, .2], [.5, .2, 1, -.5], [1, -.5, 1, .5]], Z = [[1, -.5, 0, -.5], [0, -.5, 0, 0], [0, 0, 1, 0], [1, 0, 1, .5], [1, .5, 0, .5]];
+    return L(-.95, A) || L(-.45, M) || L(.05, A) || L(.55, Z) || seg(u, v, -.95, .31, .95, .31, .035); }],
+  lambda: ['λ', (u, v) => seg(u, v, -.42, -.82, .5, .82, .13) || seg(u, v, .02, .02, -.5, .82, .13)],
+  anneau: ['Anneau', (u, v) => { const r = Math.hypot(u, v); return r < .9 && r > .6; }],
+  etoile: ['Étoile', (u, v) => { const r = Math.hypot(u, v), t = Math.atan2(u, -v), k = Math.PI / 5, a = Math.abs(((t % (2 * k)) + 3 * k) % (2 * k) - k); const p = .95, q = .4, x = r * Math.cos(a), y = r * Math.sin(a), qx = q * Math.cos(k), qy = q * Math.sin(k); return y * (qx - p) - (x - p) * qy > 0; }],
+};
+// Dessine une forme à l'échelle s (demi-largeur en cases), hors des murs.
+function trace(E, f, s, cx, cy) { const S = new Uint8Array(E.n); for (let y = 0; y < E.H; y++) for (let x = 0; x < E.W; x++) { const c = y * E.W + x; if (!E.mur[c] && f((x - cx) / s, (y - cy) / s)) S[c] = 1; } return S; }
+// Relie les morceaux par des couloirs d'une case : la preuve demande une forme d'un seul tenant.
+function relie(E, S) {
+  let ponts = 0; const D = new Int32Array(E.n);
+  for (;;) { const c0 = S.indexOf(1); if (c0 < 0) return ponts; E.parcours(D, c => S[c] === 1, [c0]); const A = []; let reste = false; for (let c = 0; c < E.n; c++) if (S[c]) { if (D[c] < INF) A.push(c); else reste = true; }
+    if (!reste) return ponts; const vu = D.map(x => x < INF ? 1 : 0); E.parcours(D, c => !E.mur[c], A);
+    let m = -1; for (let c = 0; c < E.n; c++) if (S[c] && !vu[c] && D[c] < INF && (m < 0 || D[c] < D[m])) m = c;
+    if (m < 0) { for (let c = 0; c < E.n; c++) if (S[c] && !vu[c]) S[c] = 0; return ponts; }
+    let c = m; while (D[c] > 0) { if (!S[c]) { S[c] = 1; ponts++; } for (let j = 0; j < 4; j++) { const e = E.vois[c * 4 + j]; if (e >= 0 && D[e] === D[c] - 1) { c = e; break; } } } }
+}
+const compte = S => { let k = 0; for (const s of S) k += s; return k; };
+// Plus grande échelle qui tient dans `max` cases, parmi smax × 0,985^k.
+function ajuste(E, f, max, cx, cy, smax) {
+  const ech = k => smax * Math.pow(.985, k); let a = 0, b = 260;
+  while (a < b) { const m = a + b >> 1; if (compte(trace(E, f, ech(m), cx, cy)) <= max) b = m; else a = m + 1; }
+  for (let k = a; k < 300; k++) { const S = trace(E, f, ech(k), cx, cy); if (compte(S) > max || !compte(S)) continue; S.ponts = relie(E, S); if (compte(S) <= max) { S.echelle = ech(k); return S; } }
+  return null;
+}
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), toile = $('toile'), ctx = toile.getContext('2d'), courbe = $('courbe'), cc = courbe.getContext('2d');
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ETENDUE = { coeur: [.97, .97], papillon: [.94, .94], amas: [1.02, .4], lambda: [.65, .97], anneau: [.92, .92], etoile: [.97, .97] };
+let E, forme = null, cle = null, W, H, cell = 8, auto = !calme, pause = false, vitesse = 22, outil = 'gomme', dessin = null, finDessin = 0;
+let chaud = new Float32Array(20000).fill(-99), eclats = [], histo = [], marques = [], gestes0 = 0, etat = 'forme', repos = 0, etape = 0, graine = 1 + (Math.random() * 1e6 | 0);
+const nb = x => x.toLocaleString('fr-FR');
+const dire = t => { if ($('dire').textContent !== t) $('dire').textContent = t; };
+
+function taille() {
+  const r = $('plateau').getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  toile.width = Math.round(r.width * dpr); toile.height = Math.round(r.height * dpr);
+  const c = courbe.getBoundingClientRect(); courbe.width = Math.round(c.width * dpr); courbe.height = Math.round(c.height * dpr); courbe.dpr = dpr;
+  if (E) cell = Math.min(toile.width / W, toile.height / H);
+}
+function depart(N) {
+  const portrait = $('plateau').clientWidth < 620;
+  [W, H] = portrait ? [64, 80] : [136, 80]; N = Math.min(N, W * H * .42 | 0);
+  E = new Essaim(W, H, graine++); taille(); cell = Math.min(toile.width / W, toile.height / H);
+  const l = E.melange([...Array(E.n).keys()]); for (let i = 0; i < N; i++) E.ajoute(l[i]);
+  chaud.fill(-99); histo = []; marques = []; eclats = [];
+}
+function evenement(s) { marques.push({ i: histo.length, s }); gestes0 = E.gestes; etat = s; repos = 0; }
+// La forme garde une réserve de robots en trop, sauf après une pénurie.
+function prendre(f, part) {
+  const max = Math.max(12, Math.floor(E.robots() * part)), [ex, ey] = f.etendue, s = Math.min((W - 5) / 2 / ex, (H - 5) / 2 / ey);
+  const S = ajuste(E, f.f, max, (W - 1) / 2, (H - 1) / 2, s); if (!S) return false;
+  E.forme(S); forme = f; forme.ponts = S.ponts; return true;
+}
+function choisir(k) {
+  cle = k; for (const b of $('formes').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+  prendre({ f: FORMES[k][1], etendue: ETENDUE[k], nom: FORMES[k][0] }, .85); evenement('forme'); dire('Nouvelle forme : ' + FORMES[k][0] + '.');
+}
+function arrache(l) { let k = 0; for (const c of l) { const p = E.occ[c]; if (p < 0) continue; E.retire(c); k++; const a = Math.random() * 6.28, v = .04 + Math.random() * .22; eclats.push({ x: c % W, y: c / W | 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 1 }); } return k; }
+function disque(x, y, r) { const l = []; for (let j = Math.max(0, Math.floor(y - r)); j <= Math.min(H - 1, y + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(W - 1, x + r); i++) if (Math.hypot(i - x, j - y) <= r) l.push(j * W + i); return l; }
+function blesser(part) {
+  const P = []; for (let c = 0; c < E.n; c++) if (E.S[c] && E.occ[c] >= 0) P.push(c); if (!P.length) return;
+  const c0 = P[Math.random() * P.length | 0], x = c0 % W, y = c0 / W | 0; P.sort((a, b) => Math.hypot(a % W - x, (a / W | 0) - y) - Math.hypot(b % W - x, (b / W | 0) - y));
+  const k = arrache(P.slice(0, Math.ceil(P.length * part))); evenement('blessure'); dire(nb(k) + ' robots perdus. Les autres referment la blessure.');
+}
+function moitie() {
+  const L = E.pos.filter((p, i) => E.vivant[i]).map(p => p % W).sort((a, b) => a - b); if (L.length < 60) return; const m = L[L.length >> 1], l = [];
+  for (let c = 0; c < E.n; c++) if (c % W >= m) l.push(c);
+  const k = arrache(l); evenement('blessure'); dire(nb(k) + ' robots arrachés : la moitié de l\'essaim.');
+}
+function ajouter(n) {
+  const l = []; for (let c = 0; c < E.n; c++) if (E.occ[c] < 0 && !E.S[c]) l.push(c); E.melange(l); const max = W * H * .42 | 0; let k = 0;
+  for (const c of l) { if (k >= n || E.robots() >= max) break; chaud[E.ajoute(c)] = -99; k++; }
+  if (forme) prendre(forme, .85); evenement('forme'); dire(k ? nb(k) + ' robots de plus : la forme grandit.' : 'Le terrain est plein.');
+}
+
+/* Un tour de l'essaim, puis ce qu'on en conclut */
+function tour() {
+  const g = E.tour(); for (let i = 0; i < E.pos.length; i++) if (E.bouge[i] === E.t && E.S[E.pos[i]] && E.S[E.prec[i]]) chaud[i] = E.t;
+  let trous = 0, trop = 0; for (let c = 0; c < E.n; c++) { if (E.S[c]) { if (E.occ[c] < 0) trous++; } else if (E.occ[c] >= 0) trop++; }
+  histo.push(trous); if (histo.length > 900) { histo.splice(0, 300); for (const m of marques) m.i -= 300; marques = marques.filter(m => m.i >= 0); }
+  if (!trous) { if (etat !== 'fini') { dire(etat === 'blessure' ? 'Blessure refermée en ' + nb(E.gestes - gestes0) + ' gestes.' : etat === 'reduite' ? 'Forme réduite, et complète.' : 'Forme complète.'); etat = 'fini'; repos = 0; } }
+  else if (!g && etat !== 'fini') {
+    if (trop && !E.comblement) dire('Bloqué : ' + nb(trop) + ' robots attendent dehors, mais ceux de la forme ne se décalent pas.');
+    else if (!trop && E.robots() >= 12) { const n = E.robots(), p = E.taille; if (prendre(forme, .97)) { evenement('reduite'); dire('Blocage, donc manque certain : ' + nb(n) + ' robots pour ' + nb(p) + ' places. La forme rétrécit.'); } }
+  }
+  if (!trous || !g) repos++; else repos = 0;
+  if (E.t % 3 === 0 || !trous) compteurs(trous, trop);
+  if (auto && repos > vitesse * 1.7) scenario();
+}
+const SCENES = [() => blesser(.15), () => choisir('amas'), moitie, () => { ajouter(1e4); choisir('coeur'); }, () => blesser(.15), () => choisir('lambda'), () => choisir('papillon')];
+function scenario() { SCENES[etape++ % SCENES.length](); }
+function compteurs(trous, trop) { $('n-robots').textContent = nb(E.robots()); $('n-places').textContent = nb(E.taille); $('n-trous').textContent = nb(trous); $('n-trop').textContent = nb(trop); $('n-gestes').textContent = nb(E.gestes - gestes0); }
+
+/* Dessin */
+const NT = 28, NC = 8, pal = []; for (let i = 0; i < NT; i++) { pal.push([]); for (let j = 0; j < NC; j++) { const u = i / (NT - 1), v = j / (NC - 1), a = [53 + 90 * u, 201 - 78 * u, 214 + 41 * u], b = [255, 177, 61]; pal[i].push('rgb(' + a.map((x, k) => Math.round(x + (b[k] - x) * v)).join(',') + ')'); } }
+function peindre(al) {
+  const ox = (toile.width - W * cell) / 2, oy = (toile.height - H * cell) / 2, r = cell * .43; ctx.fillStyle = '#0b0f1c'; ctx.fillRect(0, 0, toile.width, toile.height);
+  // places vides de la forme
+  ctx.fillStyle = '#1d2640'; ctx.beginPath(); for (let c = 0; c < E.n; c++) if (E.S[c] && E.occ[c] < 0) { const x = ox + (c % W + .5) * cell, y = oy + ((c / W | 0) + .5) * cell; ctx.moveTo(x + r * .55, y); ctx.arc(x, y, r * .55, 0, 6.3); } ctx.fill();
+  const lots = new Map(), dehors = [];
+  for (let i = 0; i < E.pos.length; i++) if (E.vivant[i]) {
+    const a = E.prec[i], b = E.pos[i], x = a % W + (b % W - a % W) * al, y = (a / W | 0) + ((b / W | 0) - (a / W | 0)) * al, X = ox + (x + .5) * cell, Y = oy + (y + .5) * cell;
+    if (!E.S[b]) { dehors.push(X, Y); continue; }
+    const t = Math.min(NT - 1, Math.round(b % W / (W - 1) * (NT - 1))), h = Math.max(0, 1 - (E.t - chaud[i] + al) / 14), q = t * NC + Math.round(h * (NC - 1)); let l = lots.get(q); if (!l) lots.set(q, l = []); l.push(X, Y);
+  }
+  ctx.fillStyle = '#66718c'; ctx.beginPath(); for (let i = 0; i < dehors.length; i += 2) { ctx.moveTo(dehors[i] + r * .8, dehors[i + 1]); ctx.arc(dehors[i], dehors[i + 1], r * .8, 0, 6.3); } ctx.fill();
+  for (const [q, l] of lots) { ctx.fillStyle = pal[q / NC | 0][q % NC]; ctx.beginPath(); for (let i = 0; i < l.length; i += 2) { ctx.moveTo(l[i] + r, l[i + 1]); ctx.arc(l[i], l[i + 1], r, 0, 6.3); } ctx.fill(); }
+  for (const e of eclats) { e.x += e.vx; e.y += e.vy; e.vx *= .97; e.vy *= .97; e.t -= .018; if (e.t > 0) { ctx.globalAlpha = e.t * e.t; ctx.fillStyle = '#ff5d5d'; ctx.beginPath(); ctx.arc(ox + (e.x + .5) * cell, oy + (e.y + .5) * cell, r * e.t, 0, 6.3); ctx.fill(); } } ctx.globalAlpha = 1; if (eclats.length) eclats = eclats.filter(e => e.t > 0);
+  if (dessin) { ctx.fillStyle = 'rgba(255,177,61,.55)'; for (let c = 0; c < E.n; c++) if (dessin[c]) ctx.fillRect(ox + c % W * cell, oy + (c / W | 0) * cell, cell + .5, cell + .5); }
+}
+function tracer() {
+  const w = courbe.width, h = courbe.height, d = courbe.dpr || 1, st = getComputedStyle(document.documentElement), m = Math.max(10, ...histo), n = Math.max(300, histo.length), X = i => i / n * (w - 46 * d), Y = t => h - 4 * d - t / m * (h - 14 * d);
+  cc.clearRect(0, 0, w, h); cc.strokeStyle = st.getPropertyValue('--line'); cc.lineWidth = d; cc.beginPath(); cc.moveTo(0, Y(0)); cc.lineTo(w, Y(0)); cc.stroke();
+  for (const k of marques) { cc.strokeStyle = st.getPropertyValue(k.s === 'blessure' ? '--contra' : '--muted'); cc.beginPath(); cc.moveTo(X(k.i), 2 * d); cc.lineTo(X(k.i), Y(0)); cc.stroke(); }
+  if (!histo.length) return; cc.strokeStyle = st.getPropertyValue('--series-1'); cc.lineWidth = 2 * d; cc.lineJoin = 'round'; cc.beginPath(); histo.forEach((t, i) => i ? cc.lineTo(X(i), Y(t)) : cc.moveTo(X(i), Y(t))); cc.stroke();
+  cc.fillStyle = st.getPropertyValue('--fg'); cc.font = 600 * 1 + ' ' + 12 * d + 'px "IBM Plex Sans", sans-serif'; const der = histo[histo.length - 1]; cc.fillText(nb(der), X(histo.length - 1) + 6 * d, Math.max(12 * d, Math.min(h - 5 * d, Y(der) + 4 * d)));
+}
+
+/* Boucle */
+let avant = 0, acc = 0, visible = true;
+function boucle(t) {
+  requestAnimationFrame(boucle); if (!visible) { avant = t; return; } const dt = Math.min(.1, (t - avant) / 1000); avant = t;
+  if (dessin && finDessin && t > finDessin) finirDessin();
+  if (!pause && !(dessin && outil === 'dessin')) { acc += dt * vitesse; let k = 0; while (acc >= 1 && k++ < 4) { acc -= 1; tour(); } if (acc > 1) acc = 1; }
+  peindre(pause ? 1 : Math.min(1, acc)); if (E.t % 2 === 0) tracer();
+}
+new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; }).observe($('plateau'));
+
+/* Commandes */
+const manuel = () => { if (auto) { auto = false; $('b-auto').setAttribute('aria-pressed', 'false'); } };
+for (const k in FORMES) { const b = document.createElement('button'); b.type = 'button'; b.textContent = FORMES[k][0]; b.dataset.k = k; b.setAttribute('aria-pressed', 'false'); b.onclick = () => { manuel(); choisir(k); reprendre(); }; $('formes').append(b); }
+const reprendre = () => { pause = false; $('b-pause').textContent = 'Pause'; };
+$('b-blesse').onclick = () => { manuel(); blesser(.15); reprendre(); };
+$('b-moitie').onclick = () => { manuel(); moitie(); reprendre(); };
+$('b-ajoute').onclick = () => { manuel(); ajouter(300); reprendre(); };
+$('b-auto').onclick = () => { auto = !auto; $('b-auto').setAttribute('aria-pressed', auto); if (auto) { if (outil === 'dessin') choix('gomme'); reprendre(); repos = 1e3; } };
+$('b-pause').onclick = () => { pause = !pause; $('b-pause').textContent = pause ? 'Reprendre' : 'Pause'; };
+$('r-vitesse').oninput = e => { vitesse = +e.target.value; };
+$('r-nombre').oninput = e => { $('v-nombre').textContent = nb(+e.target.value); };
+$('r-nombre').onchange = e => { manuel(); depart(+e.target.value); const k = cle || 'papillon'; choisir(k); reprendre(); };
+$('c-comble').onchange = e => { E.comblement = e.target.checked; manuel(); dire(e.target.checked ? 'Les robots de la forme se décalent à nouveau.' : 'Les robots de la forme restent en place : blessez l\'essaim pour voir.'); if (etat === 'fini') return; repos = 0; };
+function choix(o) { outil = o; $('o-gomme').setAttribute('aria-pressed', o === 'gomme'); $('o-dessin').setAttribute('aria-pressed', o === 'dessin'); $('plateau').classList.toggle('dessin', o === 'dessin'); if (o !== 'dessin') dessin = null; }
+$('o-gomme').onclick = () => { choix('gomme'); dire('Passez sur l\'essaim pour arracher des robots.'); };
+$('o-dessin').onclick = () => { manuel(); choix('dessin'); dire('Dessinez une forme, d\'un ou plusieurs traits.'); };
+const ou = e => { const r = toile.getBoundingClientRect(), k = toile.width / r.width; return [((e.clientX - r.left) * k - (toile.width - W * cell) / 2) / cell - .5, ((e.clientY - r.top) * k - (toile.height - H * cell) / 2) / cell - .5]; };
+let bas = false, der = null, perdus = 0;
+function passe(p) {
+  const q = der || p, n = Math.max(1, Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1])));
+  for (let i = 1; i <= n; i++) { const x = q[0] + (p[0] - q[0]) * i / n, y = q[1] + (p[1] - q[1]) * i / n; if (outil === 'dessin') for (const c of disque(x, y, 2.6)) dessin[c] = 1; else perdus += arrache(disque(x, y, W < 100 ? 3.5 : 4.5)); }
+  der = p; if (outil === 'gomme' && perdus) { etat = 'blessure'; repos = 0; dire(nb(perdus) + ' robots perdus. Les autres referment la blessure.'); }
+}
+toile.addEventListener('pointerdown', e => { if (e.button) return; manuel(); bas = true; der = null; perdus = 0; toile.setPointerCapture(e.pointerId); if (outil === 'dessin') { if (!dessin) dessin = new Uint8Array(E.n); finDessin = 0; } else evenement('blessure'); passe(ou(e)); reprendre(); });
+toile.addEventListener('pointermove', e => { if (bas) passe(ou(e)); });
+const haut = () => { if (!bas) return; bas = false; if (outil === 'dessin' && dessin) finDessin = performance.now() + 900; };
+toile.addEventListener('pointerup', haut); toile.addEventListener('pointercancel', haut);
+function finirDessin() {
+  const D = dessin; dessin = null; finDessin = 0; let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let c = 0; c < E.n; c++) if (D[c]) { const x = c % W, y = c / W | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < x0) return; const s = Math.max(x1 - x0, y1 - y0, 2) / 2 + .5, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, w = W, h = H;
+  const f = (u, v) => { const x = Math.round(mx + u * s), y = Math.round(my + v * s); return x >= 0 && y >= 0 && x < w && y < h && D[y * w + x] === 1; };
+  cle = null; for (const b of $('formes').children) b.setAttribute('aria-pressed', 'false');
+  if (prendre({ f, etendue: [((x1 - x0) / 2 + .5) / s, ((y1 - y0) / 2 + .5) / s], nom: 'Votre dessin' }, .85)) { evenement('forme'); dire('Votre dessin, en ' + nb(E.taille) + ' places' + (forme.ponts ? ', dont ' + forme.ponts + ' pour relier les morceaux.' : '.')); }
+}
+let largeur = innerWidth; addEventListener('resize', () => { const p = W === 64, q = $('plateau').clientWidth < 620; if (p !== q) { reglage(); depart(+$('r-nombre').value); choisir(cle || 'papillon'); } else taille(); largeur = innerWidth; });
+
+/* Les trois gestes, en dessin */
+(() => {
+  const K = 34, dess = (cells, robots, fl, txt) => { let g = ''; for (const [x, y, s] of cells) g += `<rect x="${x * K + 2}" y="${y * K + 2}" width="${K - 4}" height="${K - 4}" rx="5" fill="${s ? 'var(--series-1)' : 'var(--cell)'}" fill-opacity="${s ? .16 : 1}" stroke="${s ? 'var(--series-1)' : 'var(--line)'}"/>` + (txt[x + ',' + y] !== undefined ? `<text x="${(x + .5) * K}" y="${(y + .5) * K + 5}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--fg)">${txt[x + ',' + y]}</text>` : '');
+    for (const [x, y, c] of robots) g += `<circle cx="${(x + .5) * K}" cy="${(y + .5) * K}" r="11" fill="${c}"/>`;
+    for (const [a, b, c, d] of fl) { const x = (c + .5) * K, y = (d + .5) * K, sx = Math.sign(c - a), sy = Math.sign(d - b), X = (a + .5) * K + sx * 11, Y = (b + .5) * K + sy * 11; g += `<path d="M${X} ${Y}L${x - sx * 6} ${y - sy * 6}" stroke="var(--fg)" stroke-width="2.2"/><path d="M${x + sx * 3} ${y + sy * 3}l${-sx * 9 - sy * 5} ${-sy * 9 - sx * 5}l${sy * 10} ${sx * 10}z" fill="var(--fg)"/>`; } return g; };
+  const ligne = (n, a) => [...Array(n).keys()].flatMap(x => [0, 1, 2].map(y => [x, y, x >= a])), R = 'var(--muted)', P = 'var(--series-1)', O = 'var(--order)';
+  const plein = (x0, x1, sauf) => { const l = []; for (let x = x0; x <= x1; x++) for (let y = 0; y < 3; y++) if (!sauf.includes(x + ',' + y)) l.push([x, y, P]); return l; };
+  const G = [
+    ['Approcher', 'Un robot en trop avance vers la forme, tant qu\'un trou appelle.', dess(ligne(6, 4), [[0, 1, R], ...plein(4, 5, ['5,1'])], [[0, 1, 1, 1]], {}), 'Un robot hors de la forme avance d\'une case vers elle.'],
+    ['Entrer', 'Au contact d\'un trou, il le bouche.', dess(ligne(6, 2), [[1, 1, R], ...plein(2, 5, ['2,1'])], [[1, 1, 2, 1]], {}), 'Un robot hors de la forme entre dans un trou voisin.'],
+    ['Se décaler', 'Un robot de la forme bouche un trou voisin plus éloigné que lui de la réserve. Le trou prend sa place, et se rapproche de la sortie.', dess(ligne(6, 2), [[1, 1, R], ...plein(2, 5, ['4,1', '3,1']), [3, 1, O]], [[3, 1, 4, 1]], { '4,1': '' }), 'Un robot de la forme se décale dans un trou voisin ; le trou recule vers la réserve.']];
+  $('gestes').innerHTML = G.map(([t, d, g, a]) => `<figure><svg viewBox="0 0 204 102" role="img" aria-label="${a}">${g}</svg><figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
+})();
+
+function reglage() { const p = $('plateau').clientWidth < 620, n = p ? 1300 : 3200; $('r-nombre').max = p ? 2100 : 4500; $('r-nombre').value = n; $('v-nombre').textContent = nb(n); }
+reglage(); $('r-vitesse').value = vitesse; $('b-auto').setAttribute('aria-pressed', auto);
+depart(+$('r-nombre').value); choisir('papillon'); if (calme) { for (let i = 0; i < 3000 && E.trous().length; i++) E.tour(); etat = 'fini'; dire('Forme complète. Blessez l\'essaim pour le voir se réparer.'); }
+taille(); tracer(); window.__essaim = { get E() { return E; }, tour, blesser, moitie, choisir, scenario, peindre, tracer }; requestAnimationFrame(boucle);
+})();
+</script>

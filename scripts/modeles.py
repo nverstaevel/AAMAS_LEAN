@@ -1,4 +1,4 @@
-# Modèles AMAS des douze applications : schéma commun et fiches d'agents.
+# Modèles AMAS des treize applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -145,7 +145,17 @@ M['fourmis'] = dict(page='fourmis.html', titre='Fourmis fourrageuses',
  cartes=[c(AG + ' et aidé', 'Fourmi', "Nourriture, marques et jetons de sa case et de ses voisines ; direction du nid.", "Presque aucune : sa charge et la quantité laissée à la source. La mémoire est dans le terrain.", "Se déplacer, récolter, porter, marquer.", "Choisir la case la moins marquée, ou la piste la plus fournie.", "Indirectes, par les traces (stigmergie).", "<b>Improductivité</b> : elle ne trouve rien, elle marque pour les autres. <b>Inutilité</b> : trop de fourmis pour une source, évitée en limitant les jetons."),
   c(AI, 'Case, nid', cp="Ils n'agissent pas. Ils portent la nourriture, les marques et les jetons."),
   c(EP, 'Obstacle', cp="Limite les déplacements.")])
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis']
+M['essaim'] = dict(page='essaim.html', titre='Essaim qui se répare',
+ env="Un terrain, une forme à remplir, des robots qui disparaissent.", adequat="chaque place de la forme est occupée.",
+ acteur='Robot', a=[('Perçoit', "les cases voisines et leur distance à la réserve"), ('Décide', "avancer, entrer, ou se décaler"), ('Agit', "se déplace d'une case")],
+ aide='Place, robot en trop', b=[('En SNC', "une place vide ; un robot en trop tant qu'un trou appelle"), ('Criticité', "place : 1 + distance à la réserve"), ('Le robot en trop', "est plus critique que tous les trous")],
+ percoit='trous voisins et leur distance à la réserve', aidepar='bouche le trou, qui recule vers la réserve',
+ regle="Boucher un trou voisin plus éloigné que soi de la réserve. Un robot en trop avance vers la forme et entre dès qu'il touche un trou.",
+ forme="Réparation : elle s'arrête, forme remplie s'il y a assez de robots.", loc="Locale, sauf l'appel : un robot en trop sait qu'un trou existe.", ecart="Mêmes gestes. Distances supposées à jour ; le rétrécissement n'est pas prouvé.",
+ aria="Modèle AMAS de l'essaim : des robots se décalent pour boucher un trou, qui recule vers les robots en trop.",
+ cartes=[c(AG + ' et aidé', 'Robot', "Cases voisines, distances à la réserve, appel d'un trou.", "Le plan de la forme et sa position. Aucune place attitrée.", "Se déplacer d'une case vers une case libre.", "Choisir le trou voisin qu'il doit boucher.", "Transmission des distances de voisin à voisin.", "<b>Inutilité</b> : il est en trop alors qu'un trou appelle. <b>Conflit</b> : deux robots pour un même trou, un seul y va."),
+  c(AI, 'Place de la forme', cp="Elle n'agit pas. <b>Improductivité</b> tant qu'elle est vide. Sa criticité augmente avec sa distance à la réserve.")])
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -195,7 +205,7 @@ def inserer(k):
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
     css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
-    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les douze schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les treize schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
     css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
 .mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
 .mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
@@ -212,9 +222,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · douze applications</span>
+    <span class="eyebrow">Théorie des AMAS · treize applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour douze systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour treize systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">
@@ -223,7 +233,7 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
     <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
   </section>
   <section class="props" aria-labelledby="comp">
-    <h2 id="comp">Les douze modèles en un tableau</h2>
+    <h2 id="comp">Les treize modèles en un tableau</h2>
     <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
 %s
     </tbody></table></div>

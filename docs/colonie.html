@@ -267,7 +267,7 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
 </div></div></details>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
-<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#idee-title">Estimer la criticité, sans se croire</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-la-garantie-a-l-epreuve" class="n2">La garantie à l'épreuve</a><a href="#s-les-degats-subis" class="n2">Les dégâts subis</a><a href="#s-hors-du-domaine-d-entrainement" class="n2">Hors du domaine d'entraînement</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#idee-title">Estimer la criticité, sans se croire</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-la-garantie-a-l-epreuve" class="n2">La garantie à l'épreuve</a><a href="#s-les-degats-subis" class="n2">Les dégâts subis</a><a href="#s-hors-du-domaine-d-entrainement" class="n2">Hors du domaine d'entraînement</a><a href="#s-de-l-oubli-aux-degats" class="n2">De l'oubli aux dégâts</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
 <div class="page">
   <header id="haut">
     <span class="eyebrow">Théorie des AMAS · application 16 · criticité apprise et preuve en Lean 4</span>
@@ -275,7 +275,7 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
     <p class="lede">Vingt-quatre agents doivent tenir cinq besoins en vie. Personne ne leur dit à quelle vitesse ils s'épuisent, ni lesquels comptent vraiment. Ils l'apprennent en travaillant, en se trompant et en se parlant. Que peut-on encore garantir quand la criticité n'est plus donnée, mais <strong>estimée</strong> ?</p>
     <div class="links">
       <a href="#props-title">Ce qui est prouvé</a>
-      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Degats.lean" target="_blank" rel="noopener">Degats.lean</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
       <a href="#modele">Le modèle AMAS</a>
       <a href="#criticite">Où est la criticité ?</a>
     </div>
@@ -364,9 +364,9 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
       <ul>
         <li><strong>Son rôle.</strong> Elle fait tout : chaque agent va vers le besoin dont la priorité est la plus haute à ses yeux. Le rythme d'épuisement est une moyenne de ses observations récentes. L'importance ne s'apprend qu'en assistant à une rupture. Les voisins s'échangent leurs souvenirs les plus récents.</li>
         <li><strong>Son apport à la théorie.</strong> C'est la première application où la criticité peut être <strong>fausse</strong>. Le cadre gagne un module : <span class="mono">apprentissage_libre</span> et <span class="mono">oubli_borne</span> donnent une garantie qui ne dépend pas de la qualité de l'apprentissage, et <span class="mono">sans_exploration</span> montre qu'elle disparaît si l'on suit seulement ce que l'on a appris. L'ignorance devient une situation non coopérative à part entière.</li>
-        <li><strong>Ce qu'elle ne dit pas.</strong> La garantie porte sur les visites, pas sur les dégâts. Une criticité mal apprise coûte cher, même si personne n'est oublié. La fonction qui combine rythme, importance et habileté est écrite à la main ; seule la version PPO apprend aussi cette fonction.</li>
+        <li><strong>Ce qu'elle ne dit pas.</strong> Cette criticité garantit les visites, pas l'absence de dégâts. Pour celle-ci, il faut en changer : avec le <b>manque</b> comme criticité et des réserves assez grandes, <span class="mono">sans_degats</span> montre que rien ne se vide, si l'erreur d'estimation est bornée. La fonction qui combine rythme, importance et habileté est écrite à la main ; seule la version PPO apprend aussi cette fonction.</li>
       </ul>
-      <p class="note">Preuves : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Permanent.lean" target="_blank" rel="noopener">Permanent.lean</a></p>
+      <p class="note">Preuves : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Degats.lean" target="_blank" rel="noopener">Degats.lean</a> · <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Permanent.lean" target="_blank" rel="noopener">Permanent.lean</a></p>
     </div>
   </section>
   <!-- criticite:fin -->
@@ -383,7 +383,11 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
         <tr><td><strong>Q4.</strong> Sans la part d'attente, une sous-estimation peut durer toujours</td><td class="lean">sans_exploration</td><td><span class="badge b-proved">Prouvé</span> un besoin jamais visité n'est jamais corrigé</td></tr>
         <tr><td><strong>Q5.</strong> Tenir l'inconnu pour critique fait tout découvrir en n décisions</td><td class="lean">inconnu_critique</td><td><span class="badge b-proved">Prouvé</span></td></tr>
         <tr><td><strong>Q6.</strong> Une borne apprise qui ne fait que monter n'est prise en défaut qu'un nombre fini de fois</td><td class="lean">surprises_bornees</td><td><span class="badge b-proved">Prouvé</span> non utilisé dans la simulation, qui oublie le passé lointain</td></tr>
-        <tr><td>Les dégâts subis par la colonie</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
+        <tr><td><strong>Q7.</strong> Relevés datés : l'estimation est juste à l'erreur de mesure près, plus ce que le monde a changé pendant la durée d'oubli. Si le monde se stabilise, tout est rattrapé en B + (n − 1) D</td><td class="lean">erreur_apprise, rattrapage</td><td><span class="badge b-proved">Prouvé</span> quoi qu'on ait cru avant</td></tr>
+        <tr><td><strong>Q8.</strong> Servir le plus grand manque, à ε près, borne tous les manques</td><td class="lean">manque_borne, seuil_lineaire, manque_cinq</td><td><span class="badge b-proved">Prouvé</span> même si la demande se déplace de façon hostile</td></tr>
+        <tr><td><strong>Q9.</strong> Une réserve plus grande que cette borne, plus le travail en route, ne se vide jamais</td><td class="lean">promesses, sans_degats</td><td><span class="badge b-proved">Prouvé</span> si l'erreur d'estimation et le retard sont bornés</td></tr>
+        <tr><td><strong>Q10.</strong> Si la demande dépasse le travail, aucune criticité ne suffit</td><td class="lean">surcharge</td><td><span class="badge b-proved">Prouvé</span> même en sachant tout</td></tr>
+        <tr><td>Les dégâts subis avec de petites réserves</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
       </tbody></table></div>
     <p>Dans ces énoncés, n est le nombre de besoins, D le temps maximal entre deux décisions d'un agent, et B le plafond de la part apprise, compté en tours d'attente.</p>
 
@@ -428,6 +432,32 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
       </tbody></table></div>
     <p>Avec un réseau <strong>non entraîné</strong>, un besoin peut rester 4 000 tours sans visite. Le même réseau avec la part d'attente ne laisse jamais passer 600 tours.</p>
 
+    <h3 id="s-de-l-oubli-aux-degats">De l'oubli aux dégâts</h3>
+    <p>N'oublier personne ne suffit pas : une réserve peut se vider entre deux visites. Pour garantir l'absence de dégâts, il faut une autre criticité, le <strong>manque</strong> : la réserve pleine, moins le niveau estimé, moins le travail déjà promis par les autres. Chaque agent va vers le plus grand manque.</p>
+    <p>Si les agents se trompent d'au plus ε en choisissant, si chaque relève promet au plus P de travail, et si le travail suit la demande avec un retard d'au plus R, alors aucun manque promis ne dépasse <strong>3,1 P + 2,3 ε + R</strong> pour cinq besoins. Ajoutez le travail promis mais pas encore livré, et vous avez la taille de réserve qui ne se vide jamais. La demande peut passer d'un besoin à l'autre de la façon la plus défavorable : la borne tient.</p>
+    <p>L'essai se fait en deux temps. Les termes de la borne sont mesurés sur 100 mondes, et donnent la réserve. Cette réserve est ensuite jouée sur 100 <strong>autres</strong> mondes, 6 000 tours chacun.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Demande</th><th scope="col">Réserve calculée</th><th scope="col">Pire manque observé</th><th scope="col">Ruptures</th></tr></thead>
+      <tbody>
+        <tr><td>Modérée (0,6)</td><td>3 000</td><td>416</td><td><strong>0</strong></td></tr>
+        <tr><td>Ordinaire (0,8)</td><td>3 900</td><td>666</td><td><strong>0</strong></td></tr>
+      </tbody></table></div>
+    <p>Le calcul est <strong>prudent</strong> : six à sept fois plus que le pire cas observé. Environ 40 % viennent des erreurs d'estimation, car chaque agent ignore une partie de ce que font les autres. Le calibrage n'est pas une preuve : sur les nouveaux mondes, l'erreur ε est montée à 648, contre 611 au calibrage. La réserve a tenu parce que les autres termes étaient plus bas.</p>
+    <p>Voici la part des dégâts subis selon la criticité choisie, à demande ordinaire, sur les mêmes 100 mondes.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Criticité</th><th scope="col">Réserve 100</th><th scope="col">200</th><th scope="col">400</th><th scope="col">800</th><th scope="col">3 900</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Manque, estimé par relevés</strong></td><td>6,18</td><td>1,04</td><td>0,03</td><td><strong>0</strong></td><td><strong>0</strong></td></tr>
+        <tr><td>Manque, s'il était connu</td><td>0,16</td><td>0,01</td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>0</strong></td></tr>
+        <tr><td>Attente seule</td><td>44</td><td>31</td><td>16</td><td>7,99</td><td>1,57</td></tr>
+        <tr><td>Manque, à l'envers</td><td>72</td><td>72</td><td>70</td><td>67</td><td>51</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>L'attente seule n'oublie personne, et subit quand même des dégâts</strong> dans 72 mondes sur 100, même avec la plus grande réserve. Elle visite autant un besoin calme qu'un besoin pressé.</li>
+      <li><strong>Avec une petite réserve, cette règle n'est pas la meilleure.</strong> À 100, la formule de l'AMAS subit 0,89 % de dégâts dans les mêmes conditions, contre 6,18 %. Le manque sert à garantir, pas à gagner dans les cas serrés.</li>
+      <li><strong>Apprendre vite.</strong> Un agent garde le relevé de rythme le plus récent, le sien ou celui d'un voisin. Après un changement de saison, toute la colonie a des relevés neufs en 377 tours au pire. L'erreur moyenne sur les rythmes passe de 1,55 à 0,11.</li>
+    </ul></div>
+
     <div class="notes">
       <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>
       <ul>
@@ -438,14 +468,16 @@ button[aria-pressed="true"] { background: var(--series-1); border-color: var(--s
       </ul>
       <h3 id="s-les-limites">Les limites</h3>
       <ul>
-        <li><strong>La preuve porte sur les visites, pas sur les dégâts.</strong> Elle ne dit pas que l'estimation s'approche de la vraie criticité, ni à quelle vitesse.</li>
+        <li><strong>Les deux garanties concernent deux règles.</strong> « Attente plus part apprise » n'oublie personne et rattrape les changements (Q1, Q2, Q7). « Plus grand manque » évite les dégâts (Q8, Q9), mais l'erreur ε et le retard y sont mesurés, pas démontrés. Il manque une règle unique qui ait les deux.</li>
+        <li><strong>La simulation du haut de page n'est pas couverte par Q9.</strong> Ses réserves de 100 sont trop petites. Elle apprend aussi les rythmes par une moyenne, et non par relevés datés. Sur les mondes de réglage, les relevés datés donnent les mêmes dégâts (1,27 % contre 1,25 %).</li>
+        <li><strong>L'essai des réserves est simplifié.</strong> Le nombre de places autour d'un besoin n'y est pas limité, et les besoins ont tous la même priorité à manque égal.</li>
         <li><strong>La formule de l'AMAS est écrite à la main</strong> et réglée sur 24 mondes. Les agents y apprennent des grandeurs (rythme, importance, habileté), pas la façon de les combiner. PPO apprend aussi cette façon, à partir des mêmes grandeurs.</li>
         <li><strong>PPO est entraîné avant</strong>, sur des mondes semblables. L'AMAS découvre le sien sans entraînement.</li>
         <li><strong>Les messages sont honnêtes.</strong> La preuve les suppose aussi assez récents, ce que la simulation ne contrôle pas.</li>
         <li><strong>Le monde est simple</strong> : cinq besoins, un terrain sans obstacle, des agents qui ne se gênent pas.</li>
         <li><strong>Je n'ai pas trouvé d'AMAS dont la criticité soit apprise</strong>, mais ma recherche a été rapide.</li>
       </ul>
-      <p class="note">[1] E. Bonabeau, G. Theraulaz, J.-L. Deneubourg, Fixed response thresholds and the regulation of division of labor in insect societies, Bulletin of Mathematical Biology, 1998. [2] G. Theraulaz, E. Bonabeau, J.-L. Deneubourg, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1688885" target="_blank" rel="noopener">Response threshold reinforcements and division of labour in insect societies</a>, Proceedings of the Royal Society B, 1998.</p>
+      <p class="note">[1] E. Bonabeau, G. Theraulaz, J.-L. Deneubourg, Fixed response thresholds and the regulation of division of labor in insect societies, Bulletin of Mathematical Biology, 1998. [2] G. Theraulaz, E. Bonabeau, J.-L. Deneubourg, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1688885" target="_blank" rel="noopener">Response threshold reinforcements and division of labour in insect societies</a>, Proceedings of the Royal Society B, 1998. La borne sur le manque (Q8) reprend un résultat connu, le jeu des gobelets (P. Dietz et D. Sleator, 1987) ; je l'ai étendu à un choix approché, à un travail variable et en retard.</p>
     </div>
   </section>
 </div>
@@ -458,7 +490,7 @@ class Monde {
   constructor(graine, opt = {}) {
     const r = this.r = alea(graine); this.opt = opt; this.N = opt.N || 24; this.t = 0; this.gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.283185 * r());
     const a0 = r() * 6.28; this.site = [...Array(K).keys()].map(k => { const a = a0 + k * 6.283 / K + (r() - .5) * .5, d = .62 + .33 * r(); return [LX / 2 + Math.cos(a) * d * 44, LY / 2 + Math.sin(a) * d * 27]; });
-    this.poids = [...Array(K)].map(() => 1 + Math.floor(r() * 6)); this.charge = opt.charge || .8; this.niv = new Float64Array(K).fill(70); this.debit = new Float64Array(K); this.saison();
+    this.poids = [...Array(K)].map(() => 1 + Math.floor(r() * 6)); this.charge = opt.charge || .8; this.plein = opt.reserve || 100; this.places = opt.places || PLACES; this.niv = new Float64Array(K).fill(opt.reserve || 70); this.debit = new Float64Array(K); this.saison();
     this.ax = new Float64Array(this.N); this.ay = new Float64Array(this.N); this.vivant = new Uint8Array(this.N).fill(1); this.but = new Int8Array(this.N).fill(-1); this.surplace = new Int8Array(this.N).fill(-1);
     this.don = [...Array(this.N)].map(() => Float64Array.from({ length: K }, () => Math.min(2.2, Math.max(.25, Math.exp(this.gauss() * .55 - .1))))); // habileté cachée de chacun pour chaque tâche
     for (let i = 0; i < this.N; i++) { this.ax[i] = LX / 2 + this.gauss() * 4; this.ay[i] = LY / 2 + this.gauss() * 4; }
@@ -468,8 +500,8 @@ class Monde {
   saison() { const r = this.r, q = [...Array(K)].map(() => .25 + r() * r() * 3), s = q.reduce((a, b) => a + b, 0); for (let k = 0; k < K; k++) this.debit[k] = this.charge * this.N * .62 * q[k] / s; if (this.opt.dormeur) { const z = this.reveil === undefined ? (this.reveil = 0, this.dormeur = r() * K | 0) : this.dormeur; this.debit[z] = this.t < 2000 ? 0 : this.charge * this.N * .25; } this.prochaine = this.t + 900 + r() * 900; this.nSaison = (this.nSaison || 0) + 1; }
   pas() { // un tour, une fois les buts choisis
     this.t++; if (this.t >= this.prochaine && !this.opt.fixe) this.saison(); if (this.opt.dormeur && this.t === 2000) this.debit[this.dormeur] = this.charge * this.N * .25; const P = new Float64Array(K); this.nb.fill(0);
-    for (let i = 0; i < this.N; i++) { if (!this.vivant[i]) continue; const k = this.but[i]; this.surplace[i] = -1; if (k < 0) continue; const dx = this.site[k][0] - this.ax[i], dy = this.site[k][1] - this.ay[i], d = Math.hypot(dx, dy); if (d > 2.5) { this.ax[i] += dx / d * VIT; this.ay[i] += dy / d * VIT; } else { this.surplace[i] = k; if (this.nb[k]++ < PLACES) P[k] += this.don[i][k]; } }
-    this.mal = 0; for (let k = 0; k < K; k++) { this.dep[k] = Math.max(0, this.debit[k] * (1 + .25 * this.gauss())); this.niv[k] = Math.min(100, this.niv[k] + P[k] - this.dep[k]); if (this.niv[k] <= 0) { this.niv[k] = 0; this.mal += this.poids[k]; this.manque[k]++; } }
+    for (let i = 0; i < this.N; i++) { if (!this.vivant[i]) continue; const k = this.but[i]; this.surplace[i] = -1; if (k < 0) continue; const dx = this.site[k][0] - this.ax[i], dy = this.site[k][1] - this.ay[i], d = Math.hypot(dx, dy); if (d > 2.5) { this.ax[i] += dx / d * VIT; this.ay[i] += dy / d * VIT; } else { this.surplace[i] = k; if (this.nb[k]++ < this.places) P[k] += this.don[i][k]; } }
+    this.mal = 0; for (let k = 0; k < K; k++) { this.dep[k] = Math.max(0, this.debit[k] * (1 + .25 * this.gauss())); this.niv[k] = Math.min(this.plein, this.niv[k] + P[k] - this.dep[k]); if (this.niv[k] <= 0) { this.niv[k] = 0; this.mal += this.poids[k]; this.manque[k]++; } }
     this.malT += this.mal; return this.mal;
   }
   // Le préjudice : part des dégâts possibles réellement subis, en %.

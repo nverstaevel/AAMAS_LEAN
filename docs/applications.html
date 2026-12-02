@@ -361,7 +361,7 @@ td.c { text-align: center; }
           <tr><th scope="row">Essaim</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> N2, N3 ; <span class="mark m-new">Nouveau</span> N4, borne polynomiale</td><td><span class="mark m-new">Nouveau</span> N5, le blocage certifie le manque</td><td class="dash">–</td><td><span class="mark m-inst">Oui</span> N1, N7, même avec des distances fausses</td><td><span class="mark m-sim">Vitesse</span> décalage en file, approche à vol d'oiseau</td></tr>
           <tr><th scope="row">Cache-cache</th><td>Réparation, règle démontrée</td><td><span class="mark m-inst">Instance</span> J6</td><td><span class="mark m-neg">Certificat</span> J4, une caisse par ouverture</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> J1, J2 contre tout adversaire ; J5, filet pour toute politique</td><td><span class="mark m-sim">Plan</span> quatre plans comparés</td></tr>
           <tr><th scope="row">Cuisine</th><td>Permanente, service démontré si l'autre cède</td><td class="dash">non : les commandes ne s'arrêtent pas</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> O3, durée du service déduite</td><td><span class="mark m-inst">Oui</span> O4, plafond d'une marmite</td><td><span class="mark m-sim">Criticité</span> l'attente remplace des niveaux réglés</td></tr>
-          <tr><th scope="row">Criticité apprise</th><td>Permanente, criticité estimée</td><td class="dash">non : les besoins ne s'arrêtent pas</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> Q1, Q2 quoi que les agents apprennent</td><td><span class="mark m-inst">Oui</span> Q1 à Q3, pour tout apprentissage plafonné</td><td><span class="mark m-sim">Borne</span> la mesure a suggéré une borne plus fine</td></tr>
+          <tr><th scope="row">Criticité apprise</th><td>Permanente, criticité estimée</td><td class="dash">non : les besoins ne s'arrêtent pas</td><td class="dash">–</td><td><span class="mark m-new">Nouveau</span> Q1, Q2 quoi que les agents apprennent ; Q8, Q9 pour les dégâts</td><td><span class="mark m-inst">Oui</span> Q1 à Q3, pour tout apprentissage plafonné</td><td><span class="mark m-sim">Borne</span> la mesure a suggéré une borne plus fine</td></tr>
         </tbody>
       </table>
     </div>
@@ -732,7 +732,7 @@ td.c { text-align: center; }
         <div class="app-head"><span class="num">16</span><h3 id="s-criticite-apprise"><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">Criticité apprise</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-sim">Hypothèse</span></span></div>
         <div class="col">
           <p>Vingt-quatre agents tiennent cinq besoins dont le rythme et l'importance sont cachés, et changent avec les saisons. Chacun apprend sa propre estimation de la criticité. Comparé aux modèles à seuils de réponse des insectes sociaux (Bonabeau, Theraulaz et Deneubourg, 1998) et à PPO.</p>
-          <span class="label">Prouvé (AMAS/Apprentissage.lean)</span>
+          <span class="label">Prouvé (Apprentissage.lean, Degats.lean)</span>
           <ul class="thms">
             <li><b>Q1</b><span>Attente plus criticité apprise plafonnée : le système reste coopératif en permanence, même si l'apprentissage est hostile.</span></li>
             <li><b>Q2</b><span>Aucun besoin ne reste sans visite plus de B + (n − 1) D.</span></li>
@@ -740,6 +740,10 @@ td.c { text-align: center; }
             <li><b>Q4</b><span>Sans la part d'attente, une sous-estimation peut durer toujours.</span></li>
             <li><b>Q5</b><span>Tenir l'inconnu pour critique fait tout découvrir en n décisions.</span></li>
             <li><b>Q6</b><span>Une borne apprise qui ne fait que monter n'est prise en défaut qu'un nombre fini de fois.</span></li>
+            <li><b>Q7</b><span>Par relevés datés, l'estimation rattrape un monde qui se stabilise en B + (n − 1) D.</span></li>
+            <li><b>Q8</b><span>Servir le plus grand manque, à ε près, borne tous les manques, même sous une demande hostile.</span></li>
+            <li><b>Q9</b><span>Une réserve plus grande que cette borne, plus le travail en route, ne se vide jamais.</span></li>
+            <li><b>Q10</b><span>Si la demande dépasse le travail, aucune criticité ne suffit.</span></li>
           </ul>
         </div>
         <div class="col">
@@ -748,8 +752,8 @@ td.c { text-align: center; }
             <p>Le cadre supposait la criticité vraie. Elle devient une <strong>estimation</strong>, propre à chaque agent, et le cadre dit ce qui reste garanti. La garantie ne dépend plus de la qualité de l'apprentissage, seulement de son plafond.</p>
             <p>L'<strong>ignorance</strong> devient une situation non coopérative : un agent qui ne sait rien d'un besoin doit aller le voir.</p>
           </div>
-          <p class="mesure"><span class="label">Mesuré</span>Dégâts subis en temps ordinaire : 1,27 % pour l'AMAS, contre 4,79 % pour les seuils renforcés et 12 % au hasard. Une fonction de criticité apprise par PPO fait mieux (0,27 %), et la mettre sous la garantie ne lui coûte rien (0,27 %). Avec un apprentissage hostile, un besoin n'est jamais oublié plus de 1 314 tours, contre toute la partie sans la part d'attente.</p>
-          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a></div>
+          <p class="mesure"><span class="label">Mesuré</span>Dégâts subis en temps ordinaire : 1,27 % pour l'AMAS, contre 4,79 % pour les seuils renforcés et 12 % au hasard. Une fonction de criticité apprise par PPO fait mieux (0,27 %), et la mettre sous la garantie ne lui coûte rien (0,27 %). Avec un apprentissage hostile, un besoin n'est jamais oublié plus de 1 314 tours, contre toute la partie sans la part d'attente. Avec des réserves dimensionnées par la preuve, aucune rupture sur 200 mondes réservés ; le calcul est six à sept fois trop prudent.</p>
+          <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Apprentissage.lean" target="_blank" rel="noopener">Apprentissage.lean</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Degats.lean" target="_blank" rel="noopener">Degats.lean</a></div>
         </div>
       </article>
 
@@ -765,14 +769,19 @@ td.c { text-align: center; }
         <span class="src">Feux (T3), Patrouille (P4), Secours (S3), Entrepôt (W3, W6), Cuisine (O2, O3)</span>
       </li>
       <li>
-        <h3>L'attente est souvent la meilleure criticité</h3>
-        <p>Patrouille, feux, cuisine, colonie : le temps depuis la dernière visite suffit, sans réglage. Dans la cuisine, il remplace des niveaux ajustés à la main pour des scores équivalents. C'est aussi la criticité dont la borne est la plus simple à démontrer, car toutes les attentes montent au même rythme.</p>
+        <h3>L'attente est souvent la criticité la plus simple</h3>
+        <p>Patrouille, feux, cuisine : le temps depuis la dernière visite suffit, sans réglage. Dans la cuisine, il remplace des niveaux ajustés à la main pour des scores équivalents. C'est aussi la criticité dont la borne est la plus simple à démontrer, car toutes les attentes montent au même rythme.</p>
         <span class="src">Patrouille (P4), Feux (T3), Cuisine (O3), Criticité apprise (Q2)</span>
       </li>
       <li>
         <h3>La criticité peut être apprise sans perdre la garantie</h3>
         <p>Le cadre la supposait vraie. Si la priorité est l'attente plus une criticité apprise et plafonnée, personne n'est oublié, même si ce qui est appris est faux. La garantie ne dépend que du plafond ; la qualité de l'apprentissage ne joue que sur la performance. Sans la part d'attente, une erreur peut durer toujours.</p>
         <span class="src">Criticité apprise (Q1 à Q4)</span>
+      </li>
+      <li>
+        <h3>La criticité choisie décide de ce qui est garanti</h3>
+        <p>Dans la colonie, l'attente garantit que personne n'est oublié, mais des réserves se vident quand même. Le manque garantit qu'aucune ne se vide, si elle est assez grande. Une criticité n'est pas bonne ou mauvaise en général : il faut la choisir d'après ce qu'on veut garantir. La preuve donne alors une règle de dimensionnement.</p>
+        <span class="src">Criticité apprise (Q2, Q8 à Q10)</span>
       </li>
       <li>
         <h3>L'ignorance est une situation non coopérative</h3>
@@ -820,7 +829,7 @@ td.c { text-align: center; }
   <section aria-labelledby="open-title">
     <h2 id="open-title">Ce qui reste ouvert</h2>
     <ul class="open">
-      <li><strong>Apprendre, et le prouver.</strong> La garantie sur une criticité apprise porte sur les visites, pas sur les dégâts. Il reste à démontrer que l'estimation s'approche de la vraie criticité quand le monde est stable, et à quelle vitesse elle la rattrape quand il change. Le plafond et le poids de l'attente sont choisis à la main.</li>
+      <li><strong>Apprendre, et le prouver.</strong> On sait démontrer que l'estimation rattrape un monde qui change, et que des réserves assez grandes ne se vident pas. Mais ce sont deux règles différentes : il reste à trouver une criticité unique qui ait les deux garanties, et à déduire son erreur ε au lieu de la mesurer. La taille de réserve calculée est aussi six à sept fois trop grande.</li>
       <li><strong>Des informations fausses ou en retard.</strong> Les messages sont supposés assez récents et honnêtes (colonie), les distances à jour (essaim). Avec des distances fausses, seule l'absence de perte est démontrée. Des agents qui mentent ou se trompent ne sont pas traités.</li>
       <li><strong>La localité.</strong> Plusieurs applications utilisent une information globale : recharge, emploi du temps, symbiose, secours, entrepôt, cache-cache et cuisine. Il faudrait un résultat général disant ce que l'on perd quand chacun ne voit que ses voisins.</li>
       <li><strong>Plusieurs services à la fois.</strong> La borne du régime permanent suit un service après l'autre. Dans la cuisine ou l'entrepôt, plusieurs avancent en parallèle : la borne est donc large.</li>

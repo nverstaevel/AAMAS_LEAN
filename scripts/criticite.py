@@ -120,8 +120,8 @@ PAGES = {
           ("Besoin jamais vu", "rien n'est connu de lui", "au maximum : l'inconnu est critique", "au plafond")],
   role="Elle fait tout : chaque agent va vers le besoin dont la priorité est la plus haute à ses yeux. Le rythme d'épuisement est une moyenne de ses observations récentes. L'importance ne s'apprend qu'en assistant à une rupture. Les voisins s'échangent leurs souvenirs les plus récents.",
   apport="C'est la première application où la criticité peut être <strong>fausse</strong>. Le cadre gagne un module : "+m('apprentissage_libre')+" et "+m('oubli_borne')+" donnent une garantie qui ne dépend pas de la qualité de l'apprentissage, et "+m('sans_exploration')+" montre qu'elle disparaît si l'on suit seulement ce que l'on a appris. L'ignorance devient une situation non coopérative à part entière.",
-  limite="La garantie porte sur les visites, pas sur les dégâts. Une criticité mal apprise coûte cher, même si personne n'est oublié. La fonction qui combine rythme, importance et habileté est écrite à la main ; seule la version PPO apprend aussi cette fonction.",
-  lean=['Apprentissage', 'Permanent']),
+  limite="Cette criticité garantit les visites, pas l'absence de dégâts. Pour celle-ci, il faut en changer : avec le <b>manque</b> comme criticité et des réserves assez grandes, "+m('sans_degats')+" montre que rien ne se vide, si l'erreur d'estimation est bornée. La fonction qui combine rythme, importance et habileté est écrite à la main ; seule la version PPO apprend aussi cette fonction.",
+  lean=['Apprentissage', 'Degats', 'Permanent']),
 }
 def section(p):
     d = PAGES[p]

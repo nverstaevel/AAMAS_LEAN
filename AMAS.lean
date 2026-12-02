@@ -30,6 +30,7 @@ import AMAS.Essaim
 import AMAS.CacheCache
 import AMAS.Cuisine
 import AMAS.Apprentissage
+import AMAS.Degats
 import AMAS.Partage
 import AMAS.Permanent
 import AMAS.Evolution

@@ -144,6 +144,7 @@ secondes.
 | `AMAS/Partage.lean` | Partage d'une ressource par cessions : règle démontrée, convergence, certificat |
 | `AMAS/Permanent.lean` | Régime permanent : coopératif à une tolérance près |
 | `AMAS/Apprentissage.lean` | Criticité apprise : ce qui reste garanti quand elle est estimée, fausse ou hostile |
+| `AMAS/Degats.lean` | Rattrapage d'un monde qui change ; servir le plus grand manque ⇒ réserves jamais vides |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -706,6 +707,20 @@ La criticité n'est plus donnée : chaque agent l'estime d'après son histoire.
 * `surprises_bornees` (Q6) : une borne apprise qui ne fait que monter n'est mise en défaut
   qu'au plus `n R` fois.
 
+Le module `Degats` passe des visites aux dégâts :
+
+* `erreur_apprise`, `rattrapage` (Q7) : avec des relevés datés, l'erreur est celle de la
+  mesure plus ce que le monde a changé en `B + (n - 1) D`.
+* `manque_borne`, `seuil_lineaire`, `manque_cinq` (Q8) : servir le plus grand manque, à `ε`
+  près, borne tous les manques, sous une demande hostile. C'est le jeu des gobelets (Dietz et
+  Sleator, 1987), étendu à un choix approché et à un travail variable et en retard.
+* `promesses`, `sans_degats` (Q9) : une réserve plus grande que cette borne, plus le travail
+  promis en route, ne se vide jamais.
+* `surcharge` (Q10) : si la demande dépasse le travail, aucune criticité ne suffit.
+
+Q7 et Q9 concernent deux règles différentes. Dans l'essai (`scripts/colonie/reserve.js`),
+l'erreur `ε` et le retard sont mesurés, pas démontrés.
+
 Application : une colonie qui découvre ses besoins (`docs/colonie.html`).
 
 ## Axiomes
@@ -729,8 +744,8 @@ Application : une colonie qui découvre ses besoins (`docs/colonie.html`).
 * Le cadre général ne traite pas l'auto-stabilisation après perturbation. Elle est
   démontrée pour les fourmis (`resilience`) et pour l'essaim (`essaim_adequat`, depuis
   toute disposition).
-* La criticité peut être estimée (`Apprentissage`), mais la garantie porte alors sur les
-  attentes, pas sur la performance.
+* La criticité peut être estimée (`Apprentissage`). La garantie porte alors sur les attentes ;
+  `Degats` garantit l'absence de rupture, si l'erreur d'estimation est bornée.
 * Les coalitions ne sont pas bornées en taille.
 * Les définitions suivent le principe général de la théorie (Capera et al.,
   2003), sans reprendre mot à mot la formulation d'un article.
@@ -754,8 +769,8 @@ Application : une colonie qui découvre ses besoins (`docs/colonie.html`).
 7. **Lien preuve–simulation** : faire vérifier par un exécutable Lean des
    traces exportées des simulations, plutôt que par un moniteur réécrit en
    JavaScript.
-8. **Criticité apprise** : convergence de l'estimation vers la vraie criticité dans un
-   monde stable, et vitesse de rattrapage quand il change.
+8. **Criticité apprise** : une règle unique qui n'oublie personne et évite les dégâts, avec
+   une erreur d'estimation déduite au lieu d'être mesurée.
 9. **Localité** : un résultat général sur ce que coûte une information partielle.
 
 ## Travaux proches et références

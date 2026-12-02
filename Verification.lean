@@ -195,3 +195,12 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Apprentissage.sans_exploration
 #print axioms AMAS.Apprentissage.inconnu_critique
 #print axioms AMAS.Apprentissage.surprises_bornees
+#print axioms AMAS.Degats.erreur_apprise
+#print axioms AMAS.Degats.rattrapage
+#print axioms AMAS.Degats.manque_estime
+#print axioms AMAS.Degats.manque_borne
+#print axioms AMAS.Degats.seuil_lineaire
+#print axioms AMAS.Degats.manque_cinq
+#print axioms AMAS.Degats.promesses
+#print axioms AMAS.Degats.sans_degats
+#print axioms AMAS.Degats.surcharge

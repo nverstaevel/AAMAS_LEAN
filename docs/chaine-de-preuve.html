@@ -538,7 +538,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <li>Évolution : la terminaison est démontrée quand des agents sont créés ou supprimés ; reste à prouver qu'une évolution résout le conflit irréductible.</li>
         <li>Émergence : fonction calculée à partir des agents, couplage déduit des agents d'interface.</li>
         <li>Auto-stabilisation : démontrée pour les fourmis, après tout changement de la nourriture, et pour l'essaim, après toute blessure ; pas encore dans le cadre général.</li>
-        <li>Criticité apprise : démontrer que l'estimation s'approche de la vraie criticité, et à quelle vitesse elle suit un monde qui change.</li>
+        <li>Criticité apprise : une règle unique qui n'oublie personne et évite les dégâts, avec une erreur d'estimation déduite au lieu d'être mesurée.</li>
         <li>Localité : ce que l'on perd quand chaque agent ne voit que ses voisins.</li>
         <li>Criticité réelle avec seuil de décroissance, coalitions de taille bornée.</li>
       </ul>
@@ -618,6 +618,12 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
           <tr id="e-sans-exploration"><td class="name">sans_exploration</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Sans la part d'attente, un agent sous-estimé peut ne jamais être servi, donc jamais corrigé.</td></tr>
           <tr id="e-inconnu-critique"><td class="name">inconnu_critique</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Tenir l'inconnu pour le plus critique fait visiter tous les agents en n décisions.</td></tr>
           <tr id="e-surprises-bornees"><td class="name">surprises_bornees</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Une borne apprise qui ne fait que monter n'est mise en défaut qu'un nombre fini de fois.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Degats.lean</th></tr>
+          <tr id="e-rattrapage"><td class="name">rattrapage</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si le monde se stabilise, des relevés datés donnent une estimation juste, à l'erreur de mesure près, en B + (n − 1) D.</td></tr>
+          <tr id="e-erreur-apprise"><td class="name">erreur_apprise</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si le monde change sans cesse, l'erreur est au plus celle de la mesure, plus ce qui a changé pendant la durée d'oubli.</td></tr>
+          <tr id="e-manque-borne"><td class="name">manque_borne</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Servir le plus grand manque, à ε près, borne tous les manques, même si la demande se déplace de façon hostile.</td></tr>
+          <tr id="e-sans-degats"><td class="name">sans_degats</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Une réserve plus grande que cette borne, plus le retard et le travail en route, ne se vide jamais.</td></tr>
+          <tr id="e-surcharge"><td class="name">surcharge</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si la demande dépasse le travail, le manque total dépasse toute borne, quelle que soit la criticité.</td></tr>
         </tbody>
       </table>
     </div>

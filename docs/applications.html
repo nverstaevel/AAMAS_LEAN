@@ -767,7 +767,7 @@ td.c { text-align: center; }
       <article class="app" id="app-17">
         <div class="app-head"><span class="num">17</span><h3 id="s-apprendre-a-cuisiner"><a href="https://nverstaevel.github.io/AAMAS_LEAN/apprenti.html">Apprendre à cuisiner</a></h3><span class="tags"><span class="mark m-new">Nouveau</span><span class="mark m-inst">Instance</span></span></div>
         <div class="col">
-          <p>Les deux cuisiniers d'Overcooked ignorent les règles : recette, cuisson, effet des gestes, points. Ils les découvrent en jouant, puis ajustent leur façon de travailler d'une partie à l'autre. Comparé à PPO.</p>
+          <p>Les deux cuisiniers d'Overcooked ignorent les règles : recette, cuisson, effet des gestes, points. Ils les découvrent en jouant, puis ajustent leur façon de travailler d'une partie à l'autre. Comparé à PPO et à R-max.</p>
           <span class="label">Prouvé (Regles.lean, Habitudes.lean)</span>
           <ul class="thms">
             <li><b>H1</b><span>Un milieu coopératif de règles rend la partie réussie.</span></li>
@@ -785,7 +785,7 @@ td.c { text-align: center; }
             <p>La théorie s'applique à un <strong>second niveau</strong> : les agents sont ce que l'équipe a appris, et une partie est un seul pas de ce système.</p>
             <p>Il faut séparer deux apprentissages. Une règle est vraie ou fausse, et les échecs se comptent. Une habitude est meilleure ou moins bonne, et l'on n'a qu'un optimum local.</p>
           </div>
-          <p class="mesure"><span class="label">Mesuré</span>Sans rien savoir, l'équipe marque 200 à 420 points dès la première partie, et rejoint à la deuxième l'AMAS qui connaît les règles. Après 3 000 parties d'ajustement, elle passe devant PPO avec son double sur les cinq cartes, de peu sur deux. Avec un partenaire inconnu, elle perd 11 à 27 %. Viser l'habitude la plus critique ne fait pas mieux que choisir au hasard.</p>
+          <p class="mesure"><span class="label">Mesuré</span>Sans rien savoir, l'équipe marque 200 à 420 points dès la première partie, et rejoint à la deuxième l'AMAS qui connaît les règles. R-max, avec le même savoir de départ et un seul planificateur, apprend lui aussi en une partie : la vitesse vient surtout de ce savoir. Sans coopération, l'équipe échoue sur une carte. Après 3 000 parties d'ajustement, elle passe devant PPO avec son double sur les cinq cartes, de peu sur deux. Avec un partenaire inconnu, elle perd 11 à 27 %. Viser l'habitude la plus critique ne fait pas mieux que choisir au hasard.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/apprenti.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Regles.lean" target="_blank" rel="noopener">Regles.lean</a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Habitudes.lean" target="_blank" rel="noopener">Habitudes.lean</a></div>
         </div>
       </article>
@@ -818,7 +818,7 @@ td.c { text-align: center; }
       </li>
       <li>
         <h3>Ce qu'on apprend peut être un agent</h3>
-        <p>Entre les parties, les agents sont les règles et les habitudes de l'équipe. Le théorème de l'adéquation s'y applique sans changement, et la garantie de la colonie y sert une seconde fois : une habitude qu'on ne remet plus en question est un besoin qu'on ne visite plus. Mais la criticité y montre le symptôme, pas la cause : viser la plus critique ne vaut pas mieux que le hasard.</p>
+        <p>Entre les parties, les agents sont les règles et les habitudes de l'équipe. Le théorème de l'adéquation s'y applique sans changement, et la garantie de la colonie y sert une seconde fois : une habitude qu'on ne remet plus en question est un besoin qu'on ne visite plus. Face à R-max, la coopération ne fait pas apprendre plus : elle permet de se passer d'un chef. Et la criticité y montre le symptôme, pas la cause : viser la plus critique ne vaut pas mieux que le hasard.</p>
         <span class="src">Apprendre à cuisiner (H1 à H7), Criticité apprise (Q2)</span>
       </li>
       <li>
@@ -868,7 +868,7 @@ td.c { text-align: center; }
     <h2 id="open-title">Ce qui reste ouvert</h2>
     <ul class="open">
       <li><strong>Apprendre, et le prouver.</strong> On sait démontrer que l'estimation rattrape un monde qui change, et que des réserves assez grandes ne se vident pas. Mais ce sont deux règles différentes : il reste à trouver une criticité unique qui ait les deux garanties, et à déduire son erreur ε au lieu de la mesurer. La taille de réserve calculée est aussi six à sept fois trop grande.</li>
-      <li><strong>Trouver la cause, pas le symptôme.</strong> Quand l'équipe perd du temps, rien ne dit quelle habitude en est responsable. Il faudrait une criticité qui remonte à la cause. Changer plusieurs habitudes à la fois pour sortir d'un optimum local rejoint les coalitions. Les règles soumises au hasard ne sont pas traitées.</li>
+      <li><strong>Trouver la cause, pas le symptôme.</strong> Un planificateur unique fait encore mieux que l'équipe ajustée sur quatre cuisines sur cinq. Quand l'équipe perd du temps, rien ne dit quelle habitude en est responsable. Il faudrait une criticité qui remonte à la cause. Changer plusieurs habitudes à la fois pour sortir d'un optimum local rejoint les coalitions. Les règles soumises au hasard ne sont pas traitées.</li>
       <li><strong>Des informations fausses ou en retard.</strong> Les messages sont supposés assez récents et honnêtes (colonie), les distances à jour (essaim). Avec des distances fausses, seule l'absence de perte est démontrée. Des agents qui mentent ou se trompent ne sont pas traités.</li>
       <li><strong>La localité.</strong> Plusieurs applications utilisent une information globale : recharge, emploi du temps, symbiose, secours, entrepôt, cache-cache et cuisine. Il faudrait un résultat général disant ce que l'on perd quand chacun ne voit que ses voisins.</li>
       <li><strong>Plusieurs services à la fois.</strong> La borne du régime permanent suit un service après l'autre. Dans la cuisine ou l'entrepôt, plusieurs avancent en parallèle : la borne est donc large.</li>

@@ -23,6 +23,8 @@ celui de la page « Cuisine », écrit à la main.
 partie, un changement est essayé ; il est gardé si le score ne baisse pas.
 
 * `habitudes.js carte parties graine1 graineN` : compare trois façons de choisir l'habitude à ajuster.
+* `rmax.js`, `compare.js carte n` : R-max à plat et à objets, et l'AMAS sans coopération, sur les mêmes
+  départs. Le plan exact vient de `scripts/cuisine/opt.c`.
 * `change.js` : les mêmes habitudes, après un changement de règle.
 * `epreuve.js carte graine` : les habitudes ajustées, testées après un départ en désordre et avec un
   partenaire qui imite des humains.

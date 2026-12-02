@@ -3,7 +3,8 @@
 const L = require('./base.js'), { HAB, REGLAGE, CROIT, REGLES, RECETTE, Carte, Cuisine, alea, Geo, CuisinierAMAS, DUREE, LOIN, AGIR, RESTE } = L;
 const contenu = (G, f) => { const k = G.c.t[f]; return k === 'X' ? '' + G.obj[f] : k === 'P' ? G.nb[f] + (G.tic[f] >= 0 ? ':' + G.tic[f] : '') : '0'; };
 class Savoir {
-  constructor() { this.ag = new Map(); this.ev = new Map(); this.essais = new Map(); this.nouv = 0; this.faux = 0; this.oublis = 0; }
+  constructor(parPoste = false) { this.parPoste = parPoste; this.ag = new Map(); this.ev = new Map(); this.essais = new Map(); this.nouv = 0; this.faux = 0; this.oublis = 0; }
+  nom(c, f) { return this.parPoste ? c.t[f] + f : c.t[f]; } // une règle par sorte de poste, ou une par poste
   regle(k, h, c) { return this.ag.get(k + '|' + h + '|' + c); }
   oublie() { this.ag.clear(); this.ev.clear(); this.essais.clear(); this.oublis++; if (this.journal) this.journal('oubli'); }
   note(M, q, v) { const a = M.get(q); if (a === undefined) this.nouv++; else if (JSON.stringify(a) !== JSON.stringify(v)) { this.faux++; } else return false; if (this.journal) this.journal(a === undefined ? 'neuf' : 'faux', M === this.ev ? 'ev' : 'ag', q, v, a); M.set(q, v); return true; }
@@ -12,7 +13,7 @@ class Savoir {
   // La recette, si l'on sait déjà aller jusqu'à une récompense : on remonte de la récompense au poste vide.
   recette() {
     for (const [q, e] of this.ag) { if (!(e.r > 0)) continue; const [, prod] = q.split('|');
-      for (const [q2, e2] of this.ag) { if ('' + e2.h !== prod || prod === '0') continue; const [k, plat, fin] = q2.split('|'); if (k === 'X' || plat === '0') continue; const vide = e2.c;
+      for (const [q2, e2] of this.ag) { if ('' + e2.h !== prod || prod === '0') continue; const [k, plat, fin] = q2.split('|'); if (k[0] === 'X' || plat === '0') continue; const vide = e2.c;
         const vus = new Map([[vide, []]]), file = [vide]; for (const c of file) { if (c === fin) break; const suite = []; const n = this.ev.get(k + '|' + c); if (n !== undefined && n !== c) suite.push([n, 't']); for (const h of [1, 2, 3]) { const x = this.regle(k, h, c); if (x && x.c !== c && x.h === 0) suite.push([x.c, h]); } for (const [n2, a] of suite) if (!vus.has(n2)) { vus.set(n2, [...vus.get(c), a]); file.push(n2); } }
         const s = vus.get(fin); if (!s) continue; const ing = s.filter(a => a !== 't'); if (!ing.length || ing.some(a => a !== ing[0])) continue; return { n: ing.length, ing: ing[0], plat: +plat, cuisson: s.length - ing.length + 1 }; } }
     return null;
@@ -23,19 +24,19 @@ class Tas { constructor() { this.a = []; } get length() { return this.a.length; 
 function essai(G, geo, S, a, opt, exclu, aideDe = null) {
   const c = G.c, o = 1 - a, s0 = G.pos[a] * 4 + G.or[a], D0 = geo.d.get(s0), postes = [...geo.face.keys()].filter(f => geo.face.get(f).some(s => D0[s] < LOIN));
   const tas = new Tas(), vus = new Set(); let n = 0, sortie = null; tas.push({ t: 0, w: 0, s: s0, h: G.tient[a], ch: {}, pr: null });
-  const cont = (x, f, t) => { const q = x.ch[f]; return q ? S.devient(c.t[f], q.c, t - q.t) : S.devient(c.t[f], contenu(G, f), t); };
+  const cont = (x, f, t) => { const q = x.ch[f]; return q ? S.devient(S.nom(c, f), q.c, t - q.t) : S.devient(S.nom(c, f), contenu(G, f), t); };
   while (tas.length && n++ < opt.noeuds) {
     const x = tas.pop(); if (x.but) { sortie = x; break; }
-    const cle = x.s + '|' + x.h + '|' + Object.entries(x.ch).map(([f, q]) => c.t[f] + q.c).sort().join(); if (vus.has(cle)) continue; vus.add(cle); const D = geo.d.get(x.s);
-    const pres = new Map(); for (const f of postes) { let d = LOIN, sf = -1; for (const s of geo.face.get(f)) if (D[s] < d) { d = D[s]; sf = s; } if (d >= LOIN) continue; const q = c.t[f] + cont(x, f, x.t + d), v = pres.get(q); if (!v || d < v[1]) pres.set(q, [f, d, sf]); } // parmi les postes semblables, le plus proche
-    for (const [f, d, sf] of pres.values()) { const k = c.t[f];
+    const cle = x.s + '|' + x.h + '|' + Object.entries(x.ch).map(([f, q]) => S.nom(c, f) + q.c).sort().join(); if (vus.has(cle)) continue; vus.add(cle); const D = geo.d.get(x.s);
+    const pres = new Map(); for (const f of postes) { let d = LOIN, sf = -1; for (const s of geo.face.get(f)) if (D[s] < d) { d = D[s]; sf = s; } if (d >= LOIN) continue; const q = S.nom(c, f) + cont(x, f, x.t + d), v = pres.get(q); if (!v || d < v[1]) pres.set(q, [f, d, sf]); } // parmi les postes semblables, le plus proche
+    for (const [f, d, sf] of pres.values()) { const k = S.nom(c, f);
       let cc = cont(x, f, x.t + d); const pr = x.pr || { f };
       for (let att = 0; att < 45; att++) { const r = S.regle(k, x.h, cc), q = k + '|' + x.h + '|' + cc;
         if (!r) { if (!exclu.has(q)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1 + opt.doute * (S.essais.get(k + '|' + x.h) || 0), but: q, pr, op: { f, h: x.h, c: cc }, av: x }); break; }
-        if (att === 0 && (r.h !== x.h || r.c !== cc) && !(k === 'X' && !x.ch[f] && Object.keys(x.ch).filter(g => c.t[g] === 'X').length > 1)) tas.push({ t: x.t + d + 1, w: x.t + d + 1, s: sf, h: r.h, ch: r.c !== cc ? { ...x.ch, [f]: { c: r.c, t: x.t + d + 1 } } : x.ch, pr, op: { f, h: x.h, c: cc }, av: x });
-        const nx = S.ev.get(k + '|' + cc); if (nx === undefined && k === 'P' && !exclu.has('seul|' + cc)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1, but: 'seul|' + cc, pr: x.pr || { f, regarde: 1 }, op: { f, h: x.h, c: cc, regarde: 1 }, av: x }); if (nx === undefined || nx === cc) break; cc = nx; } /* ou regarder un poste changer seul */ }
-    if (geo.commun.length && x.h === 0 && Object.keys(x.ch).filter(g => c.t[g] === 'X').length < 6) { // demander à l'autre de poser un objet sur un comptoir partagé
-      const so = G.pos[o] * 4 + G.or[o]; for (const f of geo.commun) if (cont(x, f, x.t) === '0') for (const [q, e] of S.ag) { const [k, h, cc] = q.split('|'); if (h !== '0' || !e.h || k === 'X' || k === 'P' || G.tient[o] && G.tient[o] !== e.h) continue; const src = { O: c.O, D: c.D }[k] || []; const [w] = geo.trajet(so, G.tient[o] === e.h ? [[f]] : [src, [f]]); if (w < LOIN) tas.push({ t: x.t + w, w: x.t + w + 8, s: x.s, h: x.h, ch: { ...x.ch, [f]: { c: '' + e.h, t: x.t + w } }, pr: x.pr || { f: -1, demande: { h: e.h, f, src } }, op: { demande: 1 }, av: x }); } }
+        if (att === 0 && (r.h !== x.h || r.c !== cc) && !(k[0] === 'X' && !x.ch[f] && Object.keys(x.ch).filter(g => c.t[g] === 'X').length > 1)) tas.push({ t: x.t + d + 1, w: x.t + d + 1, s: sf, h: r.h, ch: r.c !== cc ? { ...x.ch, [f]: { c: r.c, t: x.t + d + 1 } } : x.ch, pr, op: { f, h: x.h, c: cc }, av: x });
+        const nx = S.ev.get(k + '|' + cc); if (nx === undefined && k[0] === 'P' && !exclu.has('seul|' + (S.parPoste ? k + '|' : '') + cc)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1, but: 'seul|' + (S.parPoste ? k + '|' : '') + cc, pr: x.pr || { f, regarde: 1 }, op: { f, h: x.h, c: cc, regarde: 1 }, av: x }); if (nx === undefined || nx === cc) break; cc = nx; } /* ou regarder un poste changer seul */ }
+    if (!opt.solo && geo.commun.length && x.h === 0 && Object.keys(x.ch).filter(g => c.t[g] === 'X').length < 6) { // demander à l'autre de poser un objet sur un comptoir partagé
+      const so = G.pos[o] * 4 + G.or[o]; for (const f of geo.commun) if (cont(x, f, x.t) === '0') for (const [q, e] of S.ag) { const [k, h, cc] = q.split('|'); if (h !== '0' || !e.h || k[0] === 'X' || k[0] === 'P' || G.tient[o] && G.tient[o] !== e.h) continue; const src = S.parPoste ? [+k.slice(1)] : { O: c.O, D: c.D }[k] || []; const [w] = geo.trajet(so, G.tient[o] === e.h ? [[f]] : [src, [f]]); if (w < LOIN) tas.push({ t: x.t + w, w: x.t + w + 8, s: x.s, h: x.h, ch: { ...x.ch, [f]: { c: '' + e.h, t: x.t + w } }, pr: x.pr || { f: -1, demande: { h: e.h, f, src } }, op: { demande: 1 }, av: x }); } }
   }
   if (sortie) { sortie.ops = []; for (let x = sortie; x && x.op; x = x.av) sortie.ops.unshift(x.op); }
   return sortie;
@@ -70,14 +71,14 @@ class Equipe {
     const { c, geo, opt, rnd, S, G, T } = this;
       const rec = T.recette(); let act = [RESTE, RESTE]; let fini = !!rec;
       if (rec && opt.tout) { const e = [0, 1].some(a => essai(G, geo, T, a, opt, new Set())); fini = !e; }
-      if (fini) { Object.assign(RECETTE, rec); CROIT.utile = (G, p) => { const f = G.devant(p), k = c.t[f]; if (k === ' ') return false; const r = T.regle(k, G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; if (!this.cours) { this.A.forEach(a => a.debut()); this.cours = 1; } if (this.hab) poseHab(this.hab); act = [0, 1].map(p => this.A[p].agir(G, p)); if (this.hab) poseHab(null); }
+      if (fini) { Object.assign(RECETTE, rec); CROIT.utile = (G, p) => { const f = G.devant(p); if (c.t[f] === ' ') return false; const r = T.regle(T.nom(c, f), G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; if (!this.cours) { this.A.forEach(a => a.debut()); this.cours = 1; } if (this.hab) poseHab(this.hab); act = [0, 1].map(p => this.A[p].agir(G, p)); if (this.hab) poseHab(null); }
       else { this.cours = null; const ex = new Set(); let dem = [null, null]; const pl = [null, null];
-        for (const a of [0, 1]) { if (opt.hasard) { act[a] = rnd() * 6 | 0; continue; } const e = this.plan(G, T, a, ex, opt); pl[a] = e; if (e) { ex.add(e.but); if (e.pr.demande) dem[1 - a] = e.pr.demande; } }
+        for (const a of [0, 1]) { if (opt.hasard) { act[a] = rnd() * 6 | 0; continue; } const e = this.plan(G, T, a, ex, opt); pl[a] = e; if (e) { if (!opt.solo) ex.add(e.but); if (e.pr.demande) dem[1 - a] = e.pr.demande; } }
         if (!opt.hasard) { const poste = [undefined, undefined], w = [1e9, 1e9], pres = (a, F) => F.find(x => geo.face.get(x) && geo.face.get(x).some(s => geo.d.get(G.pos[a] * 4)[s] < LOIN));
           for (const a of [0, 1]) { const d = dem[a]; if (d && !(pl[a] && pl[a].w < 4)) { poste[a] = G.tient[a] === d.h ? d.f : G.tient[a] ? pres(a, c.X.filter(x => !G.obj[x])) : pres(a, d.src); w[a] = pl[1 - a].w; } else if (pl[a] && pl[a].pr.f >= 0) { poste[a] = pl[a].ops[0].f; w[a] = pl[a].w; } }
-          const pr = w[1] < w[0] ? 1 : 0; act = bouger(G, geo, poste, pr, rnd);
+          const pr = w[1] < w[0] ? 1 : 0; act = opt.solo ? [0, 1].map(a => { if (poste[a] === undefined) return RESTE; const t = chemin(G, geo, a, poste[a], G.pos[1 - a]); return t ? t[0] : rnd() * 4 | 0; }) : bouger(G, geo, poste, pr, rnd); // chacun pour soi : l'autre n'est qu'un obstacle
           for (const a of [0, 1]) if (act[a] === AGIR && pl[a] && !(dem[a] && !(pl[a].w < 4))) { const p = pl[a].ops[0]; if (p.regarde || contenu(G, p.f) !== p.c) act[a] = RESTE; } } } // on attend que le poste soit comme prévu
-      if (act[0] === AGIR && act[1] === AGIR && !fini && !opt.hasard) { const x = [0, 1].map(a => !T.regle(c.t[G.devant(a)], G.tient[a], contenu(G, G.devant(a)))); if (G.devant(0) === G.devant(1) || (x[0] && x[1])) act[1] = RESTE; } // un essai à la fois, pour savoir à qui est dû l'effet
+      if (act[0] === AGIR && act[1] === AGIR && !fini && !opt.hasard) { const x = [0, 1].map(a => !T.regle(T.nom(c, G.devant(a)), G.tient[a], contenu(G, G.devant(a)))); if (G.devant(0) === G.devant(1) || (x[0] && x[1])) act[1] = RESTE; } // un essai à la fois, pour savoir à qui est dû l'effet
       const fait = [0, 1].map(a => !fini && act[a] === AGIR && this.pl[a] && this.pl[a].ops[0] && G.devant(a) === this.pl[a].ops[0].f), n1 = S.nouv + S.faux;
       this.observe(G, act, S); if (!opt.entre && S.nouv + S.faux > n1) this.pl = [null, null]; else for (const a of [0, 1]) if (fait[a]) { const q = this.pl[a]; q.ops.shift(); if (!q.ops.length) { if (opt.entre) this.tentes.add(q.but); this.pl[a] = null; } }
       if (G.score && this.premier < 0) this.premier = G.t;
@@ -85,7 +86,7 @@ class Equipe {
   }
   // Le plan en cours, gardé tant que rien ne le contredit.
   plan(G, T, a, ex, opt) {
-    let p = this.pl[a]; if (p && p.ops.length && !p.ops[0].demande) { const o = p.ops[0], k = this.c.t[o.f], x = contenu(G, o.f); if (o.regarde && x !== o.c && p.vu === o.c) { this.tentes.add(p.but); p = null; } else { p.vu = x; if (o.h !== G.tient[a] || G.t > p.lim || ex.has(p.but) || (x !== o.c && T.devient(k, x, 45) !== T.devient(k, o.c, 45))) p = null; } } else p = null;
+    let p = this.pl[a]; if (p && p.ops.length && !p.ops[0].demande) { const o = p.ops[0], k = T.nom(this.c, o.f), x = contenu(G, o.f); if (o.regarde && x !== o.c && p.vu === o.c) { this.tentes.add(p.but); p = null; } else { p.vu = x; if (o.h !== G.tient[a] || G.t > p.lim || ex.has(p.but) || (x !== o.c && T.devient(k, x, 45) !== T.devient(k, o.c, 45))) p = null; } } else p = null;
     if (!p) { const e = new Set([...ex, ...this.tentes]), cle = a + '|' + G.cle() + [...e].join(); if (this.rien === cle) return this.pl[a] = null; p = essai(G, this.geo, T, a, opt, e) || (G.t % 10 === 0 ? essai(G, this.geo, T, a, { ...opt, noeuds: 20000 }, e) : null); if (!p && G.t % 10 === 0) this.rien = cle; if (p) p.lim = G.t + 2 * p.t + 25; }
     this.montre[a] = p; this.pl[a] = p && p.ops.length && !p.pr.demande ? p : null; return p;
   }
@@ -93,10 +94,10 @@ class Equipe {
   observe(G, act, S) {
     const c = G.c, P = c.pots.concat(c.X), av = new Map(); for (const f of geoPostes(this.geo)) av.set(f, contenu(G, f)); const h = G.tient.slice(), f = [0, 1].map(a => act[a] === AGIR ? G.devant(a) : -1), s0 = G.score; G.tour(act[0], act[1]); const r = G.score - s0;
     const ok = [0, 1].filter(a => f[a] >= 0 && c.t[f[a]] !== ' '), touche = new Set(ok.map(a => f[a]));
-    if (!(ok.length === 2 && f[0] === f[1])) for (const a of ok) { const k = c.t[f[a]], q = k + '|' + h[a] + '|' + av.get(f[a]); let ra = r; if (ok.length === 2) { const b = S.regle(c.t[f[1 - a]], h[1 - a], av.get(f[1 - a])); if (b) ra = r - b.r; else if (r) continue; }
+    if (!(ok.length === 2 && f[0] === f[1])) for (const a of ok) { const k = S.nom(c, f[a]), q = k + '|' + h[a] + '|' + av.get(f[a]); let ra = r; if (ok.length === 2) { const b = S.regle(S.nom(c, f[1 - a]), h[1 - a], av.get(f[1 - a])); if (b) ra = r - b.r; else if (r) continue; }
       const e = { h: G.tient[a], c: contenu(G, f[a]), r: Math.max(0, ra) }; if (S.note(S.ag, q, e) && e.h === h[a] && e.r === 0) S.essais.set(k + '|' + h[a], (S.essais.get(k + '|' + h[a]) || 0) + 1);
-      if (k === 'P' && e.h === h[a] && !S.ev.has(k + '|' + av.get(f[a]))) S.ev.set(k + '|' + av.get(f[a]), e.c); } // deviné : un geste sans effet laisse le poste évoluer seul
-    for (const p of c.pots) if (!touche.has(p)) S.note(S.ev, 'P|' + av.get(p), contenu(G, p));
+      if (k[0] === 'P' && e.h === h[a] && !S.ev.has(k + '|' + av.get(f[a]))) S.ev.set(k + '|' + av.get(f[a]), e.c); } // deviné : un geste sans effet laisse le poste évoluer seul
+    for (const p of c.pots) if (!touche.has(p)) S.note(S.ev, S.nom(c, p) + '|' + av.get(p), contenu(G, p));
   }
 }
 const geoPostes = g => g.face.keys();

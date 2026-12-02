@@ -291,7 +291,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 </div></div></details>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
-<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#niveaux-title">Deux niveaux, et deux sortes de choses à apprendre</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-decouvrir-les-regles" class="n2">Découvrir les règles</a><a href="#s-ajuster-les-habitudes" class="n2">Ajuster les habitudes</a><a href="#s-le-prix-un-moins-bon-accueil" class="n2">Le prix : un moins bon accueil</a><a href="#s-une-habitude-vaut-pour-ses-regles" class="n2">Une habitude ne vaut que pour ses règles</a><a href="#s-la-criticite-aide-t-elle" class="n2">La criticité aide-t-elle à choisir quoi ajuster ?</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#niveaux-title">Deux niveaux, et deux sortes de choses à apprendre</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-decouvrir-les-regles" class="n2">Découvrir les règles</a><a href="#s-face-a-r-max" class="n2">Face à R-max, qui apprend aussi les règles</a><a href="#s-ajuster-les-habitudes" class="n2">Ajuster les habitudes</a><a href="#s-le-prix-un-moins-bon-accueil" class="n2">Le prix : un moins bon accueil</a><a href="#s-une-habitude-vaut-pour-ses-regles" class="n2">Une habitude ne vaut que pour ses règles</a><a href="#s-la-criticite-aide-t-elle" class="n2">La criticité aide-t-elle à choisir quoi ajuster ?</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
 <div class="page">
   <header id="haut">
     <span class="eyebrow">Théorie des AMAS · application 17 · Apprendre à cuisiner et preuve en Lean 4</span>
@@ -442,6 +442,36 @@ button:disabled { opacity: 0.5; cursor: default; }
       <li><strong>PPO</strong> atteint 90 % du score de l'AMAS après 600 à 2 600 parties. Trois entraînements sur dix n'y arrivent pas.</li>
     </ul></div>
 
+    <h3 id="s-face-a-r-max">Face à R-max, qui apprend aussi les règles</h3>
+    <p>R-max [1] tient l'inconnu pour excellent et va au plus proche inconnu. Je l'ai écrit de deux façons. <strong>À plat</strong>, la version d'origine : chaque état complet du jeu et chaque action commune sont à essayer. <strong>À objets</strong> [2] : une règle par contexte, avec le même savoir de départ que l'AMAS, mais un seul planificateur commande les deux cuisiniers.</p>
+    <p>Voici le nombre de tours joués avant la première soupe, en partant sans rien savoir. Moyennes sur 40 départs tirés au hasard, les mêmes pour tous ; trois essais seulement pour la version à plat. Une partie dure 400 tours.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Carte</th><th scope="col">AMAS</th><th scope="col">R-max à objets, une seule tête</th><th scope="col">Chacun pour soi</th><th scope="col">R-max à plat</th></tr></thead>
+      <tbody>
+        <tr><td>Cuisine étroite</td><td><strong>72</strong></td><td>88</td><td>2 209, et 13 échecs sur 40</td><td>7 033 à 39 960</td></tr>
+        <tr><td>Avantages asymétriques</td><td><strong>64</strong></td><td>99</td><td>69</td><td>39 971 à 134 663</td></tr>
+        <tr><td>Anneau</td><td><strong>93</strong></td><td>125</td><td>480</td><td>94 777 et 851 168, et un échec</td></tr>
+        <tr><td>Coordination forcée</td><td><strong>106</strong></td><td>122</td><td>échoue 40 fois sur 40</td><td>201 980 et 451 179, et un échec</td></tr>
+        <tr><td>Comptoir central</td><td><strong>105</strong></td><td>159</td><td>326</td><td>trois échecs</td></tr>
+      </tbody></table></div>
+    <p>Un échec : aucune soupe en 12 parties, ou en 2 500 parties pour la version à plat. « Chacun pour soi » est l'AMAS sans la coopération : personne ne cède le passage ni ne passe d'objet.</p>
+    <div class="notes"><ul>
+      <li><strong>L'essentiel vient du savoir de départ, pas de la théorie des AMAS.</strong> R-max à objets apprend lui aussi en une partie, sur les cinq cartes. Sans ce savoir, R-max a besoin de 18 à plus de 2 500 parties.</li>
+      <li><strong>La coopération remplace le chef.</strong> L'AMAS fait aussi vite qu'un planificateur unique, sans en avoir. Sans coopération, l'équipe échoue en coordination forcée, et souvent dans la cuisine étroite.</li>
+      <li><strong>L'avance de l'AMAS est à relativiser.</strong> Ses deux cuisiniers cherchent chacun un inconnu, alors que mon R-max vise un seul inconnu à la fois. Un planificateur plus malin ferait sans doute mieux.</li>
+      <li><strong>Avec moins de savoir</strong>, une règle par poste et non par sorte de poste, l'AMAS reste plus rapide en moyenne sur quatre cartes. Dans la cuisine étroite, il perd nettement (303 tours contre 118) : sa criticité évite trop longtemps des essais semblables à ceux qui ont déçu.</li>
+    </ul></div>
+    <p><strong>Une fois les règles connues, un chef peut calculer le meilleur plan.</strong> J'ai ce calcul, exact mais limité à une partie des comptoirs. Il bat l'AMAS ajusté sur quatre cartes, au prix d'un temps de calcul bien plus long, et à condition que les deux cuisiniers obéissent au plan.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Carte</th><th scope="col">AMAS, dès la 2<sup>e</sup> partie</th><th scope="col">AMAS ajusté</th><th scope="col">Plan exact, un seul chef</th><th scope="col">Temps de processeur du plan exact</th></tr></thead>
+      <tbody>
+        <tr><td>Cuisine étroite</td><td>260</td><td>260</td><td>260</td><td>4 s</td></tr>
+        <tr><td>Avantages asymétriques</td><td>480</td><td>493</td><td><strong>500</strong></td><td>3 min</td></tr>
+        <tr><td>Anneau</td><td>280</td><td>340</td><td><strong>360</strong></td><td>15 min</td></tr>
+        <tr><td>Coordination forcée</td><td>280</td><td>313</td><td><strong>360</strong></td><td>17 min</td></tr>
+        <tr><td>Comptoir central</td><td>240</td><td>260</td><td><strong>320</strong></td><td>64 min</td></tr>
+      </tbody></table></div>
+
     <h3 id="s-ajuster-les-habitudes">Ajuster les habitudes</h3>
     <p>Avec son double, moyenne de trois apprentissages de 3 000 parties. PPO : deux entraînements d'environ 12 500 parties.</p>
     <div class="table-wrap"><table>
@@ -486,6 +516,7 @@ button:disabled { opacity: 0.5; cursor: default; }
       <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>
       <ul>
         <li><strong>Le cadre s'applique à ce qu'on apprend.</strong> Une règle ou une habitude peut être un agent, avec ses situations non coopératives et sa réparation.</li>
+        <li><strong>Apprendre en une partie n'est pas le mérite des AMAS.</strong> C'est celui du savoir de départ : R-max y arrive aussi. Ce que la coopération apporte, c'est de se passer d'un chef.</li>
         <li><strong>Vrai ou faux s'apprend vite, mieux ou moins bien s'apprend lentement.</strong> Les garanties suivent : un nombre borné d'échecs d'un côté, un optimum local de l'autre.</li>
         <li><strong>Les deux apprentissages sont liés.</strong> Une habitude se règle sous des règles données. Quand une règle tombe, les habitudes doivent être remises en question.</li>
         <li><strong>Ne plus trouver de plan est une information.</strong> C'est la preuve qu'on croit quelque chose de faux, sans qu'un observateur ait à le dire.</li>
@@ -494,7 +525,7 @@ button:disabled { opacity: 0.5; cursor: default; }
       <ul>
         <li><strong>La comparaison avec PPO est inégale.</strong> Mes agents savent d'avance qu'un geste n'agit que sur le poste et l'objet tenu, d'où viennent les objets, où l'on sert, et qu'une recette est « n fois le même ingrédient, une attente, un contenant ». PPO part de plus loin, mais reçoit pendant l'entraînement des récompenses d'aide qui supposent la recette connue.</li>
         <li><strong>Le cuisinier qui applique la recette est écrit à la main.</strong> C'est celui de la page <a href="https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html">Cuisine coopérative</a>. Les habitudes ne font que régler ses décisions.</li>
-        <li><strong>Les vrais concurrents manquent.</strong> Des méthodes apprennent déjà les règles d'un monde en explorant l'inconnu (R-max [1] et ses versions à objets [2]). Je n'ai comparé qu'à des variantes simples de mon programme : aller au plus proche inconnu apprend presque aussi vite.</li>
+        <li><strong>Mon R-max est écrit par mes soins.</strong> Il garde l'idée d'origine (l'inconnu est excellent), simplifiée parce que les effets sont fixes. Comme l'AMAS, il arrête de chercher dès qu'il connaît une recette, et confie la suite au même cuisinier.</li>
         <li><strong>L'effet des gestes est fixe.</strong> Avec du hasard dans les règles, une surprise ne prouverait plus rien, et H2 ne s'appliquerait pas.</li>
         <li><strong>La recherche d'un plan est limitée</strong> en taille. Si elle abandonne trop tôt, l'équipe peut oublier à tort.</li>
         <li><strong>Le programme ajuste un peu autrement que H7 :</strong> jusqu'à trois changements à la fois, tirés en partie au hasard, et gardés aussi à score égal.</li>
@@ -689,7 +720,8 @@ class CuisinierAMAS {
 }
 const contenu = (G, f) => { const k = G.c.t[f]; return k === 'X' ? '' + G.obj[f] : k === 'P' ? G.nb[f] + (G.tic[f] >= 0 ? ':' + G.tic[f] : '') : '0'; };
 class Savoir {
-  constructor() { this.ag = new Map(); this.ev = new Map(); this.essais = new Map(); this.nouv = 0; this.faux = 0; this.oublis = 0; }
+  constructor(parPoste = false) { this.parPoste = parPoste; this.ag = new Map(); this.ev = new Map(); this.essais = new Map(); this.nouv = 0; this.faux = 0; this.oublis = 0; }
+  nom(c, f) { return this.parPoste ? c.t[f] + f : c.t[f]; } // une règle par sorte de poste, ou une par poste
   regle(k, h, c) { return this.ag.get(k + '|' + h + '|' + c); }
   oublie() { this.ag.clear(); this.ev.clear(); this.essais.clear(); this.oublis++; if (this.journal) this.journal('oubli'); }
   note(M, q, v) { const a = M.get(q); if (a === undefined) this.nouv++; else if (JSON.stringify(a) !== JSON.stringify(v)) { this.faux++; } else return false; if (this.journal) this.journal(a === undefined ? 'neuf' : 'faux', M === this.ev ? 'ev' : 'ag', q, v, a); M.set(q, v); return true; }
@@ -698,7 +730,7 @@ class Savoir {
   // La recette, si l'on sait déjà aller jusqu'à une récompense : on remonte de la récompense au poste vide.
   recette() {
     for (const [q, e] of this.ag) { if (!(e.r > 0)) continue; const [, prod] = q.split('|');
-      for (const [q2, e2] of this.ag) { if ('' + e2.h !== prod || prod === '0') continue; const [k, plat, fin] = q2.split('|'); if (k === 'X' || plat === '0') continue; const vide = e2.c;
+      for (const [q2, e2] of this.ag) { if ('' + e2.h !== prod || prod === '0') continue; const [k, plat, fin] = q2.split('|'); if (k[0] === 'X' || plat === '0') continue; const vide = e2.c;
         const vus = new Map([[vide, []]]), file = [vide]; for (const c of file) { if (c === fin) break; const suite = []; const n = this.ev.get(k + '|' + c); if (n !== undefined && n !== c) suite.push([n, 't']); for (const h of [1, 2, 3]) { const x = this.regle(k, h, c); if (x && x.c !== c && x.h === 0) suite.push([x.c, h]); } for (const [n2, a] of suite) if (!vus.has(n2)) { vus.set(n2, [...vus.get(c), a]); file.push(n2); } }
         const s = vus.get(fin); if (!s) continue; const ing = s.filter(a => a !== 't'); if (!ing.length || ing.some(a => a !== ing[0])) continue; return { n: ing.length, ing: ing[0], plat: +plat, cuisson: s.length - ing.length + 1 }; } }
     return null;
@@ -709,19 +741,19 @@ class Tas { constructor() { this.a = []; } get length() { return this.a.length; 
 function essai(G, geo, S, a, opt, exclu, aideDe = null) {
   const c = G.c, o = 1 - a, s0 = G.pos[a] * 4 + G.or[a], D0 = geo.d.get(s0), postes = [...geo.face.keys()].filter(f => geo.face.get(f).some(s => D0[s] < LOIN));
   const tas = new Tas(), vus = new Set(); let n = 0, sortie = null; tas.push({ t: 0, w: 0, s: s0, h: G.tient[a], ch: {}, pr: null });
-  const cont = (x, f, t) => { const q = x.ch[f]; return q ? S.devient(c.t[f], q.c, t - q.t) : S.devient(c.t[f], contenu(G, f), t); };
+  const cont = (x, f, t) => { const q = x.ch[f]; return q ? S.devient(S.nom(c, f), q.c, t - q.t) : S.devient(S.nom(c, f), contenu(G, f), t); };
   while (tas.length && n++ < opt.noeuds) {
     const x = tas.pop(); if (x.but) { sortie = x; break; }
-    const cle = x.s + '|' + x.h + '|' + Object.entries(x.ch).map(([f, q]) => c.t[f] + q.c).sort().join(); if (vus.has(cle)) continue; vus.add(cle); const D = geo.d.get(x.s);
-    const pres = new Map(); for (const f of postes) { let d = LOIN, sf = -1; for (const s of geo.face.get(f)) if (D[s] < d) { d = D[s]; sf = s; } if (d >= LOIN) continue; const q = c.t[f] + cont(x, f, x.t + d), v = pres.get(q); if (!v || d < v[1]) pres.set(q, [f, d, sf]); } // parmi les postes semblables, le plus proche
-    for (const [f, d, sf] of pres.values()) { const k = c.t[f];
+    const cle = x.s + '|' + x.h + '|' + Object.entries(x.ch).map(([f, q]) => S.nom(c, f) + q.c).sort().join(); if (vus.has(cle)) continue; vus.add(cle); const D = geo.d.get(x.s);
+    const pres = new Map(); for (const f of postes) { let d = LOIN, sf = -1; for (const s of geo.face.get(f)) if (D[s] < d) { d = D[s]; sf = s; } if (d >= LOIN) continue; const q = S.nom(c, f) + cont(x, f, x.t + d), v = pres.get(q); if (!v || d < v[1]) pres.set(q, [f, d, sf]); } // parmi les postes semblables, le plus proche
+    for (const [f, d, sf] of pres.values()) { const k = S.nom(c, f);
       let cc = cont(x, f, x.t + d); const pr = x.pr || { f };
       for (let att = 0; att < 45; att++) { const r = S.regle(k, x.h, cc), q = k + '|' + x.h + '|' + cc;
         if (!r) { if (!exclu.has(q)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1 + opt.doute * (S.essais.get(k + '|' + x.h) || 0), but: q, pr, op: { f, h: x.h, c: cc }, av: x }); break; }
-        if (att === 0 && (r.h !== x.h || r.c !== cc) && !(k === 'X' && !x.ch[f] && Object.keys(x.ch).filter(g => c.t[g] === 'X').length > 1)) tas.push({ t: x.t + d + 1, w: x.t + d + 1, s: sf, h: r.h, ch: r.c !== cc ? { ...x.ch, [f]: { c: r.c, t: x.t + d + 1 } } : x.ch, pr, op: { f, h: x.h, c: cc }, av: x });
-        const nx = S.ev.get(k + '|' + cc); if (nx === undefined && k === 'P' && !exclu.has('seul|' + cc)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1, but: 'seul|' + cc, pr: x.pr || { f, regarde: 1 }, op: { f, h: x.h, c: cc, regarde: 1 }, av: x }); if (nx === undefined || nx === cc) break; cc = nx; } /* ou regarder un poste changer seul */ }
-    if (geo.commun.length && x.h === 0 && Object.keys(x.ch).filter(g => c.t[g] === 'X').length < 6) { // demander à l'autre de poser un objet sur un comptoir partagé
-      const so = G.pos[o] * 4 + G.or[o]; for (const f of geo.commun) if (cont(x, f, x.t) === '0') for (const [q, e] of S.ag) { const [k, h, cc] = q.split('|'); if (h !== '0' || !e.h || k === 'X' || k === 'P' || G.tient[o] && G.tient[o] !== e.h) continue; const src = { O: c.O, D: c.D }[k] || []; const [w] = geo.trajet(so, G.tient[o] === e.h ? [[f]] : [src, [f]]); if (w < LOIN) tas.push({ t: x.t + w, w: x.t + w + 8, s: x.s, h: x.h, ch: { ...x.ch, [f]: { c: '' + e.h, t: x.t + w } }, pr: x.pr || { f: -1, demande: { h: e.h, f, src } }, op: { demande: 1 }, av: x }); } }
+        if (att === 0 && (r.h !== x.h || r.c !== cc) && !(k[0] === 'X' && !x.ch[f] && Object.keys(x.ch).filter(g => c.t[g] === 'X').length > 1)) tas.push({ t: x.t + d + 1, w: x.t + d + 1, s: sf, h: r.h, ch: r.c !== cc ? { ...x.ch, [f]: { c: r.c, t: x.t + d + 1 } } : x.ch, pr, op: { f, h: x.h, c: cc }, av: x });
+        const nx = S.ev.get(k + '|' + cc); if (nx === undefined && k[0] === 'P' && !exclu.has('seul|' + (S.parPoste ? k + '|' : '') + cc)) tas.push({ t: x.t + d + att + 1, w: x.t + d + att + 1, but: 'seul|' + (S.parPoste ? k + '|' : '') + cc, pr: x.pr || { f, regarde: 1 }, op: { f, h: x.h, c: cc, regarde: 1 }, av: x }); if (nx === undefined || nx === cc) break; cc = nx; } /* ou regarder un poste changer seul */ }
+    if (!opt.solo && geo.commun.length && x.h === 0 && Object.keys(x.ch).filter(g => c.t[g] === 'X').length < 6) { // demander à l'autre de poser un objet sur un comptoir partagé
+      const so = G.pos[o] * 4 + G.or[o]; for (const f of geo.commun) if (cont(x, f, x.t) === '0') for (const [q, e] of S.ag) { const [k, h, cc] = q.split('|'); if (h !== '0' || !e.h || k[0] === 'X' || k[0] === 'P' || G.tient[o] && G.tient[o] !== e.h) continue; const src = S.parPoste ? [+k.slice(1)] : { O: c.O, D: c.D }[k] || []; const [w] = geo.trajet(so, G.tient[o] === e.h ? [[f]] : [src, [f]]); if (w < LOIN) tas.push({ t: x.t + w, w: x.t + w + 8, s: x.s, h: x.h, ch: { ...x.ch, [f]: { c: '' + e.h, t: x.t + w } }, pr: x.pr || { f: -1, demande: { h: e.h, f, src } }, op: { demande: 1 }, av: x }); } }
   }
   if (sortie) { sortie.ops = []; for (let x = sortie; x && x.op; x = x.av) sortie.ops.unshift(x.op); }
   return sortie;
@@ -756,14 +788,14 @@ class Equipe {
     const { c, geo, opt, rnd, S, G, T } = this;
       const rec = T.recette(); let act = [RESTE, RESTE]; let fini = !!rec;
       if (rec && opt.tout) { const e = [0, 1].some(a => essai(G, geo, T, a, opt, new Set())); fini = !e; }
-      if (fini) { Object.assign(RECETTE, rec); CROIT.utile = (G, p) => { const f = G.devant(p), k = c.t[f]; if (k === ' ') return false; const r = T.regle(k, G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; if (!this.cours) { this.A.forEach(a => a.debut()); this.cours = 1; } if (this.hab) poseHab(this.hab); act = [0, 1].map(p => this.A[p].agir(G, p)); if (this.hab) poseHab(null); }
+      if (fini) { Object.assign(RECETTE, rec); CROIT.utile = (G, p) => { const f = G.devant(p); if (c.t[f] === ' ') return false; const r = T.regle(T.nom(c, f), G.tient[p], contenu(G, f)); return !r || r.h !== G.tient[p]; }; if (!this.cours) { this.A.forEach(a => a.debut()); this.cours = 1; } if (this.hab) poseHab(this.hab); act = [0, 1].map(p => this.A[p].agir(G, p)); if (this.hab) poseHab(null); }
       else { this.cours = null; const ex = new Set(); let dem = [null, null]; const pl = [null, null];
-        for (const a of [0, 1]) { if (opt.hasard) { act[a] = rnd() * 6 | 0; continue; } const e = this.plan(G, T, a, ex, opt); pl[a] = e; if (e) { ex.add(e.but); if (e.pr.demande) dem[1 - a] = e.pr.demande; } }
+        for (const a of [0, 1]) { if (opt.hasard) { act[a] = rnd() * 6 | 0; continue; } const e = this.plan(G, T, a, ex, opt); pl[a] = e; if (e) { if (!opt.solo) ex.add(e.but); if (e.pr.demande) dem[1 - a] = e.pr.demande; } }
         if (!opt.hasard) { const poste = [undefined, undefined], w = [1e9, 1e9], pres = (a, F) => F.find(x => geo.face.get(x) && geo.face.get(x).some(s => geo.d.get(G.pos[a] * 4)[s] < LOIN));
           for (const a of [0, 1]) { const d = dem[a]; if (d && !(pl[a] && pl[a].w < 4)) { poste[a] = G.tient[a] === d.h ? d.f : G.tient[a] ? pres(a, c.X.filter(x => !G.obj[x])) : pres(a, d.src); w[a] = pl[1 - a].w; } else if (pl[a] && pl[a].pr.f >= 0) { poste[a] = pl[a].ops[0].f; w[a] = pl[a].w; } }
-          const pr = w[1] < w[0] ? 1 : 0; act = bouger(G, geo, poste, pr, rnd);
+          const pr = w[1] < w[0] ? 1 : 0; act = opt.solo ? [0, 1].map(a => { if (poste[a] === undefined) return RESTE; const t = chemin(G, geo, a, poste[a], G.pos[1 - a]); return t ? t[0] : rnd() * 4 | 0; }) : bouger(G, geo, poste, pr, rnd); // chacun pour soi : l'autre n'est qu'un obstacle
           for (const a of [0, 1]) if (act[a] === AGIR && pl[a] && !(dem[a] && !(pl[a].w < 4))) { const p = pl[a].ops[0]; if (p.regarde || contenu(G, p.f) !== p.c) act[a] = RESTE; } } } // on attend que le poste soit comme prévu
-      if (act[0] === AGIR && act[1] === AGIR && !fini && !opt.hasard) { const x = [0, 1].map(a => !T.regle(c.t[G.devant(a)], G.tient[a], contenu(G, G.devant(a)))); if (G.devant(0) === G.devant(1) || (x[0] && x[1])) act[1] = RESTE; } // un essai à la fois, pour savoir à qui est dû l'effet
+      if (act[0] === AGIR && act[1] === AGIR && !fini && !opt.hasard) { const x = [0, 1].map(a => !T.regle(T.nom(c, G.devant(a)), G.tient[a], contenu(G, G.devant(a)))); if (G.devant(0) === G.devant(1) || (x[0] && x[1])) act[1] = RESTE; } // un essai à la fois, pour savoir à qui est dû l'effet
       const fait = [0, 1].map(a => !fini && act[a] === AGIR && this.pl[a] && this.pl[a].ops[0] && G.devant(a) === this.pl[a].ops[0].f), n1 = S.nouv + S.faux;
       this.observe(G, act, S); if (!opt.entre && S.nouv + S.faux > n1) this.pl = [null, null]; else for (const a of [0, 1]) if (fait[a]) { const q = this.pl[a]; q.ops.shift(); if (!q.ops.length) { if (opt.entre) this.tentes.add(q.but); this.pl[a] = null; } }
       if (G.score && this.premier < 0) this.premier = G.t;
@@ -771,7 +803,7 @@ class Equipe {
   }
   // Le plan en cours, gardé tant que rien ne le contredit.
   plan(G, T, a, ex, opt) {
-    let p = this.pl[a]; if (p && p.ops.length && !p.ops[0].demande) { const o = p.ops[0], k = this.c.t[o.f], x = contenu(G, o.f); if (o.regarde && x !== o.c && p.vu === o.c) { this.tentes.add(p.but); p = null; } else { p.vu = x; if (o.h !== G.tient[a] || G.t > p.lim || ex.has(p.but) || (x !== o.c && T.devient(k, x, 45) !== T.devient(k, o.c, 45))) p = null; } } else p = null;
+    let p = this.pl[a]; if (p && p.ops.length && !p.ops[0].demande) { const o = p.ops[0], k = T.nom(this.c, o.f), x = contenu(G, o.f); if (o.regarde && x !== o.c && p.vu === o.c) { this.tentes.add(p.but); p = null; } else { p.vu = x; if (o.h !== G.tient[a] || G.t > p.lim || ex.has(p.but) || (x !== o.c && T.devient(k, x, 45) !== T.devient(k, o.c, 45))) p = null; } } else p = null;
     if (!p) { const e = new Set([...ex, ...this.tentes]), cle = a + '|' + G.cle() + [...e].join(); if (this.rien === cle) return this.pl[a] = null; p = essai(G, this.geo, T, a, opt, e) || (G.t % 10 === 0 ? essai(G, this.geo, T, a, { ...opt, noeuds: 20000 }, e) : null); if (!p && G.t % 10 === 0) this.rien = cle; if (p) p.lim = G.t + 2 * p.t + 25; }
     this.montre[a] = p; this.pl[a] = p && p.ops.length && !p.pr.demande ? p : null; return p;
   }
@@ -779,10 +811,10 @@ class Equipe {
   observe(G, act, S) {
     const c = G.c, P = c.pots.concat(c.X), av = new Map(); for (const f of geoPostes(this.geo)) av.set(f, contenu(G, f)); const h = G.tient.slice(), f = [0, 1].map(a => act[a] === AGIR ? G.devant(a) : -1), s0 = G.score; G.tour(act[0], act[1]); const r = G.score - s0;
     const ok = [0, 1].filter(a => f[a] >= 0 && c.t[f[a]] !== ' '), touche = new Set(ok.map(a => f[a]));
-    if (!(ok.length === 2 && f[0] === f[1])) for (const a of ok) { const k = c.t[f[a]], q = k + '|' + h[a] + '|' + av.get(f[a]); let ra = r; if (ok.length === 2) { const b = S.regle(c.t[f[1 - a]], h[1 - a], av.get(f[1 - a])); if (b) ra = r - b.r; else if (r) continue; }
+    if (!(ok.length === 2 && f[0] === f[1])) for (const a of ok) { const k = S.nom(c, f[a]), q = k + '|' + h[a] + '|' + av.get(f[a]); let ra = r; if (ok.length === 2) { const b = S.regle(S.nom(c, f[1 - a]), h[1 - a], av.get(f[1 - a])); if (b) ra = r - b.r; else if (r) continue; }
       const e = { h: G.tient[a], c: contenu(G, f[a]), r: Math.max(0, ra) }; if (S.note(S.ag, q, e) && e.h === h[a] && e.r === 0) S.essais.set(k + '|' + h[a], (S.essais.get(k + '|' + h[a]) || 0) + 1);
-      if (k === 'P' && e.h === h[a] && !S.ev.has(k + '|' + av.get(f[a]))) S.ev.set(k + '|' + av.get(f[a]), e.c); } // deviné : un geste sans effet laisse le poste évoluer seul
-    for (const p of c.pots) if (!touche.has(p)) S.note(S.ev, 'P|' + av.get(p), contenu(G, p));
+      if (k[0] === 'P' && e.h === h[a] && !S.ev.has(k + '|' + av.get(f[a]))) S.ev.set(k + '|' + av.get(f[a]), e.c); } // deviné : un geste sans effet laisse le poste évoluer seul
+    for (const p of c.pots) if (!touche.has(p)) S.note(S.ev, S.nom(c, p) + '|' + av.get(p), contenu(G, p));
   }
 }
 const geoPostes = g => g.face.keys();

@@ -6,7 +6,7 @@ d'une dynamique d'auto-organisation fondée sur la criticité.
 
 Toutes les preuves sont complètes : aucun `sorry`, aucun axiome ajouté.
 
-Le travail a été mené en deux jours avec un LLM (Claude Code), dans une
+Le travail a été mené en trois jours avec un LLM (Claude Code), dans une
 boucle où le LLM propose les définitions, les règles coopératives, les
 preuves et les simulations ; Lean vérifie chaque preuve ; la simulation
 compare à l'état de l'art et réfute les règles qui ne marchent pas ; le
@@ -30,7 +30,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des dix-neuf applications et de leur apport à la théorie** :
+**Présentation des vingt applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -114,6 +114,10 @@ code et mesures : `scripts/brigade/`).
 <https://nverstaevel.github.io/AAMAS_LEAN/atelier.html> (source : `docs/atelier.html`,
 code et mesures : `scripts/atelier/`).
 
+**Survivre ensemble dans Gridcraft** :
+<https://nverstaevel.github.io/AAMAS_LEAN/survie.html> (source : `docs/survie.html`,
+code et mesures : `scripts/gridcraft/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
 rangées par thème dans le script). Il se lance en dernier.
@@ -122,7 +126,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les dix-neuf modèles AMAS en schémas** :
+**Les vingt modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -168,6 +172,7 @@ secondes.
 | `AMAS/Causale.lean` | Qui souffre et qui est en cause : le symptôme trompe, la relecture écarte sans rejouer ce qui n'est en cause dans rien (essais : `scripts/apprenti/cause.js`) |
 | `AMAS/Brigade.lean` | Cuisine à N cuisiniers sans chef : enchères presque optimales, le plus critique avance toujours (`docs/brigade.html`) |
 | `AMAS/Atelier.lean` | Atelier flexible : ententes de toute taille, choix libre, plan commun à plusieurs groupes (`docs/atelier.html`) |
+| `AMAS/Abri.lean` | Abri gardé, baisse locale et globale, relais (`docs/survie.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -283,17 +288,18 @@ plus `M` :
   * `convergence_collective` : elle suffit à la convergence.
   * `cerf_competent_collectif` : elle résout la chasse au cerf.
 
-Hiérarchie stricte :
+Hiérarchie :
 
 ```
-compétence individuelle  ⊊  compétence collective  ⊊  existence d'un état coopératif
+compétence individuelle  ⊊  compétence collective  ⊆  existence d'un état coopératif
      (consensus)              (chasse au cerf)          (au-delà : évolution nécessaire)
 ```
 
-> Seule la première inclusion (et sa stricte) est prouvée. Pour la seconde,
-> l'inclusion découlerait d'un analogue collectif de
-> `competence_etat_cooperatif`, et la stricte d'un contre-exemple : ni l'une
-> ni l'autre ne sont encore formalisées (voir « Pistes »).
+* `collective_etat_cooperatif` : la seconde inclusion vaut pour tout voisinage.
+* `collective_ssi` : c'est une **équivalence** si tous les agents peuvent s'entendre. Une
+  entente générale peut toujours aller droit à l'état coopératif.
+* `cerf_voisinage_necessaire` : elle peut être stricte si les ententes sont limitées au
+  voisinage (chasse au cerf où chacun n'a que lui-même pour voisin).
 
 ### 6 bis. Criticité et ignorance (`Ignorance`)
 
@@ -811,6 +817,22 @@ mesurée.
 
 Application : un atelier flexible (`docs/atelier.html`).
 
+### 27. S'abriter et se relayer (`Abri`)
+
+* `aucun_entre`, `apparait_dehors` (D1), `interieur_indemne` (D2) : dans un abri dont les portes sont
+  tenues, ou sans monstre à côté, aucun monstre n'entre et seuls les gardes peuvent être frappés.
+* `coups_bornes`, `coup_est_arrivee` (D3) : pas plus de coups par tour que de faces exposées ; un garde
+  qui riposte n'est frappé que par un nouvel arrivant.
+* `breche_sure`, `porte_ouverte` (D4) : combien de temps une porte peut rester vide.
+* `Abri.locale_globale`, `deux_suffisent` (D5) : un groupe qui fait baisser ses propres criticités, sans
+  changer celles des autres, fait baisser la criticité globale.
+* `relais_baisse`, `relais_finis` (D6) : le relais est un tel acte, et il ne peut pas tourner en rond.
+* `garde_bloque`, `tient_ensemble`, `tombe_seul` (D7) : avec le relais, les vies de tous s'ajoutent.
+
+Le coût d'un assaut est supposé borné ; dans le jeu, la valeur retenue est une moyenne.
+
+Application : survivre ensemble dans Gridcraft (`docs/survie.html`).
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -834,7 +856,8 @@ Application : un atelier flexible (`docs/atelier.html`).
   en la criticité.
 * La criticité peut être estimée (`Apprentissage`). La garantie porte alors sur les attentes ;
   `Degats` garantit l'absence de rupture, si l'erreur d'estimation est bornée.
-* Les coalitions ne sont pas bornées en taille.
+* Le cadre général ne borne pas la taille des coalitions. `Atelier` étudie des ententes à `k`
+  agents : les élargir débloque, mais rien ne dit d'avance quelle taille suffit.
 * Les définitions suivent le principe général de la théorie (Capera et al.,
   2003), sans reprendre mot à mot la formulation d'un article.
 
@@ -843,8 +866,8 @@ Application : un atelier flexible (`docs/atelier.html`).
 1. **Évolution** : la terminaison avec agents créés et supprimés est démontrée
    (`Evolution`) ; avec des liens variables aussi, prouver qu'une évolution
    résout le conflit irréductible.
-2. Montrer une coalition **non bornée** nécessaire (compétence collective
-   stricte) et relier la taille des coalitions à la structure du problème.
+2. **Taille des ententes** : la relier à la structure du problème, et montrer des systèmes où
+   aucune taille fixe ne suffit.
 3. **Émergence et couplage** : fonction calculée à partir des agents,
    couplage déduit des agents d'interface.
 4. **Auto-stabilisation** : démontrée dans le cadre général (`AutoStabilisation`) ; reste le

@@ -148,6 +148,14 @@ PAGES = {
   apport="Ici la criticité ne peut pas toujours tomber à zéro, car un retard peut être inévitable. La question devient : où s'arrête-t-on ? "+m('choix_libre')+" montre que l'arrêt ne dépend pas de la façon de choisir. "+m('bloque_mono')+" montre que s'entendre à plus ne peut que débloquer. "+m('bloque_ssi_optimal')+" donne la limite : si tous peuvent s'entendre, bloqué veut dire optimal.",
   limite="Comparer la criticité globale demande de connaître celle de tous. Et avec des ententes limitées, rien ne borne l'écart au meilleur plan : il est seulement mesuré.",
   lean=['Atelier']),
+ 'survie.html': dict(
+  intro="Deux sortes d'agents ont une criticité : les <b>survivants</b> et, tant qu'aucun monstre n'est tué, <b>l'équipe</b>.",
+  lignes=[("Survivant", "il ne sortirait pas vivant du prochain assaut", "<b>1 + coût de l'assaut s'il garde une porte, moins sa vie</b>, jamais sous zéro", "la même, avec un assaut à 6 points ; à égalité, le plus solide d'abord"),
+          ("Équipe", "attendre un monstre prendrait plus que le temps qui reste", "aucune : la chasse n'est pas dans la preuve", "le <b>retard prévu</b>, d'après les arrivées que le groupe a observées")],
+  role="La même criticité décide de tout. On se replie si rester dehors coûte plus que tenir les portes ; avec une voix limitée, dès qu'un monstre est signalé. On cède la porte si l'échange fait baisser la liste des criticités prévues. On part chasser si le besoin de l'équipe dépasse ce que le chasseur risque.",
+  apport="Un groupe ne voit pas les autres. "+m('Abri.locale_globale')+" montre qu'il n'en a pas besoin : s'il fait baisser ses propres criticités sans changer celles des absents, la criticité globale baisse. "+m('tient_ensemble')+" dit ce que le relais rapporte : les vies de tous s'ajoutent.",
+  limite="Le coût d'un assaut est une moyenne dans le jeu, un maximum dans la preuve. Et la faim, qui empêche de guérir, n'entre dans la criticité ni de l'une ni de l'autre.",
+  lean=['Abri']),
 }
 def section(p):
     d = PAGES[p]

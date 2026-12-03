@@ -1,0 +1,4 @@
+const{banc,fin,DUR}=require('./banc');const[g0,n]=[+process.argv[2],+process.argv[3]];const X={'8m':DUR,'16m':{...DUR,maxMobs:16,rate:5},'8m 2000':{...DUR,T:2000},'20m 1000':{...DUR,maxMobs:20,rate:3,T:1000},'défaut':{}};
+const U={'final':{},'final sans relais':{relais:false},'final sans chasse':{chasse:false},'version précédente':{chasse:'tot',dep:0}};
+const d=(a,b,x)=>{const D=a.map((r,i)=>r[x]-b[i][x]),m=D.reduce((s,v)=>s+v,0)/n,e=Math.sqrt(D.reduce((s,v)=>s+(v-m)**2,0)/n/n);return`${x} ${m>=0?'+':''}${m.toFixed(3)} ±${e.toFixed(3)}`;};
+(async()=>{for(const[k,c]of Object.entries(X)){console.log('##',k);const g=c.n||2,A=await banc('seuils',c,{tmax:60,marge:3,seuil:14},g,g0,n);for(const[nom,o]of Object.entries(U)){const R=await banc(nom,c,{unique:1,...o},g,g0,n);console.log('      / seuils',d(R,A,'ret'),d(R,A,'viv'));}}fin();})();

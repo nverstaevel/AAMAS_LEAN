@@ -1,0 +1,80 @@
+## 8m
+tout partagé                         retour  249.1 ±0.7 vivants  99% ±0 n8 1.00 tués 4.5 dégâts 24 pv 17.6 pommes 1.1 relais 1.6 chasse 0.4 sorties 0.0 groupe 6.0
+R=99                                 retour  250.6 ±0.7 vivants  99% ±0 n8 1.00 tués 4.3 dégâts 23 pv 17.7 pommes 1.1 relais 1.7 chasse 0.2 sorties 0.0 groupe 6.0
+      / partagé ret +1.497 ±0.702 viv -0.002 ±0.002
+R=10                                 retour  244.5 ±0.9 vivants  98% ±0 n8 1.00 tués 5.3 dégâts 29 pv 17.1 pommes 1.0 relais 1.3 chasse 0.3 sorties 0.0 groupe 5.5
+      / partagé ret -4.562 ±1.001 viv -0.012 ±0.004
+R=6                                  retour  235.0 ±1.1 vivants  96% ±0 n8 1.00 tués 7.3 dégâts 40 pv 16.2 pommes 0.9 relais 0.6 chasse 0.2 sorties 0.0 groupe 4.8
+      / partagé ret -14.145 ±1.317 viv -0.029 ±0.005
+R=3                                  retour  216.0 ±1.6 vivants  91% ±1 n8 1.00 tués 10.2 dégâts 57 pv 14.3 pommes 0.6 relais 0.2 chasse 0.1 sorties 0.0 groupe 3.8
+      / partagé ret -33.084 ±1.722 viv -0.088 ±0.007
+R=3 sans chercher                    retour  211.5 ±1.5 vivants  90% ±1 n8 1.00 tués 11.1 dégâts 61 pv 14.3 pommes 0.7 relais 0.6 chasse 0.4 sorties 0.0 groupe 3.3
+      / partagé ret -37.634 ±1.644 viv -0.092 ±0.007
+R=3 sans relais                      retour  216.0 ±1.6 vivants  90% ±1 n8 1.00 tués 10.2 dégâts 57 pv 14.3 pommes 0.6 relais 0.0 chasse 0.1 sorties 0.0 groupe 3.8
+      / partagé ret -33.140 ±1.697 viv -0.090 ±0.007
+chacun pour soi                      retour  156.8 ±1.7 vivants  69% ±1 n8 1.00 tués 18.6 dégâts 101 pv 9.6 pommes 0.5 relais 0.0 chasse 0.0 sorties 0.0 groupe 1.0
+      / partagé ret -92.340 ±1.715 viv -0.299 ±0.010
+## 16m
+tout partagé                         retour  229.1 ±1.4 vivants  96% ±1 n8 1.00 tués 8.4 dégâts 46 pv 15.2 pommes 0.8 relais 4.1 chasse 0.0 sorties 0.0 groupe 6.0
+R=99                                 retour  229.5 ±1.4 vivants  96% ±1 n8 1.00 tués 8.3 dégâts 46 pv 15.0 pommes 0.7 relais 3.7 chasse 0.0 sorties 0.0 groupe 5.9
+      / partagé ret +0.393 ±1.644 viv -0.002 ±0.007
+R=10                                 retour  216.7 ±2.0 vivants  90% ±1 n8 1.00 tués 9.8 dégâts 55 pv 14.0 pommes 0.7 relais 1.7 chasse 0.1 sorties 0.0 groupe 5.3
+      / partagé ret -12.448 ±2.273 viv -0.058 ±0.010
+R=6                                  retour  193.5 ±2.1 vivants  81% ±1 n8 1.00 tués 13.2 dégâts 75 pv 12.0 pommes 0.5 relais 0.7 chasse 0.0 sorties 0.0 groupe 4.5
+      / partagé ret -35.557 ±2.412 viv -0.145 ±0.012
+R=3                                  retour  163.8 ±2.5 vivants  68% ±1 n8 1.00 tués 17.3 dégâts 97 pv 9.1 pommes 0.3 relais 0.3 chasse 0.0 sorties 0.0 groupe 3.4
+      / partagé ret -65.305 ±2.904 viv -0.283 ±0.015
+R=3 sans chercher                    retour  155.1 ±2.5 vivants  65% ±1 n8 1.00 tués 18.7 dégâts 104 pv 8.9 pommes 0.3 relais 1.2 chasse 0.1 sorties 0.0 groupe 3.0
+      / partagé ret -73.986 ±2.835 viv -0.308 ±0.014
+R=3 sans relais                      retour  163.7 ±2.5 vivants  67% ±1 n8 1.00 tués 17.3 dégâts 97 pv 9.1 pommes 0.3 relais 0.0 chasse 0.0 sorties 0.0 groupe 3.4
+      / partagé ret -65.435 ±2.883 viv -0.287 ±0.015
+chacun pour soi                      retour   99.6 ±1.7 vivants  38% ±1 n8 1.00 tués 25.5 dégâts 140 pv 4.7 pommes 0.2 relais 0.0 chasse 0.0 sorties 0.0 groupe 1.0
+      / partagé ret -129.509 ±2.121 viv -0.582 ±0.011
+## 8m 2000
+tout partagé                         retour  197.8 ±2.9 vivants  84% ±1 n8 1.00 tués 12.1 dégâts 68 pv 12.2 pommes 0.6 relais 12.0 chasse 0.0 sorties 0.0 groupe 6.0
+R=99                                 retour  205.2 ±2.6 vivants  87% ±1 n8 1.00 tués 11.2 dégâts 62 pv 12.6 pommes 0.7 relais 14.2 chasse 0.0 sorties 0.0 groupe 5.8
+      / partagé ret +7.397 ±2.730 viv +0.027 ±0.014
+R=10                                 retour  181.2 ±3.1 vivants  75% ±2 n8 1.00 tués 13.7 dégâts 79 pv 10.9 pommes 0.5 relais 8.6 chasse 0.0 sorties 0.0 groupe 5.4
+      / partagé ret -16.581 ±3.471 viv -0.089 ±0.017
+R=6                                  retour  156.0 ±3.2 vivants  63% ±2 n8 1.00 tués 17.2 dégâts 99 pv 9.0 pommes 0.4 relais 2.5 chasse 0.0 sorties 0.0 groupe 4.7
+      / partagé ret -41.727 ±4.101 viv -0.207 ±0.021
+R=3                                  retour  126.8 ±3.2 vivants  48% ±2 n8 1.00 tués 20.1 dégâts 117 pv 6.5 pommes 0.2 relais 0.5 chasse 0.0 sorties 0.0 groupe 3.8
+      / partagé ret -70.981 ±4.377 viv -0.362 ±0.023
+R=3 sans chercher                    retour  111.0 ±3.0 vivants  42% ±2 n8 1.00 tués 22.7 dégâts 130 pv 5.8 pommes 0.2 relais 8.3 chasse 0.0 sorties 0.0 groupe 3.2
+      / partagé ret -86.794 ±4.207 viv -0.418 ±0.021
+R=3 sans relais                      retour  126.9 ±3.1 vivants  47% ±2 n8 1.00 tués 20.0 dégâts 117 pv 6.6 pommes 0.2 relais 0.0 chasse 0.0 sorties 0.0 groupe 3.8
+      / partagé ret -70.900 ±4.334 viv -0.370 ±0.022
+chacun pour soi                      retour   62.1 ±1.5 vivants  19% ±1 n8 1.00 tués 28.7 dégâts 160 pv 2.3 pommes 0.1 relais 0.0 chasse 0.0 sorties 0.0 groupe 1.0
+      / partagé ret -135.661 ±3.222 viv -0.648 ±0.017
+## 20m 1000
+tout partagé                         retour  161.2 ±3.3 vivants  66% ±2 n8 1.00 tués 16.8 dégâts 94 pv 8.4 pommes 0.3 relais 10.0 chasse 0.0 sorties 0.0 groupe 6.0
+R=99                                 retour  156.8 ±3.2 vivants  63% ±2 n8 1.00 tués 17.0 dégâts 96 pv 7.8 pommes 0.3 relais 13.6 chasse 0.0 sorties 0.0 groupe 5.4
+      / partagé ret -4.328 ±3.301 viv -0.033 ±0.019
+R=10                                 retour  140.1 ±3.2 vivants  54% ±2 n8 1.00 tués 18.8 dégâts 108 pv 6.9 pommes 0.2 relais 4.8 chasse 0.0 sorties 0.0 groupe 4.8
+      / partagé ret -21.017 ±4.157 viv -0.123 ±0.024
+R=6                                  retour  106.8 ±3.1 vivants  35% ±2 n8 1.00 tués 22.4 dégâts 129 pv 4.5 pommes 0.1 relais 1.5 chasse 0.0 sorties 0.0 groupe 3.9
+      / partagé ret -54.414 ±4.389 viv -0.310 ±0.025
+R=3                                  retour   84.2 ±2.4 vivants  22% ±1 n8 1.00 tués 24.8 dégâts 142 pv 2.6 pommes 0.1 relais 0.6 chasse 0.0 sorties 0.0 groupe 2.8
+      / partagé ret -76.918 ±3.989 viv -0.443 ±0.023
+R=3 sans chercher                    retour   78.3 ±2.3 vivants  21% ±1 n8 1.00 tués 25.9 dégâts 147 pv 2.5 pommes 0.1 relais 2.7 chasse 0.0 sorties 0.0 groupe 2.6
+      / partagé ret -82.822 ±3.881 viv -0.458 ±0.022
+R=3 sans relais                      retour   84.4 ±2.3 vivants  22% ±1 n8 1.00 tués 24.8 dégâts 142 pv 2.7 pommes 0.1 relais 0.0 chasse 0.0 sorties 0.0 groupe 2.8
+      / partagé ret -76.740 ±3.948 viv -0.445 ±0.023
+chacun pour soi                      retour   55.4 ±1.1 vivants   9% ±1 n8 1.00 tués 29.1 dégâts 162 pv 1.0 pommes 0.0 relais 0.0 chasse 0.0 sorties 0.0 groupe 1.0
+      / partagé ret -105.723 ±3.312 viv -0.569 ±0.019
+## défaut
+tout partagé                         retour  246.1 ±1.4 vivants 100% ±0 n8 0.96 tués 1.4 dégâts 7 pv 16.7 pommes 2.5 relais 0.0 chasse 1.8 sorties 0.0 groupe 2.0
+R=99                                 retour  239.2 ±1.9 vivants  98% ±1 n8 0.94 tués 1.6 dégâts 9 pv 15.8 pommes 1.6 relais 0.0 chasse 1.4 sorties 0.0 groupe 2.0
+      / partagé ret -6.875 ±2.293 viv -0.019 ±0.005
+R=10                                 retour  241.0 ±1.5 vivants  97% ±1 n8 0.96 tués 1.6 dégâts 8 pv 14.7 pommes 1.0 relais 0.0 chasse 1.7 sorties 0.0 groupe 1.3
+      / partagé ret -5.044 ±2.025 viv -0.026 ±0.006
+R=6                                  retour  240.6 ±1.6 vivants  98% ±0 n8 0.95 tués 1.6 dégâts 9 pv 14.6 pommes 0.9 relais 0.0 chasse 1.7 sorties 0.0 groupe 1.2
+      / partagé ret -5.461 ±2.074 viv -0.020 ±0.005
+R=3                                  retour  244.3 ±1.1 vivants  99% ±0 n8 0.97 tués 1.7 dégâts 9 pv 15.1 pommes 0.9 relais 0.0 chasse 1.6 sorties 0.0 groupe 1.2
+      / partagé ret -1.804 ±1.797 viv -0.011 ±0.004
+R=3 sans chercher                    retour  234.2 ±1.6 vivants  98% ±1 n8 0.95 tués 1.7 dégâts 9 pv 11.0 pommes 0.4 relais 0.0 chasse 2.1 sorties 0.0 groupe 1.1
+      / partagé ret -11.851 ±2.030 viv -0.025 ±0.005
+R=3 sans relais                      retour  244.3 ±1.1 vivants  99% ±0 n8 0.97 tués 1.7 dégâts 9 pv 15.1 pommes 0.9 relais 0.0 chasse 1.6 sorties 0.0 groupe 1.2
+      / partagé ret -1.804 ±1.797 viv -0.011 ±0.004
+chacun pour soi                      retour  240.2 ±1.8 vivants  99% ±0 n8 0.94 tués 1.4 dégâts 7 pv 14.7 pommes 1.2 relais 0.0 chasse 1.7 sorties 0.0 groupe 1.0
+      / partagé ret -5.840 ±2.098 viv -0.007 ±0.003

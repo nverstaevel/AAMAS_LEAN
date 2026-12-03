@@ -1,0 +1,4 @@
+const{Monde}=require('./monde'),T=JSON.parse(require('fs').readFileSync('trace.json'));let n=0,k=0;
+for(const p of T){const r={L:[],random(){return this.L.shift();},integers(){return this.L.shift();},perm4(){return this.L.shift();}};const w=new Monde({W:16,H:16,n:4,maxMobs:6,rate:5,grace:10,T:400},0,r,p);if(p.dote)for(const a of w.agents)for(const it of[2,3,8,0]){a.inv[it]=6;a.ordre.push(it);}
+ p.act.forEach((a,t)=>{r.L=p.tir[t];w.tour(a);const e=[...w.agents.map(a=>[a.x,a.y,a.hp,a.faim,+a.vivant,a.eq,...a.inv]),...w.mobs.map(m=>[m.x,m.y,m.hp]),[+w.R.reduce((s,x)=>s+x,0).toFixed(6)+0]],f=p.etat[t].slice(0,-1).concat([[p.etat[t].at(-1)[0]]]);const d=Math.abs(e.at(-1)[0]-f.at(-1)[0])>2e-6||JSON.stringify(e.slice(0,-1))!==JSON.stringify(f.slice(0,-1))||r.L.length;if(d)throw Error('écart partie '+T.indexOf(p)+' tour '+t+'\n'+JSON.stringify(e)+'\n'+JSON.stringify(f));n++;});k+=w.tues||0;}
+console.log(n,'tours identiques,',k,'monstres tués');

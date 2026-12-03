@@ -35,6 +35,7 @@ import AMAS.Regles
 import AMAS.Habitudes
 import AMAS.Brigade
 import AMAS.Atelier
+import AMAS.Abri
 import AMAS.Altisen
 import AMAS.Causale
 import AMAS.AutoStabilisation

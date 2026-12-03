@@ -1,0 +1,4 @@
+const{banc,fin,DUR}=require('./banc');const[g0,n]=[+process.argv[2],+process.argv[3]];const X={'8m':DUR,'16m':{...DUR,maxMobs:16,rate:5},'8m 2000':{...DUR,T:2000},'20m 1000':{...DUR,maxMobs:20,rate:3,T:1000},'défaut':{}};
+const U={'R=99':{R:99},'R=10':{R:10},'R=6':{R:6},'R=3':{R:3},'R=3 sans chercher':{R:3,chercher:false,prevoir:false},'R=3 sans relais':{R:3,relais:false},'chacun pour soi':{local:0,seul:1}};for(const k in U)U[k]={local:1,...U[k]};
+const d=(a,b,x)=>{const D=a.map((r,i)=>r[x]-b[i][x]),m=D.reduce((s,v)=>s+v,0)/n,e=Math.sqrt(D.reduce((s,v)=>s+(v-m)**2,0)/n/n);return`${x} ${m>=0?'+':''}${m.toFixed(3)} ±${e.toFixed(3)}`;};
+(async()=>{for(const[k,c]of Object.entries(X)){console.log('##',k);const g=c.n||2,A=await banc('tout partagé',c,{unique:1},g,g0,n);for(const[nom,o]of Object.entries(U)){const R=await banc(nom,c,{unique:1,...o},o.seul?1:g,g0,n);console.log('      / partagé',d(R,A,'ret'),d(R,A,'viv'));}}fin();})();

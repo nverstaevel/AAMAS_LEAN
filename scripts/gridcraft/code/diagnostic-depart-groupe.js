@@ -1,0 +1,3 @@
+const{banc,fin,DUR}=require('./banc');const[g0,n]=[+process.argv[2],+process.argv[3]];const X={'8m':DUR,'16m':{...DUR,maxMobs:16,rate:5},'8m 2000':{...DUR,T:2000},'20m 1000':{...DUR,maxMobs:20,rate:3,T:1000},'défaut':{}};
+const U={'partagé, départ groupé':{local:0,depart:1},'R=3 dg':{depart:1},'R=3 dg bande':{depart:1,bande:true},'R=3 dg bande sr':{depart:1,bande:true,rdv:false},'R=6 dg':{R:6,depart:1},'R=6 dg bande':{R:6,depart:1,bande:true}};for(const k in U)U[k]={local:1,...U[k]};
+(async()=>{for(const[k,c]of Object.entries(X)){if(process.argv[4]&&!process.argv[4].split(',').includes(k))continue;console.log('##',k);const g=c.n||2;for(const[nom,o]of Object.entries(U))await banc(nom,c,{unique:1,...o},o.seul?1:g,g0,n);}fin();})();

@@ -1,6 +1,6 @@
 # État de l'art : nos trois idées sont-elles nouvelles ?
 
-Recherche du 2 décembre 2026. Elle est large mais pas exhaustive : quelques heures, surtout en anglais,
+Recherche du 2 décembre 2026, complétée le 3 pour l'atelier et Gridcraft. Elle est large mais pas exhaustive : quelques heures, surtout en anglais,
 sans accès aux articles payants. « Lu » veut dire que j'ai lu les définitions et les énoncés dans le texte ;
 « en partie » que je n'en ai lu qu'un bout ou un résumé automatique ; « repéré » que je n'ai vu que des extraits.
 
@@ -14,7 +14,7 @@ sans accès aux articles payants. « Lu » veut dire que j'ai lu les définition
 
 **Conséquence :** un article ne peut pas s'appuyer d'abord sur le théorème de convergence. L'angle le plus
 défendable est *ce que la théorie des AMAS garantit vraiment, une fois formalisée, et ce que cela donne sur
-dix-huit applications*, défauts compris.
+vingt applications*, défauts compris.
 
 ## 1. Une preuve générique de convergence
 
@@ -102,16 +102,36 @@ démontrées. C'est notre particularité, mais elle se montre par des exemples, 
 * **Conséquence pour l'article :** il ne faut pas présenter cela comme une nouveauté de l'algorithmique répartie, mais
   comme ce que les AMAS gagnent à parler sa langue.
 
+## Les deux dernières applications
+
+**L'atelier flexible** (`AMAS/Atelier.lean`). Le problème est très étudié. Nous avons comparé sur des bancs publics
+(Brandimarte, Hurink) à une recherche tabou écrite par nous, à CP-SAT, et aux chiffres publiés de R. Wang et coll.,
+[apprentissage par double attention](https://arxiv.org/abs/2305.05119) (en partie : la table III).
+
+* **Connu :** s'arrêter sur un optimum local quand chaque acte fait baisser une mesure, et élargir le voisinage pour en
+  sortir. Comparer des listes triées en commençant par le pire est l'ordre lexicographique de Harks et coll.
+* **Ce que nous ajoutons :** la lecture par la criticité, les ententes à `k` agents, et le plan commun que des groupes
+  améliorent en même temps sans se gêner (`commun_decroit`). Nous ne prétendons pas battre les meilleures recherches
+  publiées, que nous n'avons pas fait tourner.
+
+**Survivre ensemble** (`AMAS/Abri.lean`). Le jeu est [Gridcraft](https://github.com/julien6/Gridcraft), que nous n'avons
+pas écrit. Nous n'avons pas trouvé de résultats publiés sur ce jeu, et nous n'avons pas entraîné d'agents (MAPPO, par
+exemple). Les comparaisons portent donc sur nos propres variantes : seuils réglés, sans relais, sans abri, chacun pour soi.
+
+* **Connu :** faire tourner la garde et bloquer un passage étroit sont des idées courantes.
+* **Ce que nous ajoutons :** la preuve que la ronde fait baisser la criticité globale, et qu'un groupe peut la décider
+  sans voir les autres (`Abri.locale_globale`).
+
 ## Ce qu'un article pourrait défendre
 
 1. **Formaliser la théorie des AMAS**, et dire ce qui en sort : un énoncé vrai mais faible, une réciproque
-   fausse sans couplage, une terminaison qui demande un critère, et une hiérarchie stricte entre compétence
-   individuelle, collective et état coopératif.
+   fausse sans couplage, une terminaison qui demande un critère, et une compétence collective qui équivaut à
+   l'existence d'un état coopératif quand tous peuvent s'entendre, mais pas la compétence individuelle.
 2. **Relier deux communautés** : la règle de criticité des AMAS est exactement un critère connu de
    l'auto-stabilisation. C'est un résultat positif, et une passerelle.
 3. **Deux régimes et une criticité à choisir** : converger ou rester borné, et l'attente, le manque ou la
    proximité garantissent des choses différentes.
-4. **Dix-huit applications avec leurs défaites**, et une réponse mesurée à « quand choisir un AMAS ? ».
+4. **Vingt applications avec leurs défaites**, et une réponse mesurée à « quand choisir un AMAS ? ».
 
 ## Avant d'écrire
 

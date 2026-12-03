@@ -123,4 +123,26 @@ theorem cerf_competent_collectif :
   · rw [hzero b]
     exact Nat.zero_le _
 
+/-- Le voisinage compte : si chacun n'a que lui-même pour voisin, la chasse au cerf n'est pas
+compétente collectivement, alors qu'un état coopératif existe. C'est la portée des ententes qui
+sépare les deux notions : quand tous peuvent s'entendre, elles sont équivalentes
+(`Criticite.collective_ssi`). -/
+theorem cerf_voisinage_necessaire :
+    ¬ critCerf.CompetenceCollective (fun a b => b = a) := by
+  intro hcomp
+  have hpos : 0 < critCerf.cr cerfDepart true := by
+    change 0 < critCerfFn cerfDepart true
+    rw [critCerf_depart]
+    decide
+  obtain ⟨acteurs, nouv, hv, hdec, _⟩ := hcomp cerfDepart true hpos (fun b _ _ _ =>
+    Nat.le_of_eq ((critCerf_depart b).trans (critCerf_depart true).symm))
+  have hnot : (false : cerf.Agent) ∉ acteurs := fun h => Bool.noConfusion (hv false h)
+  have hother : (Dynamique.majPar (D := cerf) cerfDepart acteurs nouv : Bool → Bool) false = false := by
+    unfold Dynamique.majPar
+    exact ite_eq_right hnot
+  have h1 := critCerf_pos _ false hother true
+  have h2 := critCerf_depart true
+  change critCerfFn _ true < critCerfFn cerfDepart true at hdec
+  omega
+
 end AMAS

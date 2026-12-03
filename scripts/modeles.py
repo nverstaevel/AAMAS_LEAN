@@ -1,4 +1,4 @@
-# Modèles AMAS des dix-neuf applications : schéma commun et fiches d'agents.
+# Modèles AMAS des vingt applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -218,7 +218,17 @@ M['atelier'] = dict(page='atelier.html', titre='Atelier flexible',
  cartes=[c(AG + ' et aidé', 'Opération', "Les opérations avant et après elle.", "La durée du plus long chemin qui passe par elle.", "Changer de machine ou de place.", "Trouver les places possibles et prévoir leur effet.", "Directes : elle sollicite celles qu'elle gêne, qui tiennent parole quelque temps.", "<b>Conflit</b> : deux opérations veulent la même place, elles s'entendent à blanc. <b>Improductivité</b> : bloquée, elle sollicite plus loin."),
   c(AI, 'Pièce', cp="Elle n'agit pas. Son retard prévu suit celui de ses opérations."),
   c(AI, 'Machine', cp="Elle n'agit pas. Plus son temps est pris, plus les opérations l'évitent.")])
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier']
+M['survie'] = dict(page='survie.html', titre='Survivre ensemble',
+ env="Une carte inconnue, de quoi tailler des épées, et des monstres sans fin.", adequat="tous les agents sont vivants à la fin.",
+ acteur='Survivant', a=[('Perçoit', "ce qui est à trois cases, et ce que disent ses voisins"), ('Décide', "récolter, se replier, garder, chasser"), ('Agit', "marche, coupe, fabrique, frappe, mange")],
+ aide='Garde', b=[('En SNC', "quand il ne tiendrait pas le prochain assaut"), ('Criticité', "la vie qui lui manquerait")],
+ percoit='vie, position, abri convenu', aidepar="prend sa place à la porte",
+ regle="Se replier à plusieurs dans une zone qui a peu de portes. Ne céder une porte que si la liste des criticités prévues baisse, en commençant par la plus haute.",
+ forme="Réparation entre deux assauts : un nombre fini de relais.", loc="Locale : sa mémoire, et celle des voisins à portée de voix.", ecart="La preuve suppose les portes tenues. Dans le jeu, elles le sont dans 96 à 99 % des tours.",
+ aria="Modèle AMAS de la survie : des agents s'abritent ensemble, des gardes tiennent les portes et le plus solide relaie le plus critique.",
+ cartes=[c(AG + ' et aidé', 'Survivant', "Sa fenêtre de sept cases sur sept, sa vie, sa faim et son sac.", "Sa carte, l'abri convenu, l'état des agents rencontrés.", "Se déplacer, couper, fabriquer, attaquer, manger.", "Trouver une zone à peu de portes, prévoir ce que coûtent un assaut et une attente.", "Directes et locales : cartes, états et rendez-vous échangés à portée, de proche en proche.", "<b>Concurrence</b> : deux agents visent la même place, ils échangent leurs buts. <b>Improductivité</b> : seul, il cherche les autres avant l'arrivée des monstres."),
+  c(AI, 'Équipe', cp="Elle n'agit pas. Son besoin de tuer un premier monstre devient critique quand attendre ne suffit plus.")])
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier', 'survie']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -268,7 +278,7 @@ def inserer(k):
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
     css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
-    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les dix-neuf schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les vingt schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
     css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
 .mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
 .mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
@@ -285,9 +295,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · dix-neuf applications</span>
+    <span class="eyebrow">Théorie des AMAS · vingt applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour dix-neuf systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour vingt systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">
@@ -296,7 +306,7 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
     <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
   </section>
   <section class="props" aria-labelledby="comp">
-    <h2 id="comp">Les dix-neuf modèles en un tableau</h2>
+    <h2 id="comp">Les vingt modèles en un tableau</h2>
     <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
 %s
     </tbody></table></div>

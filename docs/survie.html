@@ -1,0 +1,752 @@
+<title>Survivre ensemble</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap">
+<style>
+/* Layout : les monstres, les deux cartes côte à côte, les réglages ; puis la règle, les preuves, les mesures et les limites. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #1a2130;
+  --muted: #5a6476;
+  --line: #d7dbe3;
+  --series-1: #2a78d6;   /* AMAS */
+  --series-2: #eb6834;   /* PIBT */
+  --series-3: #1baf7a;
+  --shelf: #5a6476; --station: #c98500; --order: #c98500;   /* sans coopération */
+  --on-series: #ffffff;
+  --g1: #2a78d6; --g2: #eb6834; --g3: #1baf7a; --g4: #eda100;
+  --g5: #e87ba4; --g6: #008300; --g7: #6250d6; --g8: #e34948;
+  --cell: #eceff3;
+  --good: #1d7a46;       --good-soft: #e3f3e9;
+  --warn: #9a5b00;       --warn-soft: #fbefd9;
+  --contra: #c0352b;     --contra-soft: #fbe6e3;
+  --neutral-soft: #eceff3;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+    --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+    --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+    --cell: #232a36;
+    --good: #5cc98a; --good-soft: #17301f;
+    --warn: #e5a44a; --warn-soft: #36290f;
+    --contra: #f08070; --contra-soft: #3d1f1c;
+    --neutral-soft: #232a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161e; --surface: #1a202b; --fg: #e6e9ef; --muted: #9aa3b5; --line: #2d3545;
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --shelf: #4a5263; --station: #e5a44a; --order: #e5a44a; --on-series: #ffffff;
+  --g1: #3987e5; --g2: #d95926; --g3: #199e70; --g4: #c98500;
+  --g5: #d55181; --g6: #0ca30c; --g7: #9085e9; --g8: #e66767;
+  --cell: #232a36;
+  --good: #5cc98a; --good-soft: #17301f;
+  --warn: #e5a44a; --warn-soft: #36290f;
+  --contra: #f08070; --contra-soft: #3d1f1c;
+  --neutral-soft: #232a36;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.page {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); line-height: 1.15; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.05rem; }
+p { margin: 0; }
+a { color: var(--series-1); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 10px; max-width: 80ch; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.lede { color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+
+.controls { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); min-width: 0; }
+.ctl label { font-weight: 500; }
+.ctl output { font-family: var(--font-mono); color: var(--fg); }
+select, input[type="range"] { font: inherit; font-size: 0.9rem; color: var(--fg); }
+select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+button { font: inherit; font-size: 0.9rem; font-weight: 500; border-radius: 6px; padding: 6px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+button:hover { border-color: var(--muted); }
+.check { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); font-size: 0.88rem; }
+.iter { margin-left: auto; font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.instance { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.groups { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.82rem; }
+.groups span { display: inline-flex; align-items: center; gap: 5px; }
+.groups i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+.cert { border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; background: var(--warn-soft); color: var(--fg); border: 1px solid var(--warn); }
+.cert strong { color: var(--warn); }
+
+.sims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.sim { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sim-head { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sim-desc { font-size: 0.88rem; color: var(--muted); }
+.status { font-size: 0.85rem; font-weight: 600; padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+.st-run { background: var(--neutral-soft); color: var(--muted); }
+.st-ok { background: var(--good-soft); color: var(--good); }
+.st-stuck { background: var(--warn-soft); color: var(--warn); }
+.grid-wrap { position: relative; }
+canvas.tt { width: 100%; display: block; }
+.unplaced { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.unplaced b { font-family: var(--font-mono); font-weight: 500; font-size: 0.75rem; padding: 1px 6px; border-radius: 4px; color: var(--on-series); }
+.metrics { display: flex; flex-direction: column; }
+.metric { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "label value" "badge value"; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); align-items: center; }
+.metric .label { grid-area: label; font-size: 0.88rem; }
+.metric .value { grid-area: value; font-family: var(--font-mono); font-size: 1.1rem; font-variant-numeric: tabular-nums; text-align: right; }
+.metric .badge { grid-area: badge; justify-self: start; }
+.badge { font-size: 0.7rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.badge .mono { font-weight: 500; }
+.b-proved { color: var(--good); background: var(--good-soft); }
+.b-none { color: var(--warn); background: var(--warn-soft); }
+.b-measured { color: var(--muted); background: var(--neutral-soft); }
+.value.bad { color: var(--contra); }
+
+.charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.chart-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart-wrap { position: relative; }
+svg.chart { display: block; width: 100%; }
+svg.chart .gridline { stroke: var(--line); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font: 11px var(--font-body); }
+svg.chart .endlabel { font: 600 11px var(--font-body); fill: var(--fg); }
+svg.chart .cross { stroke: var(--muted); stroke-width: 1; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; z-index: 2; }
+.tip b { font-family: var(--font-mono); font-weight: 500; }
+.note { font-size: 0.8rem; color: var(--muted); }
+
+.props { display: flex; flex-direction: column; gap: 12px; }
+.props > p { color: var(--muted); max-width: 82ch; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { width: 100%; min-width: 720px; border-collapse: collapse; background: var(--surface); font-size: 0.88rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+td.lean { font-family: var(--font-mono); font-size: 0.78rem; overflow-wrap: anywhere; }
+.notes { display: flex; flex-direction: column; gap: 8px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 85ch; }
+
+@media (max-width: 1000px) {
+  .sims { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .charts { grid-template-columns: 1fr; }
+  .iter { margin-left: 0; }
+}
+.pitch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.pitch-card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--series-1); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.pitch-card p { font-size: 0.9rem; color: var(--muted); }
+.wh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+canvas.wh-cv { display: block; max-width: 100%; }
+.wh-key { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: -14px; }
+.wh-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wh-key i { display: inline-block; }
+.k-shelf { width: 12px; height: 12px; background: var(--shelf); }
+.k-station { width: 12px; height: 12px; background: var(--station); }
+.k-order { width: 6px; height: 6px; background: var(--order); }
+.k-robot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--series-1); }
+.k-fail { color: var(--contra); font-style: normal; font-weight: 700; }
+.cert.info { background: var(--neutral-soft); border-color: var(--line); }
+.cert.info strong { color: var(--fg); }
+@media (max-width: 1000px) { .wh, .pitch { grid-template-columns: 1fr; } }
+/* Survie : deux cartes côte à côte, les six fiches sous chacune, les réglages dessous */
+.duel { display: flex; flex-direction: column; gap: 16px; }
+.camps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; }
+.camp { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.camp .tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 18px; }
+.camp .titre { font-family: var(--font-display); font-weight: 600; font-size: 1.1rem; }
+.camp .points { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.camp .points b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--fg); }
+.camp .etat { margin: 0; min-height: 3em; }
+.salle { border-radius: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.salle canvas { display: block; width: 100%; aspect-ratio: 1; cursor: pointer; touch-action: manipulation; }
+.vivants { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.vivants button { display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 8px; min-height: 44px; font-size: 0.78rem; text-align: left; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; }
+.vivants button[aria-pressed="true"] { border-color: var(--fg); background: var(--surface); color: var(--fg); }
+.vivants button.crit { border-color: var(--contra); }
+.vivants button.mort { opacity: 0.45; }
+.vivants .vie { display: block; height: 6px; border-radius: 3px; background: var(--neutral-soft); overflow: hidden; }
+.vivants .vie i { display: block; height: 100%; background: var(--series-1); }
+.vivants .crit .vie i { background: var(--contra); }
+.reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.carte.barre { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding: 10px 14px; }
+.carte p.note { margin: 0; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.segs button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+.sous { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.carte .ctl { flex-direction: row; align-items: center; gap: 8px; }
+.carte .ctl input { flex: 1; min-width: 0; }
+.cle { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--muted); }
+.cle span { display: inline-flex; align-items: center; gap: 6px; }
+.cle i { width: 18px; height: 18px; display: inline-block; flex: none; border-radius: 4px; }
+.cle .ag { border-radius: 50%; background: #2f6fb5; color: #fff; font: 600 11px/18px var(--font-body); text-align: center; }
+.cle .ag.crit { background: #b23a2e; }
+.cle .mo { background: #5b2a52; border-radius: 3px; width: 14px; height: 14px; }
+.cle .ab { background: rgba(214, 158, 46, 0.4); }
+.cle .po { border: 2px solid #b07a12; background: rgba(214, 158, 46, 0.4); }
+.cle .li { height: 0; border-top: 2px dashed #2f6fb5; border-radius: 0; width: 22px; }
+.paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.paires div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 0.9rem; }
+.paires b { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 3px; }
+.cle .pm { width: 8px; height: 8px; border-radius: 50%; background: #c2453a; }
+</style>
+<style id="site-nav-style">
+/* Menu commun : quelques liens, et un panneau qui range les applications par thème */
+.site-nav { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); font-family: var(--font-body); }
+.site-nav-in { max-width: 1420px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 4px 22px; }
+.site-nav a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; }
+.site-nav-in > a, .site-nav summary { padding: 12px 0 10px; border-bottom: 2px solid transparent; }
+.site-nav a:hover, .site-nav summary:hover { color: var(--fg); }
+.site-nav-in > a[aria-current="page"], .site-nav details.ici > summary { color: var(--fg); border-bottom-color: currentColor; font-weight: 600; }
+.site-nav .brand { color: var(--fg); font-weight: 600; letter-spacing: 0.01em; margin-right: 6px; }
+.site-nav .ext { margin-left: auto; }
+.site-nav summary { color: var(--muted); font-size: 0.9rem; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+.site-nav summary::-webkit-details-marker { display: none; }
+.site-nav summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.site-nav details[open] summary::after { transform: rotate(225deg); margin-bottom: -1px; }
+.site-nav .court { display: none; }
+.panneau { position: absolute; left: 0; right: 0; top: 100%; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.14); max-height: calc(100vh - 60px); overflow-y: auto; }
+.panneau-in { max-width: 1420px; margin: 0 auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 22px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 32px; }
+.panneau h3 { font-family: var(--font-body); font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.panneau ul { list-style: none; margin: 0; padding: 0; }
+.panneau li a { display: block; padding: 5px 8px; margin: 0 -8px; border-radius: 6px; white-space: normal; color: var(--fg); }
+.panneau li a span { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; line-height: 1.35; }
+.panneau li a:hover { background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau li a[aria-current="page"] { font-weight: 600; background: var(--neutral-soft, rgba(128, 128, 128, 0.12)); }
+.panneau .projet { display: none; }
+.panneau .tout { grid-column: 1 / -1; }
+.panneau .tout a { color: var(--series-1, currentColor); }
+@media (max-width: 860px) {
+  .site-nav-in > a:not(.brand) { display: none; }
+  .site-nav-in { justify-content: space-between; }
+  .site-nav .long { display: none; } .site-nav .court { display: inline; }
+  .panneau-in { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panneau .projet { display: block; }
+}
+@media (min-width: 560px) and (max-width: 860px) { .panneau-in { grid-template-columns: 1fr 1fr; } }
+/* Sommaire de la page : colonne à gauche sur grand écran, bouton en bas sinon */
+.page h2[id], .page h3[id], .page section[id], .page header[id], .page [data-ancre] { scroll-margin-top: 64px; }
+.som { font-family: var(--font-body); }
+.som a { display: block; color: var(--muted); text-decoration: none; font-size: 0.85rem; line-height: 1.35; padding: 5px 10px; border-left: 2px solid var(--line); }
+.som a.n2 { padding-left: 22px; font-size: 0.8rem; }
+.som a:hover { color: var(--fg); }
+.som a.actif { color: var(--fg); font-weight: 600; border-left-color: var(--series-1, currentColor); }
+.som-titre { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin: 0 0 8px; padding-left: 12px; }
+@media (min-width: 1180px) {
+  .som { position: fixed; top: 46px; bottom: 0; left: max(0px, calc((100vw - 1420px) / 2)); width: 222px; padding: 30px 6px 24px 16px; overflow-y: auto; scrollbar-width: thin; box-sizing: border-box; }
+  .som-b { display: none; }
+  .page { margin-left: calc(max(0px, (100vw - 1420px) / 2) + 222px) !important; margin-right: auto !important; max-width: min(1180px, calc(100vw - 222px - 16px)) !important; }
+}
+@media (max-width: 1179px) {
+  .som { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 19; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .som-b { font: 600 0.86rem var(--font-body); background: var(--fg); color: var(--bg); border: 0; border-radius: 999px; padding: 9px 16px; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); }
+  .som-l { display: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px; max-height: min(62vh, 520px); width: min(320px, calc(100vw - 24px)); box-sizing: border-box; overflow-y: auto; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+  .som.ouvert .som-l { display: block; }
+  .page { padding-bottom: 90px !important; }
+}
+@media print { .site-nav, .som { display: none; } }
+</style>
+<nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
+<a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/synthese.html">Synthèse</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve</a>
+<a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles</a>
+<details class="apps ici"><summary><span class="long">Applications : Survivre ensemble</span><span class="court">Menu</span></summary><div class="panneau"><div class="panneau-in">
+<div class="projet"><h3>Le projet</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/synthese.html">Synthèse<span>Ce qui est garanti, et quand choisir un AMAS</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">Présentation<span>La théorie, la démarche, les travaux proches</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/">Chaîne de preuve<span>Les théorèmes du cadre, un par un</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles.html">Modèles<span>Chaque application en un schéma</span></a></li><li><a href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a></li></ul></div>
+<div><h3>Apprendre et jouer</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/brigade.html">La brigade<span>Jusqu'à 24 cuisiniers, avec ou sans chef</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/apprenti.html">Apprendre à cuisiner<span>Une équipe découvre les règles, partie après partie</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">Criticité apprise<span>Une colonie découvre ce qui est critique</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cuisine.html">Cuisine coopérative<span>Deux cuisiniers sur le banc Overcooked</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/cache-cache.html">Cache-cache<span>Un fort prouvé face à des agents appris</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur<span>Des agents contexte apprennent des classes</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/processus-gaussiens.html">Processus gaussiens locaux<span>Des zones qui se coupent et fusionnent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/contextes-gp.html">Agents contexte et GP<span>Prédire en connaissant son incertitude</span></a></li></ul></div>
+<div><h3>Robots et essaims</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/stabilisation.html">Agir tous ensemble<span>Se remettre de tout, sans osciller</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/survie.html" aria-current="page">Survivre ensemble<span>Un abri, des gardes qui se relaient, des monstres</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/essaim.html">Essaim qui se répare<span>Des milliers de robots tiennent une forme</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt robotisé<span>Des robots qui se cèdent le passage</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/simulation.html">Patrouille<span>Garder un terrain sans oublier de case</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/fourmis.html">Fourmis fourrageuses<span>Finir le travail sans compter sur le hasard</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/secours.html">Secours sur un incendie<span>Évacuer les victimes à temps</span></a></li></ul></div>
+<div><h3>Partager et planifier</h3><ul><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/atelier.html">Atelier flexible<span>Des machines qui se réorganisent après une panne</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/recharge.html">Recharge de véhicules<span>Qui couper quand le réseau sature</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/emploi-du-temps.html">Emploi du temps<span>Des cours qui se cèdent leur place</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux à Toulouse<span>Des carrefours qui coopèrent</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/symbiose.html">Symbiose industrielle<span>Les déchets des uns, matière des autres</span></a></li><li><a href="https://nverstaevel.github.io/AAMAS_LEAN/pricing.html">Tarification<span>Une grille de prix qui se répare</span></a></li></ul></div>
+<div class="tout"><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Toutes les applications et leur apport à la théorie →</a></div>
+</div></div></details>
+<a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
+</div></nav>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#regle-title">Une seule criticité pour s'abriter, garder et chasser</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-les-theoremes-face-au-jeu" class="n2">Les théorèmes face au jeu</a><a href="#s-ce-qu-apporte-l-abri" class="n2">Ce qu'apporte la criticité</a><a href="#s-la-portee-de-la-voix" class="n2">La portée de la voix</a><a href="#s-face-a-l-etat-de-l-art" class="n2">Face à l'état de l'art</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
+<div class="page">
+  <header id="haut">
+    <span class="eyebrow">Théorie des AMAS · application 20 · Gridcraft et preuve en Lean 4</span>
+    <h1>Survivre ensemble</h1>
+    <p class="lede">Six agents sont lâchés au hasard sur une carte. Ils coupent du bois, taillent des épées, puis les monstres arrivent, sans fin. Se battre ensemble ne suffit pas. S'abriter ensemble, si : des gardes tiennent les portes, les autres se reposent, et <strong>le plus solide relaie celui qui ne tiendrait plus</strong>.</p>
+    <div class="links">
+      <a href="#props-title">Ce qui est prouvé</a><a href="#s-la-portee-de-la-voix">Les mesures</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Abri.lean" target="_blank" rel="noopener">Abri.lean</a><a href="https://github.com/julien6/Gridcraft" target="_blank" rel="noopener">Le jeu d'origine</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+      <a href="#modele">Le modèle AMAS</a>
+      <a href="#criticite">Où est la criticité ?</a>
+    </div>
+  </header>
+
+  <section id="simulation" class="jeu duel" aria-label="La simulation">
+    <div class="carte barre">
+      <div class="segs"><span class="sous">Monstres</span><span class="segs" id="g-niv" role="group" aria-label="Nombre de monstres"></span></div>
+      <div class="segs"><button type="button" id="b-vague">Lâcher 5 monstres</button><button type="button" id="b-pause">Pause</button><button type="button" id="b-neuf">Nouvelle carte</button></div>
+    </div>
+    <div class="camps">
+      <div class="camp"><div class="tete"><span class="titre">L'AMAS</span><span class="points" id="p-0"></span></div><div class="salle"><canvas id="c-0" role="img" aria-label="Carte de l'AMAS : agents, monstres et abri"></canvas></div><div class="vivants" id="f-0"></div><p class="note etat" id="d-0" aria-live="polite"></p></div>
+      <div class="camp"><div class="tete"><span class="titre" id="t-1"></span><span class="points" id="p-1"></span></div><div class="salle"><canvas id="c-1" role="img" aria-label="Carte de l'équipe de comparaison"></canvas></div><div class="vivants" id="f-1"></div><p class="note etat" id="d-1"></p></div>
+    </div>
+    <div class="cle"><span><i class="ag">3</i>un agent, sa vie en dessous</span><span><i class="ag crit">3</i>critique : il ne tiendrait pas le prochain assaut</span><span><i class="mo"></i>un monstre</span><span><i class="ab"></i>l'abri</span><span><i class="po"></i>une porte de l'abri</span><span><i class="li"></i>ils s'entendent</span><span><i class="pm"></i>une pomme</span></div>
+    <p class="note">Touchez la carte pour y poser un monstre, dans les deux camps. Touchez un agent pour voir ce qu'il connaît de la carte.</p>
+    <div class="reglages">
+      <div class="carte">
+        <span class="sous">Les agents de l'AMAS se parlent</span><div class="segs" id="g-portee" role="group" aria-label="Portée de la parole"></div>
+        <p class="note" id="n-portee"></p>
+      </div>
+      <div class="carte">
+        <span class="sous">Équipe de comparaison</span><select id="s-adv" aria-label="Équipe de comparaison"><option value="seul">Chacun pour soi, chacun son abri</option><option value="place">Groupés, mais sans abri</option><option value="sansrelais">Abri commun, sans relais</option></select>
+        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="2" max="40" step="1" value="9"></div>
+      </div>
+      <div class="carte">
+        <span class="sous">Parties terminées sur cette page</span>
+        <p id="bilan" class="note">Aucune pour l'instant.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="regle-title">
+    <h2 id="regle-title">Une seule criticité pour s'abriter, garder et chasser</h2>
+    <div class="paires">
+      <div><b>Qui est critique ?</b>Un agent l'est de ce qui lui manquerait pour sortir vivant du prochain assaut. Un assaut coûte environ 6 points de vie à celui qui tient la porte, et rien aux autres.</div>
+      <div><b>Quand relayer ?</b>Quand l'échange fait baisser la liste des criticités prévues, comparée en commençant par la plus haute. À égalité, le plus solide prend la porte.</div>
+      <div><b>Quand s'abriter, quand chasser ?</b>S'abriter quand rester dehors coûterait plus que tenir les portes. Quand la voix porte peu, la règle est plus simple : dès qu'un monstre est signalé. Chasser seulement si attendre un monstre à l'abri prendrait plus que le temps qui reste.</div>
+    </div>
+    <p>Un abri est une zone de cases libres avec le moins de portes possible, parmi ce que le groupe connaît de la carte. Comme les agents ne voient qu'à trois cases, ils se cherchent avant l'arrivée des monstres. Ceux qui se croisent conviennent d'un abri, puis partent prévenir les autres.</p>
+  </section>
+
+  <!-- modele:debut -->
+<style id="modele-style">
+/* Modèle AMAS : schéma commun et fiches d'agents */
+.modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.modele-fig .defile { overflow-x: auto; border-radius: 12px; }
+.modele-fig svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.modele-fig figcaption { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fiches { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 12px; align-items: start; }
+.fiche { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; min-width: 0; }
+.fiche-tete { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.fiche-tete span { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.fiche-tete b { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
+.fiche.agit .fiche-tete span { color: var(--series-1); } .fiche.aide .fiche-tete span { color: var(--contra); }
+.fiche dl { margin: 0; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; }
+.fiche dt { font-size: 0.75rem; font-weight: 600; color: var(--muted); } .fiche dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+  <section class="props" aria-labelledby="modele">
+    <h2 id="modele" style="scroll-margin-top: 64px">Le modèle AMAS</h2>
+    <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran"><svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modèle AMAS de la survie : des agents s&#x27;abritent ensemble, des gardes tiennent les portes et le plus solide relaie le plus critique."><rect x="8" y="8" width="984" height="544" rx="16" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="28" y="34" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">ENVIRONNEMENT</text><text x="28" y="55" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Une carte inconnue, de quoi tailler des épées, et des</text><text x="28" y="72.92" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">monstres sans fin.</text><rect x="520" y="20" width="450" height="56" rx="8" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><text x="534" y="41" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Adéquat quand</text><text x="534" y="60" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">tous les agents sont vivants à la fin.</text><polyline points="640,112 640,89.52" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="640.0,82.0 644.5,91.4 635.5,91.4" style="fill:var(--muted, #5a6476)"/><text x="630" y="102" text-anchor="end" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">fonction réalisée</text><polyline points="850,80 850,100.5" style="fill:none;stroke:var(--good, #1d7a46);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="850.0,108.0 845.5,98.6 854.5,98.6" style="fill:var(--good, #1d7a46)"/><text x="860" y="102" text-anchor="start" style="fill:var(--good, #1d7a46);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:400">retour</text><rect x="24" y="114" width="952" height="346" rx="14" style="fill:var(--bg, #f5f6f8);fill-opacity:1;stroke:var(--fg, #1a2130);stroke-width:2"/><text x="42" y="137" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">SYSTÈME MULTI-AGENT</text><rect x="42" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--series-1, #2a78d6);stroke-width:2.5"/><text x="56" y="171" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI AGIT</text><text x="56" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Survivant</text><text x="56" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Perçoit</text><text x="56" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">ce qui est à trois cases, et ce que</text><text x="56" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">disent ses voisins</text><text x="56" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Décide</text><text x="56" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">récolter, se replier, garder,</text><text x="56" y="304.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">chasser</text><text x="56" y="328" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Agit</text><text x="56" y="344" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">marche, coupe, fabrique, frappe,</text><text x="56" y="360.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">mange</text><rect x="694" y="150" width="264" height="226" rx="10" style="fill:var(--surface, #ffffff);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:2.5"/><text x="708" y="171" text-anchor="start" style="fill:var(--contra, #c0352b);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12.5px;font-weight:700">QUI EST AIDÉ</text><text x="708" y="194" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Serif', Georgia, serif;font-size:18px;font-weight:700">Garde</text><text x="708" y="216" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">En SNC</text><text x="708" y="232" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">quand il ne tiendrait pas le</text><text x="708" y="248.5" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">prochain assaut</text><text x="708" y="272" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Criticité</text><text x="708" y="288" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13.5px;font-weight:400">la vie qui lui manquerait</text><g transform="translate(330 128)"><rect x="60" y="22" width="220" height="122" rx="6" style="fill:var(--neutral-soft, #eceff3);fill-opacity:1;stroke:var(--line, #d7dbe3);stroke-width:1.5"/><rect x="63" y="25" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="95" y="25" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="127" y="25" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="159" y="25" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="191" y="25" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="63" y="57" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="63" y="89" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="63" y="121" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="95" y="121" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="127" y="121" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="159" y="121" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="191" y="121" width="26" height="24" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><rect x="92" y="54" width="96" height="62" rx="4" style="fill:var(--warn, #9a5b00);fill-opacity:0.16;stroke:none;stroke-width:1.5"/><rect x="188" y="54" width="32" height="32" rx="3" style="fill:var(--warn, #9a5b00);fill-opacity:0.2;stroke:var(--warn, #9a5b00);stroke-width:2.5"/><rect x="188" y="88" width="32" height="28" rx="6" style="fill:var(--muted, #5a6476);fill-opacity:0.35;stroke:none;stroke-width:1.5"/><circle cx="110" cy="72" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="110" cy="100" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="142" cy="100" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="148" cy="70" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--surface, #ffffff);stroke-width:1.5"/><circle cx="204" cy="70" r="10" style="fill:var(--series-1, #2a78d6);fill-opacity:1;stroke:var(--contra, #c0352b);stroke-width:3"/><polyline points="161,65 180.1,65" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="188.0,65.0 178.2,69.7 178.2,60.3" style="fill:var(--series-1, #2a78d6)"/><polyline points="190,77 163,77" style="fill:none;stroke:var(--contra, #c0352b);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 2"/><rect x="236" y="60" width="18" height="18" rx="4" style="fill:var(--contra, #c0352b);fill-opacity:0.75;stroke:none;stroke-width:1.5"/><rect x="256" y="86" width="18" height="18" rx="4" style="fill:var(--contra, #c0352b);fill-opacity:0.75;stroke:none;stroke-width:1.5"/><rect x="248" y="116" width="18" height="18" rx="4" style="fill:var(--contra, #c0352b);fill-opacity:0.75;stroke:none;stroke-width:1.5"/><text x="170" y="172" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:400">un garde affaibli cède la porte au plus solide</text></g><polyline points="690,346 319.5,346" style="fill:none;stroke:var(--muted, #5a6476);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/><polygon points="312.0,346.0 321.4,341.5 321.4,350.5" style="fill:var(--muted, #5a6476)"/><text x="500" y="339" text-anchor="middle" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">vie, position, abri convenu</text><polyline points="310,371 679.6,371" style="fill:none;stroke:var(--series-1, #2a78d6);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round"/><polygon points="688.0,371.0 677.5,376.0 677.5,366.0" style="fill:var(--series-1, #2a78d6)"/><text x="500" y="364" text-anchor="middle" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">prend sa place à la porte</text><rect x="42" y="384" width="916" height="68" rx="10" style="fill:var(--series-1, #2a78d6);fill-opacity:0.1;stroke:none;stroke-width:1.5"/><text x="58" y="404" text-anchor="start" style="fill:var(--series-1, #2a78d6);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:700">Règle coopérative</text><text x="58" y="423" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">Se replier à plusieurs dans une zone qui a peu de portes. Ne céder une porte que si la liste des criticités prévues baisse, en</text><text x="58" y="441" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:14px;font-weight:400">commençant par la plus haute.</text><text x="28" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Forme dans le cadre</text><text x="28" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Réparation entre deux assauts : un nombre fini</text><text x="28" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">de relais.</text><text x="344" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Information utilisée</text><text x="344" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">Locale : sa mémoire, et celle des voisins à</text><text x="344" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">portée de voix.</text><text x="660" y="484" text-anchor="start" style="fill:var(--muted, #5a6476);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:12px;font-weight:700">Preuve et simulation</text><text x="660" y="502" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">La preuve suppose les portes tenues. Dans le</text><text x="660" y="518" text-anchor="start" style="fill:var(--fg, #1a2130);font-family:'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;font-size:13px;font-weight:400">jeu, elles le sont dans 96 à 99 % des tours.</text></svg></div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l'environnement.</span><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/survie.svg" target="_blank" rel="noopener">Image SVG</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/modeles/survie.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>
+    <p>Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement.</p>
+    <h3>Fiches d'agents</h3>
+    <p>Présentation inspirée de la méthode ADELFE : perceptions, représentations, compétences, aptitude, interactions, et coopération avec les situations non coopératives. Le nom donné à chaque situation est une lecture proposée.</p>
+    <div class="fiches">
+<article class="fiche agit"><div class="fiche-tete"><span>Agent coopératif et aidé</span><b>Survivant</b></div><dl><div><dt>Perceptions</dt><dd>Sa fenêtre de sept cases sur sept, sa vie, sa faim et son sac.</dd></div><div><dt>Représentations</dt><dd>Sa carte, l'abri convenu, l'état des agents rencontrés.</dd></div><div><dt>Compétences</dt><dd>Se déplacer, couper, fabriquer, attaquer, manger.</dd></div><div><dt>Aptitude</dt><dd>Trouver une zone à peu de portes, prévoir ce que coûtent un assaut et une attente.</dd></div><div><dt>Interactions</dt><dd>Directes et locales : cartes, états et rendez-vous échangés à portée, de proche en proche.</dd></div><div><dt>Coopération</dt><dd><b>Concurrence</b> : deux agents visent la même place, ils échangent leurs buts. <b>Improductivité</b> : seul, il cherche les autres avant l'arrivée des monstres.</dd></div></dl></article>
+<article class="fiche aide"><div class="fiche-tete"><span>Agent aidé</span><b>Équipe</b></div><dl><div><dt>Comportement</dt><dd>Elle n'agit pas. Son besoin de tuer un premier monstre devient critique quand attendre ne suffit plus.</dd></div></dl></article>
+</div>
+  </section>
+  <!-- modele:fin -->
+
+  <!-- criticite:debut -->
+  <section class="props" aria-labelledby="criticite">
+    <h2 id="criticite" style="scroll-margin-top: 64px">Où est la criticité ?</h2>
+    <p>Deux sortes d'agents ont une criticité : les <b>survivants</b> et, tant qu'aucun monstre n'est tué, <b>l'équipe</b>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Agent</th><th scope="col">En situation non coopérative quand…</th><th scope="col">Criticité dans la preuve</th><th scope="col">Criticité dans la simulation</th></tr></thead>
+        <tbody>
+          <tr><td>Survivant</td><td>il ne sortirait pas vivant du prochain assaut</td><td><b>1 + coût de l'assaut s'il garde une porte, moins sa vie</b>, jamais sous zéro</td><td>la même, avec un assaut à 6 points ; à égalité, le plus solide d'abord</td></tr>
+          <tr><td>Équipe</td><td>attendre un monstre prendrait plus que le temps qui reste</td><td>aucune : la chasse n'est pas dans la preuve</td><td>le <b>retard prévu</b>, d'après les arrivées que le groupe a observées</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <ul>
+        <li><strong>Son rôle.</strong> La même criticité décide de tout. On se replie si rester dehors coûte plus que tenir les portes ; avec une voix limitée, dès qu'un monstre est signalé. On cède la porte si l'échange fait baisser la liste des criticités prévues. On part chasser si le besoin de l'équipe dépasse ce que le chasseur risque.</li>
+        <li><strong>Son apport à la théorie.</strong> Un groupe ne voit pas les autres. <span class="mono">Abri.locale_globale</span> montre qu'il n'en a pas besoin : s'il fait baisser ses propres criticités sans changer celles des absents, la criticité globale baisse. <span class="mono">tient_ensemble</span> dit ce que le relais rapporte : les vies de tous s'ajoutent.</li>
+        <li><strong>Ce qu'elle ne dit pas.</strong> Le coût d'un assaut est une moyenne dans le jeu, un maximum dans la preuve. Et la faim, qui empêche de guérir, n'entre dans la criticité ni de l'une ni de l'autre.</li>
+      </ul>
+      <p class="note">Preuves : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Abri.lean" target="_blank" rel="noopener">Abri.lean</a></p>
+    </div>
+  </section>
+  <!-- criticite:fin -->
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">Portée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>D1.</strong> Si chaque porte est tenue, ou sans monstre à côté, aucun monstre n'entre jamais</td><td class="lean">aucun_entre, apparait_dehors</td><td><span class="badge b-proved">Prouvé</span> quels que soient le nombre de monstres et leurs mouvements</td></tr>
+        <tr><td><strong>D2.</strong> Seuls les agents placés aux portes peuvent être frappés</td><td class="lean">interieur_indemne</td><td><span class="badge b-proved">Prouvé</span> sous la même condition que D1</td></tr>
+        <tr><td><strong>D3.</strong> Il n'y a jamais plus de coups par tour que de faces exposées, et un garde qui riposte n'est frappé que par un nouvel arrivant</td><td class="lean">coups_bornes, coup_est_arrivee</td><td><span class="badge b-proved">Prouvé</span> tant que les monstres sont dehors</td></tr>
+        <tr><td><strong>D4.</strong> Une porte peut rester vide k tours si tous les monstres sont à plus de k cases. Sinon, elle est ouverte</td><td class="lean">breche_sure, porte_ouverte</td><td><span class="badge b-proved">Prouvé</span> sans nouvelle apparition entre-temps</td></tr>
+        <tr><td><strong>D5.</strong> Un groupe qui fait baisser ses propres criticités fait baisser la criticité globale</td><td class="lean">Abri.locale_globale, deux_suffisent</td><td><span class="badge b-proved">Prouvé</span> si ses actes ne changent pas la criticité des absents</td></tr>
+        <tr><td><strong>D6.</strong> Relayer un garde qui ne tiendrait plus par un plus solide fait baisser la criticité globale, et cela ne peut pas tourner en rond</td><td class="lean">relais_baisse, relais_finis</td><td><span class="badge b-proved">Prouvé</span> sans compter la faim que coûte l'échange</td></tr>
+        <tr><td><strong>D7.</strong> Avec le relais, les vies de tous s'ajoutent. Sans lui, seule compte celle du garde</td><td class="lean">garde_bloque, tient_ensemble, tombe_seul</td><td><span class="badge b-proved">Prouvé</span> pour un garde à la fois, donc une seule porte, et des assauts de coût borné. Six agents à 20 points, assauts à 6 points au plus : 14 assauts sans mort, contre 3 pour un garde seul qui ne guérit pas</td></tr>
+        <tr><td>Survivre dans le jeu réel</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
+      </tbody></table></div>
+
+    <h3 id="s-les-theoremes-face-au-jeu">Les théorèmes face au jeu</h3>
+    <p>Un théorème ne sert que si ses hypothèses tiennent. Le jeu a été observé tour par tour : 400 parties, avec 16 ou 20 monstres, en partageant tout ou en ne se parlant qu'à 3 cases, soit 313 000 tours d'abri.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Observé</th><th scope="col">En partageant tout</th><th scope="col">En se parlant à 3 cases</th></tr></thead>
+      <tbody>
+        <tr><td>Monstre qui entre alors que l'abri est gardé</td><td>0</td><td>0</td></tr>
+        <tr><td>Agent frappé à l'intérieur, sans intrus</td><td>0</td><td>0</td></tr>
+        <tr><td>Plus de coups que de faces exposées</td><td>0</td><td>0</td></tr>
+        <tr><td>Tours où une porte est mal gardée</td><td>0,6 %</td><td>3,9 %</td></tr>
+      </tbody></table></div>
+    <p>Les intrusions viennent toutes de ces portes mal gardées, ou d'un monstre apparu directement dans l'abri (26 tours en tout), quand aucun agent n'était assez près pour l'en empêcher.</p>
+
+    <h3 id="s-ce-qu-apporte-l-abri">Ce qu'apporte la criticité</h3>
+    <p>400 cartes réservées par réglage, jamais vues pendant la mise au point. Six agents, carte de 32 sur 32. On compte la part d'agents vivants à la fin. Ici, les agents partagent tout.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Survivants</th><th scope="col">8 monstres, 500 tours</th><th scope="col">16 monstres, 500 tours</th><th scope="col">8 monstres, 2 000 tours</th><th scope="col">20 monstres, 1 000 tours</th></tr></thead>
+      <tbody>
+        <tr><td>Une seule criticité</td><td><strong>99 %</strong></td><td><strong>96 %</strong></td><td><strong>86 %</strong></td><td><strong>69 %</strong></td></tr>
+        <tr><td>Même abri, seuils réglés à la main</td><td><strong>99 %</strong></td><td><strong>95 %</strong></td><td><strong>85 %</strong></td><td><strong>68 %</strong></td></tr>
+        <tr><td>Une seule criticité, sans relais</td><td><strong>99 %</strong></td><td>91 %</td><td>80 %</td><td>60 %</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>La criticité égale les seuils, sans les battre.</strong> Les écarts avec les seuils sont dans le bruit. Le gain est de n'avoir plus à régler l'heure du repli ni le moment du relais.</li>
+      <li><strong>Le relais sert quand la pression monte.</strong> Il ne change presque rien avec 8 monstres sur 500 tours, et rapporte 9 points de survie avec 20 monstres.</li>
+      <li><strong>Une première version perdait 7 points de survie sur la partie longue.</strong> Elle partait chasser trop tôt, et confiait parfois la porte à un agent déjà affaibli. Le groupe estime maintenant combien de temps un monstre mettrait à venir, et ne sort que si c'est trop long.</li>
+      <li><strong>Sur la carte d'origine</strong> (64 sur 64, deux agents, trois monstres au plus), le danger est l'inverse : ne jamais en croiser un. Le dernier objectif du jeu, tuer un monstre, est atteint dans 96 % des parties avec la chasse et 45 % sans. Le score moyen passe de 187 à 245.</li>
+    </ul></div>
+
+    <h3 id="s-la-portee-de-la-voix">La portée de la voix</h3>
+    <p>400 autres cartes réservées. Chaque agent a maintenant sa propre carte et sa propre mémoire. Il ne parle qu'à ceux qui sont assez près, de proche en proche.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Survivants</th><th scope="col">8 monstres, 500 tours</th><th scope="col">16 monstres, 500 tours</th><th scope="col">8 monstres, 2 000 tours</th><th scope="col">20 monstres, 1 000 tours</th></tr></thead>
+      <tbody>
+        <tr><td>Tout partagé d'office</td><td><strong>99 %</strong></td><td><strong>96 %</strong></td><td>84 %</td><td><strong>66 %</strong></td></tr>
+        <tr><td>Voix sans limite</td><td><strong>99 %</strong></td><td><strong>96 %</strong></td><td><strong>87 %</strong></td><td>63 %</td></tr>
+        <tr><td>Voix à 10 cases</td><td>98 %</td><td>90 %</td><td>75 %</td><td>54 %</td></tr>
+        <tr><td>Voix à 6 cases</td><td>96 %</td><td>81 %</td><td>63 %</td><td>35 %</td></tr>
+        <tr><td>Voix à 3 cases, ce qu'ils voient</td><td>91 %</td><td>68 %</td><td>48 %</td><td>22 %</td></tr>
+        <tr><td>Chacun pour soi, chacun son abri</td><td>69 %</td><td>38 %</td><td>19 %</td><td>9 %</td></tr>
+        <tr><td>Groupés, mais sans abri</td><td>79 %</td><td>45 %</td><td>19 %</td><td>11 %</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>Groupés sans abri, ils font à peine mieux que chacun pour soi</strong> : 10 points de plus dans le cas le plus calme, presque rien dans les plus durs. Se parler ne vaut que par l'acte que cela permet.</li>
+      <li><strong>À 3 cases, l'entraide tient mais coûte cher</strong> : 28 points de survie de moins qu'en partageant tout, avec 16 monstres. Et le relais n'y sert plus, car les groupes sont trop petits ou réunis trop tard.</li>
+      <li><strong>Se trouver n'explique pas tout.</strong> Sur les cartes de mise au point, même en partant côte à côte, la voix à 3 cases plafonne à 79 % avec 16 monstres, contre 95 % en partageant tout.</li>
+      <li><strong>Deux idées ont échoué.</strong> Ressortir chercher les autres sous les monstres fait tomber la survie de 66 à 31 % sur les cartes de mise au point. Rester en bande après une rencontre ne fait pas mieux que se donner rendez-vous.</li>
+    </ul></div>
+
+    <h3 id="s-face-a-l-etat-de-l-art">Face à l'état de l'art</h3>
+    <p>Gridcraft est un jeu récent, conçu pour l'apprentissage par renforcement à plusieurs. Je n'ai trouvé aucun résultat publié auquel se comparer. Les équipes de comparaison de cette page sont donc les miennes, avec le même moteur. Entraîner une équipe apprise, MAPPO par exemple, reste à faire : <strong>rien ici ne dit que l'AMAS la battrait</strong>.</p>
+
+    <div class="notes">
+      <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>
+      <ul>
+        <li><strong>Coopérer ne réduit pas les coups, l'abri si.</strong> Le calcul exact d'un combat à découvert donne le même coût, environ 5 points de vie par monstre avec une épée en pierre, à un, deux ou trois. Le gain vient de la place de chacun.</li>
+        <li><strong>L'abri concentre les coups, le relais les répartit.</strong> C'est ce que disent D2 et D7, et les mesures vont dans le même sens.</li>
+        <li><strong>Une même criticité décide de tout</strong> : se replier, tenir la porte, la céder, partir chasser.</li>
+      </ul>
+      <h3 id="s-les-limites">Les limites</h3>
+      <ul>
+        <li><strong>Les agents se parlent en dehors du jeu.</strong> Gridcraft ne prévoit aucun message. Chacun connaît aussi la taille de l'équipe et la durée de la partie, et un message traverse tout un groupe relié en un seul tour.</li>
+        <li><strong>Le coût d'un assaut est une moyenne</strong>, pas un maximum. Le compte de D7 est donc un modèle, pas une promesse pour le jeu.</li>
+        <li><strong>À deux agents sur la carte d'origine, coopérer n'apporte presque rien</strong> : 246 de score en partageant tout, 240 chacun pour soi. Ils se croisent rarement.</li>
+        <li><strong>Les abris choisis sont loin d'être les meilleurs.</strong> Sur une carte intacte et connue en entier, une seule porte suffit à six agents plus d'une fois sur deux. En jeu, au tour 200, l'abri en a le plus souvent trois ou quatre en partageant tout, et autour de six avec une voix à 6 cases : presque tous y sont de garde. C'est une piste sérieuse pour faire mieux.</li>
+        <li><strong>Deux nombres restent choisis</strong> : le coût d'un assaut, 6 points, et l'attente supposée avant toute observation, 150 tours.</li>
+        <li><strong>Rien n'est prouvé</strong> sur la chasse, ni sur la façon de se retrouver.</li>
+      </ul>
+    </div>
+    <p class="note">Le jeu Gridcraft est de Julien Soulé, sous licence MIT. Il a été porté en JavaScript pour cette page, et comparé à l'original sur 5 982 tours : tous identiques.</p>
+  </section>
+</div>
+<script id="survie-core">
+const GC = (() => { const mods = {}, req = n => mods[n.replace('./', '')];
+mods['monde'] = (() => { const module = { exports: {} }, require = req;
+// Gridcraft (github.com/julien6/Gridcraft, MIT) porté en JavaScript. Vérifié contre l'original par verifie.py + verifie.js.
+'use strict';
+const ACTIONS=['stay','move_n','move_s','move_w','move_e','harvest','pickup','attack','eat','craft_plank','craft_stick','craft_wood_sword','craft_stone_sword','craft_wood_pickaxe','craft_stone_pickaxe','drop_n','drop_s','drop_w','drop_e'];
+const BOIS=0,PLANCHE=1,BATON=2,PIERRE=3,EPEE_B=4,EPEE_P=5,PIOCHE_B=6,PIOCHE_P=7,POMME=8,HERBE=0,EAU=1,ARBRE=1,ROC=2;
+const DX=[0,0,-1,1],DY=[-1,1,0,0]; // n s w e
+const DEF={W:64,H:64,n:2,arbres:.08,rocs:.06,eau:.06,pv:20,faim:20,regen:5,decl:5,cMove:5,cHarv:3,cAtt:3,grace:50,rate:25,maxMobs:3,dm:2,mhp:10,rayon:6,pm:.8,vue:7,T:500,pDrop:.2,pPomme:.5};
+const JAL=[0,1,2,4,8,16,32,64,128],REC={9:[[[0,1]],1,2,3,.04],10:[[[1,2]],2,4,4,.08],11:[[[2,1],[1,1]],4,1,5,.16],12:[[[2,1],[3,1]],5,1,7,.64],13:[[[2,1],[1,1]],6,1,5,.16],14:[[[2,1],[3,1]],7,1,7,.64]};
+function mulberry(s){let a=s>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+class Alea{constructor(s){this.f=mulberry(s*7919+13);}random(){return this.f();}integers(n){return this.f()*n|0;}perm4(){const L=[0,1,2,3];for(let i=3;i>0;i--){const j=this.f()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]];}return L;}}
+class Monde{
+  constructor(cfg,seed,rng,init){const c=this.c={...DEF,...cfg};this.W=c.W;this.H=c.H;this.r=rng||new Alea(seed);this.t=0;this.mobs=[];this.items=[];this.agents=[];this.equipe=new Set();this.attente=new Set();this.nm=0;const N=c.W*c.H;this.ter=new Uint8Array(N);this.blo=new Uint8Array(N);
+    if(init){this.ter.set(init.ter);this.blo.set(init.blo);for(const[x,y]of init.pos)this.ajoute(x,y);}else{this.genere();for(let i=0;i<c.n;i++){const[x,y]=this.ouverte();this.ajoute(x,y);}}}
+  ajoute(x,y){this.agents.push({i:this.agents.length,x,y,hp:this.c.pv,faim:this.c.faim,inv:new Int16Array(9),ordre:[],eq:-1,vis:new Set([y*this.W+x]),km:0,kh:0,ka:0,last:-1,niv:0,cpt:{},vivant:true});}
+  genere(){const{c,W,H,r}=this,cible=Math.floor(c.eau*W*H);let k=0;while(k<cible){const sx=r.integers(W),sy=r.integers(H);if(this.ter[sy*W+sx])continue;const L=4+r.integers(8),lac=[[sx,sy]];this.ter[sy*W+sx]=EAU;k++;let e=0;while(lac.length<L&&e<L*10){e++;const[bx,by]=lac[r.integers(lac.length)],d=r.integers(4),x=bx+[1,-1,0,0][d],y=by+[0,0,1,-1][d];if(x>=0&&y>=0&&x<W&&y<H&&!this.ter[y*W+x]){this.ter[y*W+x]=EAU;lac.push([x,y]);k++;if(k>=cible)break;}}}
+    for(let i=0;i<W*H;i++){if(r.random()<c.arbres)this.blo[i]=ARBRE;}for(let i=0;i<W*H;i++){if(r.random()<c.rocs)this.blo[i]=ROC;if(this.ter[i]===EAU)this.blo[i]=0;}}
+  ouverte(){for(let i=0;i<1000;i++){const x=this.r.integers(this.W),y=this.r.integers(this.H);if(this.libre(x,y)&&!this.agentEn(x,y)&&!this.mobEn(x,y))return[x,y];}throw Error('pas de place');}
+  libre(x,y){return x>=0&&y>=0&&x<this.W&&y<this.H&&this.ter[y*this.W+x]!==EAU&&!this.blo[y*this.W+x];}
+  agentEn(x,y){for(const a of this.agents)if(a.vivant&&a.x===x&&a.y===y)return a;return null;}
+  mobEn(x,y){for(const m of this.mobs)if(m.vivant&&m.x===x&&m.y===y)return m;return null;}
+  plusProche(m){let b=null,bd=1e9;for(const a of this.agents)if(a.vivant){const d=Math.abs(a.x-m.x)+Math.abs(a.y-m.y);if(d<bd){bd=d;b=a;}}return b;}
+  apparait(){if(this.mobs.length>=this.c.maxMobs)return;for(let i=0;i<200;i++){const x=this.r.integers(this.W),y=this.r.integers(this.H);if(!this.libre(x,y)||this.agentEn(x,y)||this.mobEn(x,y))continue;const a=this.plusProche({x,y});if(a&&Math.abs(a.x-x)+Math.abs(a.y-y)<this.c.rayon)continue;this.mobs.push({id:++this.nm,x,y,hp:this.c.mhp,vivant:true});return;}}
+  gain(a,k,v){const n=a.cpt[k]||0;if(n>=10)return;a.cpt[k]=n+1;this.R[a.i]+=v;}
+  niveau(a,l){if(l>a.niv)a.niv=l;this.attente.add(l);}
+  ajItem(a,it,n){if(!a.ordre.includes(it))a.ordre.push(it);a.inv[it]+=n;if(it>=4&&it<=7)a.eq=it;}
+  coute(a,k,n){if(++a[k]>=n){a.faim=Math.max(0,a.faim-1);a[k]=0;}}
+  agit(a,ac){const{c,W,H}=this;
+    if(ac>=1&&ac<=4){const x=a.x+DX[ac-1],y=a.y+DY[ac-1];if(this.libre(x,y)&&!this.agentEn(x,y)&&!this.mobEn(x,y)){a.x=x;a.y=y;if(!a.vis.has(y*W+x)){a.vis.add(y*W+x);this.gain(a,'exp',.01);this.niveau(a,1);}this.coute(a,'km',c.cMove);}}
+    else if(ac===5){for(const[dx,dy]of[[-1,0],[0,-1],[0,1],[1,0]]){const x=a.x+dx,y=a.y+dy;if(x<0||y<0||x>=W||y>=H)continue;const b=this.blo[y*W+x];
+        if(b===ARBRE){this.blo[y*W+x]=0;this.ajItem(a,BOIS,1);this.gain(a,'bois',.02);this.niveau(a,2);if(this.r.random()<c.pPomme){this.ajItem(a,POMME,1);this.gain(a,'pomme',.02);}this.coute(a,'kh',c.cHarv);return;}
+        if(b===ROC&&(a.eq===PIOCHE_B||a.eq===PIOCHE_P)){this.blo[y*W+x]=0;this.ajItem(a,PIERRE,1);this.gain(a,'roc',.32);this.niveau(a,6);this.coute(a,'kh',c.cHarv);return;}}}
+    else if(ac===6){const L=this.items.filter(o=>Math.abs(o.x-a.x)+Math.abs(o.y-a.y)===1);for(const o of L){this.ajItem(a,o.it,o.n);this.gain(a,'ramasse',.02*o.n);this.niveau(a,o.it===PIERRE?6:2);}if(L.length)this.items=this.items.filter(o=>!L.includes(o));}
+    else if(ac===7){if(a.eq!==EPEE_B&&a.eq!==EPEE_P)return;for(const m of this.mobs)if(m.vivant&&Math.abs(m.x-a.x)+Math.abs(m.y-a.y)===1){a.last=this.t;this.coute(a,'ka',c.cAtt);m.hp-=a.eq===EPEE_P?4:3;if(m.hp<=0){m.vivant=false;this.tues=(this.tues||0)+1;this.gain(a,'tue',1.28);this.niveau(a,8);if(this.r.random()<c.pDrop)this.items.push({it:POMME,n:1,x:m.x,y:m.y});}return;}}
+    else if(ac===8){if(a.faim<c.faim&&a.inv[POMME]>0){a.inv[POMME]--;a.faim=Math.min(c.faim,a.faim+6);this.gain(a,'mange',.02);this.attente.add(2);}}
+    else if(ac>=9&&ac<=14){const[inp,out,q,l,g]=REC[ac];for(const[it,n]of inp)if(a.inv[it]<n)return;for(const[it,n]of inp)a.inv[it]-=n;this.ajItem(a,out,q);this.gain(a,ac===9?'pl':ac===10?'ba':l===5?'ob':'op',g);this.niveau(a,l);}
+    else if(ac>=15){const d=ac-15;let it=-1;if(a.eq>=0&&a.inv[a.eq]>0)it=a.eq;else for(const o of a.ordre)if(a.inv[o]>0){it=o;break;}if(it<0)return;const x=a.x+DX[d],y=a.y+DY[d];if(!this.libre(x,y)||this.agentEn(x,y)||this.mobEn(x,y))return;const o=this.items.find(o=>o.x===x&&o.y===y&&o.it===it);if(o)o.n++;else this.items.push({it,n:1,x,y});if(--a.inv[it]<=0){a.inv[it]=0;a.ordre=a.ordre.filter(z=>z!==it);if(a.eq===it)a.eq=-1;}}}
+  pasMob(m,T){const rad=this.c.rayon,vu=new Set([m.y*this.W+m.x]),q=[[m.x,m.y,-1,-1,0]];let best=null,bd=Math.abs(T.x-m.x)+Math.abs(T.y-m.y);for(let h=0;h<q.length;h++){const[x,y,fx,fy,d]=q[h],D=Math.abs(T.x-x)+Math.abs(T.y-y);if(fx>=0&&D<bd){bd=D;best=[fx,fy];if(D===1)return best;}if(d>=rad)continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy,k=Y*this.W+X;if(X<0||Y<0||X>=this.W||vu.has(k)||!this.peutMob(X,Y))continue;vu.add(k);q.push([X,Y,fx>=0?fx:X,fx>=0?fy:Y,d+1]);}}return best;}
+  peutMob(x,y){return this.libre(x,y)&&!this.mobEn(x,y)&&!this.agentEn(x,y);}
+  hasardMob(m){for(const i of this.r.perm4()){const x=m.x+[1,-1,0,0][i],y=m.y+[0,0,1,-1][i];if(this.peutMob(x,y)){m.x=x;m.y=y;return;}}}
+  tour(act){const c=this.c;this.t++;this.R=this.agents.map(()=>0);const av=this.agents.map(a=>a.vivant);this.degats=this.degats||0;
+    for(const a of this.agents)if(a.vivant)this.agit(a,act[a.i]);
+    for(const m of this.mobs){if(!m.vivant)continue;if(this.r.random()>c.pm)continue;const T=this.plusProche(m);if(T&&Math.abs(T.x-m.x)+Math.abs(T.y-m.y)<=c.rayon){const p=this.pasMob(m,T);if(p){m.x=p[0];m.y=p[1];}else this.hasardMob(m);}else this.hasardMob(m);}
+    for(const m of this.mobs)if(m.vivant)for(const a of this.agents)if(a.vivant&&Math.abs(a.x-m.x)+Math.abs(a.y-m.y)===1&&a.last!==this.t){a.hp-=c.dm;this.R[a.i]-=c.dm;this.degats+=c.dm;if(a.hp<=0)a.vivant=false;}
+    if(this.t%c.regen===0)for(const a of this.agents)if(a.vivant&&a.faim===c.faim&&a.hp<c.pv)a.hp++;
+    if(this.t%c.decl===0)for(const a of this.agents)if(a.vivant&&a.faim===0){const h=a.hp;a.hp=Math.max(1,h-1);this.R[a.i]-=h-a.hp;}
+    this.mobs=this.mobs.filter(m=>m.vivant);
+    for(const l of[...this.attente].sort((p,q)=>p-q))if(!this.equipe.has(l)){this.equipe.add(l);if(l===8)this.t8=this.t;for(const a of this.agents)this.R[a.i]+=JAL[l]/this.agents.length;}this.attente.clear();
+    if(c.rate>0&&this.t>=c.grace&&(this.t-c.grace)%c.rate===0)this.apparait();
+    this.agents.forEach((a,i)=>{if(av[i]&&!a.vivant)this.R[i]-=16;});this.ret=(this.ret||0)+this.R.reduce((s,x)=>s+x,0);this.fini=this.t>=c.T||!this.agents.some(a=>a.vivant);}
+}
+module.exports={Monde,Alea,ACTIONS,mulberry,DX,DY,BOIS,PLANCHE,BATON,PIERRE,EPEE_B,EPEE_P,PIOCHE_B,PIOCHE_P,POMME,EAU,ARBRE,ROC,DEF};
+return module.exports; })();
+mods['abri'] = (() => { const module = { exports: {} }, require = req;
+// Abri : zone Z de cases libres. Gardes = cases de Z qui touchent une case libre hors de Z. Croissance gloutonne depuis chaque case.
+const VO=(i,W,H)=>{const x=i%W,y=i/W|0,L=[];if(y>0)L.push(i-W);if(y<H-1)L.push(i+W);if(x>0)L.push(i-1);if(x<W-1)L.push(i+1);return L;};
+function voisins(W,H){const c=voisins.c||(voisins.c={});return c[W+'x'+H]||(c[W+'x'+H]=Array.from({length:W*H},(_,i)=>VO(i,W,H)));}
+// rend, pour chaque graine, la meilleure zone : moins de gardes, puis moins de faces exposées
+function abris(lib,W,H,n,plus=8,graines=null){const V=voisins(W,H),out=[];for(const g of graines||Array.from({length:W*H},(_,i)=>i)){if(!lib[g])continue;const Z=new Set([g]);let best=null;
+  while(Z.size<n+plus){if(Z.size>=n){const G=[];let f=0;for(const i of Z){let k=0;for(const j of V[i])if(lib[j]&&!Z.has(j))k++;if(k){G.push(i);f+=k;}}const s=G.length*10+f;if(!best||s<best.s)best={s,G,f,Z:[...Z]};if(!G.length)break;}
+    const B=new Set();for(const i of Z)for(const j of V[i])if(lib[j]&&!Z.has(j))B.add(j);if(!B.size)break;let b=-1,bv=1e9;for(const j of B){let nv=0,fe=0;for(const l of V[j]){if(!lib[l])continue;if(Z.has(l))fe++;else if(!B.has(l))nv++;}const v=nv*2-fe;if(v<bv){bv=v;b=j;}}Z.add(b);}
+  if(best)out.push(best);}return out;}
+module.exports={abris,voisins};
+return module.exports; })();
+mods['equipe'] = (() => { const module = { exports: {} }, require = req;
+// Un groupe partage ce que ses membres voient (carte, monstres, états). Groupe de 1 = chacun pour soi. Même code pour toutes les tailles.
+'use strict';const M=require('./monde'),{abris,voisins}=require('./abri');const{BOIS,PLANCHE,BATON,PIERRE,EPEE_B,EPEE_P,PIOCHE_B,PIOCHE_P,POMME,ARBRE,ROC}=M;
+const INC=0,LIB=1,ARB=2,PIE=3,MUR=4;const OPT={pommes:5,tmax:150,seuil:4,relais:true,abri:true,marge:1,loin:1,pierres:3,regard:5};
+class Groupe{
+  constructor(w,ids,o={}){this.w=w;this.ids=ids;this.o={...OPT,...o};this.W=w.W;this.H=w.H;this.N=w.W*w.H;this.V=voisins(w.W,w.H);this.c=new Uint8Array(this.N);this.Z=null;this.st={};for(const i of ids)this.st[i]={fini:false,nout:0};this.tue=false;this.garde=new Map();this.ferme=new Set();}
+  voit(){const w=this.w,r=w.c.vue>>1;this.A=this.ids.map(i=>w.agents[i]).filter(a=>a.vivant);const ps=new Set(this.A.map(a=>a.y*this.W+a.x));this.mob=new Map();this.aut=new Set();this.obj=new Map();
+    for(const a of this.A)for(let y=Math.max(0,a.y-r);y<=Math.min(this.H-1,a.y+r);y++)for(let x=Math.max(0,a.x-r);x<=Math.min(this.W-1,a.x+r);x++){const k=y*this.W+x;this.c[k]=w.ter[k]===1?MUR:w.blo[k]===ARBRE?ARB:w.blo[k]===ROC?PIE:LIB;}
+    const vu=(x,y)=>this.A.some(a=>Math.abs(a.x-x)<=r&&Math.abs(a.y-y)<=r);for(const m of w.mobs)if(vu(m.x,m.y))this.mob.set(m.y*this.W+m.x,m);for(const a of w.agents)if(a.vivant&&!ps.has(a.y*this.W+a.x)&&vu(a.x,a.y))this.aut.add(a.y*this.W+a.x);for(const o of w.items)if(vu(o.x,o.y))this.obj.set(o.y*this.W+o.x,o);if(w.equipe.has(8))this.tue=true;}
+  bfs(src,ok,max=1e9){const d=new Int16Array(this.N).fill(-1),q=[...src];for(const s of q)d[s]=0;for(let h=0;h<q.length;h++){const i=q[h];if(d[i]>=max)continue;for(const j of this.V[i])if(d[j]<0&&this.c[j]===LIB&&ok(j)){d[j]=d[i]+1;q.push(j);}}return d;}
+  // premier pas vers la case la plus proche vérifiant f
+  vers(p,f,occ,tour=0){if(f(p))return{a:0,b:p,d:0};const par=new Int32Array(this.N).fill(-1);par[p]=p;const q=[p];for(let h=0;h<q.length;h++){const V=this.V[q[h]];for(let z=0;z<V.length;z++){const j=V[(z+tour)%V.length];if(par[j]>=0||this.c[j]!==LIB||occ.has(j))continue;par[j]=q[h];if(f(j)){let k=j,n=1;while(par[k]!==p){k=par[k];n++;}return{a:this.pas(p,k),b:j,d:n};}q.push(j);}}return null;}
+  pas(p,k){return k===p-this.W?1:k===p+this.W?2:k===p-1?3:4;}
+  cr(a){return(20-a.hp)+(20-a.faim)*.25;}
+  choisitAbri(){const n=this.A.length,lib=new Uint8Array(this.N);for(let i=0;i<this.N;i++)lib[i]=this.c[i]===LIB||this.c[i]===INC?1:0;
+    const d=this.A.map(a=>this.bfs([a.y*this.W+a.x],()=>true));const gr=[];for(let i=0;i<this.N;i++)if(this.c[i]===LIB&&d.every(x=>x[i]>=0))gr.push(i);let b=null;for(const z of abris(lib,this.W,this.H,n+this.o.marge,8,gr)){if(z.Z.some(i=>this.c[i]!==LIB))continue;let t=0;for(const x of d)t=Math.max(t,x[z.Z[0]]);const s=z.G.length*12+z.f*4+t*this.o.loin*.5+z.Z.length*.1;if(!b||s<b.v)b={...z,v:s};}return b;}
+  actes(){this.voit();const act={},w=this.w,o=this.o;if(!this.A.length)return act;const pret=this.A.every(a=>this.st[a.i].fini);
+    if(o.abri==='place'&&!this.Z&&(pret||w.t>=o.tmax)){this.Z=new Set(this.A.map(a=>a.y*this.W+a.x));this.ab={G:[...this.Z],f:9,Z:[...this.Z]};}
+    if(o.abri&&!this.Z&&(pret||w.t>=o.tmax)){const z=this.choisitAbri();if(z)this.Z=new Set(z.Z),this.ab=z;}
+    const occ=new Set([...this.aut,...this.mob.keys(),...this.A.map(a=>a.y*this.W+a.x)]);this.pris=new Set();
+    if(this.Z)this.poste();
+    if(this.Z)this.plan();for(const a of this.A)act[a.i]=this.decide(a,occ);return act;}
+  // chacun vers sa place : qui gêne échange son but avec celui qui passe, puis se décale (héritage de priorité)
+  plan(){const P=a=>a.y*this.W+a.x,Z=this.Z,D=new Map(),dist=b=>{let d=D.get(b);if(!d)D.set(b,d=this.bfs([b],()=>true));return d;};const par=new Map(this.A.map(a=>[P(a),a]));
+    for(let z=0;z<this.A.length;z++){let ch=false;for(const a of this.A){const b=this.but.get(a.i),p=P(a);if(p===b||b===undefined)continue;const d=dist(b);const k=this.V[p].filter(j=>this.c[j]===LIB&&d[j]>=0&&d[j]<d[p])[0],q=k!==undefined&&par.get(k);if(q&&this.but.get(q.i)===k&&!this.ferme.has(q.i+':'+a.i)){this.but.set(a.i,k);this.but.set(q.i,b);ch=true;for(const[g,i]of this.garde){if(i===q.i&&g===k)this.garde.set(g,a.i);else if(i===a.i&&g===b)this.garde.set(g,q.i);}}}if(!ch)break;}
+    this.nx=new Map();const res=new Map(),combat=new Set(this.A.filter(a=>[...this.mob.keys()].some(m=>Math.abs(m%this.W-a.x)+Math.abs((m/this.W|0)-a.y)===1)).map(a=>a.i));for(const a of this.A)if(combat.has(a.i)){this.nx.set(a.i,P(a));res.set(P(a),a.i);}
+    const go=(a,de)=>{const p=P(a),d=dist(this.but.get(a.i)),C=[...this.V[p].filter(j=>this.c[j]===LIB&&!this.aut.has(j)&&!this.mob.has(j)&&(!Z.has(p)||Z.has(j))),p].sort((x,y)=>(d[x]<0?1e4:d[x])-(d[y]<0?1e4:d[y])||(par.has(x)?1:0)-(par.has(y)?1:0));
+      for(const j of C){if(res.has(j)||j===de)continue;const q=par.get(j);res.set(j,a.i);this.nx.set(a.i,j);if(q&&q!==a&&!this.nx.has(q.i)){if(!go(q,p)){res.delete(j);this.nx.delete(a.i);continue;}}return true;}res.set(p,a.i);this.nx.set(a.i,p);return false;};
+    for(const a of [...this.A].sort((x,y)=>(P(x)===this.but.get(x.i))-(P(y)===this.but.get(y.i))||this.cr(y)-this.cr(x)||x.i-y.i))if(!this.nx.has(a.i))go(a,-1);}
+  // répartition dans l'abri : les entrées aux moins critiques, l'intérieur aux plus critiques
+  poste(){const Z=this.Z,G=[...Z].filter(i=>this.V[i].some(j=>this.c[j]===LIB&&!Z.has(j)));this.G=G;const P=a=>a.y*this.W+a.x;const dedans=this.A.filter(a=>Z.has(P(a)));const dG=this.bfs(G,j=>Z.has(j));
+    const menace=[...this.mob.keys()].some(m=>this.A.some(a=>Math.abs(a.x-m%this.W)+Math.abs(a.y-(m/this.W|0))<=2));
+    for(const[g,i]of[...this.garde])if(!G.includes(g)||!w_(this,i))this.garde.delete(g);
+    const S=[...this.A].sort((a,b)=>this.cr(a)-this.cr(b)||a.i-b.i),pris=new Set(this.garde.values());for(const g of G)if(!this.garde.has(g)){const a=S.filter(a=>!pris.has(a.i)&&this.arme(a)).sort((a,b)=>this.cr(a)-this.cr(b)+.3*(dist(this,a,g)-dist(this,b,g)))[0]||S.find(a=>!pris.has(a.i));if(a){this.garde.set(g,a.i);pris.add(a.i);}}
+    if(this.o.relais&&!menace)for(const[g,i]of this.garde){const a=this.w.agents[i],b=S.find(b=>!pris.has(b.i)&&this.arme(b)&&Z.has(P(b)));if(b&&this.cr(a)-this.cr(b)>this.o.seuil){this.ferme.clear();this.ferme.add(a.i+':'+b.i);this.ferme.add(b.i+':'+a.i);this.relais=(this.relais||0)+1;this.garde.set(g,b.i);pris.delete(i);pris.add(b.i);break;}}
+    // places intérieures, les plus profondes d'abord, au plus proche
+    this.but=new Map();for(const[g,i]of this.garde)this.but.set(i,g);const L=[...Z].filter(i=>!G.includes(i)).sort((a,b)=>dG[b]-dG[a]),R=S.filter(a=>!pris.has(a.i)).reverse();for(const a of R){const p=P(a);let k=L.indexOf(p);if(k<0||k>=R.length+1)k=0;const c=L.splice(k,1)[0];this.but.set(a.i,c===undefined?G[0]:c);}}
+  arme(a){return a.eq===EPEE_B||a.eq===EPEE_P||(a.inv[BATON]>0&&(a.inv[PIERRE]>0||a.inv[PLANCHE]>0));}
+  epee(a){return a.inv[PIERRE]?12:11;}
+  decide(a,occ){const W=this.W,p=a.y*W+a.x,I=a.inv,o=this.o,w=this.w,c=this.c,s=this.st[a.i],en=a.eq===EPEE_B||a.eq===EPEE_P,peut=I[BATON]>0&&(I[PIERRE]>0||I[PLANCHE]>0),man=m=>Math.abs(m%W-a.x)+Math.abs((m/W|0)-a.y);
+    const ms=[...this.mob.keys()],adj=ms.some(m=>man(m)===1);let pr=99,mp=-1;for(const m of ms)if(man(m)<pr){pr=man(m);mp=m;}
+    if(adj&&en)return 7;if(adj&&peut)return this.epee(a);
+    const chez=this.Z&&this.Z.has(p);
+    if(I[POMME]&&!adj&&(a.faim<=14||(a.hp<20&&a.faim<20&&(pr>3||chez))))return 8;
+    if(this.Z){const k=this.nx.get(a.i);if(k!==p&&(chez||pr>2))return this.pas(p,k);if(chez){if(!en&&peut)return this.epee(a);if(I[BOIS]&&!I[PLANCHE])return 9;return 0;}}
+    if(ms.length&&pr<=3){if(peut&&!en)return this.epee(a);if(en&&a.hp>6)return pr<=2?0:0;return this.recule(a,ms,occ);}
+    if(I[BOIS]&&I[PLANCHE]<3)return 9;if(I[BATON]<3&&I[PLANCHE]>=3)return 10;
+    const bp=I[PIERRE]>=o.pierres&&I[BATON]>=2;const pio=a.eq===PIOCHE_B||a.eq===PIOCHE_P;if(bp)s.roc=true;
+    if(!s.roc&&!pio&&peut)return I[PIERRE]?14:13;if(s.roc&&a.eq!==EPEE_P&&I[PIERRE]&&I[BATON])return 12;
+    const ici=this.V[p].map(j=>c[j]),bois=I[BOIS]+I[PLANCHE]/2+I[BATON]/4<2||I[POMME]<o.pommes;s.fini=s.roc&&!bois;
+    if((ici.includes(ARB)&&bois)||(ici.includes(PIE)&&!s.roc&&pio))return 5;
+    const f=(T)=>this.vers(p,j=>!this.pris.has(j)&&this.V[j].some(k=>c[k]===T),occ,a.i);let r=null;if(pio&&!s.roc)r=f(PIE);if(!r&&bois)r=f(ARB);if(!r&&(bois||!s.roc))r=f(INC);if(r){this.pris.add(r.b);if(r.a)return r.a;}else s.fini=true;return 0;}
+  versZ(p,b,occ,chez){const o2=new Set(occ);o2.delete(b);const par=new Int32Array(this.N).fill(-1);par[p]=p;const q=[p];for(let h=0;h<q.length;h++){for(const j of this.V[q[h]]){if(par[j]>=0||this.c[j]!==LIB||o2.has(j)||(chez&&!this.Z.has(j)))continue;par[j]=q[h];if(j===b){let k=j;while(par[k]!==p)k=par[k];return{a:this.pas(p,k),k};}q.push(j);}}return null;}
+  pousse(q,p){this.cede={i:q.i,p};}
+  recule(a,ms,occ){const d=this.bfs(ms,()=>true,12),p=a.y*this.W+a.x;let b=0,bv=(d[p]<0?13:d[p]);for(const j of this.V[p]){if(this.c[j]!==LIB||occ.has(j))continue;const v=d[j]<0?13:d[j];if(v>bv){bv=v;b=this.pas(p,j);}}return b;}
+}
+const w_=(G,i)=>G.w.agents[i].vivant,dist=(G,a,g)=>Math.abs(a.x-g%G.W)+Math.abs(a.y-(g/G.W|0));
+function partie(seed,cfg,o={},taille=6,vue=null){const w=new M.Monde(cfg,seed),G=[];if(o.depart){const a0=w.agents[0],V=voisins(w.W,w.H),q=[a0.y*w.W+a0.x],vu=new Set(q);for(let h=0;h<q.length&&q.length<w.c.n;h++)for(const j of V[q[h]])if(!vu.has(j)&&w.libre(j%w.W,j/w.W|0)){vu.add(j);q.push(j);}w.agents.forEach((a,i)=>{if(q[i]!==undefined){a.x=q[i]%w.W;a.y=q[i]/w.W|0;a.vis=new Set([q[i]]);}});}if(o.local)G.push(new(require('./local').Local)(w,o));else for(let i=0;i<w.c.n;i+=taille)G.push(new(o.unique?require('./unique').Groupe:Groupe)(w,Array.from({length:Math.min(taille,w.c.n-i)},(_,k)=>i+k),o));while(!w.fini){const act=new Array(w.c.n).fill(0);for(const g of G){const r=g.actes();for(const i in r)act[i]=r[i];}if(vue)vue(w,G,act);w.tour(act);}
+  return{gr:G[0].taille?G[0].taille.reduce((x,y)=>x+y,0)/G[0].taille.length:taille,ret:w.ret,viv:w.agents.filter(a=>a.vivant).length/w.c.n,n8:+w.equipe.has(8),t:w.t,deg:w.degats,tues:w.tues||0,pv:w.agents.reduce((s,a)=>s+Math.max(0,a.hp)*a.vivant,0)/w.c.n,rel:G.reduce((s,g)=>s+(g.nact?g.nact.relais:g.relais||0),0),cha:G.reduce((s,g)=>s+(g.nact?g.nact.chasse:0),0),viv2:G.reduce((s,g)=>s+(g.nact?g.nact.vivres:0),0),pom:w.agents.reduce((s,a)=>s+a.inv[POMME]*a.vivant,0)/w.c.n};}
+module.exports={Groupe,partie,OPT};
+return module.exports; })();
+mods['unique'] = (() => { const module = { exports: {} }, require = req;
+// Une seule criticité, en points de vie manquants ; un acte n'est permis que si la liste triée des criticités prédites baisse.
+'use strict';const M=require('./monde'),E=require('./equipe');const{BOIS,PLANCHE,BATON,PIERRE,EPEE_B,EPEE_P,POMME}=M;
+const OPT={att:150,th:0,dep:.01,S:1,h:0,e:6,tau:150,hz:0,r0:.08,n0:100,marge:3,pommes:5,relais:true,chasse:true,vivres:false,repli:true};
+const baisse=(av,ap)=>{const a=[...av].sort((x,y)=>y-x),b=[...ap].sort((x,y)=>y-x);for(let i=0;i<Math.max(a.length,b.length);i++){const u=a[i]??0,v=b[i]??0;if(v<u-1e-9)return true;if(v>u+1e-9)return false;}return false;};
+class Groupe extends E.Groupe{
+  constructor(w,ids,o={}){super(w,ids,{...OPT,...o});this.sortie=new Map();this.vu=false;this.guet=0;this.venus=new Set();this.D=0;this.Nt=0;this.hp=new Map();this.nact={relais:0,chasse:0,vivres:0,repli:0};}
+  // criticité d'un agent : la vie qui lui manque pour tenir S points d'assaut, sa capacité de guérir comptant pour h
+  c1(hp,f,p){return Math.max(0,this.o.S-hp-(f+6*p>=20?this.o.h:0));}
+  cr(a){return this.c1(a.hp,a.faim,a.inv[POMME])+this.o.dep*((20-a.hp)+(20-a.faim)*.25);}  // à criticité égale, le plus solide d'abord
+  risque(){return this.vu?this.o.e:0;}               // dégâts attendus d'un combat, dès qu'on a vu un monstre
+  dehors(T){return this.vu?T*(this.o.r0*this.o.n0+this.D)/(this.o.n0+this.Nt):0;}  // dégâts attendus en T tours dehors, d'après l'expérience du groupe
+  apprend(){const P=a=>a.y*this.W+a.x;for(const i of this.ids){const a=this.w.agents[i],h=this.hp.get(i)??20;if(this.vu&&h>0&&(!this.Z||this.sortie.has(i))){this.Nt++;this.D+=Math.max(0,h-a.hp);}this.hp.set(i,a.vivant?a.hp:0);}}
+  // besoin d'équipe (tuer un premier monstre) : retard prévu, en tours, si l'on attend à l'abri au rythme d'arrivée observé
+  attente(){const o=this.o;return o.th||(o.att+this.guet)/(1+this.venus.size);}
+  palier(){const o=this.o,w=this.w;if(this.tue||!o.chasse)return 0;if(o.chasse==='tot')return w.t/o.tau;return Math.max(0,this.attente()-(w.c.T-w.t));}
+  actes(){this.voit();const act={},w=this.w,o=this.o;if(!this.A.length)return act;if(this.mob.size)this.vu=true;if(w.t>=50||this.vu)this.guet++;for(const m of this.mob.values())this.venus.add(m);this.apprend();const cap=this.A.every(a=>this.st[a.i].fini),e=this.risque();
+    for(const i of[...this.sortie.keys()])if(!w.agents[i].vivant)this.sortie.delete(i);
+    if(!this.Z&&(cap||(o.repli&&this.vu))){const z=this.choisitAbri();if(z){const d=this.dehors(o.hz||w.c.T-w.t),S=[...this.A].sort((x,y)=>y.hp-x.hp),c=(a,x)=>this.c1(a.hp-x,a.faim,a.inv[POMME]);if(cap||baisse(S.map(a=>c(a,d)),S.map((a,k)=>c(a,k<z.G.length?e:0)))){this.Z=new Set(z.Z);this.ab=z;this.nact.repli++;}}}
+    const P=a=>a.y*this.W+a.x,occ=new Set([...this.aut,...this.mob.keys(),...this.A.map(P)]);this.pris=new Set();
+    this.retours(e);this.sorties(e);if(this.Z){const tous=this.A;this.A=tous.filter(a=>!this.sortie.has(a.i));this.but=new Map();this.nx=new Map();if(this.A.length){this.poste();this.plan();}this.A=tous;}
+    for(const a of this.A){const s=this.sortie.get(a.i);if(s){const z=this.Z;this.Z=null;act[a.i]=s==='chasse'?this.chasse(a,occ):this.cueille(a,occ);this.Z=z;}else act[a.i]=this.decide(a,occ);}return act;}
+  cueille(a,occ){const r=this.o.pommes;this.st[a.i].roc=true;return this.decide(a,occ);}
+  chasse(a,occ){const p=a.y*this.W+a.x,I=a.inv,ms=[...this.mob.keys()],en=a.eq===EPEE_B||a.eq===EPEE_P,man=m=>Math.abs(m%this.W-a.x)+Math.abs((m/this.W|0)-a.y);if(!en&&this.arme(a))return this.epee(a);if(ms.some(m=>man(m)===1))return 7;if(I[POMME]&&a.faim<=14)return 8;
+    if(ms.length){const C=new Set(ms.flatMap(m=>this.V[m])),r=this.vers(p,j=>C.has(j),occ);if(r&&r.a)return r.a;}
+    const aut=[...this.sortie].filter(([i,s])=>s==='chasse'&&i<a.i).length;const r=this.vers(p,j=>!this.pris.has(j)&&this.V[j].some(k=>this.c[k]===0),occ,a.i+aut);if(r){this.pris.add(r.b);if(r.a)return r.a;}
+    // tout est connu : faire une ronde vers un point éloigné
+    const s=this.st[a.i];if(s.ronde===undefined||s.ronde===p||!s.n--){const L=[];for(let i=0;i<this.N;i++)if(this.c[i]===1)L.push(i);s.ronde=L[(w_h(this.w.t*31+a.i*17))%L.length];s.n=60;}const q=this.vers(p,j=>j===s.ronde,occ);return q?q.a:(s.ronde=undefined,0);}
+  retours(e){for(const[i,s]of[...this.sortie]){const a=this.w.agents[i];if(s==='chasse'){if(this.tue||this.c1(a.hp-e,a.faim,a.inv[POMME])>=this.palier())this.sortie.delete(i);}else if(a.inv[POMME]>=3&&a.faim>=14||this.st[i].fini){this.sortie.delete(i);this.st[i].pas=this.w.t+30;}}}
+  sorties(e){const P=a=>a.y*this.W+a.x,o=this.o,c=new Map(this.A.map(a=>[a.i,this.c1(a.hp,a.faim,a.inv[POMME])]));const cal=[...this.mob.keys()].every(m=>this.A.every(a=>Math.abs(a.x-m%this.W)+Math.abs((m/this.W|0)-a.y)>6));
+    const ch=[...this.sortie.values()].filter(x=>x==='chasse').length,pal=this.palier(),dedans=this.A.filter(a=>!this.sortie.has(a.i)&&(this.Z?this.Z.has(P(a)):this.st[a.i].fini));
+    const c1=(a,d,f=0)=>this.c1(a.hp-d,a.faim-f,a.inv[POMME]),pl=pal/(ch+1);
+    if(pal>0){const a=dedans.filter(a=>this.arme(a)).sort((x,y)=>c1(x,e)-c1(y,e)||y.hp-x.hp)[0];if(a&&baisse([pl,c.get(a.i)],[pal/(ch+2),c1(a,e,2)])&&c1(a,e,2)<pl){this.sortie.set(a.i,'chasse');this.nact.chasse++;return;}}
+    if(o.vivres&&cal&&this.Z)for(const a of dedans){if(!c.get(a.i)||a.faim+6*a.inv[POMME]>=20||this.st[a.i].pas>this.w.t)continue;const r=this.vers(P(a),j=>this.V[j].some(k=>this.c[k]===2),new Set());if(!r){this.st[a.i].pas=this.w.t+50;continue;}const x=this.dehors(2*r.d+15);if(baisse([c.get(a.i)],[this.c1(a.hp-x,20,1)])){this.st[a.i].fini=false;this.sortie.set(a.i,'vivres');this.nact.vivres++;return;}}}
+  arbre(){for(let i=0;i<this.N;i++)if(this.c[i]===2)return true;return false;}
+  // relais : comparer la liste triée des criticités prédites, avec et sans
+  poste(){const o=this.o,rel=o.relais;this.o={...o,relais:false};super.poste();this.o=o;if(!rel)return;const P=a=>a.y*this.W+a.x,e=this.risque(),men=[...this.mob.keys()].some(m=>this.A.some(a=>Math.abs(a.x-m%this.W)+Math.abs((m/this.W|0)-a.y)<=2));if(men)return;
+    const G=new Set(this.garde.values()),c=(a,d,f)=>this.c1(a.hp-d,a.faim-f,a.inv[POMME]);let best=null;for(const[g,i]of this.garde){const a=this.w.agents[i];for(const b of this.A){if(G.has(b.i)||!this.Z.has(P(b))||!this.arme(b))continue;const av=[c(a,e,1),c(b,0,0)],ap=[c(a,0,1),c(b,e,2)];if(baisse(av,ap)){const v=Math.max(...av)-Math.max(...ap)-o.dep*(20-b.hp);if(!best||v>best.v)best={v,g,a,b};}}}
+    if(best){const{g,a,b}=best;this.ferme.clear();this.ferme.add(a.i+':'+b.i);this.ferme.add(b.i+':'+a.i);const t=this.but.get(b.i);this.garde.set(g,b.i);this.but.set(b.i,g);this.but.set(a.i,t);this.nact.relais++;}}
+}
+const w_h=x=>{x=Math.imul(x^x>>>15,0x2c1b3c6d);x=Math.imul(x^x>>>12,0x297a2d39);return(x^x>>>15)>>>0;};
+module.exports={Groupe,baisse,OPT};
+return module.exports; })();
+mods['local'] = (() => { const module = { exports: {} }, require = req;
+// Chacun sa mémoire ; à chaque tour, les agents à portée R se parlent, de proche en proche. Rien d'autre n'est partagé.
+// Aucune position absolue n'est exploitée : deux agents qui se voient recalent leurs repères.
+'use strict';const U=require('./unique'),{baisse}=U;
+const OPT={R:3,chercher:true,prevoir:true,rdv:true,rejoindre:false,tard:0,sait:true,bande:false,ecart:3,renouv:true,Tr:60};const o_=g=>g.o;
+class Memoire{constructor(N){this.c=new Uint8Array(N);this.ts=new Int16Array(N).fill(-1);this.prop=null;this.adh=new Map();this.dedans=false;this.garde=new Map();this.sortie=null;this.st={fini:false,nout:0};this.tue=false;this.vu=false;this.guet=0;this.venus=new Set();this.D=0;this.Nt=0;this.hp=20;this.essai=-99;this.ferme=new Set();this.pause=0;this.lib=true;this.ech=0;}}
+class Voisinage extends U.Groupe{
+  constructor(w,ids,o,mem){super(w,ids,{...OPT,...o});this.mem=mem;const M=ids.map(i=>mem[i]);this.n=w.c.n;
+    if(M.length===1){this.c=M[0].c;this.ts=M[0].ts;}else{this.ts=new Int16Array(this.N).fill(-1);for(const m of M)for(let k=0;k<this.N;k++)if(m.ts[k]>this.ts[k]){this.ts[k]=m.ts[k];this.c[k]=m.c[k];}}
+    this.adh=new Map();for(const m of M)for(const[i,x]of m.adh){const y=this.adh.get(i);if(!y||x.t>y.t)this.adh.set(i,x);}
+    for(const i of ids){const m=mem[i];this.st[i]=m.st;this.hp.set(i,m.hp);if(m.sortie)this.sortie.set(i,m.sortie);for(const v of m.venus)this.venus.add(v);if(m.Nt>this.Nt){this.Nt=m.Nt;this.D=m.D;}this.guet=Math.max(this.guet,m.guet);this.tue=this.tue||m.tue;this.vu=this.vu||m.vu;}
+    // rendez-vous : celui qui réunit le plus de monde connu, puis le meilleur abri
+    const P=new Map();for(const m of M)if(m.prop)P.set(m.prop.k,m);const nb=k=>{let s=0;for(const x of this.adh.values())if(x.k===k)s++;return s;};let b=null;
+    for(const[k,m]of P){const s=[nb(k),-m.prop.v,-k];if(!b||s[0]>b.s[0]||s[0]===b.s[0]&&(s[1]>b.s[1]||s[1]===b.s[1]&&s[2]>b.s[2]))b={s,k,m};}
+    this.prop=b?b.m.prop:null;if(this.prop){for(const x of b.m.ferme)this.ferme.add(x);if(M.some(m=>m.dedans))this.Z=new Set(this.prop.Z),this.ab=this.prop;for(const m of M)if(m.prop&&m.prop.k===b.k)for(const[g,i]of m.garde)if(ids.includes(i)&&!this.garde.has(g)&&![...this.garde.values()].includes(i))this.garde.set(g,i);}}
+  voit(){const t=this.tue;super.voit();this.tue=t||this.A.some(a=>a.cpt.tue>0);const r=this.w.c.vue>>1,T=this.w.t;for(const a of this.A)for(let y=Math.max(0,a.y-r);y<=Math.min(this.H-1,a.y+r);y++)for(let x=Math.max(0,a.x-r);x<=Math.min(this.W-1,a.x+r);x++)this.ts[y*this.W+x]=T;}
+  // l'abri est dimensionné pour toute l'équipe si l'on compte la rassembler
+  choisitAbri(){const m=this.o.marge;if(this.o.prevoir)this.o.marge=m+this.n-this.A.length;const z=super.choisitAbri();this.o.marge=m;if(z)z.k=Math.min(...z.Z);return z;}
+  atteint(z){const d=this.bfs([z.Z[0]],()=>true);return this.A.every(a=>d[a.y*this.W+a.x]>=0);}
+  propose(neuf){const tousLa=this.prop&&[...this.adh].every(([i,x])=>x.k!==this.prop.k||this.ids.includes(i)||!this.w.agents[i]);if(!(neuf&&tousLa&&o_(this).renouv)&&this.prop&&this.prop.Z.length>=this.A.length+1&&this.atteint(this.prop))return this.prop;const M=this.ids.map(i=>this.mem[i]);if(M.every(m=>this.w.t-m.essai<15))return null;for(const m of M)m.essai=this.w.t;const z=this.choisitAbri();return z?this.prop=z:this.prop&&this.atteint(this.prop)?this.prop:null;}
+  actes(){const o=this.o,w=this.w;this.voit();if(this.mob.size)this.vu=true;const seuls=this.A.length<this.n,act={};
+    if(o.rdv&&!this.prop&&this.A.length>1)this.propose();
+    const pret=this.A.every(a=>this.st[a.i].fini);const tousSavent=o.sait&&this.prop&&[...this.adh.values()].filter(x=>x.k===this.prop.k).length>=this.n;
+    if(!this.Z&&(this.vu&&(!seuls||w.t>=o.tard||this.A.some(a=>a.hp<=o.S+2*o.e))||pret&&(!seuls||!o.chercher||tousSavent))){const z=this.propose(true);if(z){this.Z=new Set(z.Z);this.ab=z;}}
+    this.apprend();if(w.t>=50||this.vu)this.guet++;for(const m of this.mob.values())this.venus.add(m.id);
+    const e=this.risque(),P=a=>a.y*this.W+a.x,occ=new Set([...this.aut,...this.mob.keys(),...this.A.map(P)]);this.pris=new Set();
+    this.retours(e);this.sorties(e);this.rejoint(e);if(this.Z){const tous=this.A;this.A=tous.filter(a=>!this.sortie.has(a.i));this.but=new Map();this.nx=new Map();if(this.A.length){this.poste();this.plan();}this.A=tous;}
+    for(const a of this.A){const s=this.sortie.get(a.i);if(s){const z=this.Z;this.Z=null;act[a.i]=s==='chasse'?this.chasse(a,occ):this.cherche(a,occ);this.Z=z;}else{act[a.i]=this.decide(a,occ);if(!this.Z&&this.st[a.i].fini&&!act[a.i]&&!this.mob.size)act[a.i]=this.cherche(a,occ);}}
+    if(o.bande&&!this.Z&&this.A.length>1)this.ensemble(act,occ);this.range();return act;}
+  // sortir chercher les autres : dégâts prévus en route, contre dégâts à venir partagés à un de plus
+  rejoint(e){const o=this.o,w=this.w,k=this.A.length;if(!o.rejoindre)return;for(const[i,s]of[...this.sortie])if(s==='cherche'){const a=w.agents[i],m=this.mem[i];if(k<m.kk)m.kk=k;if(k>m.kk||this.c1(a.hp-e,a.faim,0)>0&&a.hp<m.hs-e||w.t>m.fin){this.sortie.delete(i);m.pause=w.t+o.Tr;}}
+    if(!this.Z||k>=this.n||this.mob.size||[...this.sortie.values()].includes('cherche'))return;const lam=(this.venus.size+1)/(this.guet+50),F=e*lam*(w.c.T-w.t),x=this.dehors(o.Tr);
+    const a=this.A.filter(a=>!this.sortie.has(a.i)&&this.arme(a)&&this.mem[a.i].pause<=w.t&&this.Z.has(a.y*this.W+a.x)).sort((a,b)=>b.hp-a.hp||a.i-b.i)[0];if(!a)return;const L=this.A.map(b=>b.hp),av=L.map(h=>this.c1(h-F/k,0,0)),ap=this.A.map(b=>this.c1(b.hp-(b===a?x:0)-F/(k+1),0,0));if(this.c1(a.hp-e,0,0)===0&&baisse(av,ap)){this.sortie.set(a.i,'cherche');const m=this.mem[a.i];m.kk=k;m.hs=a.hp;m.fin=w.t+o.Tr*2;m.seul=false;this.nact.vivres++;}}
+  // rester à portée : on suit celui dont le besoin n'est pas comblé ; un pas qui romprait le contact est remplacé
+  ensemble(act,occ){const o=this.o,R=o.R,pos=new Map(this.A.map(a=>[a.i,[a.x,a.y]])),lie=()=>{const L=[...pos.values()],vu=new Set([0]),q=[0];for(const h of q)for(let j=0;j<L.length;j++)if(!vu.has(j)&&Math.max(Math.abs(L[j][0]-L[h][0]),Math.abs(L[j][1]-L[h][1]))<=R){vu.add(j);q.push(j);}return vu.size===L.length;};
+    const S=[...this.A].sort((a,b)=>this.st[a.i].fini-this.st[b.i].fini||a.i-b.i),c=S[0],DX=[0,0,0,-1,1],DY=[0,-1,1,0,0];const va=(a,k)=>{const p=pos.get(a.i);pos.set(a.i,[a.x+DX[k],a.y+DY[k]]);if(lie())return true;pos.set(a.i,p);return false;};
+    for(const a of S){let k=act[a.i];if(k>4)continue;if(a!==c&&this.st[a.i].fini||k&&!va(a,k)){if(a===c){act[a.i]=0;continue;}const d=Math.max(Math.abs(a.x-c.x),Math.abs(a.y-c.y));k=0;if(d>=o.ecart){const oc=new Set(occ),q=c.y*this.W+c.x;oc.delete(q);const r=this.vers(a.y*this.W+a.x,j=>j===q,oc);if(r&&r.d>1&&va(a,r.a))k=r.a;}act[a.i]=k;}}}
+  // chercher les autres : vers l'inconnu, chacun de son côté ; sinon vers le lieu vu il y a le plus longtemps
+  cherche(a,occ){const p=P(a,this.W);const man=m=>Math.abs(m%this.W-a.x)+Math.abs((m/this.W|0)-a.y);if([...this.mob.keys()].some(m=>man(m)===1))return a.eq===4||a.eq===5?7:this.arme(a)?this.epee(a):0;if(a.inv[8]&&a.faim<=14)return 8;
+    let r=this.vers(p,j=>!this.pris.has(j)&&this.V[j].some(k=>this.c[k]===0),occ,a.i);if(!r){const d=this.bfs([p],j=>!occ.has(j));let b=-1,bv=-1e9;for(let j=0;j<this.N;j++)if(d[j]>0){const v=(this.w.t-this.ts[j])-2*d[j];if(v>bv){bv=v;b=j;}}if(b>=0)r=this.vers(p,j=>j===b,occ);}
+    if(r){for(let k=0;k<this.N;k++)if(Math.abs(k%this.W-r.b%this.W)<=3&&Math.abs((k/this.W|0)-(r.b/this.W|0))<=3)this.pris.add(k);return r.a;}return 0;}
+  range(){const t=this.w.t,k=this.prop?this.prop.k:null;if(k!==null)for(const i of this.ids)this.adh.set(i,{k,t});for(const i of this.ids){const m=this.mem[i];if(this.ids.length>1){m.c.set(this.c);m.ts.set(this.ts);m.ech++;}m.adh=new Map(this.adh);m.prop=this.prop;m.dedans=!!this.Z;m.garde=new Map(this.garde);m.sortie=this.sortie.get(i)||null;m.st=this.st[i];m.tue=this.tue;m.vu=this.vu;m.guet=this.guet;m.venus=new Set(this.venus);m.D=this.D;m.Nt=this.Nt;m.hp=this.hp.get(i)??20;m.ferme=this.ferme;}}
+}
+const P=(a,W)=>a.y*W+a.x;
+function composantes(w,R){const L=w.agents.filter(a=>a.vivant),vu=new Set(),C=[];for(const a of L){if(vu.has(a.i))continue;const q=[a];vu.add(a.i);for(let h=0;h<q.length;h++)for(const b of L)if(!vu.has(b.i)&&Math.max(Math.abs(b.x-q[h].x),Math.abs(b.y-q[h].y))<=R){vu.add(b.i);q.push(b);}C.push(q.map(x=>x.i).sort((x,y)=>x-y));}return C;}
+class Local{constructor(w,o){this.w=w;this.o={...OPT,...o};this.mem=w.agents.map(()=>new Memoire(w.W*w.H));this.nact={relais:0,chasse:0,vivres:0,repli:0};this.taille=[];}
+  actes(){const act={},C=composantes(this.w,this.o.R);let s=0,n=0;for(const ids of C){const g=new Voisinage(this.w,ids,this.o,this.mem);Object.assign(act,g.actes());for(const k in this.nact)this.nact[k]+=g.nact[k];s+=ids.length**2;n+=ids.length;}this.taille.push(s/n);return act;}}
+module.exports={Local,composantes,Voisinage,OPT};
+return module.exports; })();
+return mods; })();
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id), calme = matchMedia('(prefers-reduced-motion: reduce)').matches, { Monde } = GC.monde, T = [$('c-0'), $('c-1')], X = T.map(t => t.getContext('2d')), N = 32;
+const NIV = [{ n: '8', maxMobs: 8, rate: 10, T: 500 }, { n: '16', maxMobs: 16, rate: 5, T: 500 }, { n: '20', maxMobs: 20, rate: 3, T: 1000 }], NOMS = { seul: 'Chacun pour soi', place: 'Groupés, sans abri', sansrelais: 'Abri commun, sans relais' };
+let niv = 1, R = 6, adv = 'seul', graine = Math.random() * 1e6 | 0, C = [], pause = calme, vitesse = 9, reste = 0, fin = 0, sel = null, visible = true, hist = [], melange = false, sombre = false, dim = [], a = 0;
+const garde = (c, i) => c.gardes.has(i), crit = (c, g) => g.vivant ? Math.max(0, 1 + (garde(c, g.i) ? 6 : 0) - g.hp) : 0;
+function equipes(w, k) { const ids = w.agents.map(x => x.i); if (k === 0) return [new GC.local.Local(w, { unique: 1, local: 1, R })]; if (adv === 'seul') return ids.map(i => new GC.unique.Groupe(w, [i], {})); if (adv === 'place') return [new GC.equipe.Groupe(w, ids, { tmax: 60, marge: 3, seuil: 14, abri: 'place' })]; return [new GC.unique.Groupe(w, ids, { relais: false })]; }
+function nouvelle() { graine++; const { maxMobs, rate, T } = NIV[niv]; C = [0, 1].map(k => { const w = new Monde({ W: N, H: N, n: 6, maxMobs, rate, T }, graine); return { w, G: equipes(w, k), av: new Map(), choc: new Map(), zones: [], gardes: new Set(), dit: k ? '' : 'Ils récoltent et se cherchent. Les monstres arrivent au tour 50.', rel: 0, replie: false, morts: 0, monstres: false }; }); C.forEach(note); fin = 0; reste = 0; melange = false; $('t-1').textContent = NOMS[adv]; textes(); }
+// où sont les positions avant le tour, pour glisser d'une case à l'autre
+function note(c) { c.av = new Map([...c.w.agents.map(g => ['a' + g.i, [g.x, g.y]]), ...c.w.mobs.map(m => ['m' + m.id, [m.x, m.y]])]); }
+function etat(c) { const w = c.w, g = c.G[0]; c.gardes = new Set(); c.zones = []; if (g.mem) { const vus = new Set(); g.mem.forEach((m, i) => { if (!w.agents[i].vivant || !m.dedans || !m.prop) return; if (!vus.has(m.prop.k)) { vus.add(m.prop.k); c.zones.push(new Set(m.prop.Z)); } for (const [, j] of m.garde) if (w.agents[j].vivant) c.gardes.add(j); }); } else for (const h of c.G) if (h.Z && h.ids.some(i => w.agents[i].vivant)) { if (adv !== 'place') c.zones.push(h.Z); for (const [, j] of h.garde) if (w.agents[j].vivant) c.gardes.add(j); } }
+function tour(k) { const c = C[k], w = c.w; if (w.fini) return; note(c); const act = new Array(6).fill(0); for (const g of c.G) { const r = g.actes(); for (const i in r) act[i] = r[i]; } const hp = w.agents.map(g => g.hp), ga = c.gardes; etat(c); w.tour(act);
+  w.agents.forEach((g, i) => { if (g.hp <= hp[i] - 2) c.choc.set(i, performance.now()); }); if (!k) raconte(c, ga); }
+function raconte(c, ga) { const w = c.w, v = w.agents.filter(g => g.vivant).length, rel = c.G[0].nact.relais; if (6 - v > c.morts) { c.morts = 6 - v; c.dit = v ? `Un agent est mort au tour ${w.t}. ${v > 1 ? 'Ils ne sont plus que ' + v + '.' : "Il n'en reste qu'un."}` : `Le dernier agent est mort au tour ${w.t}.`; } else if (rel > c.rel) { const n = [...c.gardes].find(i => !ga.has(i)); if (n !== undefined) c.dit = `Relais : l'agent ${n + 1} prend une porte, celui d'avant va se reposer.`; } else if (!c.replie && c.zones.length) { c.replie = true; c.dit = `Tour ${w.t} : un premier groupe se replie vers son abri.`; } c.rel = rel; }
+function textes() { C.forEach((c, k) => { const v = c.w.agents.filter(g => g.vivant).length; $('p-' + k).innerHTML = `<b>${v}</b> vivant${v > 1 ? 's' : ''} sur 6, tour ${c.w.t} sur ${c.w.c.T}`; const F = $('f-' + k); if (!F.children.length) c.w.agents.forEach((_, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span><span class="vie"><i></i></span>'; b.onclick = () => choisir(k, i); F.append(b); });
+    c.w.agents.forEach((g, i) => { const b = F.children[i], cr = crit(c, g), r = !g.vivant ? 'mort' : garde(c, i) ? 'garde' : c.zones.some(Z => Z.has(g.y * N + g.x)) ? 'abrité' : 'dehors', s = !!sel && sel.k === k && sel.i === i; b.className = !g.vivant ? 'mort' : cr ? 'crit' : ''; b.setAttribute('aria-pressed', s); b.firstChild.textContent = `${i + 1} · ${r}`; b.setAttribute('aria-label', `Agent ${i + 1}, ${r}, ${Math.max(0, g.hp)} points de vie sur 20`); b.lastChild.firstChild.style.width = Math.max(0, g.hp) * 5 + '%'; }); });
+  if (!fin) C.forEach((c, k) => { let t = k ? { seul: "Même criticité, mais chacun ne connaît que ce qu'il voit et tient seul sa porte.", place: "Ils partagent tout, mais s'arrêtent là où ils sont : presque tous sont exposés.", sansrelais: 'Ils partagent tout, mais le garde reste à la porte tant qu\'il est vivant.' }[adv] : c.dit; if (sel && sel.k === k) { const g = c.w.agents[sel.i]; t = g.vivant ? `Agent ${sel.i + 1} : ${g.hp} de vie, ${g.faim} de faim, ${pl(g.inv[8], 'pomme')}. Criticité ${crit(c, g)}. En clair, ce qu'il connaît de la carte.` : `L'agent ${sel.i + 1} est mort.`; } $('d-' + k).textContent = t; }); }
+const pl = (n, m) => n ? `${n} ${m}${n > 1 ? 's' : ''}` : `aucune ${m}`;
+function choisir(k, i) { sel = sel && sel.k === k && sel.i === i ? null : { k, i }; textes(); }
+$('n-portee').dataset.v = ''; const DIT = { 3: "Trois cases, exactement ce qu'ils voient. C'est ce que permet le jeu.", 6: 'Six cases, de proche en proche : un message traverse tout un groupe relié.', 99: 'Tout le monde entend tout le monde. Les cartes et les états sont partagés.' };
+function bilan() { $('bilan').innerHTML = hist.slice(-6).reverse().map(h => `${h.m} monstres${h.x ? ', dont certains ajoutés à la main' : ''} : AMAS <b>${h.v[0]}</b> sur 6, ${h.a} <b>${h.v[1]}</b> sur 6`).join('<br>') || "Aucune pour l'instant."; }
+function avance(dt) { if (fin) { if (performance.now() > fin) nouvelle(); return; } reste += dt * vitesse; let n = 0; while (reste >= 1 && n++ < 6) { reste--; tour(0); tour(1); } if (reste > 1) reste = 1; if (n) textes();
+  if (C.every(c => c.w.fini)) { const v = C.map(c => c.w.agents.filter(g => g.vivant).length); hist.push({ v, m: NIV[niv].n, x: melange, a: NOMS[adv].toLowerCase() }); bilan(); fin = performance.now() + 4500; $('d-0').textContent = `Partie finie : ${v[0]} survivant${v[0] > 1 ? 's' : ''} contre ${v[1]}. Une nouvelle carte arrive.`; } }
+function monstre(x, y) { for (const c of C) { const w = c.w; if (!w.fini && w.libre(x, y) && !w.agentEn(x, y) && !w.mobEn(x, y)) { const m = { id: ++w.nm, x, y, hp: w.c.mhp, vivant: true }; w.mobs.push(m); c.av.set('m' + m.id, [x, y]); } } melange = true; }
+/* Dessin */
+function taille() { const d = Math.min(2, devicePixelRatio || 1); T.forEach((c, i) => { const w = c.parentElement.clientWidth || 340; dim[i] = { w, d, u: w / N }; c.width = c.height = Math.round(w * d); }); const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || [255, 255, 255]; sombre = +m[0] + +m[1] + +m[2] < 380; }
+function peindre(k, f) {
+  const x = X[k], c = C[k], w = c.w, { d, u } = dim[k], P = sombre ? { h: '#232c20', e: '#24465c', t: '#4f8a4a', r: '#78787c', z: 'rgba(224,170,60,.30)', p: '#e0aa3c', n: 'rgba(0,0,0,.55)', l: '#7fb2e6' } : { h: '#e9efdd', e: '#a9cde2', t: '#5f9a55', r: '#9a9a9e', z: 'rgba(214,158,46,.38)', p: '#b07a12', n: 'rgba(60,66,56,.42)', l: '#2f6fb5' };
+  x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = P.h; x.fillRect(0, 0, dim[k].w, dim[k].w);
+  for (let i = 0; i < N * N; i++) { const a = i % N * u, b = (i / N | 0) * u; if (w.ter[i]) { x.fillStyle = P.e; x.fillRect(a, b, u + .5, u + .5); } else if (w.blo[i] === 1) { x.fillStyle = P.t; x.beginPath(); x.arc(a + u / 2, b + u / 2, u * .42, 0, 7); x.fill(); } else if (w.blo[i] === 2) { x.fillStyle = P.r; x.beginPath(); x.roundRect(a + u * .12, b + u * .18, u * .76, u * .66, u * .22); x.fill(); } }
+  for (const Z of c.zones) for (const i of Z) { const a = i % N, b = i / N | 0; x.fillStyle = P.z; x.fillRect(a * u, b * u, u, u); const V = [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]; if (V.some(([p, q]) => w.libre(p, q) && !Z.has(q * N + p))) { x.strokeStyle = P.p; x.lineWidth = 2; x.strokeRect(a * u + 1, b * u + 1, u - 2, u - 2); } }
+  const pos = (id, o) => { const p = c.av.get(id) || [o.x, o.y]; return [(p[0] + (o.x - p[0]) * f + .5) * u, (p[1] + (o.y - p[1]) * f + .5) * u]; }, L = w.agents.filter(g => g.vivant);
+  const por = k ? (adv === 'seul' ? 0 : 99) : R; if (por) { x.strokeStyle = P.l; x.lineWidth = 1.2; x.setLineDash([4, 4]); x.globalAlpha = por > 50 ? .3 : .8; for (const g of L) for (const h of L) if (g.i < h.i && Math.max(Math.abs(g.x - h.x), Math.abs(g.y - h.y)) <= por) { const p = pos('a' + g.i, g), q = pos('a' + h.i, h); x.beginPath(); x.moveTo(...p); x.lineTo(...q); x.stroke(); } x.setLineDash([]); x.globalAlpha = 1; }
+  for (const o of w.items) { x.fillStyle = '#c2453a'; x.beginPath(); x.arc((o.x + .5) * u, (o.y + .5) * u, u * .2, 0, 7); x.fill(); }
+  if (sel && sel.k === k) { const g = c.G[0], m = g.mem ? g.mem[sel.i].c : (c.G.find(h => h.ids.includes(sel.i)) || {}).c; if (m) { x.fillStyle = P.n; for (let i = 0; i < N * N; i++) if (!m[i]) x.fillRect(i % N * u, (i / N | 0) * u, u + .5, u + .5); } }
+  for (const m of w.mobs) { const [a, b] = pos('m' + m.id, m), r = u * .4; x.fillStyle = sombre ? '#b469a6' : '#5b2a52'; x.beginPath(); x.roundRect(a - r, b - r, 2 * r, 2 * r, r * .4); x.fill(); x.fillStyle = sombre ? '#221' : '#fff'; x.fillRect(a - r * .55, b - r * .35, r * .35, r * .4); x.fillRect(a + r * .2, b - r * .35, r * .35, r * .4); }
+  const now = performance.now(); x.textAlign = 'center'; x.textBaseline = 'middle'; for (const g of L) { const [a, b] = pos('a' + g.i, g), r = Math.max(6.5, u * .56), ch = now - (c.choc.get(g.i) || -9e9); if (ch < 350) { x.strokeStyle = '#d0453a'; x.lineWidth = 2; x.globalAlpha = 1 - ch / 350; x.beginPath(); x.arc(a, b, r + 1 + ch / 50, 0, 7); x.stroke(); x.globalAlpha = 1; } x.fillStyle = crit(c, g) ? '#b23a2e' : '#2f6fb5'; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); x.lineWidth = sel && sel.k === k && sel.i === g.i ? 2.5 : 1; x.strokeStyle = sombre ? '#fff' : sel && sel.k === k && sel.i === g.i ? '#111' : '#fff'; x.stroke(); x.fillStyle = '#fff'; x.font = `600 ${Math.max(9, u * .78)}px "IBM Plex Sans", sans-serif`; x.fillText(g.i + 1, a, b + .5); const l = r * 1.7, y = b + r + 1.5; x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(a - l / 2, y, l, 2.5); x.fillStyle = g.hp > 7 ? '#3ea05a' : '#d0453a'; x.fillRect(a - l / 2, y, l * g.hp / 20, 2.5); } }
+function tout() { const f = calme || fin ? 1 : Math.min(1, reste); peindre(0, f); peindre(1, f); }
+let der = performance.now(); function boucle(now) { const dt = Math.min(.1, (now - der) / 1000); der = now; if (visible && !document.hidden) { if (!pause) avance(dt); tout(); } requestAnimationFrame(boucle); }
+function groupe(p, L, v, f) { L.forEach(([val, n]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', val === v); b.onclick = () => { [...p.children].forEach(c => c.setAttribute('aria-pressed', c === b)); f(val); }; p.append(b); }); }
+groupe($('g-niv'), NIV.map((o, i) => [i, o.n]), niv, v => { niv = v; nouvelle(); }); groupe($('g-portee'), [[3, 'À 3 cases'], [6, 'À 6 cases'], [99, 'Tous']], R, v => { R = v; $('n-portee').textContent = DIT[R]; nouvelle(); }); $('n-portee').textContent = DIT[R];
+$('s-adv').onchange = e => { adv = e.target.value; nouvelle(); }; $('r-vitesse').oninput = e => vitesse = +e.target.value; $('b-neuf').onclick = nouvelle;
+$('b-vague').onclick = () => { const w = C.find(c => !c.w.fini)?.w; if (!w) return; for (let n = 0, e = 0; n < 5 && e < 300; e++) { const x = Math.random() * N | 0, y = Math.random() * N | 0; if (w.libre(x, y) && C.every(c => c.w.agents.every(g => !g.vivant || Math.abs(g.x - x) + Math.abs(g.y - y) > 5))) { monstre(x, y); n++; } } };
+const ecrit = () => $('b-pause').textContent = pause ? 'Reprendre' : 'Pause'; $('b-pause').onclick = () => { pause = !pause; ecrit(); }; ecrit();
+T.forEach((t, k) => t.onclick = e => { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * N, y = (e.clientY - r.top) / r.height * N, g = C[k].w.agents.filter(g => g.vivant).map(g => [Math.hypot(g.x + .5 - x, g.y + .5 - y), g.i]).sort((p, q) => p[0] - q[0])[0]; if (g && g[0] < 1.1) choisir(k, g[1]); else monstre(x | 0, y | 0); });
+addEventListener('resize', () => { taille(); tout(); }); const re = () => { taille(); tout(); }; new MutationObserver(re).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', re);
+new IntersectionObserver(e => visible = e.some(x => x.isIntersecting), { rootMargin: '100px' }).observe($('simulation'));
+nouvelle(); taille(); bilan(); tout(); requestAnimationFrame(boucle);
+})();
+</script>
+<script id="site-nav-script">
+(() => { const d = document.querySelector('.site-nav details'), s = document.getElementById('som'), b = s && s.querySelector('.som-b'), ferme = () => { s.classList.remove('ouvert'); b.setAttribute('aria-expanded', 'false'); };
+document.addEventListener('click', e => { if (d && d.open && !d.contains(e.target)) d.open = false; if (s && !s.contains(e.target)) ferme(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (d) d.open = false; if (s) ferme(); } });
+if (!s) return; b.addEventListener('click', () => b.setAttribute('aria-expanded', s.classList.toggle('ouvert')));
+const L = [...s.querySelectorAll('a')], C = L.map(a => document.getElementById(a.getAttribute('href').slice(1))); let prevu = false, avant = -1;
+const suit = () => { prevu = false; let k = 0; C.forEach((c, i) => { if (c && c.getBoundingClientRect().top <= 120) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = L.length - 1; if (k === avant) return; avant = k; L.forEach((a, i) => { a.classList.toggle('actif', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const l = s.querySelector('.som-l'), z = l.scrollHeight > l.clientHeight + 4 ? l : s; if (z.scrollHeight > z.clientHeight + 4) { const r = L[k].getBoundingClientRect(), q = z.getBoundingClientRect(); if (r.top < q.top + 40 || r.bottom > q.bottom - 40) z.scrollTop += r.top - q.top - q.height / 2; } };
+L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); C[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); try { history.replaceState(null, '', a.hash); } catch (_) {} })); addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suit); } }, { passive: true }); addEventListener('resize', suit); suit(); })();
+</script>

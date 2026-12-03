@@ -1,0 +1,50 @@
+## 8m
+seuils                               retour  247.4 ±1.1 vivants  99% ±0 n8 0.98 tués 4.3 dégâts 24 pv 17.8 pommes 1.2 relais 1.4 chasse 0.0 vivres 0.0
+final                                retour  250.4 ±0.7 vivants  99% ±0 n8 1.00 tués 4.4 dégâts 24 pv 17.9 pommes 1.2 relais 1.2 chasse 0.3 vivres 0.0
+      / seuils ret +3.028 ±1.185 viv +0.002 ±0.003
+final sans relais                    retour  250.1 ±0.7 vivants  99% ±0 n8 1.00 tués 4.3 dégâts 24 pv 17.9 pommes 1.2 relais 0.0 chasse 0.3 vivres 0.0
+      / seuils ret +2.765 ±1.193 viv -0.004 ±0.003
+final sans chasse                    retour  247.5 ±1.1 vivants  99% ±0 n8 0.97 tués 4.3 dégâts 23 pv 17.9 pommes 1.2 relais 1.2 chasse 0.0 vivres 0.0
+      / seuils ret +0.162 ±1.486 viv +0.002 ±0.003
+version précédente                   retour  248.7 ±0.8 vivants  99% ±0 n8 1.00 tués 4.5 dégâts 24 pv 17.3 pommes 0.9 relais 1.7 chasse 2.7 vivres 0.0
+      / seuils ret +1.318 ±1.289 viv -0.003 ±0.003
+## 16m
+seuils                               retour  230.2 ±1.5 vivants  95% ±1 n8 1.00 tués 8.0 dégâts 44 pv 15.4 pommes 0.8 relais 2.9 chasse 0.0 vivres 0.0
+final                                retour  230.6 ±1.3 vivants  96% ±0 n8 1.00 tués 8.3 dégâts 45 pv 15.3 pommes 0.8 relais 3.1 chasse 0.0 vivres 0.0
+      / seuils ret +0.475 ±1.539 viv +0.011 ±0.007
+final sans relais                    retour  225.4 ±1.6 vivants  91% ±1 n8 1.00 tués 8.4 dégâts 46 pv 15.3 pommes 0.8 relais 0.0 chasse 0.0 vivres 0.0
+      / seuils ret -4.704 ±1.697 viv -0.041 ±0.008
+final sans chasse                    retour  230.6 ±1.3 vivants  96% ±0 n8 1.00 tués 8.3 dégâts 45 pv 15.3 pommes 0.8 relais 3.1 chasse 0.0 vivres 0.0
+      / seuils ret +0.476 ±1.539 viv +0.011 ±0.007
+version précédente                   retour  229.8 ±1.5 vivants  94% ±1 n8 1.00 tués 7.8 dégâts 43 pv 15.0 pommes 0.6 relais 2.7 chasse 2.4 vivres 0.0
+      / seuils ret -0.316 ±1.797 viv -0.010 ±0.008
+## 8m 2000
+seuils                               retour  200.7 ±2.6 vivants  85% ±1 n8 1.00 tués 11.6 dégâts 65 pv 12.6 pommes 0.6 relais 10.3 chasse 0.0 vivres 0.0
+final                                retour  202.5 ±2.7 vivants  86% ±1 n8 1.00 tués 11.5 dégâts 64 pv 12.8 pommes 0.7 relais 12.2 chasse 0.0 vivres 0.0
+      / seuils ret +1.786 ±2.770 viv +0.010 ±0.015
+final sans relais                    retour  199.7 ±2.5 vivants  80% ±1 n8 1.00 tués 11.6 dégâts 66 pv 13.3 pommes 0.7 relais 0.0 chasse 0.0 vivres 0.0
+      / seuils ret -1.025 ±2.632 viv -0.047 ±0.014
+final sans chasse                    retour  202.5 ±2.7 vivants  86% ±1 n8 1.00 tués 11.5 dégâts 64 pv 12.8 pommes 0.7 relais 12.2 chasse 0.0 vivres 0.0
+      / seuils ret +1.810 ±2.770 viv +0.010 ±0.015
+version précédente                   retour  196.2 ±2.7 vivants  81% ±1 n8 1.00 tués 11.3 dégâts 64 pv 11.5 pommes 0.5 relais 7.9 chasse 2.7 vivres 0.0
+      / seuils ret -4.479 ±2.940 viv -0.037 ±0.015
+## 20m 1000
+seuils                               retour  163.9 ±3.1 vivants  68% ±2 n8 1.00 tués 16.7 dégâts 94 pv 8.6 pommes 0.3 relais 7.9 chasse 0.0 vivres 0.0
+final                                retour  164.3 ±3.2 vivants  69% ±2 n8 1.00 tués 16.6 dégâts 94 pv 8.5 pommes 0.3 relais 10.4 chasse 0.0 vivres 0.0
+      / seuils ret +0.412 ±3.080 viv +0.012 ±0.019
+final sans relais                    retour  156.8 ±2.9 vivants  60% ±2 n8 1.00 tués 16.9 dégâts 96 pv 8.8 pommes 0.4 relais 0.0 chasse 0.0 vivres 0.0
+      / seuils ret -7.028 ±2.769 viv -0.082 ±0.016
+final sans chasse                    retour  164.3 ±3.2 vivants  69% ±2 n8 1.00 tués 16.6 dégâts 94 pv 8.5 pommes 0.3 relais 10.4 chasse 0.0 vivres 0.0
+      / seuils ret +0.412 ±3.080 viv +0.012 ±0.019
+version précédente                   retour  159.7 ±3.0 vivants  64% ±2 n8 1.00 tués 16.4 dégâts 92 pv 7.7 pommes 0.2 relais 7.5 chasse 2.0 vivres 0.0
+      / seuils ret -4.214 ±3.484 viv -0.039 ±0.021
+## défaut
+seuils                               retour  185.1 ±3.0 vivants 100% ±0 n8 0.43 tués 0.7 dégâts 4 pv 19.9 pommes 4.2 relais 0.0 chasse 0.0 vivres 0.0
+final                                retour  245.2 ±1.5 vivants  99% ±0 n8 0.96 tués 1.4 dégâts 7 pv 16.6 pommes 2.4 relais 0.0 chasse 1.8 vivres 0.0
+      / seuils ret +60.116 ±3.130 viv -0.006 ±0.003
+final sans relais                    retour  245.3 ±1.5 vivants  99% ±0 n8 0.96 tués 1.4 dégâts 7 pv 16.6 pommes 2.4 relais 0.0 chasse 1.8 vivres 0.0
+      / seuils ret +60.128 ±3.131 viv -0.006 ±0.003
+final sans chasse                    retour  187.0 ±3.0 vivants 100% ±0 n8 0.45 tués 0.7 dégâts 4 pv 19.9 pommes 4.5 relais 0.0 chasse 0.0 vivres 0.0
+      / seuils ret +1.865 ±1.374 viv +0.000 ±0.000
+version précédente                   retour  242.5 ±1.7 vivants  97% ±1 n8 0.96 tués 1.6 dégâts 8 pv 15.3 pommes 1.6 relais 0.0 chasse 1.9 vivres 0.0
+      / seuils ret +57.413 ±3.485 viv -0.026 ±0.007

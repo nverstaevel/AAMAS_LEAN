@@ -119,6 +119,55 @@ theorem Criticite.convergence_collective (C : Criticite D) (voisin)
     ∃ y, D.Atteint x y ∧ ∀ a, C.cr y a = 0 :=
   C.convergence (C.progres_collectif voisin hcomp hpas) hcoop x
 
+/-! ## Ce que veut dire « compétence collective »
+
+Elle équivaut à l'existence d'un état coopératif, dès que tous les agents peuvent
+s'entendre. La compétence collective ne manque donc aucun cas où réussir est possible ;
+ce qui reste à payer est la taille des ententes. -/
+
+/-- La compétence collective garantit l'existence d'un état coopératif, quel que soit le
+voisinage. -/
+theorem Criticite.collective_etat_cooperatif (C : Criticite D) (voisin)
+    (hcomp : C.CompetenceCollective voisin) (x : D.Etat) :
+    ∃ y, MilieuInterieurCooperatif (D.config y) := by
+  suffices h : ∀ n (x : D.Etat), C.potentiel x ≤ n →
+      ∃ y, MilieuInterieurCooperatif (D.config y) from
+    h _ x (Nat.le_refl _)
+  intro n
+  induction n with
+  | zero =>
+    intro x hx
+    by_cases hc : MilieuInterieurCooperatif (D.config x)
+    · exact ⟨x, hc⟩
+    · obtain ⟨g, v, hmv⟩ := C.collectif_mouvement voisin hcomp x hc
+      have := C.potentiel_mouvement x _ hmv
+      omega
+  | succ n ih =>
+    intro x hx
+    by_cases hc : MilieuInterieurCooperatif (D.config x)
+    · exact ⟨x, hc⟩
+    · obtain ⟨g, v, hmv⟩ := C.collectif_mouvement voisin hcomp x hc
+      have := C.potentiel_mouvement x _ hmv
+      exact ih (majPar x g v) (by omega)
+
+/-- **Compétence collective ⇔ état coopératif**, si tous les agents peuvent s'entendre : une
+entente générale peut toujours aller droit à l'état coopératif. -/
+theorem Criticite.collective_ssi (C : Criticite D) (voisin)
+    (tous : ∀ a g, voisin a g) (x0 : D.Etat) :
+    C.CompetenceCollective voisin ↔ ∃ y, MilieuInterieurCooperatif (D.config y) := by
+  constructor
+  · exact fun h => C.collective_etat_cooperatif voisin h x0
+  · rintro ⟨y, hy⟩ x a hpos _
+    have e : majPar x C.agents y = y := by
+      funext b
+      exact majPar_mem x C.agents y b (C.complet b)
+    have h0 : ∀ b, C.cr y b = 0 := fun b => (C.nul_ssi_coop y b).mpr (hy b)
+    refine ⟨C.agents, y, fun g _ => tous a g, ?_, fun b => ?_⟩
+    · rw [e, h0 a]
+      exact hpos
+    · rw [e, h0 b]
+      exact Or.inl (Nat.zero_le _)
+
 end Dynamique
 
 end AMAS

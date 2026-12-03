@@ -159,6 +159,7 @@ secondes.
 | `AMAS/Degats.lean` | Rattrapage d'un monde qui change ; servir le plus grand manque ⇒ réserves jamais vides |
 | `AMAS/Regles.lean` | Apprendre les règles d'un jeu de partie en partie : nombre borné de parties ratées (`docs/apprenti.html`) |
 | `AMAS/Habitudes.lean` | Ajuster son comportement entre les parties : jamais pire, optimum local en temps borné |
+| `AMAS/Causale.lean` | Qui souffre et qui est en cause : le symptôme trompe, la relecture écarte sans rejouer ce qui n'est en cause dans rien (essais : `scripts/apprenti/cause.js`) |
 | `AMAS/Brigade.lean` | Cuisine à N cuisiniers sans chef : enchères presque optimales, le plus critique avance toujours (`docs/brigade.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
@@ -751,6 +752,9 @@ meilleures ou moins bonnes.
 * `impasse` (H4) : certaines erreurs ne se réparent qu'à la partie suivante.
 * `jamais_pire` (H5), `essaye_bientot` (H6), `optimum_local` et `optimum_local_seulement` (H7) :
   ajuster les habitudes ne régresse pas, n'en oublie aucune, et s'arrête à un optimum local.
+* `symptome_trompeur` (H8), `viser_la_cause` (H9), `relecture` (H10), dans `Causale` : celui qui
+  souffre n'est pas toujours en cause ; viser la cause est le mieux, si on sait l'estimer ; relire la
+  partie suffit à écarter un changement sans effet.
 
 Application : deux cuisiniers qui découvrent les règles (`docs/apprenti.html`).
 

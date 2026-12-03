@@ -35,6 +35,7 @@ import AMAS.Regles
 import AMAS.Habitudes
 import AMAS.Brigade
 import AMAS.Altisen
+import AMAS.Causale
 import AMAS.Partage
 import AMAS.Permanent
 import AMAS.Evolution

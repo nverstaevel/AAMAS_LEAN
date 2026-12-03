@@ -223,3 +223,10 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Brigade.service_borne_n
 #print axioms AMAS.Brigade.brigade_permanente
 #print axioms AMAS.Dynamique.Criticite.aideCritique_ssi_altisen
+#print axioms AMAS.Causale.symptome_trompeur
+#print axioms AMAS.Causale.cause_nulle_ssi
+#print axioms AMAS.Causale.viser_la_cause
+#print axioms AMAS.Causale.cause_trouvee
+#print axioms AMAS.Causale.relecture_au_premier_ecart
+#print axioms AMAS.Causale.relecture
+#print axioms AMAS.Causale.relecture_ne_perd_rien

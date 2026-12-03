@@ -1,0 +1,9 @@
+Arrêté avant la variante « chemin_relecture ». Graines 101 à 104, puis 105 à 108.
+counter_circuit        hasard               260 240 240 240            | à 30, 100, 300, 600 : 240 240 240 245 | relectures 0 56s
+counter_circuit        relecture            260 260 260 260            | à 30, 100, 300, 600 : 240 255 255 260 | relectures 2102 189s
+counter_circuit        symptome_relecture   260 240 260 240            | à 30, 100, 300, 600 : 240 240 245 250 | relectures 1854 135s
+counter_circuit        cause_relecture      240 260 260 260            | à 30, 100, 300, 600 : 240 245 255 255 | relectures 1564 399s
+counter_circuit        hasard               240 240 260 260            | à 30, 100, 300, 600 : 240 240 245 250 | relectures 0 53s
+counter_circuit        relecture            260 260 260 260            | à 30, 100, 300, 600 : 240 240 250 260 | relectures 1909 171s
+counter_circuit        symptome_relecture   260 240 260 260            | à 30, 100, 300, 600 : 240 245 255 255 | relectures 1789 135s
+counter_circuit        cause_relecture      260 240 260 260            | à 30, 100, 300, 600 : 240 240 240 255 | relectures 1584 406s

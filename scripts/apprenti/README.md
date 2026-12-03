@@ -32,3 +32,14 @@ partie, un changement est essayé ; il est gardé si le score ne baisse pas.
 **Écarts avec l'énoncé :** le programme essaie un à trois changements à la fois, les tire en partie au
 hasard, et garde aussi ceux qui laissent le score égal. `optimum_local` suppose un seul changement à
 la fois, pris dans une liste finie, et gardé seulement s'il améliore.
+
+## Symptôme, cause et relecture
+
+Énoncés : `AMAS/Causale.lean`.
+
+* `cause.js carte` : quelles habitudes, une fois changées, améliorent vraiment ? Compare le temps perdu (le
+  symptôme) et le temps passé sur le chemin critique de la dernière soupe (la cause).
+* `mesure_cause.js carte parties graine1 graineN` : apprentissage avec ou sans relecture, et selon ce que l'on
+  vise. La relecture refait ses propres choix sur la partie passée, et n'essaie un changement que s'il
+  aurait modifié au moins une décision.
+

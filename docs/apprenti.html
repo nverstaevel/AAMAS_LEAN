@@ -292,7 +292,7 @@ button:disabled { opacity: 0.5; cursor: default; }
 </div></div></details>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
-<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#niveaux-title">Deux niveaux, et deux sortes de choses à apprendre</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-decouvrir-les-regles" class="n2">Découvrir les règles</a><a href="#s-face-a-r-max" class="n2">Face à R-max, qui apprend aussi les règles</a><a href="#s-ajuster-les-habitudes" class="n2">Ajuster les habitudes</a><a href="#s-le-prix-un-moins-bon-accueil" class="n2">Le prix : un moins bon accueil</a><a href="#s-une-habitude-vaut-pour-ses-regles" class="n2">Une habitude ne vaut que pour ses règles</a><a href="#s-la-criticite-aide-t-elle" class="n2">La criticité aide-t-elle à choisir quoi ajuster ?</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#simulation">La simulation</a><a href="#niveaux-title">Deux niveaux, et deux sortes de choses à apprendre</a><a href="#modele">Le modèle AMAS</a><a href="#criticite">Où est la criticité ?</a><a href="#props-title">Prouvé et mesuré</a><a href="#s-decouvrir-les-regles" class="n2">Découvrir les règles</a><a href="#s-face-a-r-max" class="n2">Face à R-max, qui apprend aussi les règles</a><a href="#s-ajuster-les-habitudes" class="n2">Ajuster les habitudes</a><a href="#s-le-prix-un-moins-bon-accueil" class="n2">Le prix : un moins bon accueil</a><a href="#s-une-habitude-vaut-pour-ses-regles" class="n2">Une habitude ne vaut que pour ses règles</a><a href="#s-la-criticite-aide-t-elle" class="n2">La criticité aide-t-elle à choisir quoi ajuster ?</a><a href="#s-relire-avant-de-rejouer" class="n2">Relire avant de rejouer</a><a href="#s-ce-qu-il-faut-retenir" class="n2">Ce qu'il faut retenir</a><a href="#s-les-limites" class="n2">Les limites</a></nav></aside>
 <div class="page">
   <header id="haut">
     <span class="eyebrow">Théorie des AMAS · application 17 · Apprendre à cuisiner et preuve en Lean 4</span>
@@ -421,6 +421,9 @@ button:disabled { opacity: 0.5; cursor: default; }
         <tr><td><strong>H5.</strong> Ajuster les habitudes ne fait jamais baisser le score gardé</td><td class="lean">jamais_pire</td><td><span class="badge b-proved">Prouvé</span> dans la situation d'entraînement</td></tr>
         <tr><td><strong>H6.</strong> Chaque changement d'habitude est essayé dans toute fenêtre de B + n parties</td><td class="lean">essaye_bientot</td><td><span class="badge b-proved">Prouvé</span> même si la criticité se trompe de coupable</td></tr>
         <tr><td><strong>H7.</strong> En un nombre borné de parties, plus aucun changement isolé n'améliore. Cela peut être loin du meilleur</td><td class="lean">optimum_local, optimum_local_seulement</td><td><span class="badge b-proved">Prouvé</span> un changement à la fois, gardé seulement s'il améliore</td></tr>
+        <tr><td><strong>H8.</strong> Réparer toujours l'agent le plus en difficulté peut ne jamais rien changer, alors qu'un autre, sans difficulté, règle tout</td><td class="lean">symptome_trompeur</td><td><span class="badge b-proved">Prouvé</span> un exemple à deux agents</td></tr>
+        <tr><td><strong>H9.</strong> Changer l'agent le plus en cause donne le meilleur gain possible en un changement, à 2 ε près</td><td class="lean">viser_la_cause, cause_trouvee</td><td><span class="badge b-proved">Prouvé</span> si la cause est estimée à ε près, ce que je ne sais pas faire</td></tr>
+        <tr><td><strong>H10.</strong> Un changement qui n'aurait modifié aucune décision de la partie passée ne change pas le score</td><td class="lean">relecture, relecture_ne_perd_rien</td><td><span class="badge b-proved">Prouvé</span> sans les règles du jeu ni modèle des autres, si la partie est sans hasard</td></tr>
         <tr><td>Le score, la vitesse d'apprentissage, l'entente avec un inconnu</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
       </tbody></table></div>
     <p>H6 est le théorème de la <a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">colonie</a>, réutilisé tel quel : un besoin qu'on oublie de visiter, ou une habitude qu'on oublie de remettre en question, c'est le même problème.</p>
@@ -512,6 +515,25 @@ button:disabled { opacity: 0.5; cursor: default; }
         <tr><td>Au hasard</td><td><strong>263</strong></td><td><strong>507</strong></td><td>327</td><td>303</td><td>260</td></tr>
       </tbody></table></div>
     <p><strong>Non, pas mieux que le hasard.</strong> Le temps perdu montre où ça fait mal, pas quelle habitude en est la cause. La part d'attente, elle, est indispensable : sans elle, l'équipe s'acharne sur la même perte et n'apprend presque rien.</p>
+
+    <h3 id="s-relire-avant-de-rejouer">Relire avant de rejouer</h3>
+    <p>J'ai ensuite cherché une criticité qui désigne la <strong>cause</strong>. On remonte la partie depuis la dernière soupe servie, en suivant ce qui la retardait : c'est le chemin critique, connu pour les programmes parallèles. Elle désigne bien les habitudes utiles dans la cuisine étroite, mais pas ailleurs.</p>
+    <p>Cet essai a montré autre chose : au départ, <strong>72 à 91 % des changements d'habitude ne changent rien</strong>, et la partie se déroule exactement pareil. D'où la relecture. Avant de jouer un changement, l'équipe reprend sa dernière partie et se demande : « aurais-je agi autrement une seule fois ? » Sinon, l'essai est inutile (H10). Sur 1&nbsp;250 essais, elle en a écarté 910, sans erreur.</p>
+    <p>Score moyen après 600 parties, sur huit apprentissages.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Carte</th><th scope="col">Au hasard</th><th scope="col">Relecture</th><th scope="col">Relecture, en visant le symptôme</th><th scope="col">Relecture, en visant la cause</th></tr></thead>
+      <tbody>
+        <tr><td>Cuisine étroite</td><td>260</td><td>260</td><td>260</td><td>260</td></tr>
+        <tr><td>Avantages asymétriques</td><td>488</td><td>490</td><td>480</td><td>488</td></tr>
+        <tr><td>Anneau</td><td>328</td><td>328</td><td>323</td><td>323</td></tr>
+        <tr><td>Coordination forcée</td><td>298</td><td><strong>310</strong></td><td>305</td><td><strong>310</strong></td></tr>
+        <tr><td>Comptoir central</td><td>248</td><td><strong>260</strong></td><td>253</td><td>255</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>La relecture aide sur deux cartes</strong>, et ne change presque rien sur les trois autres. Avec huit apprentissages, les petits écarts ne prouvent rien.</li>
+      <li><strong>Viser la cause n'ajoute rien.</strong> Savoir qu'un changement aurait modifié une décision est facile. Savoir si c'est en mieux demande de prévoir la suite.</li>
+      <li><strong>On économise des parties, pas du calcul.</strong> Un apprentissage prend trois à cinq fois plus de temps. La relecture a un intérêt quand jouer coûte cher, avec de vrais robots par exemple.</li>
+    </ul></div>
 
     <div class="notes">
       <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>

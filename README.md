@@ -30,7 +30,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des dix-huit applications et de leur apport à la théorie** :
+**Présentation des dix-neuf applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -110,6 +110,10 @@ code et mesures : `scripts/apprenti/`).
 <https://nverstaevel.github.io/AAMAS_LEAN/brigade.html> (source : `docs/brigade.html`,
 code et mesures : `scripts/brigade/`).
 
+**Un atelier flexible qui se réorganise** :
+<https://nverstaevel.github.io/AAMAS_LEAN/atelier.html> (source : `docs/atelier.html`,
+code et mesures : `scripts/atelier/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
 rangées par thème dans le script). Il se lance en dernier.
@@ -118,7 +122,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les dix-huit modèles AMAS en schémas** :
+**Les dix-neuf modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -163,6 +167,7 @@ secondes.
 | `AMAS/Exemples/Coloration.lean` | Des voisins de couleurs différentes : auto-stabilisant avec l'élection, oscille sans (mesures : `scripts/stabilisation`) |
 | `AMAS/Causale.lean` | Qui souffre et qui est en cause : le symptôme trompe, la relecture écarte sans rejouer ce qui n'est en cause dans rien (essais : `scripts/apprenti/cause.js`) |
 | `AMAS/Brigade.lean` | Cuisine à N cuisiniers sans chef : enchères presque optimales, le plus critique avance toujours (`docs/brigade.html`) |
+| `AMAS/Atelier.lean` | Atelier flexible : ententes de toute taille, choix libre, plan commun à plusieurs groupes (`docs/atelier.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -786,6 +791,25 @@ Application : une brigade de cuisiniers (`docs/brigade.html`).
 
 Expérience interactive : <https://nverstaevel.github.io/AAMAS_LEAN/stabilisation.html> (source : `docs/stabilisation.html`, mesures :
 `scripts/stabilisation/`).
+
+### 26. S'entendre à plusieurs (`Atelier`)
+
+* `choix_libre`, `atteint_bloque` (U1) : des ententes qui font baisser la criticité globale
+  s'arrêtent, quels que soient les choix et leur taille.
+* `baisse_lexicographique`, `baisse_du_pire` (U2) : comparer les criticités en commençant par la
+  plus haute revient à faire baisser `Σ (n+1) ^ criticité`.
+* `bloque_mono`, `debloque` (U3), `echange_necessaire` (U4) : s'entendre plus largement ne peut que
+  débloquer, et c'est parfois nécessaire.
+* `bloque_ssi_optimal`, `bloque_pire_minimal` (U5) : si tous peuvent s'entendre, bloqué veut dire
+  optimal, et la pire criticité est au plus bas.
+* `commun_valide`, `commun_decroit`, `commun_meilleur`, `commun_stable` (U6) : des groupes simultanés
+  ne dégradent jamais un plan commun où chaque proposition est revérifiée.
+* `place_sans_cycle`, `chemins_bornes` (U7) : ce qu'une opération doit lire chez ses voisins.
+
+La borne de U1 est énorme, et la qualité d'un plan bloqué avec des ententes limitées est seulement
+mesurée.
+
+Application : un atelier flexible (`docs/atelier.html`).
 
 ## Axiomes
 

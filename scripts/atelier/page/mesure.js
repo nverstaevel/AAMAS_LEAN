@@ -1,0 +1,7 @@
+// node mesure.js 60 100 : pire retard, retard moyen, fin, actes par ennui, actes au plus. Cent ateliers, sept ennuis chacun.
+const fs=require('fs');const vm=require('vm');const src=fs.readFileSync(__dirname+'/coeur.js','utf8')+fs.readFileSync(__dirname+'/jeu.js','utf8')+';module.exports={Equipe,parRegle,parTabou,parAmas,nouvelAtelier,rng,pieceAuHasard,travail,verifie,crit:0}';const m={exports:{}};new Function('module',src)(m);const J=m.exports;
+const ms=+process.argv[2]||40,N=+process.argv[3]||40,S={};
+for(let g=1;g<=N;g++){const I=J.nouvelAtelier(J.rng(g));const C={MS:J.parRegle('MS'),EDD:J.parRegle('EDD'),FIFO:J.parRegle('FIFO'),tabou:J.parTabou(ms,J.rng(g)),seul:J.parAmas(ms,J.rng(g),1),deux:J.parAmas(ms,J.rng(g),2),amas:J.parAmas(ms,J.rng(g),0)};
+ for(const[n,p]of Object.entries(C)){const a=J.rng(g+999),e=new J.Equipe(I,p);let t=0,act=e.actes,mx=act;for(let i=0;i<7;i++){t+=6+Math.floor(a()*9);if(a()<.6){const k=Math.floor(a()*6),d=8+Math.floor(a()*14);const on=e.pannes.some(x=>x.k===k&&x.t+x.d>t);if(!on)e.panne(t,k,d);}else{const q=J.pieceAuHasard(a,6);e.commande(t,q,t+Math.round(J.travail(q)*1.3));}act+=e.actes;mx=Math.max(mx,e.actes);}
+  e.fige(1e9);const r=e.retards();J.verifie(e.I,{rel:e.rel},e.journal,e.pannes);const s=S[n]??=[0,0,0,0,0];s[0]+=Math.max(...r)/N;s[1]+=r.reduce((x,y)=>x+Math.max(0,y),0)/r.length/N;s[2]+=Math.max(...e.journal.map(b=>b.f))/N;s[3]+=act/8/N;s[4]=Math.max(s[4],mx);}}
+console.table(Object.fromEntries(Object.entries(S).map(([k,v])=>[k,v.map(x=>+x.toFixed(2))])));

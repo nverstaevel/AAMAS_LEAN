@@ -30,6 +30,7 @@ THEMES = [
     ('fourmis.html', 'Fourmis fourrageuses', "Finir le travail sans compter sur le hasard"),
     ('secours.html', 'Secours sur un incendie', "Évacuer les victimes à temps")]),
   ('Partager et planifier', [
+    ('atelier.html', 'Atelier flexible', "Des machines qui se réorganisent après une panne"),
     ('recharge.html', 'Recharge de véhicules', "Qui couper quand le réseau sature"),
     ('emploi-du-temps.html', 'Emploi du temps', "Des cours qui se cèdent leur place"),
     ('feux-toulouse.html', 'Feux à Toulouse', "Des carrefours qui coopèrent"),

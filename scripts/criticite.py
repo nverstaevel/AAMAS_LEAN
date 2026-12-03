@@ -139,6 +139,15 @@ PAGES = {
   apport="La criticité ne dit plus seulement qui aider d'abord, elle répartit tout le monde. "+m('enchere_presque_optimale')+" montre que l'affectation vaut celle d'un chef, à ε près. "+m('laisse_de_cote')+" montre que cette efficacité ne fait oublier personne, parce que la proximité est plafonnée. "+m('peut_pousser')+" démontre, pour un nombre quelconque de cuisiniers, le passage que la page de l'entrepôt supposait.",
   limite="Avec une vue locale, chacun calcule avec ses propres souvenirs : deux cuisiniers peuvent se croire le plus critique. La preuve suppose une information commune.",
   lean=['Brigade', 'Cuisine', 'Apprentissage']),
+ 'atelier.html': dict(
+  intro="Trois sortes d'agents ont une criticité : les <b>opérations</b>, les <b>pièces</b> et les <b>machines</b>.",
+  lignes=[("Opération", "elle est sur la plus longue suite de travaux, celle qui fixe le pire retard", "la <b>durée du plus long chemin</b> qui passe par elle : avant elle, elle-même, après elle", "la même ; avec des échéances, elle compte le retard au bout du chemin"),
+          ("Pièce", "elle finira après son échéance", "un entier quelconque, comparé en commençant par le plus haut", "son <b>retard prévu</b>, fin moins échéance"),
+          ("Machine", "son temps est presque entièrement pris", "aucune : elle n'entre pas dans la garantie", "la <b>part de son temps</b> déjà prise par du travail, élevée à une puissance")],
+  role="Elle sert deux fois. Les plus critiques <strong>lancent</strong> les négociations, et évitent les machines chargées. Surtout, la criticité globale <strong>décide</strong> : une entente n'est appliquée que si la liste des criticités, comparée en commençant par la plus haute, baisse.",
+  apport="Ici la criticité ne peut pas toujours tomber à zéro, car un retard peut être inévitable. La question devient : où s'arrête-t-on ? "+m('choix_libre')+" montre que l'arrêt ne dépend pas de la façon de choisir. "+m('bloque_mono')+" montre que s'entendre à plus ne peut que débloquer. "+m('bloque_ssi_optimal')+" donne la limite : si tous peuvent s'entendre, bloqué veut dire optimal.",
+  limite="Comparer la criticité globale demande de connaître celle de tous. Et avec des ententes limitées, rien ne borne l'écart au meilleur plan : il est seulement mesuré.",
+  lean=['Atelier']),
 }
 def section(p):
     d = PAGES[p]

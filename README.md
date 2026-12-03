@@ -159,6 +159,8 @@ secondes.
 | `AMAS/Degats.lean` | Rattrapage d'un monde qui change ; servir le plus grand manque ⇒ réserves jamais vides |
 | `AMAS/Regles.lean` | Apprendre les règles d'un jeu de partie en partie : nombre borné de parties ratées (`docs/apprenti.html`) |
 | `AMAS/Habitudes.lean` | Ajuster son comportement entre les parties : jamais pire, optimum local en temps borné |
+| `AMAS/AutoStabilisation.lean` | Toute exécution devient coopérative, sans équité ; retour après perturbation ; agir tous ensemble grâce à une élection entre voisins |
+| `AMAS/Exemples/Coloration.lean` | Des voisins de couleurs différentes : auto-stabilisant avec l'élection, oscille sans (mesures : `scripts/stabilisation`) |
 | `AMAS/Causale.lean` | Qui souffre et qui est en cause : le symptôme trompe, la relecture écarte sans rejouer ce qui n'est en cause dans rien (essais : `scripts/apprenti/cause.js`) |
 | `AMAS/Brigade.lean` | Cuisine à N cuisiniers sans chef : enchères presque optimales, le plus critique avance toujours (`docs/brigade.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
@@ -772,6 +774,19 @@ A6 suppose que le plus critique garde son besoin jusqu'à l'avoir servi, et une 
 
 Application : une brigade de cuisiniers (`docs/brigade.html`).
 
+### 25. Auto-stabilisation (`AutoStabilisation`, `Exemples/Coloration`)
+
+* `silence` (Z1), `auto_stabilisation`, `reparations_finies` (Z2) : toute exécution devient coopérative
+  et le reste, depuis tout état, sans équité.
+* `retour`, `cout_perturbation` (Z3), `auto_adequation` (Z4) : après une perturbation passagère, le
+  système revient en un nombre borné de réparations, et il est adéquat s'il est couplé.
+* `Election.stabilise` (Z5) : des réparations justes une par une le restent toutes ensemble, si le mieux
+  classé passe quand deux effets se croisent.
+* `coloration_stabilise`, `coloration_oscille` (Z6) : un exemple concret, et ce qui arrive sans élection.
+
+Expérience interactive : <https://nverstaevel.github.io/AAMAS_LEAN/stabilisation.html> (source : `docs/stabilisation.html`, mesures :
+`scripts/stabilisation/`).
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -790,9 +805,9 @@ Application : une brigade de cuisiniers (`docs/brigade.html`).
   terminaison quand des agents sont créés ou supprimés, pas l'adéquation.
 * La criticité est entière. Avec des réels, il faudrait une décroissance
   d'au moins un seuil `ε > 0`.
-* Le cadre général ne traite pas l'auto-stabilisation après perturbation. Elle est
-  démontrée pour les fourmis (`resilience`) et pour l'essaim (`essaim_adequat`, depuis
-  toute disposition).
+* L'auto-stabilisation (`AutoStabilisation`) suppose des perturbations passagères. Des agents
+  durablement en panne ou hostiles ne sont pas traités, et la borne générale est exponentielle
+  en la criticité.
 * La criticité peut être estimée (`Apprentissage`). La garantie porte alors sur les attentes ;
   `Degats` garantit l'absence de rupture, si l'erreur d'estimation est bornée.
 * Les coalitions ne sont pas bornées en taille.
@@ -808,7 +823,8 @@ Application : une brigade de cuisiniers (`docs/brigade.html`).
    stricte) et relier la taille des coalitions à la structure du problème.
 3. **Émergence et couplage** : fonction calculée à partir des agents,
    couplage déduit des agents d'interface.
-4. **Auto-stabilisation** dans le cadre général, au-delà des fourmis et de l'essaim.
+4. **Auto-stabilisation** : démontrée dans le cadre général (`AutoStabilisation`) ; reste le
+   cas d'agents durablement en panne ou hostiles, et une borne en nombre de tours.
 5. Passage à **Mathlib** (`Finset`, `Multiset`) pour remplacer `Outils` et
    réutiliser l'ordre multi-ensemble de Dershowitz–Manna.
 6. **Entrepôt** : absence d'interblocage pour tous les robots à la fois ;

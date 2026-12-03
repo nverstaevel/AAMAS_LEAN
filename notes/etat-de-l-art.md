@@ -88,6 +88,20 @@ démontrées. C'est notre particularité, mais elle se montre par des exemples, 
 | `peut_pousser` | Okumura et coll., [PIBT](https://arxiv.org/abs/1901.11282), lemme 1. Leur théorème 1 va plus loin : chaque agent atteint son but en au plus diam(G) × le nombre d'agents (en partie) |
 | `parties_ratees` | Proche des bornes d'erreurs de R-max et de ses suites (de mémoire, non vérifié) |
 
+## Le pont avec l'auto-stabilisation
+
+`AMAS/AutoStabilisation.lean` (3 décembre 2026) exploite l'équivalence avec le critère d'Altisen et coll.
+
+* **Connu :** convergence depuis tout état, puis immobilité, c'est la définition d'un algorithme auto-stabilisant
+  « silencieux » (Altisen et coll. en démontrent en Coq). Notre élection entre voisins est un *gestionnaire de
+  conflits* : M. Gradinariu et S. Tixeuil, *Conflict Managers for Self-stabilization without Fairness Assumption*,
+  2006 ([HAL](https://hal.archives-ouvertes.fr/hal-01336216), repéré). Ils s'en servent pour la même chose : passer d'un agent à la fois à plusieurs ensemble,
+  sans équité.
+* **Ce que nous ajoutons :** le résultat vaut pour tout AMAS dont les réparations respectent la règle, et l'état atteint
+  est coopératif, donc adéquat sous couplage. Le tout est vérifié en Lean.
+* **Conséquence pour l'article :** il ne faut pas présenter cela comme une nouveauté de l'algorithmique répartie, mais
+  comme ce que les AMAS gagnent à parler sa langue.
+
 ## Ce qu'un article pourrait défendre
 
 1. **Formaliser la théorie des AMAS**, et dire ce qui en sort : un énoncé vrai mais faible, une réciproque

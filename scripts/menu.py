@@ -23,6 +23,7 @@ THEMES = [
     ('processus-gaussiens.html', 'Processus gaussiens locaux', "Des zones qui se coupent et fusionnent"),
     ('contextes-gp.html', 'Agents contexte et GP', "Prédire en connaissant son incertitude")]),
   ('Robots et essaims', [
+    ('stabilisation.html', 'Agir tous ensemble', "Se remettre de tout, sans osciller"),
     ('essaim.html', 'Essaim qui se répare', "Des milliers de robots tiennent une forme"),
     ('entrepot.html', 'Entrepôt robotisé', "Des robots qui se cèdent le passage"),
     ('simulation.html', 'Patrouille', "Garder un terrain sans oublier de case"),

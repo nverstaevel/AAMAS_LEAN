@@ -36,6 +36,8 @@ import AMAS.Habitudes
 import AMAS.Brigade
 import AMAS.Altisen
 import AMAS.Causale
+import AMAS.AutoStabilisation
+import AMAS.Exemples.Coloration
 import AMAS.Partage
 import AMAS.Permanent
 import AMAS.Evolution

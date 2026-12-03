@@ -68,6 +68,7 @@ jobs:
           envelopper docs/entrepot.html _site/entrepot.html
           envelopper docs/presentation.html _site/presentation.html
           envelopper docs/synthese.html _site/synthese.html
+          envelopper docs/stabilisation.html _site/stabilisation.html
           envelopper docs/modeles.html _site/modeles.html
           cp -r docs/modeles _site/modeles
 

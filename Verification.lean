@@ -230,3 +230,13 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Causale.relecture_au_premier_ecart
 #print axioms AMAS.Causale.relecture
 #print axioms AMAS.Causale.relecture_ne_perd_rien
+#print axioms AMAS.Dynamique.Criticite.silence
+#print axioms AMAS.Dynamique.Criticite.reparations_finies
+#print axioms AMAS.Dynamique.Criticite.retour
+#print axioms AMAS.Dynamique.Criticite.auto_stabilisation
+#print axioms AMAS.Dynamique.Criticite.auto_adequation
+#print axioms AMAS.Dynamique.Criticite.cout_perturbation
+#print axioms AMAS.Dynamique.Election.independants
+#print axioms AMAS.Dynamique.Election.stabilise
+#print axioms AMAS.Coloration.coloration_stabilise
+#print axioms AMAS.Coloration.coloration_oscille

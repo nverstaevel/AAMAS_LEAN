@@ -1,0 +1,7 @@
+référence                          ret -31.53 ±1.25 dég 315 maisons 62.0 perdues 1.81 brûlé 0.227 éteints 5.8 alertes 10.2 chutes 0.00 t 75
+rien                               ret -37.24 ±1.46 dég 372 maisons 94.2 perdues 3.14 brûlé 0.245 éteints 0.0 alertes 0.0 chutes 0.00 t 80 | écart apparié -5.71 ±0.61
+rôles connus                       ret -24.64 ±0.96 dég 246 maisons 29.7 perdues 0.80 brûlé 0.199 éteints 8.0 alertes 0.0 chutes 0.00 t 64 | écart apparié 6.89 ±0.61
+camions sans prévision             ret -28.60 ±1.17 dég 286 maisons 46.8 perdues 1.26 brûlé 0.217 éteints 8.7 alertes 0.0 chutes 0.00 t 70 | écart apparié 2.93 ±0.50
+    moins « rôles connus » : -3.96 ±0.41 
+drones de la référence             ret -25.44 ±0.98 dég 254 maisons 33.4 perdues 0.90 brûlé 0.202 éteints 7.6 alertes 8.9 chutes 0.00 t 65 | écart apparié 6.09 ±0.58
+    moins « rôles connus » : -0.80 ±0.31 

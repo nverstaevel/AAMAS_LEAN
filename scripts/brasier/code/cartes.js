@@ -1,0 +1,2 @@
+'use strict';const fs=require('fs'),path=require('path');const u8=s=>new Uint8Array(Buffer.from(s,'base64')),f32=s=>{const b=Buffer.from(s,'base64');return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));},i16=s=>{const b=Buffer.from(s,'base64');return new Int16Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));};
+const D=path.join(__dirname,'../donnees/');module.exports={u8,f32,i16,D,charge:(pre,seed)=>JSON.parse(fs.readFileSync(`${D}cartes-${pre}-${seed}.json`)).map(c=>({...c,ter:u8(c.ter),alt:f32(c.alt)}))};

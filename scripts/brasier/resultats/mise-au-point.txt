@@ -1,0 +1,36 @@
+scripted                           ret -33.59 ±1.65 dég 336 maisons 59.4 perdues 1.75 brûlé 0.243 éteints 6.5 alertes 12.1 chutes 0.00 t 77
+plans, tout vu                     ret -27.12 ±1.22 dég 271 maisons 31.6 perdues 0.87 brûlé 0.217 éteints 8.2 alertes 0.0 chutes 0.00 t 66 | écart apparié 6.47 ±0.78
+    336s
+effets Ha40                        ret -29.16 ±1.39 dég 292 maisons 40.0 perdues 1.15 brûlé 0.225 éteints 7.1 alertes 0.0 chutes 0.00 t 68 | écart apparié 4.44 ±0.58
+    323s
+effets Ha10                        ret -29.20 ±1.35 dég 292 maisons 39.7 perdues 1.16 brûlé 0.225 éteints 6.5 alertes 0.0 chutes 0.00 t 68 | écart apparié 4.39 ±0.62
+    333s
+effets Ha120                       ret -28.49 ±1.29 dég 285 maisons 37.9 perdues 1.09 brûlé 0.222 éteints 7.2 alertes 0.0 chutes 0.00 t 67 | écart apparié 5.10 ±0.69
+    318s
+rien, tout vu                      ret -29.66 ±1.38 dég 297 maisons 41.0 perdues 1.22 brûlé 0.228 éteints 5.8 alertes 0.0 chutes 0.00 t 69 | écart apparié 3.93 ±0.66
+    312s
+effets, feux                       ret -29.84 ±1.31 dég 298 maisons 39.9 perdues 1.18 brûlé 0.228 éteints 4.8 alertes 0.0 chutes 0.00 t 71 | écart apparié 3.75 ±0.78
+    328s
+effets, feux, demandes             ret -30.14 ±1.34 dég 301 maisons 42.4 perdues 1.26 brûlé 0.229 éteints 5.0 alertes 0.0 chutes 0.00 t 72 | écart apparié 3.46 ±0.65
+    351s
+effets, feux, demandes x5          ret -30.07 ±1.37 dég 301 maisons 41.8 perdues 1.24 brûlé 0.229 éteints 4.8 alertes 0.0 chutes 0.00 t 71 | écart apparié 3.52 ±0.72
+    347s
+jeu                                ret -30.53 ±1.41 dég 305 maisons 45.6 perdues 1.38 brûlé 0.230 éteints 5.4 alertes 0.0 chutes 0.00 t 71 | écart apparié 3.06 ±0.64
+    315s
+rien                               ret -35.21 ±1.65 dég 352 maisons 73.1 perdues 2.35 brûlé 0.244 éteints 3.0 alertes 0.0 chutes 0.00 t 76 | écart apparié -1.61 ±0.63
+    195s
+aucune vue, effets, demandes       ret -35.40 ±1.66 dég 354 maisons 74.6 perdues 2.42 brûlé 0.244 éteints 2.9 alertes 0.0 chutes 0.00 t 76 | écart apparié -1.81 ±0.60
+    237s
+scripted                           ret -33.59 ±1.65 dég 336 maisons 59.4 perdues 1.75 brûlé 0.243 éteints 6.5 alertes 12.1 chutes 0.00 t 77
+effets rho2                        ret -28.31 ±1.29 dég 283 maisons 36.2 perdues 1.03 brûlé 0.221 éteints 7.1 alertes 0.0 chutes 0.00 t 67 | écart apparié 5.28 ±0.74
+    324s
+effets rho4                        ret -28.01 ±1.26 dég 280 maisons 35.9 perdues 1.01 brûlé 0.219 éteints 6.7 alertes 0.0 chutes 0.00 t 66 | écart apparié 5.58 ±0.74
+    324s
+effets rho8                        ret -28.16 ±1.25 dég 282 maisons 35.5 perdues 1.03 brûlé 0.220 éteints 6.8 alertes 0.0 chutes 0.00 t 68 | écart apparié 5.44 ±0.74
+    323s
+
+# Forfait sur les feux encore actifs après 120 tours simulés, ou simulation jusqu'à la fin de la partie (graine 101, 150 cartes)
+connus, forfait                    ret -28.24 ±1.44 dég 282 maisons 29.1 perdues 0.77 brûlé 0.229 éteints 8.5 alertes 0.0 chutes 0.00 t 66 | écart apparié 6.93 ±0.96
+connus, sans forfait               ret -27.66 ±1.41 dég 277 maisons 25.9 perdues 0.69 brûlé 0.227 éteints 9.0 alertes 0.0 chutes 0.00 t 67 | écart apparié 7.52 ±0.95
+inconnus, forfait                  ret -28.99 ±1.48 dég 290 maisons 32.4 perdues 0.89 brûlé 0.231 éteints 7.0 alertes 0.0 chutes 0.00 t 67 | écart apparié 6.19 ±0.89
+inconnus, sans forfait             ret -28.39 ±1.44 dég 284 maisons 28.8 perdues 0.79 brûlé 0.230 éteints 7.6 alertes 0.0 chutes 0.00 t 68 | écart apparié 6.79 ±0.96

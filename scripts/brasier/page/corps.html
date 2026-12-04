@@ -1,0 +1,50 @@
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application 21 · BRASIER et preuve en Lean 4</span>
+    <h1>Feu, drones et camions</h1>
+    <p class="lede">Un feu part sous le brouillard. Les drones voient loin et n'éteignent rien. Les camions éteignent et ne voient presque rien. C'est la première application où les agents ont des rôles différents, donc des criticités différentes. <strong>Faut-il connaître le rôle des autres pour coopérer ?</strong> Ici, presque pas : il suffit de savoir ce que les autres vont changer.</p>
+    <div class="links">
+      <a href="#props-title">Ce qui est prouvé</a><a href="#s-faut-il-connaitre-les-roles">Les mesures</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Roles.lean" target="_blank" rel="noopener">Roles.lean</a><a href="https://github.com/julien6/BRASIER" target="_blank" rel="noopener">Le jeu d'origine</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+    </div>
+  </header>
+
+  <section id="simulation" class="jeu duel" aria-label="La simulation">
+    <div class="carte barre">
+      <div class="segs"><button type="button" id="b-pause">Pause</button><button type="button" id="b-neuf">Autre carte</button><button type="button" id="b-revoir">Rejouer</button></div>
+      <div class="segs"><span class="sous" id="n-carte"></span><span class="sous" id="n-vent"></span></div>
+    </div>
+    <div class="camps">
+      <div class="camp"><select id="s-0" aria-label="Équipe de gauche"></select><div class="points" id="p-0"></div><div class="salle"><canvas id="c-0" role="img" aria-label="Carte de la première équipe : feu, drones et camions"></canvas></div><div class="tableau"><div class="situation" id="h-0"></div><div class="equipe" id="f-0"></div></div><p class="note etat" id="d-0"></p></div>
+      <div class="camp"><select id="s-1" aria-label="Équipe de droite"></select><div class="points" id="p-1"></div><div class="salle"><canvas id="c-1" role="img" aria-label="Carte de la seconde équipe : feu, drones et camions"></canvas></div><div class="tableau"><div class="situation" id="h-1"></div><div class="equipe" id="f-1"></div></div><p class="note etat" id="d-1"></p></div>
+    </div>
+    <div class="tableau legende" id="legende" aria-label="Légende"></div>
+    <p class="note">Les cartes sont dessinées comme dans le jeu d'origine. Touchez un agent pour voir le feu tel qu'il l'imagine. Touchez la carte pour y allumer un feu, dans les deux camps.</p>
+    <div class="reglages">
+      <div class="carte">
+        <span class="sous">Afficher</span><div class="segs" id="g-vue" role="group" aria-label="Ce que montre la carte"></div>
+        <p class="note">Le brouillard assombrit ce que personne ne voit. Les agents, eux, n'y voient rien.</p>
+      </div>
+      <div class="carte">
+        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="1" max="12" step="1" value="4"></div>
+        <p class="note" id="n-calcul">Chaque camion simule des dizaines de futurs du feu avant d'agir.</p>
+      </div>
+      <div class="carte">
+        <span class="sous">Parties terminées sur cette page</span>
+        <p id="bilan" class="note">Aucune pour l'instant.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="regle-title">
+    <h2 id="regle-title">Deux rôles, une seule unité</h2>
+    <div class="paires">
+      <div><b>La criticité du drone</b>De combien la perte prévue change selon qu'une case qu'il ne voit pas brûle ou non. Il va là où son regard lève le plus de ce doute, en comptant le trajet. Sa batterie décide du retour.</div>
+      <div><b>La criticité du camion</b>La perte prévue si les choses suivent leur cours. Il essaie plusieurs plans dans des futurs simulés : éteindre ici, garder une maison, refaire de l'eau. Il n'en change que si la perte prévue baisse.</div>
+      <div><b>Ce qu'ils se disent</b>Les deux comptent en perte attendue. Un agent annonce ce que son acte va changer : « cette case sera arrosée à tel tour », « cette zone sera vue ». Personne ne dit qui il est.</div>
+    </div>
+    <p>Chaque agent a sa propre idée du feu : 48 mondes possibles, avancés avec les règles du jeu et corrigés par ce qu'il voit et ce qu'on lui dit. La page n'en garde que 24, pour calculer assez vite.</p>
+  </section>
+
+<!--SUITE-->
+</div>

@@ -14,7 +14,7 @@ sans accès aux articles payants. « Lu » veut dire que j'ai lu les définition
 
 **Conséquence :** un article ne peut pas s'appuyer d'abord sur le théorème de convergence. L'angle le plus
 défendable est *ce que la théorie des AMAS garantit vraiment, une fois formalisée, et ce que cela donne sur
-vingt applications*, défauts compris.
+vingt et une applications*, défauts compris.
 
 ## 1. Une preuve générique de convergence
 
@@ -131,7 +131,7 @@ exemple). Les comparaisons portent donc sur nos propres variantes : seuils régl
    l'auto-stabilisation. C'est un résultat positif, et une passerelle.
 3. **Deux régimes et une criticité à choisir** : converger ou rester borné, et l'attente, le manque ou la
    proximité garantissent des choses différentes.
-4. **Vingt applications avec leurs défaites**, et une réponse mesurée à « quand choisir un AMAS ? ».
+4. **Vingt et une applications avec leurs défaites**, et une réponse mesurée à « quand choisir un AMAS ? ».
 
 ## Avant d'écrire
 

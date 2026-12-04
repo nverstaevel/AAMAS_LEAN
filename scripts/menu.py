@@ -25,6 +25,7 @@ THEMES = [
   ('Robots et essaims', [
     ('stabilisation.html', 'Agir tous ensemble', "Se remettre de tout, sans osciller"),
     ('survie.html', 'Survivre ensemble', "Un abri, des gardes qui se relaient, des monstres"),
+    ('brasier.html', 'Feu, drones et camions', "Deux rôles coopèrent sans se connaître"),
     ('essaim.html', 'Essaim qui se répare', "Des milliers de robots tiennent une forme"),
     ('entrepot.html', 'Entrepôt robotisé', "Des robots qui se cèdent le passage"),
     ('simulation.html', 'Patrouille', "Garder un terrain sans oublier de case"),

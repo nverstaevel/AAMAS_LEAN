@@ -1,0 +1,2 @@
+// actes au hasard, uniformes
+'use strict';module.exports={hasard:(w,o)=>{let a=(o.graine||7)+w.base*31+Math.round(w.force*1e6);const r=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};return()=>[w.dr.map(()=>r()*10|0),w.ca.map(()=>r()*10|0)];}};

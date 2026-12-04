@@ -1,0 +1,7 @@
+référence                          ret -3.10 ±0.27 dég 31 maisons 6.6 perdues 0.15 brûlé 0.118 éteints 1.7 alertes 2.1 chutes 0.00 t 25
+rien                               ret -4.12 ±0.37 dég 41 maisons 12.8 perdues 0.42 brûlé 0.133 éteints 0.0 alertes 0.0 chutes 0.00 t 28 | écart apparié -1.02 ±0.18
+rôles connus                       ret -2.27 ±0.19 dég 23 maisons 3.6 perdues 0.06 brûlé 0.102 éteints 3.3 alertes 0.0 chutes 0.00 t 21 | écart apparié 0.82 ±0.12
+rôles inconnus                     ret -2.35 ±0.19 dég 23 maisons 3.7 perdues 0.07 brûlé 0.104 éteints 3.0 alertes 0.0 chutes 0.00 t 21 | écart apparié 0.75 ±0.11
+    moins « rôles connus » : -0.08 ±0.03  moins « rôles inconnus » : 0.00 ±0.00
+canaux du jeu                      ret -2.44 ±0.21 dég 24 maisons 3.6 perdues 0.09 brûlé 0.107 éteints 2.6 alertes 0.0 chutes 0.00 t 21 | écart apparié 0.66 ±0.11
+    moins « rôles connus » : -0.16 ±0.04  moins « rôles inconnus » : -0.09 ±0.03

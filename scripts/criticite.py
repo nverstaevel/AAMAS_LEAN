@@ -156,6 +156,14 @@ PAGES = {
   apport="Un groupe ne voit pas les autres. "+m('Abri.locale_globale')+" montre qu'il n'en a pas besoin : s'il fait baisser ses propres criticités sans changer celles des absents, la criticité globale baisse. "+m('tient_ensemble')+" dit ce que le relais rapporte : les vies de tous s'ajoutent.",
   limite="Le coût d'un assaut est une moyenne dans le jeu, un maximum dans la preuve. Et la faim, qui empêche de guérir, n'entre dans la criticité ni de l'une ni de l'autre.",
   lean=['Abri']),
+ 'brasier.html': dict(
+  intro="Deux <b>rôles</b>, deux criticités, une seule unité : la perte attendue, celle que compte le jeu.",
+  lignes=[("Drone", "il ignore une chose qui pourrait coûter cher", "dans le petit modèle, <b>1 tant que le feu n'est pas repéré</b>", "de combien la perte prévue <b>dépend d'une case qu'il ne voit pas</b> ; en dessous d'un seuil de batterie, il rentre"),
+          ("Camion", "le feu va coûter", "dans le petit modèle, <b>le nombre de cases en feu</b>", "la <b>perte prévue</b> avec son plan, moyenne sur 48 futurs simulés")],
+  role="Le drone va où son regard lève le plus de doute, trajet compris. Le camion garde son plan, sauf si un autre baisse la perte prévue. Chacun tient compte des effets annoncés par les autres, sans savoir de qui ils viennent.",
+  apport="C'est la première application où les agents n'ont pas les mêmes capacités. "+m('decision_baisse')+" montre que chaque décision baisse la criticité globale prévue sans connaître aucun autre rôle. "+m('competence_mixte_ssi')+" dit quand l'équipe suffit : toute difficulté peut être baissée par au moins un agent. "+m('effet_vaut_role')+" explique pourquoi annoncer un effet vaut dire qui l'on est.",
+  limite="La preuve suppose une prévision commune. Dans le jeu, chacun prévoit avec sa propre idée du feu. La batterie suit une règle simple, hors de la criticité.",
+  lean=['Roles']),
 }
 def section(p):
     d = PAGES[p]

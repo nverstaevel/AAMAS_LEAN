@@ -67,6 +67,7 @@ jobs:
           envelopper docs/brigade.html _site/brigade.html
           envelopper docs/atelier.html _site/atelier.html
           envelopper docs/survie.html _site/survie.html
+          envelopper docs/brasier.html _site/brasier.html
           envelopper docs/entrepot.html _site/entrepot.html
           envelopper docs/presentation.html _site/presentation.html
           envelopper docs/synthese.html _site/synthese.html

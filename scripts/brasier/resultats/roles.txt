@@ -1,0 +1,17 @@
+référence                          ret -31.53 ±1.25 dég 315 maisons 62.0 perdues 1.81 brûlé 0.227 éteints 5.8 alertes 10.2 chutes 0.00 t 75
+rien                               ret -37.24 ±1.46 dég 372 maisons 94.2 perdues 3.14 brûlé 0.245 éteints 0.0 alertes 0.0 chutes 0.00 t 80 | écart apparié -5.71 ±0.61
+rôles connus                       ret -24.64 ±0.96 dég 246 maisons 29.7 perdues 0.80 brûlé 0.199 éteints 8.0 alertes 0.0 chutes 0.00 t 64 | écart apparié 6.89 ±0.61
+rôles inconnus                     ret -25.38 ±0.99 dég 254 maisons 32.0 perdues 0.90 brûlé 0.202 éteints 7.1 alertes 0.0 chutes 0.00 t 65 | écart apparié 6.15 ±0.57
+    moins « rôles connus » : -0.74 ±0.30  moins « rôles inconnus » : 0.00 ±0.00
+rien sur les autres                ret -26.74 ±1.04 dég 267 maisons 35.3 perdues 1.05 brûlé 0.209 éteints 5.8 alertes 0.0 chutes 0.00 t 67 | écart apparié 4.79 ±0.55
+    moins « rôles connus » : -2.10 ±0.25  moins « rôles inconnus » : -1.36 ±0.27
+inconnus, seuls les feux sont dits ret -27.08 ±1.02 dég 271 maisons 33.6 perdues 0.96 brûlé 0.213 éteints 5.2 alertes 0.0 chutes 0.00 t 70 | écart apparié 4.45 ±0.55
+    moins « rôles connus » : -2.44 ±0.34  moins « rôles inconnus » : -1.70 ±0.27
+inconnus, feux et demandes         ret -27.02 ±1.04 dég 270 maisons 35.2 perdues 1.03 brûlé 0.211 éteints 5.1 alertes 0.0 chutes 0.00 t 69 | écart apparié 4.51 ±0.54
+    moins « rôles connus » : -2.39 ±0.30  moins « rôles inconnus » : -1.64 ±0.24
+canaux du jeu                      ret -27.30 ±1.06 dég 273 maisons 37.8 perdues 1.13 brûlé 0.211 éteints 5.2 alertes 0.0 chutes 0.00 t 68 | écart apparié 4.23 ±0.53
+    moins « rôles connus » : -2.66 ±0.31  moins « rôles inconnus » : -1.92 ±0.27
+sans aucun message                 ret -33.69 ±1.28 dég 337 maisons 73.3 perdues 2.34 brûlé 0.233 éteints 2.5 alertes 0.0 chutes 0.00 t 76 | écart apparié -2.15 ±0.52
+    moins « rôles connus » : -9.05 ±0.67  moins « rôles inconnus » : -8.31 ±0.66
+rôles connus, drones immobiles     ret -32.86 ±1.23 dég 329 maisons 69.6 perdues 2.17 brûlé 0.230 éteints 3.5 alertes 0.0 chutes 0.00 t 76 | écart apparié -1.33 ±0.49
+    moins « rôles connus » : -8.22 ±0.63  moins « rôles inconnus » : -7.48 ±0.58

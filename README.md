@@ -30,7 +30,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des vingt applications et de leur apport à la théorie** :
+**Présentation des vingt et une applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -118,6 +118,10 @@ code et mesures : `scripts/atelier/`).
 <https://nverstaevel.github.io/AAMAS_LEAN/survie.html> (source : `docs/survie.html`,
 code et mesures : `scripts/gridcraft/`).
 
+**Feu, drones et camions, sur le banc BRASIER** :
+<https://nverstaevel.github.io/AAMAS_LEAN/brasier.html> (source : `docs/brasier.html`,
+code et mesures : `scripts/brasier/`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
 rangées par thème dans le script). Il se lance en dernier.
@@ -126,7 +130,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les vingt modèles AMAS en schémas** :
+**Les vingt et un modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -173,6 +177,7 @@ secondes.
 | `AMAS/Brigade.lean` | Cuisine à N cuisiniers sans chef : enchères presque optimales, le plus critique avance toujours (`docs/brigade.html`) |
 | `AMAS/Atelier.lean` | Atelier flexible : ententes de toute taille, choix libre, plan commun à plusieurs groupes (`docs/atelier.html`) |
 | `AMAS/Abri.lean` | Abri gardé, baisse locale et globale, relais (`docs/survie.html`) |
+| `AMAS/Roles.lean` | Coopérer entre rôles différents : effets annoncés, compétence mixte (`docs/brasier.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -832,6 +837,23 @@ Application : un atelier flexible (`docs/atelier.html`).
 Le coût d'un assaut est supposé borné ; dans le jeu, la valeur retenue est une moyenne.
 
 Application : survivre ensemble dans Gridcraft (`docs/survie.html`).
+
+### 28. Coopérer entre rôles différents (`Roles`)
+
+* `annonces_anonymes`, `decision_anonyme` (V1) : décider d'après les effets annoncés ne dépend pas de
+  leur émetteur.
+* `decision_baisse` (V2), `decisions_finies` (V3) : chaque décision baisse la criticité globale prévue,
+  sans connaître aucun autre rôle, et les décisions s'arrêtent.
+* `competence_mixte_ssi` (V4) : l'équipe atteint toujours une criticité nulle si et seulement si toute
+  difficulté peut être baissée par au moins un agent.
+* `equipe_mixte_suffit`, `eteindre_seul_echoue`, `observer_seul_echoue` (V5) : un drone et un camion y
+  arrivent ensemble, aucun des deux seul.
+* `information_suffisante`, `sans_annonce_echoue`, `annonce_suffit` (V6) : ce qu'il faut savoir de l'autre.
+* `effet_vaut_role` (V7) : si la perte ne dépend de l'autre que par son effet, l'effet vaut le rôle.
+
+Les annonces sont supposées exactes, et la prévision commune à tous.
+
+Application : feu, drones et camions (`docs/brasier.html`).
 
 ## Axiomes
 

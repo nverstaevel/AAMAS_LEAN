@@ -1,0 +1,3 @@
+// Joue 8 parties avec le moteur embarqué dans la page : scores et temps de calcul par tour.
+const fs=require('fs'),P=__dirname+'/';const{CAMP,CARTES}=new Function('document',fs.readFileSync(P+'coeur.js')+fs.readFileSync(P+'cartes.js')+';return{CAMP,CARTES}')({});
+for(const m of ['ref','idle','connus','inconnus','jeu','muet']){let R=[],t0=Date.now(),n=0,mx=0;for(const c of CARTES.slice(0,8)){const k=CAMP.ouvre(c,m);let im=k.image();while(!im.fini){const a=Date.now();im=k.tour([]);mx=Math.max(mx,Date.now()-a);n++;}R.push(im.ret.toFixed(1));}console.log(m,R.join(' '),((Date.now()-t0)/n).toFixed(0)+' ms/tour, max',mx);}

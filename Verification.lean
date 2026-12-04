@@ -272,3 +272,17 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Abri.tient_ensemble
 #print axioms AMAS.Abri.tombe_seul
 #print axioms AMAS.Abri.six_agents
+
+-- Coopérer entre rôles différents
+#print axioms AMAS.Roles.annonces_anonymes
+#print axioms AMAS.Roles.decision_anonyme
+#print axioms AMAS.Roles.decision_baisse
+#print axioms AMAS.Roles.decisions_finies
+#print axioms AMAS.Roles.competence_mixte_ssi
+#print axioms AMAS.Roles.equipe_mixte_suffit
+#print axioms AMAS.Roles.eteindre_seul_echoue
+#print axioms AMAS.Roles.observer_seul_echoue
+#print axioms AMAS.Roles.information_suffisante
+#print axioms AMAS.Roles.effet_vaut_role
+#print axioms AMAS.Roles.sans_annonce_echoue
+#print axioms AMAS.Roles.annonce_suffit

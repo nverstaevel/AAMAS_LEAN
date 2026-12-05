@@ -37,6 +37,7 @@ import AMAS.Brigade
 import AMAS.Atelier
 import AMAS.Abri
 import AMAS.Roles
+import AMAS.Couplage
 import AMAS.Altisen
 import AMAS.Causale
 import AMAS.AutoStabilisation

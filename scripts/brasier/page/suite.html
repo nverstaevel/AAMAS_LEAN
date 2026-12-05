@@ -10,6 +10,9 @@
         <tr><td><strong>V5.</strong> Deux rôles ensemble y arrivent, alors qu'aucun des deux n'y arrive seul</td><td class="lean">equipe_mixte_suffit, eteindre_seul_echoue, observer_seul_echoue</td><td><span class="badge b-proved">Prouvé</span> dans un petit modèle : un feu caché, un drone, un camion</td></tr>
         <tr><td><strong>V6.</strong> Sans annonce, il peut falloir connaître le rôle de l'autre</td><td class="lean">sans_annonce_echoue, information_suffisante</td><td><span class="badge b-proved">Prouvé</span> par un contre-exemple</td></tr>
         <tr><td><strong>V7.</strong> L'effet vaut le rôle : à toute règle qui connaît le rôle de l'autre correspond une règle qui ne connaît que son effet, et qui ne fait jamais pire</td><td class="lean">effet_vaut_role</td><td><span class="badge b-proved">Prouvé</span> si la perte ne dépend de l'autre que par son effet</td></tr>
+        <tr><td><strong>V8.</strong> Une criticité locale qui approche la vraie perte à ε près fait perdre au plus 2ε par décision, et pas moins dans le pire cas</td><td class="lean">choix_local, choix_local_serre</td><td><span class="badge b-proved">Prouvé</span> pour toute perte et toute criticité entières</td></tr>
+        <tr><td><strong>V9.</strong> Si un agent ne change d'avis que pour une baisse locale d'au moins m, avec m &gt; 2ε, chaque changement baisse la vraie perte, et les changements s'arrêtent ; avec m ≤ 2ε, la vraie perte peut monter</td><td class="lean">pas_local_baisse, pas_locaux_finis, marge_serre</td><td><span class="badge b-proved">Prouvé</span> sous la même condition</td></tr>
+        <tr><td><strong>V10.</strong> Aider le plus critique ne laisse jamais monter la pire criticité, mais la somme des criticités peut monter autant qu'on veut</td><td class="lean">aide_critique_max, aide_critique_hausse_somme</td><td><span class="badge b-proved">Prouvé</span> pour la règle d'aide au plus critique du cadre</td></tr>
         <tr><td>Éteindre le feu, dans le jeu réel</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
       </tbody></table></div>
 
@@ -72,6 +75,7 @@
       <li><strong>Les criticités locales battent la référence, de 3,29 ± 0,51 points.</strong> Elles reposent sur la même perception que la référence, sans rien simuler.</li>
       <li><strong>La criticité globale rapporte encore 3,61 ± 0,42 points.</strong> C'est l'écart avec l'AMAS à rôles connus. Il vient des futurs simulés, donc de la connaissance des règles du feu, et coûte huit fois plus de calcul.</li>
       <li><strong>PPO fait mieux que l'AMAS classique</strong>, d'environ un point et demi, et décide encore plus vite.</li>
+      <li><strong>Ce que dit la preuve (V8 à V10).</strong> Une criticité locale n'est qu'une approximation de la perte. Si elle s'en écarte d'au plus ε, chaque décision perd au plus 2ε, et une marge de décision supérieure à 2ε garantit que la vraie perte baisse. Aider le plus critique empêche la pire criticité de monter, pas la perte totale. Les 3,61 points mesurés sont ce que coûte, ici, cet écart : ε n'est pas connu dans le jeu.</li>
       <li><strong>L'entraide entre agents rapporte peu ici.</strong> Ne plus compter les autres camions coûte 0,56 point, et priver les camions de l'aide des drones 0,37. Ces écarts sont de l'ordre de l'incertitude. Ce qui compte, c'est de voir ensemble : sans partage des vues, les camions, qui ne voient qu'à une case, n'éteignent presque rien.</li>
     </ul></div>
 

@@ -641,6 +641,21 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <div class="chips"><a class="chip" href="#e-decision-anonyme">decision_anonyme</a><a class="chip" href="#e-decision-baisse">decision_baisse</a><a class="chip" href="#e-competence-mixte-ssi">competence_mixte_ssi</a><a class="chip" href="#e-sans-annonce-echoue">sans_annonce_echoue</a><a class="chip" href="#e-effet-vaut-role">effet_vaut_role</a></div>
       </div>
     </article>
+    <article class="step">
+      <span class="num">17</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Le couplage, à ε près</h3><span class="module">AMAS/Couplage.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>Le couplage est une hypothèse tout ou rien : l'action d'un agent est utile exactement quand la fonction est adéquate. Rien ne dit ce qui se passe si la criticité d'un agent n'approche que la vraie perte.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Une criticité locale à ε près de la vraie perte fait perdre au plus 2ε par décision, et cette borne est atteinte.</li>
+              <li>Ne changer d'avis que pour une baisse locale supérieure à 2ε garantit que la vraie perte baisse, et que les changements s'arrêtent. Avec une marge plus faible, la perte peut monter.</li>
+              <li>Aider le plus critique empêche la pire criticité de monter, mais la somme des criticités peut monter autant qu'on veut. Mesuré sur <a href="https://nverstaevel.github.io/AAMAS_LEAN/brasier.html#s-un-amas-plus-classique">feu, drones et camions</a>.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-choix-local">choix_local</a><a class="chip" href="#e-pas-locaux-finis">pas_locaux_finis</a><a class="chip" href="#e-marge-serre">marge_serre</a><a class="chip" href="#e-aide-critique-hausse-somme">aide_critique_hausse_somme</a></div>
+      </div>
+    </article>
   </section>
 
   <section class="summary" aria-label="Bilan">
@@ -813,6 +828,15 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
           <tr id="e-effet-vaut-role"><td class="name">effet_vaut_role</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si la perte ne dépend de l'autre que par son effet, connaître cet effet permet de ne jamais faire pire qu'en connaissant son rôle.</td></tr>
           <tr id="e-sans-annonce-echoue"><td class="name">sans_annonce_echoue</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Sans rien savoir de l'autre, tout acte échoue face à l'un des deux rôles.</td></tr>
           <tr id="e-annonce-suffit"><td class="name">annonce_suffit</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Une fois l'effet annoncé, une même règle convient aux deux rôles.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Couplage.lean</th></tr>
+          <tr id="e-choix-local"><td class="name">choix_local</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si la criticité locale approche la vraie perte à ε près, l'option de plus faible criticité locale perd au plus 2ε par rapport à toute autre.</td></tr>
+          <tr id="e-choix-local-serre"><td class="name">choix_local_serre</td><td class="kind"><span class="kindtag ex">Exemple</span></td><td>Cette perte de 2ε peut être atteinte.</td></tr>
+          <tr id="e-pas-local-baisse"><td class="name">pas_local_baisse</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Une baisse locale d'au moins m &gt; 2ε baisse la vraie perte d'au moins m − 2ε.</td></tr>
+          <tr id="e-pas-locaux-finis"><td class="name">pas_locaux_finis</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Il y a donc au plus L₀ / (m − 2ε) changements.</td></tr>
+          <tr id="e-couplage-exact"><td class="name">couplage_exact</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Pour ε = 0, toute baisse locale est une baisse de la vraie perte.</td></tr>
+          <tr id="e-marge-serre"><td class="name">marge_serre</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Avec une marge m ≤ 2ε, un changement permis peut faire monter la vraie perte de 2ε − m.</td></tr>
+          <tr id="e-aide-critique-max"><td class="name">aide_critique_max</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Aider le plus critique ne laisse jamais monter la pire criticité.</td></tr>
+          <tr id="e-aide-critique-hausse-somme"><td class="name">aide_critique_hausse_somme</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Mais la somme des criticités peut monter autant qu'on veut.</td></tr>
           <tr><th colspan="3" scope="rowgroup">AMAS/Altisen.lean, AMAS/Causale.lean</th></tr>
           <tr id="e-aidecritique-ssi-altisen"><td class="name">aideCritique_ssi_altisen</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>La règle d'aide au plus critique est équivalente au critère de terminaison d'Altisen, Corbineau et Devismes.</td></tr>
           <tr id="e-symptome-trompeur"><td class="name">symptome_trompeur</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Réparer toujours l'agent le plus en difficulté peut ne jamais rien changer.</td></tr>

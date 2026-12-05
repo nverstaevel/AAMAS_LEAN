@@ -178,6 +178,7 @@ secondes.
 | `AMAS/Atelier.lean` | Atelier flexible : ententes de toute taille, choix libre, plan commun à plusieurs groupes (`docs/atelier.html`) |
 | `AMAS/Abri.lean` | Abri gardé, baisse locale et globale, relais (`docs/survie.html`) |
 | `AMAS/Roles.lean` | Coopérer entre rôles différents : effets annoncés, compétence mixte (`docs/brasier.html`) |
+| `AMAS/Couplage.lean` | Le couplage à ε près : ce que coûte une criticité locale qui n'approche que la perte |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -855,6 +856,20 @@ Les annonces sont supposées exactes, et la prévision commune à tous.
 
 Application : feu, drones et camions (`docs/brasier.html`).
 
+### 29. Le couplage, à ε près (`Couplage`)
+
+Une criticité locale `l` approche la vraie perte `L` à `ε` près (`Proches`).
+
+* `choix_local`, `choix_local_serre` (V8) : choisir la plus faible criticité locale perd au plus `2ε`,
+  et cette borne est atteinte.
+* `pas_local_baisse`, `pas_locaux_finis`, `couplage_exact`, `marge_serre` (V9) : ne changer d'avis
+  que pour une baisse locale d'au moins `m > 2ε` baisse la vraie perte d'au moins `m - 2ε`, donc au
+  plus `L₀ / (m - 2ε)` changements ; avec `m ≤ 2ε`, la perte peut monter.
+* `aide_critique_max`, `aide_critique_hausse_somme` (V10) : aider le plus critique ne laisse jamais
+  monter la pire criticité, mais la somme peut monter autant qu'on veut.
+
+Application : l'AMAS classique de `docs/brasier.html`, où `ε` n'est pas connu.
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -868,7 +883,8 @@ Application : feu, drones et camions (`docs/brasier.html`).
 
 * La fonction du système est un champ libre : elle n'est pas calculée à
   partir du comportement des agents (pas d'émergence).
-* Le couplage reste une hypothèse globale.
+* Le couplage reste une hypothèse globale. `Couplage` en donne une version chiffrée, mais pour
+  une décision à la fois, et sans dire comment connaître `ε`.
 * L'ensemble des agents est fixe dans `Dynamique` ; `Evolution` traite la
   terminaison quand des agents sont créés ou supprimés, pas l'adéquation.
 * La criticité est entière. Avec des réels, il faudrait une décroissance

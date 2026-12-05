@@ -284,5 +284,13 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Roles.observer_seul_echoue
 #print axioms AMAS.Roles.information_suffisante
 #print axioms AMAS.Roles.effet_vaut_role
+#print axioms AMAS.Couplage.choix_local
+#print axioms AMAS.Couplage.choix_local_serre
+#print axioms AMAS.Couplage.pas_local_baisse
+#print axioms AMAS.Couplage.pas_locaux_finis
+#print axioms AMAS.Couplage.couplage_exact
+#print axioms AMAS.Couplage.marge_serre
+#print axioms AMAS.Couplage.aide_critique_max
+#print axioms AMAS.Couplage.aide_critique_hausse_somme
 #print axioms AMAS.Roles.sans_annonce_echoue
 #print axioms AMAS.Roles.annonce_suffit

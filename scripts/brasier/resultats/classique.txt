@@ -1,0 +1,13 @@
+référence                          ret -31.53 ±1.25 dég 315 maisons 62.0 perdues 1.81 brûlé 0.227 éteints 5.8 alertes 10.2 chutes 0.00 t 75
+rien                               ret -37.24 ±1.46 dég 372 maisons 94.2 perdues 3.14 brûlé 0.245 éteints 0.0 alertes 0.0 chutes 0.00 t 80 | écart apparié -5.71 ±0.61
+rôles connus                       ret -24.64 ±0.96 dég 246 maisons 29.7 perdues 0.80 brûlé 0.199 éteints 8.0 alertes 0.0 chutes 0.00 t 64 | écart apparié 6.89 ±0.61
+rôles inconnus                     ret -25.38 ±0.99 dég 254 maisons 32.0 perdues 0.90 brûlé 0.202 éteints 7.1 alertes 0.0 chutes 0.00 t 65 | écart apparié 6.15 ±0.57
+    moins « rôles connus » : -0.74 ±0.30  moins « rôles inconnus » : 0.00 ±0.00
+AMAS classique                     ret -28.24 ±1.13 dég 282 maisons 42.5 perdues 1.10 brûlé 0.217 éteints 8.6 alertes 0.0 chutes 0.00 t 69 | écart apparié 3.29 ±0.51
+    moins « rôles connus » : -3.61 ±0.42  moins « rôles inconnus » : -2.86 ±0.39
+classique, sans compter les autres camions ret -28.80 ±1.17 dég 288 maisons 45.3 perdues 1.21 brûlé 0.220 éteints 8.2 alertes 0.0 chutes 0.00 t 70 | écart apparié 2.73 ±0.50
+    moins « rôles connus » : -4.16 ±0.44  moins « rôles inconnus » : -3.42 ±0.41
+classique, sans aide des drones    ret -28.61 ±1.16 dég 286 maisons 45.0 perdues 1.19 brûlé 0.218 éteints 8.8 alertes 0.0 chutes 0.00 t 69 | écart apparié 2.92 ±0.50
+    moins « rôles connus » : -3.97 ±0.43  moins « rôles inconnus » : -3.23 ±0.42
+classique, sans partage des vues   ret -36.67 ±1.42 dég 367 maisons 91.0 perdues 3.03 brûlé 0.243 éteints 0.4 alertes 0.0 chutes 0.00 t 80 | écart apparié -5.14 ±0.58
+    moins « rôles connus » : -12.04 ±0.81  moins « rôles inconnus » : -11.29 ±0.79

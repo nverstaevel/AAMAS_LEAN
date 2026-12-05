@@ -8,7 +8,7 @@ def courbe(f='resultats/apprentissage.json'):
     for v in range(-35,-25,2):o.append(f'<line x1="{g}" x2="{W-dr}" y1="{n(y(v))}" y2="{n(y(v))}" style="stroke:var(--line);stroke-width:1"/>'+t(g-8,y(v)+4,f'−{-v}',a='end'))
     for v in range(0,251,50):o.append(t(x(v),H-b+20,str(v),a='middle'))
     o.append(t(x(125),H-6,'Millions de tours joués par PPO, étapes retenues bout à bout',a='middle')+t(g-40,18,'Score de mise au point (zéro est parfait)'))
-    for v,s in [(-27.66,'AMAS, rôles connus'),(-28.39,'AMAS, rôles inconnus'),(-33.59,'Référence officielle')]:
+    for v,s in [(-27.66,'AMAS, rôles connus'),(-28.39,'AMAS, rôles inconnus'),(-35.18,'Référence officielle')]:
         o.append(f'<line x1="{g}" x2="{W-dr}" y1="{n(y(v))}" y2="{n(y(v))}" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4"/>'+t(W-dr+8,y(v)+4,s,'--fg'))
     deb=0;P=[]
     for i,e in enumerate(d['etapes']):

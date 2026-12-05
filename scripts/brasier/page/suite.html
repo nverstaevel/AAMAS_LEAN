@@ -49,6 +49,32 @@
       <li><strong>La criticité des drones fait un peu mieux qu'un balayage.</strong> La référence fait parcourir à chaque drone un secteur en lignes, et c'est déjà presque aussi bon. Elle utilise pour cela un découpage fixé d'avance, dont mes drones se passent.</li>
     </ul></div>
 
+    <h3 id="s-un-amas-plus-classique">Un AMAS plus classique : des criticités locales</h3>
+    <p>L'AMAS mesuré plus haut ne compare pas des criticités d'agents. Chaque agent y estime <strong>la perte de toute l'équipe</strong> en simulant 48 futurs du feu, puis choisit l'acte qui la baisse le plus. C'est une criticité globale, partagée et descendue à tour de rôle. Dans la théorie d'origine, chaque agent a plutôt sa propre criticité, et aide le plus critique de ceux qu'il connaît. J'ai donc écrit cette version classique, sans aucun futur simulé :</p>
+    <div class="paires">
+      <div><b>La criticité d'un feu</b>Chaque groupe de cases en feu, vues ou crues, a sa criticité : la somme, sur ses cases, d'un poids qui croît quand une maison est proche. Elle est divisée par un plus le nombre de camions qui le combattent.</div>
+      <div><b>Le camion</b>Sa criticité est celle du feu qu'il combat. Il le quitte pour un autre feu si celui-ci, même avec lui en plus, resterait plus critique que le sien sans lui, avec une marge de 20 %. Il annonce le feu qu'il combat.</div>
+      <div><b>Le drone</b>Sa criticité est celle de ce qu'il ignore : pour chaque case qu'il ne voit pas, la probabilité qu'elle brûle, pondérée par la proximité des maisons. Il aide aussi les camions, en comptant les abords de leurs feux.</div>
+    </div>
+    <p>La perception ne change pas : vues partagées et mêmes croyances sur le feu. Les réglages ont été choisis sur les cartes de mise au point, une vingtaine d'essais en tout, puis la version a été mesurée une seule fois sur les 300 cartes réservées.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Équipe</th><th scope="col">Score</th><th scope="col">Maisons perdues</th><th scope="col">Écart avec la référence</th><th scope="col">Calcul par tour</th></tr></thead>
+      <tbody>
+        <tr><td>AMAS, criticité globale, rôles connus</td><td><strong>−24,64</strong></td><td>0,80</td><td>+6,89 ± 0,61</td><td>69 ms</td></tr>
+        <tr><td>Équipe apprise (PPO)</td><td>−26,77</td><td>0,96</td><td>+4,76 ± 0,56</td><td>3 ms</td></tr>
+        <tr><td><strong>AMAS classique, criticités locales</strong></td><td><strong>−28,24</strong></td><td>1,10</td><td>+3,29 ± 0,51</td><td>8 ms</td></tr>
+        <tr><td>Le même, sans compter les autres camions</td><td>−28,80</td><td>1,21</td><td>+2,73 ± 0,50</td><td></td></tr>
+        <tr><td>Le même, sans aide des drones aux camions</td><td>−28,61</td><td>1,19</td><td>+2,92 ± 0,50</td><td></td></tr>
+        <tr><td>Le même, sans partage des vues</td><td>−36,67</td><td>3,03</td><td>−5,14 ± 0,58</td><td></td></tr>
+        <tr><td>Référence officielle du jeu</td><td>−31,53</td><td>1,81</td><td>0</td><td>1 ms</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>Les criticités locales battent la référence, de 3,29 ± 0,51 points.</strong> Elles reposent sur la même perception que la référence, sans rien simuler.</li>
+      <li><strong>La criticité globale rapporte encore 3,61 ± 0,42 points.</strong> C'est l'écart avec l'AMAS à rôles connus. Il vient des futurs simulés, donc de la connaissance des règles du feu, et coûte huit fois plus de calcul.</li>
+      <li><strong>PPO fait mieux que l'AMAS classique</strong>, d'environ un point et demi, et décide encore plus vite.</li>
+      <li><strong>L'entraide entre agents rapporte peu ici.</strong> Ne plus compter les autres camions coûte 0,56 point, et priver les camions de l'aide des drones 0,37. Ces écarts sont de l'ordre de l'incertitude. Ce qui compte, c'est de voir ensemble : sans partage des vues, les camions, qui ne voient qu'à une case, n'éteignent presque rien.</li>
+    </ul></div>
+
     <h3 id="s-les-autres-tailles">Les autres tailles du jeu</h3>
     <p>BRASIER fournit deux autres configurations. Rien n'y a été réglé.</p>
     <div class="table-wrap"><table>
@@ -74,12 +100,13 @@
         <tr><td>AMAS, rôles inconnus</td><td><strong>−25,38</strong></td><td>0,90</td><td>+6,15 ± 0,57</td><td>55 ms</td></tr>
         <tr><td><strong>Équipe apprise (PPO)</strong></td><td><strong>−26,77</strong></td><td>0,96</td><td>+4,76 ± 0,56</td><td>3 ms</td></tr>
         <tr><td>AMAS, canaux du jeu seulement</td><td>−27,30</td><td>1,13</td><td>+4,23 ± 0,53</td><td>non mesuré</td></tr>
+        <tr><td>AMAS classique, criticités locales</td><td>−28,24</td><td>1,10</td><td>+3,29 ± 0,51</td><td>8 ms</td></tr>
         <tr><td>Référence officielle du jeu</td><td>−31,53</td><td>1,81</td><td>0</td><td>1 ms</td></tr>
       </tbody></table></div>
     <div class="notes"><ul>
       <li><strong>PPO bat nettement la référence, et reste derrière l'AMAS.</strong> Il lui manque 2,14 ± 0,43 points face aux rôles connus, et 1,39 ± 0,41 face aux rôles inconnus.</li>
       <li><strong>La comparaison juste est avec les rôles connus</strong> : l'équipe apprise partage aussi toutes ses vues, et connaît la place, la réserve et la destination de chacun.</li>
-      <li><strong>PPO fait jeu égal avec les variantes les plus pauvres de l'AMAS.</strong> Sans aucune annonce, l'AMAS qui partage ses vues obtient −26,74. Avec les seuls canaux du jeu, il obtient −27,30 : un demi-point d'écart, trop peu pour conclure.</li>
+      <li><strong>PPO bat l'AMAS classique, à criticités locales</strong>, présenté plus haut. <strong>Il fait jeu égal avec les variantes les plus pauvres de l'AMAS à criticité globale.</strong> Sans aucune annonce, l'AMAS qui partage ses vues obtient −26,74. Avec les seuls canaux du jeu, il obtient −27,30 : un demi-point d'écart, trop peu pour conclure.</li>
       <li><strong>Une fois entraîné, PPO décide environ vingt fois plus vite.</strong> L'AMAS n'a pas besoin d'entraînement, mais il simule le feu avant chaque décision, avec les règles exactes du jeu. Les durées sont prises sur un seul cœur du Mac, sur huit parties de mise au point.</li>
       <li><strong>Ce n'est pas une victoire sur PPO en général.</strong> C'est un seul entraînement, d'une dizaine d'heures, sur un ordinateur portable. Avec plus de calcul ou un autre réseau, l'ordre peut changer.</li>
     </ul></div>
@@ -131,6 +158,7 @@
         <li><strong>Ce qu'il faut partager est l'effet, pas l'identité.</strong> Un agent peut aider sans savoir qui il aide, si la difficulté et l'aide se comptent dans la même unité.</li>
         <li><strong>L'anonymat a une limite.</strong> « Cette case sera arrosée » laisse deviner que l'émetteur sait éteindre. On peut ignorer le rôle, pas la capacité utile.</li>
         <li><strong>Voir ensemble compte plus que tout.</strong> Se taire complètement fait tomber l'équipe sous la référence.</li>
+        <li><strong>La criticité de l'AMAS mesuré ici est globale.</strong> Chaque agent estime la perte de toute l'équipe. Avec des criticités locales, à la manière classique, l'équipe perd 3,61 points mais calcule huit fois moins.</li>
         <li><strong>Prévoir et annoncer vaut ici mieux qu'apprendre dix heures.</strong> L'AMAS part avec les règles du feu, que PPO doit découvrir. En échange, PPO décide bien plus vite.</li>
       </ul>
       <h3 id="s-les-limites">Les limites</h3>
@@ -141,6 +169,7 @@
         <li><strong>Une annonce est figée</strong>, alors que l'agent s'adapte ensuite. L'écart entre rôles connus et inconnus peut venir de là, mais ce n'est pas démontré.</li>
         <li><strong>Ces cartes réservées ont servi deux fois.</strong> Une première version arrêtait ses simulations après 120 tours et ajoutait un forfait pour les feux encore actifs. Ce forfait pouvait exploser. Je l'ai remplacé par une simulation jusqu'à la fin de la partie, choix fait sur les cartes de mise au point, puis j'ai tout remesuré. Le score est passé de −25,96 à −24,64 avec les rôles connus.</li>
         <li><strong>PPO n'a pas les mêmes gestes que l'AMAS.</strong> Il choisit des destinations, pas chaque acte. Il ne peut donc pas arroser d'avance une case qui ne brûle pas encore, ce que fait l'AMAS. L'apprentissage geste par geste aurait cette liberté, mais il a échoué.</li>
+        <li><strong>L'AMAS classique n'est qu'une version parmi d'autres.</strong> D'autres criticités locales pourraient faire mieux. Il a été réglé sur les mêmes cartes de mise au point, en une vingtaine d'essais.</li>
         <li><strong>L'entraînement n'a été mené à bout qu'une fois</strong>, sur la taille d'origine. Je ne connais pas l'écart d'un entraînement à l'autre. PPO progressait encore un peu à la fin. Il n'a pas été essayé sur la petite et la grande carte.</li>
         <li><strong>Rien n'est prouvé</strong> sur la propagation du feu, les trajets ou la batterie.</li>
       </ul>

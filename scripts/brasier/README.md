@@ -17,6 +17,7 @@ Page : `docs/brasier.html`. Preuves : `AMAS/Roles.lean`.
   `verifie-rendu.js` le compare aux images d'origine, pixel par pixel.
 * `brouillard.js` : brouille le feu que personne ne voit pendant les décisions ; aucune ne doit changer.
 
+* `classique.js` : un AMAS classique, à criticités locales, sans futur simulé.
 * `appris.js` : l'équipe apprise (PPO), portée à l'identique. Ses poids sont dans `ppo/reseau.json`.
 
 ## L'équipe apprise (`ppo/`)
@@ -56,6 +57,7 @@ Cloner le jeu dans `depot/`, l'installer avec JAX dans `venv/`, puis depuis `scr
     node mesure.js default 303 300 roles       # resultats/roles.txt
     node mesure.js default 303 300 ablation    # resultats/ablation.txt
     node mesure.js default 303 300 ppo         # resultats/ppo.txt
+    node mesure.js default 303 300 classique   # resultats/classique.txt
     node mesure.js small 303 200 tailles       # resultats/petite.txt
     node mesure.js large 303 60 tailles        # resultats/grande.txt
 

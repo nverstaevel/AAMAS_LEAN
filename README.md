@@ -179,6 +179,7 @@ secondes.
 | `AMAS/Abri.lean` | Abri gardé, baisse locale et globale, relais (`docs/survie.html`) |
 | `AMAS/Roles.lean` | Coopérer entre rôles différents : effets annoncés, compétence mixte (`docs/brasier.html`) |
 | `AMAS/Couplage.lean` | Le couplage à ε près : ce que coûte une criticité locale qui n'approche que la perte |
+| `AMAS/CriticiteApprise.lean` | Apprendre une criticité : l'ordre et le zéro suffisent ; ce qu'aucun apprentissage ne corrige |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -869,6 +870,33 @@ Une criticité locale `l` approche la vraie perte `L` à `ε` près (`Proches`).
   monter la pire criticité, mais la somme peut monter autant qu'on veut.
 
 Application : l'AMAS classique de `docs/brasier.html`, où `ε` n'est pas connu.
+
+### 30. Apprendre une criticité (`CriticiteApprise`)
+
+* `aide_meme_ordre`, `croissante_meme_ordre`, `croissante_meme_zero` : la règle d'aide au plus critique
+  ne lit la criticité que par comparaisons ; deux criticités qui rangent de même donnent les mêmes
+  décisions, par exemple après toute transformation croissante qui garde zéro.
+* `apprise_suffit`, `apprise_converge` : une criticité apprise qui range comme la vraie et s'annule aux
+  mêmes endroits conserve la priorité au plus critique, le potentiel et la convergence.
+* `ordre_juste`, `plus_critique_approche` : à `ε` près de la vraie perte, une criticité apprise range
+  juste toute paire dont les pertes diffèrent de plus de `2ε`, et son plus critique l'est à `2ε` près.
+* `indiscernable`, `indiscernable_serre` : si la criticité ne dépend que de ce que l'agent perçoit, deux
+  situations qu'il ne distingue pas imposent `2ε` au moins égal à l'écart de leurs pertes, quelle que
+  soit la fonction apprise ; la borne est atteinte.
+
+* `danger_pas_gain`, `gain_range_juste` : connaître sans erreur le danger de chaque difficulté (sa perte
+  si personne ne s'en occupe) peut faire perdre autant qu'on veut ; une criticité qui range les options
+  comme leur vrai gain choisit l'option qui laisse la plus petite perte.
+
+Mesuré dans BRASIER (`scripts/brasier/resultats/apprise.txt`, graine réservée 303, une seule mesure) :
+avec la règle de l'AMAS classique, une criticité de camion **apprise** (le gain de sa venue sur un feu,
+prédit depuis la perception par un petit réseau) fait 1,01 ± 0,36 point de mieux que la criticité écrite
+à la main, autant que le même gain simulé (+0,88 ± 0,27), soit 28 % de l'écart avec la criticité
+globale. Le danger d'un feu, même simulé presque exactement (94 % des paires bien rangées), ne rapporte
+que 0,55 ± 0,34 point. Les cibles d'apprentissage viennent du simulateur, à partir du vrai feu caché aux
+agents ; sans simulateur, apprendre un gain demande de faire varier l'aide.
+Dans la colonie (application 16), les agents apprennent les paramètres d'une criticité dont la forme
+est écrite ; ici, la fonction elle-même est apprise, hors ligne.
 
 ## Axiomes
 

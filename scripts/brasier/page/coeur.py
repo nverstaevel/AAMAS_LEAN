@@ -1,7 +1,7 @@
 # Assemble le moteur du jeu et les agents dans un seul script, puis 24 cartes réservées. usage : python3 page/coeur.py (depuis scripts/brasier)
 import json
 o="const BR = (() => { const mods = {}, req = n => mods[n.replace('./', '')];\n"
-for n in ['alea','monde','scripted','futur','croyance','equipe','classique','appris','rendu']:
+for n in ['alea','monde','scripted','futur','croyance','equipe','criticite','classique','appris','rendu']:
     o+="mods['%s'] = (() => { const module = { exports: {} }, require = req;\n%s\nreturn module.exports; })();\n"%(n,open('code/'+n+'.js').read().strip())
 o+="return mods; })();\nconst PPO = "+open('ppo/reseau.json').read()+";\n"+open('page/calcul.js').read()
 open('page/coeur.js','w').write(o)

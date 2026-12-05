@@ -1,0 +1,2 @@
+Criticité « gain » apprise depuis la perception brute : 48022 options pour apprendre (graine 505, cartes 0-159 de la 404), mesure sur les 5965 options des cartes 200-299 de la 404. Durée 84 s, processeur du MacBook Air M4.
+gain appris, fenêtre 15 × 15 (convolutions) écart médian  0.37  90 %  1.90  95 %  3.04  R²  0.32  paires bien rangées  74.4 % (écart <0,5 : 69 %, 0,5-2 : 75 %, ≥2 : 86 %)  meilleur choix 69.0 %  regret moyen 0.304

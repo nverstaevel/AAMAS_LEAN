@@ -1,0 +1,15 @@
+référence                          ret -31.53 ±1.25 dég 315 maisons 62.0 perdues 1.81 brûlé 0.227 éteints 5.8 alertes 10.2 chutes 0.00 t 75
+rien                               ret -37.24 ±1.46 dég 372 maisons 94.2 perdues 3.14 brûlé 0.245 éteints 0.0 alertes 0.0 chutes 0.00 t 80 | écart apparié -5.71 ±0.61
+rôles connus                       ret -24.64 ±0.96 dég 246 maisons 29.7 perdues 0.80 brûlé 0.199 éteints 8.0 alertes 0.0 chutes 0.00 t 64 | écart apparié 6.89 ±0.61
+AMAS classique                     ret -28.24 ±1.13 dég 282 maisons 42.5 perdues 1.10 brûlé 0.217 éteints 8.6 alertes 0.0 chutes 0.00 t 69 | écart apparié 3.29 ±0.51
+    moins « rôles connus » : -3.61 ±0.42  
+classique, perte apprise           ret -28.39 ±1.13 dég 284 maisons 44.0 perdues 1.18 brûlé 0.217 éteints 8.4 alertes 0.0 chutes 0.00 t 69 | écart apparié 3.14 ±0.49
+    moins « rôles connus » : -3.76 ±0.42   moins « AMAS classique » : -0.15 ±0.21
+classique, perte simulée           ret -27.69 ±1.10 dég 277 maisons 42.9 perdues 1.18 brûlé 0.213 éteints 8.7 alertes 0.0 chutes 0.00 t 68 | écart apparié 3.84 ±0.59
+    moins « rôles connus » : -3.06 ±0.46   moins « AMAS classique » : 0.55 ±0.34
+classique, gain appris (traits)    ret -27.24 ±1.07 dég 272 maisons 39.9 perdues 1.03 brûlé 0.212 éteints 9.2 alertes 0.0 chutes 0.00 t 68 | écart apparié 4.29 ±0.58
+    moins « rôles connus » : -2.60 ±0.40   moins « AMAS classique » : 1.01 ±0.36
+classique, gain appris (fenêtre)   ret -27.30 ±1.10 dég 273 maisons 41.0 perdues 1.09 brûlé 0.211 éteints 8.9 alertes 0.0 chutes 0.00 t 67 | écart apparié 4.23 ±0.54
+    moins « rôles connus » : -2.66 ±0.41   moins « AMAS classique » : 0.95 ±0.30
+classique, gain simulé             ret -27.37 ±1.09 dég 274 maisons 41.3 perdues 1.12 brûlé 0.212 éteints 8.8 alertes 0.0 chutes 0.00 t 68 | écart apparié 4.16 ±0.54
+    moins « rôles connus » : -2.73 ±0.40   moins « AMAS classique » : 0.88 ±0.27

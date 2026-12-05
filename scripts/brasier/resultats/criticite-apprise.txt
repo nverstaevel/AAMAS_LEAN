@@ -1,0 +1,10 @@
+Criticité apprise des foyers de BRASIER, graine 404 : 6630 foyers, 4526 pour apprendre (cartes 0-199), 2104 pour mesurer (cartes 200-299).
+Vraie perte d’un foyer laissé à lui-même : moyenne 9.35 points, médiane 3.75, 90 % 26.68 ; fausses alertes (aucun vrai feu) 1.9 %.
+Bruit de la cible (écart type de la moyenne de 16 futurs) : médiane 0.32 point.
+Écarts |criticité calibrée - vraie perte| sur les cartes de mesure, en points de score ; paires = foyers vus au même instant.
+écrite à la main (Σ exp(-d/3))             écart médian  5.12  90 % 14.68  95 % 21.31  R²  0.28  paires bien rangées  73.8 %  (écart de perte <2 : 64 %, 2-5 : 77 %, 5-10 : 74 %, ≥10 : 83 %)
+nombre de cases du foyer                   écart médian  5.17  90 % 15.14  95 % 20.67  R²  0.26  paires bien rangées  72.7 %  (écart de perte <2 : 64 %, 2-5 : 71 %, 5-10 : 75 %, ≥10 : 82 %)
+apprise, linéaire                          écart médian  3.91  90 % 13.37  95 % 19.26  R²  0.45  paires bien rangées  78.6 %  (écart de perte <2 : 70 %, 2-5 : 77 %, 5-10 : 80 %, ≥10 : 88 %)
+apprise, petit réseau (2 × 32)             écart médian  3.52  90 % 13.21  95 % 17.70  R²  0.49  paires bien rangées  79.2 %  (écart de perte <2 : 70 %, 2-5 : 79 %, 5-10 : 81 %, ≥10 : 89 %)
+simulée depuis la perception (16 futurs)   écart médian  0.45  90 %  3.44  95 %  5.52  R²  0.95  paires bien rangées  93.7 %  (écart de perte <2 : 87 %, 2-5 : 95 %, 5-10 : 97 %, ≥10 : 98 %)
+réseau qui voit aussi les vraies cases (triche) écart médian  3.32  90 % 13.23  95 % 18.62  R²  0.49  paires bien rangées  80.2 %  (écart de perte <2 : 71 %, 2-5 : 77 %, 5-10 : 84 %, ≥10 : 90 %)

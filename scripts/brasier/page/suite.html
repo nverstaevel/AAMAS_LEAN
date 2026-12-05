@@ -13,6 +13,9 @@
         <tr><td><strong>V8.</strong> Une criticité locale qui approche la vraie perte à ε près fait perdre au plus 2ε par décision, et pas moins dans le pire cas</td><td class="lean">choix_local, choix_local_serre</td><td><span class="badge b-proved">Prouvé</span> pour toute perte et toute criticité entières</td></tr>
         <tr><td><strong>V9.</strong> Si un agent ne change d'avis que pour une baisse locale d'au moins m, avec m &gt; 2ε, chaque changement baisse la vraie perte, et les changements s'arrêtent ; avec m ≤ 2ε, la vraie perte peut monter</td><td class="lean">pas_local_baisse, pas_locaux_finis, marge_serre</td><td><span class="badge b-proved">Prouvé</span> sous la même condition</td></tr>
         <tr><td><strong>V10.</strong> Aider le plus critique ne laisse jamais monter la pire criticité, mais la somme des criticités peut monter autant qu'on veut</td><td class="lean">aide_critique_max, aide_critique_hausse_somme</td><td><span class="badge b-proved">Prouvé</span> pour la règle d'aide au plus critique du cadre</td></tr>
+        <tr><td><strong>V11.</strong> Une criticité apprise qui range les situations comme la vraie, et s'annule aux mêmes endroits, donne les mêmes décisions et la même convergence</td><td class="lean">aide_meme_ordre, apprise_suffit, apprise_converge</td><td><span class="badge b-proved">Prouvé</span> pour la règle d'aide au plus critique du cadre</td></tr>
+        <tr><td><strong>V12.</strong> Une criticité apprise à ε près range juste toute paire dont les pertes diffèrent de plus de 2ε ; deux situations que l'agent ne distingue pas imposent une erreur, quoi qu'on apprenne</td><td class="lean">ordre_juste, plus_critique_approche, indiscernable, indiscernable_serre</td><td><span class="badge b-proved">Prouvé</span> pour une criticité qui ne dépend que de ce que l'agent perçoit</td></tr>
+        <tr><td><strong>V13.</strong> Connaître exactement le danger de chaque difficulté peut faire perdre autant qu'on veut ; ranger juste le gain de chaque aide suffit</td><td class="lean">danger_pas_gain, gain_range_juste</td><td><span class="badge b-proved">Prouvé</span> par un contre-exemple, et pour toute perte entière</td></tr>
         <tr><td>Éteindre le feu, dans le jeu réel</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
       </tbody></table></div>
 
@@ -77,6 +80,34 @@
       <li><strong>PPO fait mieux que l'AMAS classique</strong>, d'environ un point et demi, et décide encore plus vite.</li>
       <li><strong>Ce que dit la preuve (V8 à V10).</strong> Une criticité locale n'est qu'une approximation de la perte. Si elle s'en écarte d'au plus ε, chaque décision perd au plus 2ε, et une marge de décision supérieure à 2ε garantit que la vraie perte baisse. Aider le plus critique empêche la pire criticité de monter, pas la perte totale. Les 3,61 points mesurés sont ce que coûte, ici, cet écart : ε n'est pas connu dans le jeu.</li>
       <li><strong>L'entraide entre agents rapporte peu ici.</strong> Ne plus compter les autres camions coûte 0,56 point, et priver les camions de l'aide des drones 0,37. Ces écarts sont de l'ordre de l'incertitude. Ce qui compte, c'est de voir ensemble : sans partage des vues, les camions, qui ne voient qu'à une case, n'éteignent presque rien.</li>
+    </ul></div>
+
+    <h3 id="s-apprendre-la-criticite">Apprendre la criticité</h3>
+    <p>Écrire la criticité est la partie difficile d'un AMAS. Celle des camions du classique, la somme d'un poids qui croît près des maisons, a été trouvée par essais. Peut-on l'apprendre à la place ? La preuve (V11 à V13) dit ce qu'il faut garder : <strong>l'ordre</strong>, et non les valeurs, et l'ordre des <strong>options de l'agent</strong>, et non celui des difficultés. On garde la règle du classique ; seule change la criticité que les camions donnent à chaque feu. Elle reste locale : chaque camion ne regarde qu'un feu à la fois, depuis ce que l'équipe perçoit. Dans la <a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">colonie</a>, les agents apprenaient les paramètres d'une criticité dont la forme était écrite ; ici, c'est la fonction elle-même qui est apprise.</p>
+    <div class="paires">
+      <div><b>Le danger d'un feu</b>La perte qu'il causerait si personne ne le combattait jusqu'à la fin de la partie. C'est ce que la criticité écrite essaie d'estimer.</div>
+      <div><b>Le gain d'une venue</b>Ce que la venue d'un camion retire à la perte d'un feu, avec les camions qui y sont déjà, sur les 60 tours suivants. C'est l'effet de l'option du camion.</div>
+      <div><b>D'où vient la cible</b>Pour apprendre, on calcule la vraie valeur depuis le vrai feu, caché aux agents, en simulant 16 futurs. Les agents n'en voient jamais que leur prédiction.</div>
+    </div>
+    <p>Données : des parties jouées par le classique sur deux graines à part, ni de mise au point ni de mesure. Le gain est appris de deux façons : un petit réseau sur 23 traits résumés du feu (nombre de cases, proximité des maisons, eau du camion, distance, autres camions), appris sur 200 parties ; un petit réseau convolutif sur la perception brute, une fenêtre de 15 sur 15 cases autour du feu, appris sur 760 parties. L'apprentissage prend moins de deux minutes sur le processeur du MacBook Air M4. Les deux réseaux ont été figés, puis mesurés une seule fois sur les 300 cartes réservées.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Criticité des camions (règle du classique)</th><th scope="col">Erreur sur le vrai gain (R²)</th><th scope="col">Meilleur feu choisi</th><th scope="col">Score</th><th scope="col">Écart avec la criticité écrite</th><th scope="col">Calcul par tour</th></tr></thead>
+      <tbody>
+        <tr><td>Écrite à la main</td><td>0,09</td><td>63 %</td><td>−28,24</td><td>0</td><td>4 ms</td></tr>
+        <tr><td>Danger appris (traits)</td><td>—</td><td>—</td><td>−28,39</td><td>−0,15 ± 0,21</td><td>5 ms</td></tr>
+        <tr><td>Danger simulé depuis la perception</td><td>—</td><td>—</td><td>−27,69</td><td>+0,55 ± 0,34</td><td>5 ms</td></tr>
+        <tr><td>Gain simulé depuis la perception</td><td>0,67</td><td>79 %</td><td>−27,37</td><td>+0,88 ± 0,27</td><td>5 ms</td></tr>
+        <tr><td><strong>Gain appris, traits résumés</strong></td><td>0,17</td><td>67 %</td><td><strong>−27,24</strong></td><td><strong>+1,01 ± 0,36</strong></td><td>4 ms</td></tr>
+        <tr><td><strong>Gain appris, perception brute</strong></td><td>0,32</td><td>69 %</td><td><strong>−27,30</strong></td><td><strong>+0,95 ± 0,30</strong></td><td>13 ms</td></tr>
+        <tr><td>AMAS, criticité globale, rôles connus</td><td>—</td><td>—</td><td>−24,64</td><td>+3,61 ± 0,42</td><td>69 ms</td></tr>
+      </tbody></table></div>
+    <p>R² et « meilleur feu choisi » sont mesurés sur 100 cartes de données mises de côté, pour les choix d'un camion entre au moins deux feux. Les temps ont été mesurés ensemble, sur un cœur et 20 cartes ; la mesure précédente donnait 8 ms pour la version écrite, ce qui montre qu'ils varient du simple au double d'une fois à l'autre.</p>
+    <div class="notes"><ul>
+      <li><strong>Une criticité apprise fait mieux que celle écrite à la main : un point de plus, soit 28 % de l'écart avec la criticité globale.</strong> Elle fait aussi bien que le gain simulé, sans simulateur au moment de jouer.</li>
+      <li><strong>Apprendre le danger ne sert à rien, même presque exactement.</strong> Simulé depuis la perception, le danger range 94 % des paires de feux dans le bon ordre (R² 0,95), et ne rapporte que 0,55 ± 0,34 point. Un feu très dangereux n'appelle pas un camion si celui-ci n'y change rien. C'est le théorème V13, observé.</li>
+      <li><strong>La perception n'est pas la limite ici.</strong> Un réseau à qui l'on donne aussi les vraies cases en feu, cachées aux agents, ne fait pas mieux. Le simulateur, depuis la même perception, fait bien mieux. L'erreur vient de ce que le réseau ne sait pas encore lire, pas de ce qu'il ne voit pas : la borne d'indiscernabilité (V12) n'est pas atteinte.</li>
+      <li><strong>Un meilleur R² ne se traduit pas en points.</strong> La perception brute range mieux que les traits (R² 0,32 contre 0,17), pour le même score. Ce qui compte pour la décision, ce sont les quelques choix serrés où les gains diffèrent beaucoup.</li>
+      <li><strong>Ce qu'il faut pour apprendre : une cible.</strong> Ici, le simulateur la donne, à partir du vrai feu. Sans simulateur, le danger se mesure en regardant ce que deviennent les feux, mais le gain demande de comparer des parties avec et sans l'aide : il faut faire varier l'aide pour l'apprendre.</li>
     </ul></div>
 
     <h3 id="s-les-autres-tailles">Les autres tailles du jeu</h3>

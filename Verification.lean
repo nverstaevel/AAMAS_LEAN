@@ -292,5 +292,16 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Couplage.marge_serre
 #print axioms AMAS.Couplage.aide_critique_max
 #print axioms AMAS.Couplage.aide_critique_hausse_somme
+#print axioms AMAS.aide_meme_ordre
+#print axioms AMAS.croissante_meme_ordre
+#print axioms AMAS.croissante_meme_zero
+#print axioms AMAS.Dynamique.apprise_suffit
+#print axioms AMAS.Dynamique.apprise_converge
+#print axioms AMAS.ordre_juste
+#print axioms AMAS.plus_critique_approche
+#print axioms AMAS.indiscernable
+#print axioms AMAS.indiscernable_serre
+#print axioms AMAS.danger_pas_gain
+#print axioms AMAS.gain_range_juste
 #print axioms AMAS.Roles.sans_annonce_echoue
 #print axioms AMAS.Roles.annonce_suffit

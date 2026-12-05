@@ -1,0 +1,7 @@
+Criticité « gain » des options de camion, graine 404 : 18617 options (camion, foyer), 12652 pour apprendre, 5965 pour mesurer ; 1654 choix entre au moins deux foyers sur les cartes de mesure.
+Vrai gain d’une venue : moyenne 0.73 point, médiane 0.06, 90 % 2.09, négatif 4 % ; bruit de la cible (écart type de la moyenne de 16 futurs) : médiane 0.04.
+Écarts |criticité calibrée - vrai gain| en points ; paires, meilleur choix et regret : entre les foyers d’un même camion au même instant.
+écrite (Σ exp(-d/3) / (1+n) / distance)  écart médian  0.48  90 %  1.72  95 %  3.01  R²  0.09  paires bien rangées  67.9 % (écart <0,5 : 66 %, 0,5-2 : 69 %, ≥2 : 70 %)  meilleur choix 63.2 %  regret moyen 0.555
+gain simulé depuis la perception (8 futurs) écart médian  0.05  90 %  1.28  95 %  2.22  R²  0.67  paires bien rangées  81.4 % (écart <0,5 : 75 %, 0,5-2 : 86 %, ≥2 : 93 %)  meilleur choix 79.3 %  regret moyen 0.139
+gain appris, petit réseau (2 × 32)       écart médian  0.50  90 %  1.72  95 %  2.90  R²  0.17  paires bien rangées  69.8 % (écart <0,5 : 67 %, 0,5-2 : 70 %, ≥2 : 78 %)  meilleur choix 67.0 %  regret moyen 0.401
+réseau qui voit aussi les vraies cases (triche) écart médian  0.38  90 %  1.89  95 %  3.07  R²  0.17  paires bien rangées  70.5 % (écart <0,5 : 66 %, 0,5-2 : 73 %, ≥2 : 78 %)  meilleur choix 67.0 %  regret moyen 0.419

@@ -656,6 +656,22 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <div class="chips"><a class="chip" href="#e-choix-local">choix_local</a><a class="chip" href="#e-pas-locaux-finis">pas_locaux_finis</a><a class="chip" href="#e-marge-serre">marge_serre</a><a class="chip" href="#e-aide-critique-hausse-somme">aide_critique_hausse_somme</a></div>
       </div>
     </article>
+    <article class="step">
+      <span class="num">18</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Apprendre une criticité</h3><span class="module">AMAS/CriticiteApprise.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>La criticité est écrite à la main pour chaque application. Une criticité estimée garde ses garanties si elle est plafonnée, mais rien ne disait ce qu'elle doit apprendre pour garder les priorités.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>La règle d'aide au plus critique ne lit que des comparaisons. Apprendre le bon ordre et le bon zéro suffit à garder la priorité au plus critique et la convergence.</li>
+              <li>À ε près de la vraie perte, une criticité apprise range juste toute paire dont les pertes diffèrent de plus de 2ε.</li>
+              <li>Aucun apprentissage ne corrige ce que l'agent ne perçoit pas : deux situations qu'il confond imposent 2ε au moins égal à l'écart de leurs pertes.</li>
+              <li>Quoi apprendre : le danger exact d'une difficulté peut faire perdre autant qu'on veut, le gain de chaque aide rangé juste suffit. Mesuré dans <a href="https://nverstaevel.github.io/AAMAS_LEAN/brasier.html#s-apprendre-la-criticite">BRASIER</a> : un gain appris fait un point de mieux que la criticité écrite à la main, le danger presque exact ne rapporte presque rien.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-aide-meme-ordre">aide_meme_ordre</a><a class="chip" href="#e-apprise-converge">apprise_converge</a><a class="chip" href="#e-ordre-juste">ordre_juste</a><a class="chip" href="#e-indiscernable">indiscernable</a><a class="chip" href="#e-danger-pas-gain">danger_pas_gain</a></div>
+      </div>
+    </article>
   </section>
 
   <section class="summary" aria-label="Bilan">
@@ -837,6 +853,17 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
           <tr id="e-marge-serre"><td class="name">marge_serre</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Avec une marge m ≤ 2ε, un changement permis peut faire monter la vraie perte de 2ε − m.</td></tr>
           <tr id="e-aide-critique-max"><td class="name">aide_critique_max</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Aider le plus critique ne laisse jamais monter la pire criticité.</td></tr>
           <tr id="e-aide-critique-hausse-somme"><td class="name">aide_critique_hausse_somme</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Mais la somme des criticités peut monter autant qu'on veut.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/CriticiteApprise.lean</th></tr>
+          <tr id="e-aide-meme-ordre"><td class="name">aide_meme_ordre</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Deux criticités qui rangent toutes les situations de la même façon donnent les mêmes décisions d'aide au plus critique.</td></tr>
+          <tr id="e-croissante-meme-ordre"><td class="name">croissante_meme_ordre</td><td class="kind"><span class="kindtag le">Lemme</span></td><td>Une transformation strictement croissante range comme l'original ; si elle garde zéro, elle s'annule aux mêmes endroits.</td></tr>
+          <tr id="e-apprise-suffit"><td class="name">apprise_suffit</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Suivre la règle avec une criticité apprise de même ordre et de même zéro, c'est la suivre avec la vraie.</td></tr>
+          <tr id="e-apprise-converge"><td class="name">apprise_converge</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Avec le progrès, l'auto-organisation guidée par cette criticité apprise annule la vraie criticité.</td></tr>
+          <tr id="e-ordre-juste"><td class="name">ordre_juste</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>À ε près, deux situations dont les pertes diffèrent de plus de 2ε sont rangées dans le bon ordre.</td></tr>
+          <tr id="e-plus-critique-approche"><td class="name">plus_critique_approche</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Le plus critique selon la criticité apprise l'est vraiment, à 2ε près.</td></tr>
+          <tr id="e-indiscernable"><td class="name">indiscernable</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Deux situations que l'agent ne distingue pas imposent 2ε au moins égal à l'écart de leurs pertes, quelle que soit la criticité apprise.</td></tr>
+          <tr id="e-indiscernable-serre"><td class="name">indiscernable_serre</td><td class="kind"><span class="kindtag ex">Exemple</span></td><td>Cette borne est atteinte.</td></tr>
+          <tr id="e-danger-pas-gain"><td class="name">danger_pas_gain</td><td class="kind"><span class="kindtag ex">Exemple</span></td><td>Aider la difficulté la plus dangereuse, connue sans erreur, peut laisser une perte plus grande d'autant qu'on veut.</td></tr>
+          <tr id="e-gain-range-juste"><td class="name">gain_range_juste</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Une criticité qui range les options comme leur vrai gain choisit celle qui laisse la plus petite perte.</td></tr>
           <tr><th colspan="3" scope="rowgroup">AMAS/Altisen.lean, AMAS/Causale.lean</th></tr>
           <tr id="e-aidecritique-ssi-altisen"><td class="name">aideCritique_ssi_altisen</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>La règle d'aide au plus critique est équivalente au critère de terminaison d'Altisen, Corbineau et Devismes.</td></tr>
           <tr id="e-symptome-trompeur"><td class="name">symptome_trompeur</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Réparer toujours l'agent le plus en difficulté peut ne jamais rien changer.</td></tr>

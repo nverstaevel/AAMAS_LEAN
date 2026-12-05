@@ -915,6 +915,9 @@ td.c { text-align: center; }
             <li><b>V8</b><span>Une criticité locale qui approche la vraie perte à ε près fait perdre au plus 2ε par décision, et pas moins dans le pire cas (AMAS/Couplage.lean).</span></li>
             <li><b>V9</b><span>Si un agent ne change d'avis que pour une baisse locale d'au moins m, avec m &gt; 2ε, chaque changement baisse la vraie perte, et les changements s'arrêtent ; avec m ≤ 2ε, la vraie perte peut monter.</span></li>
             <li><b>V10</b><span>Aider le plus critique ne laisse jamais monter la pire criticité, mais la somme des criticités peut monter autant qu'on veut.</span></li>
+            <li><b>V11</b><span>Une criticité apprise qui range comme la vraie, et s'annule aux mêmes endroits, garde les décisions et la convergence (AMAS/CriticiteApprise.lean).</span></li>
+            <li><b>V12</b><span>Apprise à ε près, elle range juste au-delà de 2ε ; ce que l'agent ne distingue pas impose une erreur, quoi qu'on apprenne.</span></li>
+            <li><b>V13</b><span>Le danger exact d'une difficulté peut faire perdre autant qu'on veut ; ranger juste le gain de chaque aide suffit.</span></li>
           </ul>
         </div>
         <div class="col">
@@ -923,8 +926,9 @@ td.c { text-align: center; }
             <p><strong>Partager l'effet, pas l'identité.</strong> Des agents différents coopèrent par leurs criticités si elles ont une unité commune, et si chacun annonce ce que son acte va changer.</p>
             <p>La compétence devient une affaire d'équipe : il suffit que quelqu'un puisse baisser chaque difficulté.</p>
             <p><strong>Le couplage devient quantitatif.</strong> Une criticité locale proche de la perte à ε près coûte au plus 2ε par décision, et une marge supérieure à 2ε garantit une vraie baisse. Aider le plus critique protège la pire criticité, pas la perte totale.</p>
+            <p><strong>La criticité peut s'apprendre.</strong> Il faut garder l'ordre, pas les valeurs, et ranger le gain des options de l'agent, pas le danger des difficultés. Apprise depuis la perception, la criticité des camions fait un point de mieux que celle écrite à la main.</p>
           </div>
-          <p class="mesure"><span class="label">Mesuré</span>Sur 300 cartes réservées, score du jeu (zéro est parfait) : −24,64 avec les rôles connus, −25,38 avec les rôles inconnus, −31,53 pour la référence officielle, −33,69 sans aucun message. Une équipe entraînée par PPO pendant près de onze heures obtient −26,77 : elle bat la référence et reste derrière l'AMAS, qui connaît d'avance les règles du feu. Un AMAS plus classique, où chaque agent n'a qu'une criticité locale et ne simule rien, obtient −28,24.</p>
+          <p class="mesure"><span class="label">Mesuré</span>Sur 300 cartes réservées, score du jeu (zéro est parfait) : −24,64 avec les rôles connus, −25,38 avec les rôles inconnus, −31,53 pour la référence officielle, −33,69 sans aucun message. Une équipe entraînée par PPO pendant près de onze heures obtient −26,77 : elle bat la référence et reste derrière l'AMAS, qui connaît d'avance les règles du feu. Un AMAS plus classique, où chaque agent n'a qu'une criticité locale et ne simule rien, obtient −28,24, et −27,24 quand la criticité de ses camions est apprise.</p>
           <div class="app-links"><a href="https://nverstaevel.github.io/AAMAS_LEAN/brasier.html"><strong>Ouvrir la simulation →</strong></a><a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Roles.lean" target="_blank" rel="noopener">Roles.lean</a></div>
         </div>
       </article>

@@ -36,3 +36,6 @@
 .paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
 .paires div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 0.9rem; }
 .paires b { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 3px; }
+table.fiche { min-width: 0; }
+table.fiche th { width: 9em; white-space: normal; vertical-align: top; }
+@media (max-width: 560px) { table.fiche, table.fiche tbody, table.fiche tr, table.fiche th, table.fiche td { display: block; width: auto; } table.fiche th { padding-bottom: 0; border-bottom: 0; } }

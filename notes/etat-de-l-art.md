@@ -102,7 +102,7 @@ démontrées. C'est notre particularité, mais elle se montre par des exemples, 
 * **Conséquence pour l'article :** il ne faut pas présenter cela comme une nouveauté de l'algorithmique répartie, mais
   comme ce que les AMAS gagnent à parler sa langue.
 
-## Les deux dernières applications
+## Les trois dernières applications
 
 **L'atelier flexible** (`AMAS/Atelier.lean`). Le problème est très étudié. Nous avons comparé sur des bancs publics
 (Brandimarte, Hurink) à une recherche tabou écrite par nous, à CP-SAT, et aux chiffres publiés de R. Wang et coll.,
@@ -121,6 +121,17 @@ exemple). Les comparaisons portent donc sur nos propres variantes : seuils régl
 * **Connu :** faire tourner la garde et bloquer un passage étroit sont des idées courantes.
 * **Ce que nous ajoutons :** la preuve que la ronde fait baisser la criticité globale, et qu'un groupe peut la décider
   sans voir les autres (`Abri.locale_globale`).
+
+**Feu, drones et camions** (`AMAS/Roles.lean`). Le banc est [BRASIER](https://github.com/julien6/BRASIER), que nous n'avons
+pas écrit. Nous avons comparé l'AMAS au contrôleur fourni avec le jeu, et à une équipe que nous avons entraînée nous-mêmes
+par PPO avec critique centralisé (MAPPO), sur un ordinateur portable.
+
+* **Mesuré, sur 300 cartes réservées :** −24,64 pour l'AMAS à rôles connus, −25,38 à rôles inconnus, −26,77 pour PPO,
+  −31,53 pour le contrôleur fourni. Zéro est parfait.
+* **Connu :** le critique centralisé, la copie d'un contrôleur comme départ, et la comparaison de parties soumises au
+  même hasard pour réduire la variance.
+* **Ce que nous ajoutons :** la coopération entre rôles différents par l'effet annoncé, sans connaître les rôles. Nous ne
+  prétendons pas battre MAPPO en général : un seul entraînement, et l'AMAS connaît les règles du feu.
 
 ## Ce qu'un article pourrait défendre
 

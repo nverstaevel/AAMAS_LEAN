@@ -1,0 +1,3 @@
+// node verifie-ppo.js scores.json graine : compare l'équipe apprise, rejouée ici, aux scores obtenus dans le jeu d'origine (ppo/verifie.py)
+const M=require('./monde'),{charge}=require('./cartes'),{appris,lit}=require('./appris'),fs=require('fs'),[,,f,g,p='../ppo/reseau.json']=process.argv,W=lit(JSON.parse(fs.readFileSync(p))),V=JSON.parse(fs.readFileSync(f)),C=charge('default',+g),t=Date.now();let n=0,k=0,s=0,q=0;
+V.forEach((v,i)=>{const w=M.episode(C[i],C[i].cle,w=>appris(w,{poids:W}));k+=Math.abs(w.ret-v)<.02;n+=w.t;s+=w.ret;q+=v;});console.log('parties identiques',k,'sur',V.length,': score',(s/V.length).toFixed(3),'ici,',(q/V.length).toFixed(3),'dans le jeu d\'origine ;',((Date.now()-t)/n).toFixed(1),'ms par tour');

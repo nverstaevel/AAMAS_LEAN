@@ -65,8 +65,65 @@
       <li><strong>Sur la grande carte, les messages comptent davantage.</strong> Avec les seuls canaux du jeu, l'avance sur la référence est de 7,20 ± 2,23 points. Avec les annonces anonymes, elle double : 15,53 ± 3,29.</li>
     </ul></div>
 
-    <h3 id="s-face-a-l-etat-de-l-art">Face à l'état de l'art</h3>
-    <p>BRASIER est un banc récent, fait pour l'apprentissage par renforcement à plusieurs. La comparaison se limite ici au contrôleur écrit à la main que le jeu fournit. <strong>Aucune équipe apprise n'a été entraînée : rien ici ne dit que l'AMAS en battrait une.</strong></p>
+    <h3 id="s-face-a-une-equipe-apprise">Face à une équipe apprise (PPO)</h3>
+    <p>BRASIER est un banc récent, fait pour l'apprentissage par renforcement à plusieurs. J'ai donc entraîné une équipe par PPO avec critique centralisé (MAPPO), puis je l'ai mesurée une seule fois sur les 300 cartes réservées. On peut la faire jouer en haut de cette page.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Équipe</th><th scope="col">Score</th><th scope="col">Maisons perdues</th><th scope="col">Écart avec la référence</th><th scope="col">Calcul par tour, pour l'équipe</th></tr></thead>
+      <tbody>
+        <tr><td>AMAS, rôles connus</td><td><strong>−24,64</strong></td><td>0,80</td><td>+6,89 ± 0,61</td><td>69 ms</td></tr>
+        <tr><td>AMAS, rôles inconnus</td><td><strong>−25,38</strong></td><td>0,90</td><td>+6,15 ± 0,57</td><td>55 ms</td></tr>
+        <tr><td><strong>Équipe apprise (PPO)</strong></td><td><strong>−26,77</strong></td><td>0,96</td><td>+4,76 ± 0,56</td><td>3 ms</td></tr>
+        <tr><td>AMAS, canaux du jeu seulement</td><td>−27,30</td><td>1,13</td><td>+4,23 ± 0,53</td><td>non mesuré</td></tr>
+        <tr><td>Référence officielle du jeu</td><td>−31,53</td><td>1,81</td><td>0</td><td>1 ms</td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>PPO bat nettement la référence, et reste derrière l'AMAS.</strong> Il lui manque 2,14 ± 0,43 points face aux rôles connus, et 1,39 ± 0,41 face aux rôles inconnus.</li>
+      <li><strong>La comparaison juste est avec les rôles connus</strong> : l'équipe apprise partage aussi toutes ses vues, et connaît la place, la réserve et la destination de chacun.</li>
+      <li><strong>PPO fait jeu égal avec les variantes les plus pauvres de l'AMAS.</strong> Sans aucune annonce, l'AMAS qui partage ses vues obtient −26,74. Avec les seuls canaux du jeu, il obtient −27,30 : un demi-point d'écart, trop peu pour conclure.</li>
+      <li><strong>Une fois entraîné, PPO décide environ vingt fois plus vite.</strong> L'AMAS n'a pas besoin d'entraînement, mais il simule le feu avant chaque décision, avec les règles exactes du jeu. Les durées sont prises sur un seul cœur du Mac, sur huit parties de mise au point.</li>
+      <li><strong>Ce n'est pas une victoire sur PPO en général.</strong> C'est un seul entraînement, d'une dizaine d'heures, sur un ordinateur portable. Avec plus de calcul ou un autre réseau, l'ordre peut changer.</li>
+    </ul></div>
+
+    <h3 id="s-la-structure-de-ppo">La structure de PPO</h3>
+    <div class="table-wrap"><table class="fiche">
+      <tbody>
+        <tr><th scope="row">Ce qu'il décide</th><td>Tous les 4 tours, une destination par agent. La carte est découpée en 64 blocs de 4 cases sur 4. Il y a donc 65 choix : un bloc, ou « caserne » pour un drone et « remplir » pour un camion.</td></tr>
+        <tr><th scope="row">Ce qui est automatique</th><td>Entre deux choix, les gestes suivent les règles du contrôleur officiel : vol, retour quand la batterie est basse, arrosage du feu voisin le plus dangereux. Les camions prennent le plus court chemin. Arrivé dans son bloc, un camion vise le feu connu le plus proche et le plus près des maisons.</td></tr>
+        <tr><th scope="row">Ce que voit l'acteur</th><td>Seulement ce que l'équipe sait. 24 images de la carte : terrain, altitude, points d'eau, caserne, distance aux maisons, cases vues, dernier feu vu et son ancienneté, cases brûlées, eau versée, vent, temps. Puis la place, la réserve et la destination de chaque agent, et son temps de trajet vers chaque bloc.</td></tr>
+        <tr><th scope="row">L'acteur</th><td>339 974 poids. Un réseau de convolution lit la carte, en 64 canaux, à l'échelle des blocs puis à une échelle deux fois plus grossière. Il est commun aux deux rôles. Ensuite, une tête par rôle note chaque destination. Un bonus appris favorise la destination déjà choisie.</td></tr>
+        <tr><th scope="row">Le critique</th><td>174 785 poids, 48 canaux. Il est unique pour l'équipe, et voit aussi le vrai feu et le combustible restant. Il ne sert qu'à l'entraînement.</td></tr>
+        <tr><th scope="row">La récompense</th><td>Celle du jeu, commune à l'équipe, divisée par dix. Aucune récompense ajoutée.</td></tr>
+        <tr><th scope="row">En partie</th><td>Chaque agent prend la destination la mieux notée, sans tirage au sort.</td></tr>
+      </tbody></table></div>
+
+    <h3 id="s-l-entrainement">L'entraînement</h3>
+    <div class="table-wrap"><table class="fiche">
+      <tbody>
+        <tr><th scope="row">Matériel</th><td>Un seul ordinateur portable, un MacBook Air M4 : processeur 10 cœurs, puce graphique 10 cœurs, 32 Go de mémoire. Ni serveur, ni carte graphique dédiée. Le jeu tourne sur le processeur, les réseaux sur la puce graphique.</td></tr>
+        <tr><th scope="row">Logiciels</th><td>Le jeu d'origine, sous JAX 0.12.1. Les réseaux sous MLX 0.32.5. Python 3.13. Les trajets des camions sont calculés en C.</td></tr>
+        <tr><th scope="row">Durée</th><td>10 h 48 de calcul pour les étapes retenues, veilles de l'ordinateur non comptées. Environ 4 h de plus pour les essais abandonnés.</td></tr>
+        <tr><th scope="row">Volume</th><td>10 millions de tours de jeu pour la copie de départ, puis 248 millions avec PPO. Le dernier essai joue environ 7 000 tours par seconde, apprentissage compris.</td></tr>
+        <tr><th scope="row">Cartes</th><td>Tirées au hasard par le générateur du jeu, avec d'autres graines que la mise au point et la réserve. Taille d'origine seulement.</td></tr>
+        <tr><th scope="row">Réglages de PPO</th><td>Actualisation 0,99 par décision. Lambda 0,97 pour l'acteur, 0,95 pour le critique. Coupure 0,2. Adam, pas de 0,0003 qui décroît jusqu'à 3 % de sa valeur. Entropie de 0,002 à 0,0003. Gradient limité à 0,5. 2 048 parties à la fois, 16 décisions par cycle, 2 passages, lots de 1 024.</td></tr>
+        <tr><th scope="row">Choix du réseau</th><td>Le dernier de l'essai, et non le meilleur en chemin, pour ne pas retenir un coup de chance.</td></tr>
+      </tbody></table></div>
+    <p><strong>Les parties jumelles.</strong> Le hasard du feu change beaucoup plus le score qu'une bonne décision. PPO apprend donc sur des groupes de 8 parties jumelles : même départ, même hasard du feu, seules les décisions diffèrent. Chaque partie est jugée par son écart avec ses jumelles. Tous les 16 choix, le groupe repart de l'une d'elles. La variance de ce que l'acteur apprend est alors divisée par 13 environ, mesurée sur un réseau intermédiaire.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Étape retenue</th><th scope="col">Calcul</th><th scope="col">Tours joués</th><th scope="col">Score de mise au point, à la fin</th></tr></thead>
+      <tbody>
+        <tr><td>Copie du contrôleur officiel : le réseau apprend ses destinations, et joue lui-même la moitié des parties</td><td>20 min</td><td>10 millions</td><td>−34,2</td></tr>
+        <tr><td><strong>1.</strong> PPO sans parties jumelles</td><td>1 h 09</td><td>17 millions</td><td>−33,2</td></tr>
+        <tr><td><strong>2.</strong> PPO avec parties jumelles</td><td>1 h 19</td><td>27 millions</td><td>−31,0</td></tr>
+        <tr><td><strong>3.</strong> Le même, sur un essai long</td><td>8 h 00</td><td>204 millions</td><td>−29,4</td></tr>
+      </tbody></table></div>
+    <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Courbe, défilable sur petit écran"><!--COURBE--></div>
+      <figcaption><span>Chaque point est une mesure sur les 150 cartes de mise au point. Les traits sont des moyennes de cinq mesures voisines. Ces cartes sont plus dures que les cartes réservées : les scores des deux séries ne se comparent pas. Données : <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/scripts/brasier/resultats/apprentissage.json" target="_blank" rel="noopener">apprentissage.json</a>.</span></figcaption></figure>
+    <p><strong>Les essais abandonnés.</strong></p>
+    <div class="notes"><ul>
+      <li><strong>Choisir chaque geste.</strong> Le réseau décidait de chaque pas et de chaque jet d'eau. En partant de zéro, il est resté au niveau de l'équipe immobile après 5 millions de tours. En partant d'une copie du contrôleur, il n'a pas fait mieux que l'équipe immobile.</li>
+      <li><strong>Choisir les destinations en partant de zéro.</strong> Après 15 millions de tours, le score était de −38,9, à peine mieux que ne rien faire. D'où la copie de départ.</li>
+      <li><strong>Continuer sans parties jumelles.</strong> 43 millions de tours de plus n'ont rien apporté : c'est la courbe orange. D'autres réglages changeaient aussi entre cet essai et l'étape 2 : le découpage des lots, le nombre de passages et lambda. Le gain ne vient donc peut-être pas des seules jumelles.</li>
+    </ul></div>
 
     <div class="notes">
       <h3 id="s-ce-qu-il-faut-retenir">Ce qu'il faut retenir</h3>
@@ -74,6 +131,7 @@
         <li><strong>Ce qu'il faut partager est l'effet, pas l'identité.</strong> Un agent peut aider sans savoir qui il aide, si la difficulté et l'aide se comptent dans la même unité.</li>
         <li><strong>L'anonymat a une limite.</strong> « Cette case sera arrosée » laisse deviner que l'émetteur sait éteindre. On peut ignorer le rôle, pas la capacité utile.</li>
         <li><strong>Voir ensemble compte plus que tout.</strong> Se taire complètement fait tomber l'équipe sous la référence.</li>
+        <li><strong>Prévoir et annoncer vaut ici mieux qu'apprendre dix heures.</strong> L'AMAS part avec les règles du feu, que PPO doit découvrir. En échange, PPO décide bien plus vite.</li>
       </ul>
       <h3 id="s-les-limites">Les limites</h3>
       <ul>
@@ -82,9 +140,11 @@
         <li><strong>La baisse de V2 porte sur une prévision commune.</strong> Dans le jeu, chacun estime la perte avec sa propre idée du feu, donc rien ne garantit que chaque acte fasse baisser la vraie perte.</li>
         <li><strong>Une annonce est figée</strong>, alors que l'agent s'adapte ensuite. L'écart entre rôles connus et inconnus peut venir de là, mais ce n'est pas démontré.</li>
         <li><strong>Ces cartes réservées ont servi deux fois.</strong> Une première version arrêtait ses simulations après 120 tours et ajoutait un forfait pour les feux encore actifs. Ce forfait pouvait exploser. Je l'ai remplacé par une simulation jusqu'à la fin de la partie, choix fait sur les cartes de mise au point, puis j'ai tout remesuré. Le score est passé de −25,96 à −24,64 avec les rôles connus.</li>
+        <li><strong>PPO n'a pas les mêmes gestes que l'AMAS.</strong> Il choisit des destinations, pas chaque acte. Il ne peut donc pas arroser d'avance une case qui ne brûle pas encore, ce que fait l'AMAS. L'apprentissage geste par geste aurait cette liberté, mais il a échoué.</li>
+        <li><strong>L'entraînement n'a été mené à bout qu'une fois</strong>, sur la taille d'origine. Je ne connais pas l'écart d'un entraînement à l'autre. PPO progressait encore un peu à la fin. Il n'a pas été essayé sur la petite et la grande carte.</li>
         <li><strong>Rien n'est prouvé</strong> sur la propagation du feu, les trajets ou la batterie.</li>
       </ul>
     </div>
-    <p class="note">Le jeu BRASIER est de <a href="https://github.com/julien6/BRASIER" target="_blank" rel="noopener">julien6</a>, sous licence MIT. Il a été porté en JavaScript pour cette page, hasard compris : les mêmes graines donnent les mêmes feux. Le portage a été comparé à l'original sur 3 369 états, sans aucune différence. Le dessin est aussi celui du jeu : 110 images comparées à l'original, toutes identiques au pixel près. Code et mesures : <a href="https://github.com/nverstaevel/AAMAS_LEAN/tree/main/scripts/brasier" target="_blank" rel="noopener">scripts/brasier</a>.</p>
+    <p class="note">Le jeu BRASIER est de <a href="https://github.com/julien6/BRASIER" target="_blank" rel="noopener">julien6</a>, sous licence MIT. Il a été porté en JavaScript pour cette page, hasard compris : les mêmes graines donnent les mêmes feux. Le portage a été comparé à l'original sur 3 369 états, sans aucune différence. L'équipe apprise, portée elle aussi, obtient les mêmes scores que dans l'original sur 150 parties sur 150. Le dessin est aussi celui du jeu : 110 images comparées à l'original, toutes identiques au pixel près. Code et mesures : <a href="https://github.com/nverstaevel/AAMAS_LEAN/tree/main/scripts/brasier" target="_blank" rel="noopener">scripts/brasier</a>.</p>
   </section>
 

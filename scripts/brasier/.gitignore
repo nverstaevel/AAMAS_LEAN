@@ -3,3 +3,4 @@ venv/
 donnees/
 page/coeur.js
 page/cartes.js
+__pycache__/

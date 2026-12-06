@@ -683,7 +683,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
             <ul><li>L'erreur d'un pas se compose : ε (1 + k + … + kⁿ⁻¹) après n pas, si la trajectoire prévue reste couverte. La borne est atteinte.</li>
               <li>Le bouclier : un plan couvert qui garde cette marge avant chaque limite garantit la vraie trajectoire. Hors couverture, rien ne tient.</li>
               <li>Un optimiseur va chercher les erreurs du modèle ; être pessimiste hors couverture ramène la perte à 2E.</li>
-              <li>La contrainte qui pèse explique la décision, et apprendre ne retire jamais une garantie. Mesuré sur <a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html#s-les-mesures">safe-control-gym</a> : l'étiquette « garanti » tient, mais n'est posée que sur six pas sur dix.</li></ul></div>
+              <li>La contrainte qui pèse explique la décision, et apprendre ne retire jamais une garantie. Mesuré sur <a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html#s-les-mesures">safe-control-gym</a> : l'étiquette « garanti » tient, mais n'est posée que sur un peu plus d'un pas sur deux.</li></ul></div>
         </div>
         <div class="chips"><a class="chip" href="#e-erreur-composee">erreur_composee</a><a class="chip" href="#e-bouclier">bouclier</a><a class="chip" href="#e-prudence-suffit">prudence_suffit</a><a class="chip" href="#e-contrainte-cause">contrainte_cause</a><a class="chip" href="#e-apprendre-desserre">apprendre_desserre</a></div>
       </div>

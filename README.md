@@ -928,7 +928,8 @@ Mesuré une seule fois (graines neuves 6 à 10, départ du banc et départs neuf
 pour tous) : partis dans les limites, le bouclier et le GP-MPC du banc n'en sortent jamais ; au départ
 du banc, déjà contre la limite, GP-MPC tient et le bouclier sort de 1,6 pas par épisode. Un pas n'est
 dit garanti que si la marge tient sur le modèle (pas seulement sur sa tangente) ; l'étiquette a tenu
-sur 3 397 pas, sauf un pas parti déjà hors limite (4·10⁻⁵ rad). Explorer là où la criticité est forte
+sur 3 144 pas, sauf un pas parti déjà hors limite (4·10⁻⁵ rad) ; elle est posée sur 54 à 58 % des pas
+(corrigé après coup : les pas dont le pas appliqué n'était couvert par aucun agent ne sont plus dits garantis). Explorer là où la criticité est forte
 n'a pas augmenté la part de pas garantis.
 
 Application : commander ce qu'on apprend (`docs/commande.html`).

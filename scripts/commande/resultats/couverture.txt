@@ -1,0 +1,11 @@
+Relecture de la mesure finale (couverture.py), après coup : parmi les pas étiquetés « garanti », ceux dont le pas
+appliqué lui-même était hors couverture (γ < ½ au (s, u) appliqué). Là, la marge est nulle sur tout l'horizon : la
+garantie est vide. Trouvé sur la page (chapitre 2), corrigé depuis dans chariot2.py (statut « non couvert ») ; les
+trajectoires ne changent pas, seule l'étiquette.
+
+cadre         garantis  dont non couverts  violations sur non couverts  garantis et couverts  violations   pas
+départ banc        303                 15                            0                   288            0   531
+départs neufs     3094                238                            0                  2856            1  4906
+
+Part des pas garantis, corrigée : 54 % (banc, au lieu de 57 %), 58 % (départs neufs, au lieu de 63 %).
+Violations sur pas garantis : 1 sur 3 144 (au lieu de 1 sur 3 397).

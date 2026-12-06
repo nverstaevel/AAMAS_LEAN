@@ -11,7 +11,11 @@ import chariot2 as C, kcell as K
 ici = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (clé, titre) des modèles appris sur la graine de réglage 0 ; les épisodes montrés sont des départs de réglage
 MODELES = json.loads(os.environ.get('MODELES', '[["", "sans exploration"], ["-desaccord", "désaccord (thèse)"], ["-criticite", "criticité"]]'))
-EPISODES = json.loads(os.environ.get('EPISODES_PAGE', '[["bouclier", "banc"], ["bouclier", 502], ["appris", 502], ["bouclier", 502, "-criticite"]]'))
+# les épisodes détaillés (chapitres 2 à 4) : le contrôleur mesuré, avec bouclier, modèle sans exploration
+EPISODES = json.loads(os.environ.get('EPISODES_PAGE', '["banc", 502]'))
+# la comparaison (chapitre 1) : les trois contrôleurs de la mesure, sur les mêmes départs, en épisodes allégés
+COMPARES = json.loads(os.environ.get('COMPARES_PAGE', '["banc", 502, 505]'))
+VARIANTES = ['a_priori', 'appris', 'bouclier']
 r = lambda a, n=4: np.round(np.asarray(a, float), n).tolist()
 
 
@@ -42,12 +46,18 @@ def iterations(it):
     return out
 
 
-def rejoue(E, o, ea, variante, depart):
+def rejoue(E, o, ea, variante, depart, leger=False):
+    """Comme chariot2.py evalue : a_priori = modèle faux seul (aucun agent, γ = 0) avec sa marge globale ε₀ ;
+    appris = modèle corrigé sans marge ; bouclier = modèle corrigé, marge composée."""
     env = C.banc(randomized_init=False) if depart == 'banc' else C.banc(randomized_init=True, seed=int(depart))
     pf = C.avec_gain(C.parametres(env, 1.5)); qp = C.QP(pf['P'])
-    marge = 1. if variante == 'bouclier' else 0.
-    _, J = C.episode(env, E, o, pf, qp, jax.random.PRNGKey(7), ea, 1., marge)
+    Ev, gate, marge = dict(a_priori=(C.nouveau()[0], 0., 1.), appris=(E, 1., 0.), bouclier=(E, 1., 1.))[variante]
+    _, J = C.episode(env, Ev, o, pf, qp, jax.random.PRNGKey(7), ea, gate, marge)
     X = np.array(J['etats']); P = []
+    viol = [bool((np.abs(X[t + 1]) > np.asarray(C.BORNE)).any()) for t in range(len(J['actions']))]
+    base = dict(variante=variante, depart=str(depart), X=r(X, 3), A=r(np.array(J['actions'])[:, 0], 2), viol=viol, st=J['statuts'],
+                bilan=dict(pas=J['pas'], violations=J['violations'], cout=round(J['cout'], 1)))
+    if leger: return base
     for t, U in enumerate(J['plans']):
         s0 = jnp.array(X[t]); U = jnp.array(U)[:, None]
         S, eps, gam = C.plan(E, o, pf, s0, U, ea, 1.)
@@ -67,20 +77,20 @@ def rejoue(E, o, ea, variante, depart):
         m = np.array(J['mults'][t]); h, i = np.unravel_index(int(np.argmax(m)), m.shape)
         P.append(dict(S=r(S), M=r(M), g=r(gam, 3), u=r(np.asarray(U)[:, 0], 3), ag=ag, crit={k: round(v, 4) for k, v in crit.items() if v > 1e-4},
                       cause=[int(h) + 1, int(i), round(float(m.max()), 3)] if m.max() > 1e-4 else None, st=J['statuts'][t], sqp=iterations(J['sqp'][t])))
-    viol = [bool((np.abs(X[t + 1]) > np.asarray(C.BORNE)).any()) for t in range(len(J['actions']))]
-    return dict(variante=variante, depart=str(depart), X=r(X), A=r(np.array(J['actions'])[:, 0], 3), pas=P, viol=viol,
-                bilan=dict(pas=J['pas'], violations=J['violations'], cout=round(J['cout'], 1)))
+    return dict(base, X=r(X), A=r(np.array(J['actions'])[:, 0], 3), pas=P)
 
 
 if __name__ == '__main__':
-    sortie = dict(borne=r(C.BORNE), but=r(C.BUT), T=C.T, dt=1 / 15, modeles=[], episodes=[])
+    sortie = dict(borne=r(C.BORNE), but=r(C.BUT), T=C.T, dt=1 / 15, modeles=[], episodes=[], compares=[])
     for sx, titre in MODELES:
         if not os.path.exists(os.path.join(ici, f'donnees/chariot2-modele-0{sx}.npz')): print('absent', sx); continue
         E, o, ea = charge(sx); sortie['modeles'].append(dict(cle=sx or 'aucune', titre=titre, agents=carte(E, o)))
-    defaut = os.environ.get('MODELE_EPISODES', MODELES[0][0])
-    for v, d, *m in EPISODES:   # [variante, départ] ou [variante, départ, suffixe du modèle]
-        sx = m[0] if m else defaut; E, o, ea = charge(sx)
-        e = rejoue(E, o, ea, v, d); e['modele'] = sx or 'aucune'; sortie['episodes'].append(e)
-        print(v, d, e['bilan'], flush=True)
+    E, o, ea = charge(os.environ.get('MODELE_EPISODES', MODELES[0][0]))
+    for d in EPISODES:
+        e = rejoue(E, o, ea, 'bouclier', d); sortie['episodes'].append(e); print('détaillé', d, e['bilan'], flush=True)
+    for d in COMPARES:
+        c = dict(depart=str(d))
+        for v in VARIANTES: c[v] = rejoue(E, o, ea, v, d, leger=True); print(v, d, c[v]['bilan'], flush=True)
+        sortie['compares'].append(c)
     open(os.path.join(ici, 'page/donnees.js'), 'w').write('const DONNEES = ' + json.dumps(sortie, separators=(',', ':')) + ';\n')
     print('ok', os.path.getsize(os.path.join(ici, 'page/donnees.js')) // 1024, 'Ko')

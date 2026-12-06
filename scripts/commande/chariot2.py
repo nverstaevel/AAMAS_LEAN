@@ -36,7 +36,7 @@ def avec_gain(p):
 
 
 def nouveau():
-    E, o = K.nouveau(5, 4, N=256); o_seuil[0] = o['seuil']; return E, o
+    E, o = K.nouveau(5, 4, N=256, **json.loads(os.environ.get('KCELL', '{}'))); o_seuil[0] = o['seuil']; return E, o   # KCELL : réglages de lecture (l, k)
 
 
 def pas(E, o, p, s, u, eps0, gate):
@@ -136,6 +136,7 @@ def cem_explo(E, o, p, s0, mu, cle, eps0, beta, mode):
     return m
 
 
+RESSERRE = int(os.environ.get('RESSERRE', 0))   # resserrements après une vérification ratée (0 : aucun)
 VERIF = tuple(json.loads(os.environ.get('VERIF', '[1]')))   # pas de la recherche linéaire sur le modèle ; [1] (retenu) : vérifier sans chercher, le plan ne change pas
 
 
@@ -177,7 +178,7 @@ def commande(E, o, p, qp, s, Uprec, cle, eps0, gate, avec_marge, explo=None):
                     r = r2; statut = f'repli {a}'; break
         if r is None:
             statut = 'echec' if info is None else statut; break
-        du, e, dh, db = r; hist.append((np.asarray(U)[:, 0], np.asarray(S), np.asarray(G)))
+        du, e, dh, db = r; hist.append((np.asarray(U)[:, 0], np.asarray(S), np.asarray(G))); Uq, Sq, Gq, Mq = U, S, G, M
         info = dict(ecarts=e, mult=np.reshape(np.abs(dh) + np.abs(db), (T, 4)), marge=np.asarray(M), garanti=garanti)
         # le QP tient les limites sur la tangente du modèle ; on veut qu'elles tiennent sur le modèle. Recherche linéaire :
         # le plus grand pas (1, ½, ¼) dont le plan tient les limites resserrées sur le modèle ; aucun : le pas entier.
@@ -189,9 +190,23 @@ def commande(E, o, p, qp, s, Uprec, cle, eps0, gate, avec_marge, explo=None):
         else:
             U2, S2, G2, M2 = essais[0]
         U, S, G, M = U2, S2, G2, M2
+    # resserrement : si le plan ne tient pas la marge sur le modèle, on retire aux limites l'écart observé entre la tangente
+    # et le modèle, et on résout le même QP à nouveau, au plus RESSERRE fois. Le plan ne change que si la vérification échoue.
+    if RESSERRE and info is not None and avec_marge and statut != 'echec' and fraction(statut) > 0 and not tient(S, M, fraction(statut)):
+        a = fraction(statut); lin = jnp.zeros((T, 4))
+        for _ in range(RESSERRE):
+            S_lin = Sq + (Gq @ (U - Uq)[:, 0]).reshape(T, 4); lin = lin + jnp.abs(S - S_lin)
+            r = qp.resout(Gq, Sq, jnp.maximum(BORNE[None] - a * Mq - lin, 0.), Uq)
+            if r is None or r[1].max() > 1e-5: break
+            U = jnp.clip(Uq + jnp.array(r[0])[:, None], -UMAX, UMAX); S, G, M = linearise(E, o, p, s, U, eps0, gate, avec_marge)
+            info['mult'] = np.reshape(np.abs(r[2]) + np.abs(r[3]), (T, 4))
+            if tient(S, M, a): break
     # dernière vérification, sur le modèle et le plan qu'on applique : un pas n'est garanti que si elle passe
     if info is not None and avec_marge and statut != 'echec' and fraction(statut) > 0 and not tient(S, M, fraction(statut)):
         statut = 'invérifié'; info['garanti'] = False
+    # le pas appliqué lui-même hors couverture : la marge est nulle sur tout l'horizon (hypothèse hc), la garantie est vide
+    if info is not None and avec_marge and gate > 0 and fraction(statut) > 0 and float(jnp.abs(M[0]).sum()) == 0.:
+        statut = 'non couvert'; info['garanti'] = False
     if TRACE and info is not None: info['hist'] = hist + [(np.asarray(U)[:, 0], np.asarray(S), None)]
     if info is not None: info['statut'] = statut; info['U'] = np.asarray(U)
     else: info = dict(statut='echec', U=np.asarray(U))

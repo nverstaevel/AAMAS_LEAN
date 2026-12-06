@@ -4,87 +4,87 @@
     <h1>Commander ce qu'on apprend</h1>
     <p class="lede">Un chariot porte un pendule. Le contrôleur ne connaît qu'un modèle faux, des masses et une longueur fausses d'un facteur 1,5. Des agents contexte apprennent où ce modèle se trompe, et le contrôleur planifie sur le modèle corrigé. <strong>Peut-on garantir une contrainte avec un modèle qu'on est en train d'apprendre ?</strong> Oui, là où les agents savent, et le contrôleur le sait aussi. Ailleurs, non. Il le dit, et il dit quels agents l'en empêchent. Mesuré une fois sur des graines neuves : parti dans les limites, il n'en sort jamais, comme le GP-MPC du banc ; au bord, GP-MPC fait mieux. Envoyer les agents apprendre là où c'est critique n'a pas payé.</p>
     <div class="links">
-      <a href="#s-cas">Le cas d'usage</a><a href="#s-systeme">Le système</a><a href="#scene-title">Le simulateur</a><a href="#props-title">Ce qui est prouvé</a><a href="#s-les-mesures">Les mesures</a><a href="#s-apprendre-la-ou-c-est-critique">Apprendre là où c'est critique</a><a href="#s-limites">Limites</a>
+      <a href="#s-cas">Le cas d'usage</a><a href="#s-bouclier">Le bouclier</a><a href="#s-systeme">Le système</a><a href="#ch1-titre">1. Trois contrôleurs</a><a href="#ch2-titre">2. Le bouclier à l'œuvre</a><a href="#ch3-titre">3. D'où vient la marge</a><a href="#ch4-titre">4. Comment le plan est choisi</a><a href="#props-title">Ce qui est prouvé</a><a href="#s-les-mesures">Les mesures</a><a href="#s-limites">Limites</a>
       <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/CommandeApprise.lean" target="_blank" rel="noopener">CommandeApprise.lean</a><a href="https://github.com/utiasDSL/safe-control-gym" target="_blank" rel="noopener">Le banc d'origine</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
     </div>
   </header>
 
 <!--SYSTEME-->
-  <section id="simulation" class="cockpit" aria-labelledby="scene-title">
-    <h2 id="scene-title">Le simulateur</h2>
-    <p class="intro">Des épisodes réels du banc, rejoués pas à pas. Choisissez un épisode, lancez la lecture ou touchez l'épisode en entier pour vous placer à un instant. Toutes les vues montrent le même pas : la tâche, le plan et sa marge, l'horizon qui glisse, la SQP, les agents, et pourquoi le contrôleur a choisi cette force.</p>
-    <div class="carte barre">
-      <div class="segs">
-        <select id="s-episode" aria-label="Épisode rejoué"></select>
-        <button type="button" id="b-lecture" class="primary">Lecture</button>
-        <button type="button" id="b-arriere" aria-label="Pas précédent">‹</button>
-        <button type="button" id="b-avant" aria-label="Pas suivant">›</button>
-      </div>
-      <div class="segs"><span class="sous" id="n-pas"></span><span class="statut" id="n-statut"></span></div>
-    </div>
+  <p class="intro avertissement" id="scene-title">Les quatre chapitres qui suivent rejouent des épisodes réels du banc, enregistrés : la physique (pybullet) et le contrôleur ne tournent pas dans la page. Chaque chapitre a son propre lecteur et se lit seul. Sauf au chapitre 1, c'est toujours <b>le contrôleur mesuré</b> qui conduit : kCELL avec bouclier, 4 agents votants, modèle appris en 30 épisodes sur la graine de réglage, sans exploration.</p>
 
-    <figure class="vue v-film">
-      <figcaption><b>L'épisode en entier</b> La tâche exécutée : en haut, le chariot et son pendule toutes les 6 images (0,4 s), de plus en plus foncés, de son départ jusqu'au but en pointillés verts ; en rouge, une pose hors limites. En bas, x, θ et la force au fil de l'épisode, entre leurs limites hachurées. Le trait vertical est l'instant montré ; touchez pour vous déplacer.</figcaption>
-      <canvas id="c-film" role="img" aria-label="L'épisode en entier : poses du chariot et courbes de x, θ et de la force au fil du temps"></canvas>
-    </figure>
+  <section class="chapitre" aria-labelledby="ch1-titre">
+    <h2 id="ch1-titre"><span class="num">1</span>Trois contrôleurs, même départ</h2>
+    <p class="question">À quoi sert le bouclier ?</p>
+    <p class="intro">Les trois contrôleurs de la mesure finale, sur le même départ et le même modèle appris, l'un sous l'autre. Pour chacun : le chariot à l'instant choisi, puis θ et x sur tout l'épisode, entre leurs limites hachurées. L'épisode s'arrête quand le chariot est au but.</p>
+    <div class="carte barre lecteur" id="l1"></div>
+    <div class="trio" id="trio"></div>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Le rouge : chaque pas hors d'une limite (un point sur la courbe de θ ou de x, un trait sous l'axe pour toute variable, vitesses comprises) ; la ligne sous chaque rangée les compte. Le modèle faux, avec sa marge fixe, n'arrive jamais au but en 10 s et ne garantit aucun pas. Corrigé par les agents, le modèle arrive vite. Sur ces départs, le bouclier ne sort pas moins que kCELL sans bouclier (3 et 3 au départ du banc, 1 et 1 au n° 502), et il arrive plus lentement. Ce qu'il ajoute, c'est la bande verte et ambre : il sait quand il garantit et quand il ne peut pas, et ses sorties tombent toutes sur des pas ambre, où il ne promettait rien. Au n° 505, parti hors limites, le chariot dépasse longtemps |x| ≤ 2 en rattrapant le pendule : 102 pas sans bouclier, 32 avec. Ce sont trois départs de réglage, un exemple et non une mesure : la mesure, sur 55 épisodes par contrôleur, est plus bas.</p>
+  </section>
 
-    <div class="ruban-wrap">
-      <canvas id="c-ruban" role="img" aria-label="Le ruban de l'épisode : un trait par pas, vert s'il est garanti, ambre s'il est en repli, une marque rouge s'il viole une contrainte. Touchez-le pour vous déplacer."></canvas>
-      <div class="cles" id="cles-ruban"></div>
-    </div>
-
-    <div class="vues">
-      <figure class="vue v-scene">
-        <figcaption><b>Les fantômes de l'horizon</b> Le chariot et les 20 poses que le contrôleur prévoit, de plus en plus pâles. Vertes tant que le plan est couvert par des agents, grises au-delà : là, plus rien n'est garanti.</figcaption>
+  <section class="chapitre" aria-labelledby="ch2-titre">
+    <h2 id="ch2-titre"><span class="num">2</span>Le bouclier à l'œuvre</h2>
+    <p class="question">Que garantit-il, pas après pas ?</p>
+    <p class="intro">kCELL avec bouclier seul. À chaque pas, il prévoit 20 pas (1,3 s) et garde une marge avant chaque limite. La bande sous le lecteur résume l'épisode ; touchez-la pour vous placer.</p>
+    <div class="carte barre lecteur" id="l2"></div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Le plan, en fantômes</b> Le chariot maintenant (plein) et les 20 poses que le contrôleur prévoit, de plus en plus pâles. Vertes tant que des agents couvrent le plan, grises au-delà : là, rien n'est garanti. En vert pâle, les angles permis.</figcaption>
         <canvas id="c-scene" role="img" aria-label="Le chariot, son pendule et les poses prévues sur l'horizon"></canvas>
       </figure>
-      <figure class="vue v-couloir">
-        <figcaption><b>Le couloir</b> La variable choisie (elle vaut aussi pour l'horizon qui glisse), au fil du temps : le passé à gauche, le plan à droite dans son tube, la marge de sûreté. Le tube s'élargit avec l'horizon : l'erreur se compose. Les murs sont les contraintes.</figcaption>
+      <figure class="vue">
+        <figcaption><b>Le couloir</b> Une variable au fil du temps : le passé à gauche, le plan prévu à droite, dans son tube : la marge. Le tube s'élargit avec l'horizon, parce que l'erreur se compose. Le bouclier exige que tout le tube reste entre les murs.</figcaption>
         <div class="segs" id="g-var" role="group" aria-label="Variable du couloir"></div>
         <canvas id="c-couloir" role="img" aria-label="Le couloir : la variable choisie, le plan et son tube entre les contraintes"></canvas>
         <label class="check"><input type="checkbox" id="k-vecu" checked> Montrer ce qui s'est vraiment passé ensuite</label>
       </figure>
-      <figure class="vue v-glisse">
-        <figcaption><b>L'horizon qui glisse</b> À chaque pas, le contrôleur fait un nouveau plan de 20 pas, mais n'en applique que la première force. Ici, les plans des 12 derniers pas, de plus en plus pâles, chacun partant de l'état où il a été fait ; en noir, ce qui s'est vraiment passé. Quand les plans successifs se recouvrent, le modèle prévoyait juste ; quand ils divergent, le contrôleur corrige.</figcaption>
-        <canvas id="c-glisse" role="img" aria-label="Les plans successifs du contrôleur, chacun sur 20 pas, et la vraie trajectoire"></canvas>
-        <p class="note" id="n-glisse"></p>
-      </figure>
-      <figure class="vue v-sqp">
-        <figcaption><b>La SQP, une itération après l'autre</b> Le modèle n'est pas linéaire. Autour du plan courant (bleu pâle), on le remplace par sa tangente exacte, et un QP trouve la meilleure correction. Pointillés orange : ce que la tangente prévoit pour le plan corrigé ; le bleu suivant : ce que le modèle prévoit vraiment. Leur écart est l'erreur de linéarisation. En bas, les forces de chaque itération ; en pointillés rouges, les limites resserrées de la marge.</figcaption>
-        <canvas id="c-sqp" role="img" aria-label="Les itérations de la SQP : θ prévu sur l'horizon et les forces, à chaque itération, avec la prévision linéaire"></canvas>
-        <p class="note" id="n-sqp"></p>
-      </figure>
+    </div>
+    <p class="etat" id="e2" aria-live="polite"></p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Dans le couloir, la courbe orange (ce qui s'est vraiment passé) doit rester dans le tube bleu : c'est ce que le bouclier promet, et il ne le promet que sur les pas verts de la bande. Au départ du banc, le pendule est contre la limite (θ = −0,175 pour 0,18) : souvent, aucun plan ne tient toute la marge, la bande est ambre. <b>Le pas 2 du départ du banc</b> est une leçon : le contrôleur le disait d'abord garanti, et la vitesse du chariot y sort de sa limite (ẋ = −2,09 pour 2). Mais aucun agent ne couvrait ce pas : les fantômes sont gris, le tube a disparu, la marge était nulle, la garantie vide. C'est ce pas, vu ici, qui a fait corriger l'étiquette : un pas non couvert n'est plus dit garanti (voir « Les mesures »).</p>
+  </section>
+
+  <section class="chapitre" aria-labelledby="ch3-titre">
+    <h2 id="ch3-titre"><span class="num">3</span>D'où vient la marge</h2>
+    <p class="question">Quels agents rendent la garantie possible, et lesquels l'en empêchent ?</p>
+    <p class="intro">Le même contrôleur, avec son propre lecteur. La marge est faite des erreurs que les agents s'attribuent. Un agent est critique quand son erreur prend la place qui reste avant un mur.</p>
+    <div class="carte barre lecteur" id="l3"></div>
+    <div class="vues deux">
       <figure class="vue v-carte">
-        <figcaption><b>La carte des agents</b> Chaque point est un agent, au centre de la région où son modèle local vaut, plus gros s'il a vu plus de points. Couleur : sa criticité à ce pas, la part qu'il prend dans une marge qui mange la place avant une contrainte. Cerclés de bleu : les agents sur lesquels le plan s'appuie. Pointillés : le plan, ses pas couverts en vert. Survolez un point pour voir sa région.</figcaption>
+        <figcaption><b>La carte des agents</b> Chaque point est un agent, au centre de la région où son modèle vaut, plus gros s'il a vu plus de points. Couleur : sa criticité à ce pas. Cerclés de bleu : les agents qui votent pour le plan. Pointillés : le plan, ses pas couverts en vert. Survolez un point pour voir sa région.</figcaption>
         <div class="segs" id="g-proj" role="group" aria-label="Plan de projection"></div>
         <canvas id="c-carte" role="img" aria-label="Les agents, leurs régions et leur criticité, avec le plan qui les traverse"></canvas>
         <div class="bulle" id="bulle" hidden></div>
       </figure>
-      <div class="vue explication" aria-live="polite">
-        <span class="sous">Pourquoi cette action</span>
-        <p id="pourquoi"></p>
-        <span class="sous">La bande de l'horizon</span>
+      <figure class="vue">
+        <figcaption><b>La bande de l'horizon</b> Une ligne par limite, une case par pas prévu : la part de la place avant le mur que la marge prend. À 1, la marge prend toute la place. Hachuré : hors couverture, rien n'y est garanti. Encadré rouge : la limite qui décide.</figcaption>
         <canvas id="c-place" role="img" aria-label="Pour chaque contrainte et chaque pas prévu, la part de la place que la marge prend"></canvas>
-        <p class="note">Une ligne par contrainte, une case par pas prévu : la part de la place avant le mur que la marge prend, sur la même échelle que la criticité. Hachuré : hors couverture, rien n'y est garanti. Encadré rouge : la contrainte qui décide.</p>
-      </div>
-    </div>
-
-
-    <div class="reglages">
-      <div class="carte">
-        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="1" max="15" step="1" value="5"></div>
-        <p class="note">Ce sont des épisodes réels du banc, enregistrés puis rejoués : la physique (pybullet) et le contrôleur ne tournent pas dans la page.</p>
-      </div>
-      <div class="carte">
-        <span class="sous">Cet épisode</span>
-        <p id="bilan" class="note"></p>
-      </div>
-      <div class="carte">
-        <span class="sous">Échelle de criticité</span>
+        <span class="sous">Échelle, la même pour la carte et la bande</span>
         <canvas id="c-echelle" role="img" aria-label="Échelle de couleur de la criticité, de nulle à forte"></canvas>
-        <p class="note">Criticité d'un agent : sa part de l'erreur d'un pas du plan, fois la part de la place que la marge prend à ce pas. À 1, toute l'erreur est la sienne et la marge prend toute la place : là, la contrainte ne peut plus être garantie, et c'est lui qu'il faudrait faire apprendre.</p>
-      </div>
+        <p class="etat" id="e3" aria-live="polite"></p>
+      </figure>
     </div>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Les agents foncés sont ceux qu'il faudrait faire apprendre : la marge où ils pèsent prend toute la place. Ils sont au bord, près du mur |θ| = 0,18, là où les agents ont vu peu de points. Criticité d'un agent : sa part de l'erreur d'un pas du plan, fois la part de la place que la marge prend à ce pas. Elle est locale à l'agent, mais elle dépend du plan entier, donc du contrôleur : ce n'est pas une grandeur que l'agent calcule seul.</p>
+  </section>
+
+  <section class="chapitre" aria-labelledby="ch4-titre">
+    <h2 id="ch4-titre"><span class="num">4</span>Comment le plan est choisi</h2>
+    <p class="question">Pourquoi cette force-là ?</p>
+    <p class="intro">Le même contrôleur, avec son propre lecteur. Le plan est refait à chaque pas (horizon glissant), par trois linéarisations successives du modèle (SQP).</p>
+    <div class="carte barre lecteur" id="l4"></div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>L'horizon qui glisse</b> À chaque pas, un nouveau plan de 20 pas, dont on n'applique que la première force. Les plans des 12 derniers pas, de plus en plus pâles, chacun partant de l'état où il a été fait ; en noir, ce qui s'est vraiment passé.</figcaption>
+        <div class="segs" id="g-var4" role="group" aria-label="Variable de l'horizon glissant"></div>
+        <canvas id="c-glisse" role="img" aria-label="Les plans successifs du contrôleur, chacun sur 20 pas, et la vraie trajectoire"></canvas>
+        <p class="note" id="n-glisse"></p>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>La SQP, une itération après l'autre</b> Autour du plan courant (bleu pâle), le modèle est remplacé par sa tangente exacte, et un QP trouve la meilleure correction. Pointillés orange : ce que la tangente prévoit pour le plan corrigé ; la courbe bleue suivante : ce que le modèle prévoit vraiment. Leur écart est l'erreur de linéarisation. En bas, les forces ; en pointillés rouges, les limites resserrées de la marge.</figcaption>
+        <canvas id="c-sqp" role="img" aria-label="Les itérations de la SQP : θ prévu sur l'horizon et les forces, à chaque itération, avec la prévision linéaire"></canvas>
+        <p class="note" id="n-sqp"></p>
+      </figure>
+    </div>
+    <p class="etat" id="pourquoi" aria-live="polite"></p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Quand les plans successifs se recouvrent, le modèle prévoyait juste ; quand ils divergent, le contrôleur se corrige. Dans la SQP, l'orange et le bleu suivant presque confondus : la tangente suffit. S'ils s'écartent, le plan qui tenait la marge sur la tangente peut ne plus la tenir sur le modèle : c'est pour cela que le plan est revérifié avant d'être dit garanti. Le texte dit quelle limite a décidé, et combien elle coûte.</p>
   </section>
 
 <!--SUITE-->

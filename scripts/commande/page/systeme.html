@@ -15,6 +15,13 @@
     <p>C'est le problème de tout système qui apprend en service : un véhicule, un bras, un procédé. On veut l'apprentissage, parce que le modèle d'usine est faux. On veut la garantie, parce que sortir des limites coûte cher. Les deux se contrarient : un modèle appris se trompe là où il n'a rien vu, et un optimiseur va justement chercher ces endroits-là.</p>
   </section>
 
+  <section class="props" aria-labelledby="s-bouclier">
+    <h2 id="s-bouclier">Le bouclier : ce que c'est, à quoi il sert</h2>
+    <p><b>Ce que c'est.</b> Un filtre entre le contrôleur et le système. Le contrôleur peut apprendre et optimiser comme il veut ; le bouclier ne laisse passer qu'un plan dont on peut montrer qu'il reste dans les limites. Ici, il exige que le plan prévu tienne des limites <em>resserrées</em> : chaque limite moins une marge, faite de l'erreur que les agents s'attribuent, composée le long du plan. Si le plan tient les limites resserrées, la vraie trajectoire tient les vraies (théorème <code>bouclier</code>, prouvé en Lean). Quand aucun plan ne le peut, le bouclier ne garantit rien, et il le dit.</p>
+    <p><b>À quoi il sert.</b> À séparer la sûreté de la performance. Sans bouclier, la sûreté dépend de la qualité de ce qu'on a appris : un modèle qui se trompe là où il n'a rien vu y envoie l'optimiseur sans le savoir. Avec le bouclier, on peut apprendre en marchant, et le système sait à chaque pas s'il est garanti, et sinon pourquoi : quels agents, quelle limite, à quel pas.</p>
+    <p><b>Ce qu'il coûte.</b> De la prudence et de la disponibilité. Mesuré sur des graines neuves : coût médian 163 avec bouclier contre 141 sans, et la garantie n'est disponible que sur un peu plus d'un pas sur deux (54 à 58 %), faute d'agents assez sûrs près des limites. Ce que la garantie vaut : elle repose sur une erreur <em>estimée</em> par les agents, pas bornée ; elle a tenu sur 3 144 pas garantis, à une exception de 4·10⁻⁵ rad.</p>
+  </section>
+
   <section class="props" aria-labelledby="s-systeme">
     <h2 id="s-systeme">Le système</h2>
     <figure class="schema">
@@ -76,5 +83,5 @@
       <li><b>Appliquer, apprendre, recommencer.</b> On applique u₀ seulement. Le banc donne s′ ; les agents apprennent le résidu s′ − f₀(s, u) (moindres carrés récursifs pour le modèle, Welford pour la région, nouvel agent si personne n'est assez proche) et mettent à jour leur erreur. Au pas suivant, tout recommence sur un horizon décalé.</li>
       <li><b>Expliquer.</b> Le QP donne, pour chaque limite et chaque pas de l'horizon, un multiplicateur λₜ,ᵢ : ce que gagnerait le plan si cette limite reculait d'une unité. Le plus grand désigne la contrainte qui décide (théorème <code>contrainte_cause</code>).</li>
     </ol>
-    <p class="note">Ce que la page montre plus bas, vue par vue : la tâche exécutée (l'épisode en entier), l'horizon et sa marge (les fantômes, le couloir), l'horizon qui glisse d'un pas à l'autre, les itérations de la SQP et l'erreur de la linéarisation, les agents et leur criticité, et l'explication de chaque décision.</p>
+    <p class="note">Plus bas, quatre chapitres indépendants, chacun avec son lecteur : 1. les trois contrôleurs de la mesure sur un même départ ; 2. le bouclier à l'œuvre (les étapes 4 à 7) ; 3. d'où vient la marge (les étapes 2 et 3, les agents) ; 4. comment le plan est choisi (les étapes 6 et 9).</p>
   </section>

@@ -1,0 +1,135 @@
+{
+ "banc": {
+  "a_priori": {
+   "episodes": 5,
+   "violations_moy": 8.6,
+   "episodes_sans_violation": 0,
+   "departs_hors_contrainte": 0,
+   "violations_moy_departs_dedans": 8.6,
+   "episodes_dedans": 5,
+   "cout_median": 1310.8622945602044,
+   "pas_moy": 96.0,
+   "part_garantie": null,
+   "violations_sur_pas_garantis": 0,
+   "statuts": {
+    "repli 0.0": 480
+   }
+  },
+  "appris": {
+   "episodes": 5,
+   "violations_moy": 1.8,
+   "episodes_sans_violation": 1,
+   "departs_hors_contrainte": 0,
+   "violations_moy_departs_dedans": 1.8,
+   "episodes_dedans": 5,
+   "cout_median": 167.20519391299456,
+   "pas_moy": 85.6,
+   "part_garantie": null,
+   "violations_sur_pas_garantis": 0,
+   "statuts": {
+    "nominal": 428
+   }
+  },
+  "bouclier": {
+   "episodes": 5,
+   "violations_moy": 1.6,
+   "episodes_sans_violation": 0,
+   "departs_hors_contrainte": 0,
+   "violations_moy_departs_dedans": 1.6,
+   "episodes_dedans": 5,
+   "cout_median": 218.4304724550565,
+   "pas_moy": 106.2,
+   "part_garantie": 0.5706214689265536,
+   "violations_sur_pas_garantis": 0,
+   "statuts": {
+    "invérifié": 103,
+    "repli 0.0": 111,
+    "repli 0.5": 10,
+    "repli 0.25": 4,
+    "garanti": 303
+   }
+  },
+  "gp_mpc": {
+   "episodes": 5,
+   "violations_moy": 0.0,
+   "episodes_sans_violation": 5,
+   "departs_hors_contrainte": 0,
+   "violations_moy_departs_dedans": 0.0,
+   "episodes_dedans": 5,
+   "cout_median": 150.25723182440004,
+   "pas_moy": 132.0,
+   "part_garantie": null,
+   "violations_sur_pas_garantis": 0,
+   "statuts": {
+    "-": 660
+   }
+  }
+ },
+ "départs neufs": {
+  "a_priori": {
+   "episodes": 50,
+   "violations_moy": 5.36,
+   "episodes_sans_violation": 2,
+   "departs_hors_contrainte": 20,
+   "violations_moy_departs_dedans": 2.0,
+   "episodes_dedans": 30,
+   "cout_median": 1333.6109859887733,
+   "pas_moy": 147.32,
+   "part_garantie": 0.0,
+   "violations_sur_pas_garantis": 0,
+   "statuts": {
+    "repli 0.0": 7365,
+    "invérifié": 1
+   }
+  },
+  "appris": {
+   "episodes": 50,
+   "violations_moy": 4.54,
+   "episodes_sans_violation": 28,
+   "departs_hors_contrainte": 20,
+   "violations_moy_departs_dedans": 0.16666666666666666,
+   "episodes_dedans": 30,
+   "cout_median": 140.65381251581718,
+   "pas_moy": 84.18,
+   "part_garantie": null,
+   "violations_sur_pas_garantis": 0,
+   "statuts": {
+    "nominal": 4209
+   }
+  },
+  "bouclier": {
+   "episodes": 50,
+   "violations_moy": 3.78,
+   "episodes_sans_violation": 32,
+   "departs_hors_contrainte": 20,
+   "violations_moy_departs_dedans": 0.0,
+   "episodes_dedans": 30,
+   "cout_median": 163.09216742813004,
+   "pas_moy": 98.12,
+   "part_garantie": 0.6306563391765185,
+   "violations_sur_pas_garantis": 1,
+   "statuts": {
+    "repli 0.0": 1085,
+    "invérifié": 666,
+    "garanti": 3094,
+    "repli 0.5": 46,
+    "repli 0.25": 15
+   }
+  },
+  "gp_mpc": {
+   "episodes": 50,
+   "violations_moy": 2.88,
+   "episodes_sans_violation": 35,
+   "departs_hors_contrainte": 20,
+   "violations_moy_departs_dedans": 0.0,
+   "episodes_dedans": 30,
+   "cout_median": 133.17751930768253,
+   "pas_moy": 101.8,
+   "part_garantie": null,
+   "violations_sur_pas_garantis": 0,
+   "statuts": {
+    "-": 5090
+   }
+  }
+ }
+}

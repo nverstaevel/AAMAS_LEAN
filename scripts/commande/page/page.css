@@ -1,0 +1,57 @@
+/* Commande apprise : le ruban de l'épisode, trois vues synchronisées (scène, couloir, carte), l'explication, les réglages */
+:root { --crit-0: #f4ece4; --crit-1: #f7c99a; --crit-2: #ee9a53; --crit-3: #d4661f; --crit-4: #9a3d0c; --tube: rgba(42, 120, 214, 0.16); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --crit-0: #2a2622; --crit-1: #6b3f1c; --crit-2: #b05a1d; --crit-3: #e07a2c; --crit-4: #ffb36b; --tube: rgba(57, 135, 229, 0.22); } }
+:root[data-theme="dark"] { --crit-0: #2a2622; --crit-1: #6b3f1c; --crit-2: #b05a1d; --crit-3: #e07a2c; --crit-4: #ffb36b; --tube: rgba(57, 135, 229, 0.22); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cockpit { display: flex; flex-direction: column; gap: 14px; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.carte.barre { flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 10px 14px; }
+.carte p { margin: 0; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.segs button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+.segs select { min-height: 40px; font-family: var(--font-display); font-weight: 600; max-width: 100%; }
+.sous { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.statut { font-size: 0.82rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); }
+.statut.ok { color: var(--good); background: var(--good-soft); border-color: transparent; }
+.statut.repli { color: var(--warn); background: var(--warn-soft); border-color: transparent; }
+.statut.viol { color: var(--contra); background: var(--contra-soft); border-color: transparent; }
+.ruban-wrap { display: flex; flex-direction: column; gap: 6px; }
+#c-ruban { width: 100%; height: 34px; display: block; cursor: pointer; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); touch-action: none; }
+.cles { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.78rem; color: var(--muted); }
+.cles span { display: inline-flex; align-items: center; gap: 6px; }
+.cles i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.vues { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.vue { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; min-width: 0; }
+.vue figcaption { font-size: 0.82rem; color: var(--muted); }
+.vue figcaption b { display: block; color: var(--fg); font-family: var(--font-display); font-size: 1rem; margin-bottom: 2px; }
+.vue canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; }
+.v-carte canvas { cursor: crosshair; }
+.check { font-size: 0.82rem; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.bulle { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 0.78rem; padding: 6px 8px; border-radius: 6px; max-width: 230px; line-height: 1.35; z-index: 2; }
+.explication p { font-size: 1rem; line-height: 1.55; }
+.explication b { font-weight: 600; }
+.reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.carte .ctl { flex-direction: row; align-items: center; gap: 8px; }
+.carte .ctl input { flex: 1; min-width: 0; }
+#c-echelle { width: 100%; height: 30px; }
+.cartes3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.cartes3 figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.cartes3 figcaption { font-size: 0.82rem; color: var(--muted); }
+.cartes3 figcaption b { display: block; color: var(--fg); font-family: var(--font-display); font-size: 1rem; }
+.cartes3 canvas { width: 100%; aspect-ratio: 1; height: auto; display: block; }
+.paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.paires div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 0.9rem; }
+.paires b { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 3px; }
+#c-place { width: 100%; height: 110px; display: block; }
+.explication p.note { font-size: 0.82rem; line-height: 1.45; }
+#c-film { width: 100%; height: 340px; display: block; cursor: pointer; touch-action: none; }
+.vue canvas#c-film { aspect-ratio: auto; }
+.intro { color: var(--muted); max-width: 82ch; margin: 0; }
+.schema { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; color: var(--fg); }
+.schema svg { width: 100%; height: auto; display: block; }
+.schema figcaption { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+.etapes { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 10px; max-width: 86ch; }
+.etapes li { line-height: 1.55; }
+.etapes b { font-family: var(--font-display); }
+.formule { font-family: var(--font-mono); font-size: 0.85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 6px 0; white-space: pre-wrap; overflow-x: auto; }
+table.etroite { max-width: 640px; min-width: 0; }

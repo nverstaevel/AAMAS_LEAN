@@ -1,0 +1,6 @@
+depot/
+venv/
+donnees/
+__pycache__/
+depot-pybullet/
+page/donnees.js

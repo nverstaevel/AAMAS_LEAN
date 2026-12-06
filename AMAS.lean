@@ -39,6 +39,7 @@ import AMAS.Abri
 import AMAS.Roles
 import AMAS.Couplage
 import AMAS.CriticiteApprise
+import AMAS.CommandeApprise
 import AMAS.Altisen
 import AMAS.Causale
 import AMAS.AutoStabilisation

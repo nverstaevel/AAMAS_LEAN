@@ -1,0 +1,91 @@
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application 22 · safe-control-gym et preuve en Lean 4</span>
+    <h1>Commander ce qu'on apprend</h1>
+    <p class="lede">Un chariot porte un pendule. Le contrôleur ne connaît qu'un modèle faux, des masses et une longueur fausses d'un facteur 1,5. Des agents contexte apprennent où ce modèle se trompe, et le contrôleur planifie sur le modèle corrigé. <strong>Peut-on garantir une contrainte avec un modèle qu'on est en train d'apprendre ?</strong> Oui, là où les agents savent, et le contrôleur le sait aussi. Ailleurs, non. Il le dit, et il dit quels agents l'en empêchent. Mesuré une fois sur des graines neuves : parti dans les limites, il n'en sort jamais, comme le GP-MPC du banc ; au bord, GP-MPC fait mieux. Envoyer les agents apprendre là où c'est critique n'a pas payé.</p>
+    <div class="links">
+      <a href="#s-cas">Le cas d'usage</a><a href="#s-systeme">Le système</a><a href="#scene-title">Le simulateur</a><a href="#props-title">Ce qui est prouvé</a><a href="#s-les-mesures">Les mesures</a><a href="#s-apprendre-la-ou-c-est-critique">Apprendre là où c'est critique</a><a href="#s-limites">Limites</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/CommandeApprise.lean" target="_blank" rel="noopener">CommandeApprise.lean</a><a href="https://github.com/utiasDSL/safe-control-gym" target="_blank" rel="noopener">Le banc d'origine</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+    </div>
+  </header>
+
+<!--SYSTEME-->
+  <section id="simulation" class="cockpit" aria-labelledby="scene-title">
+    <h2 id="scene-title">Le simulateur</h2>
+    <p class="intro">Des épisodes réels du banc, rejoués pas à pas. Choisissez un épisode, lancez la lecture ou touchez l'épisode en entier pour vous placer à un instant. Toutes les vues montrent le même pas : la tâche, le plan et sa marge, l'horizon qui glisse, la SQP, les agents, et pourquoi le contrôleur a choisi cette force.</p>
+    <div class="carte barre">
+      <div class="segs">
+        <select id="s-episode" aria-label="Épisode rejoué"></select>
+        <button type="button" id="b-lecture" class="primary">Lecture</button>
+        <button type="button" id="b-arriere" aria-label="Pas précédent">‹</button>
+        <button type="button" id="b-avant" aria-label="Pas suivant">›</button>
+      </div>
+      <div class="segs"><span class="sous" id="n-pas"></span><span class="statut" id="n-statut"></span></div>
+    </div>
+
+    <figure class="vue v-film">
+      <figcaption><b>L'épisode en entier</b> La tâche exécutée : en haut, le chariot et son pendule toutes les 6 images (0,4 s), de plus en plus foncés, de son départ jusqu'au but en pointillés verts ; en rouge, une pose hors limites. En bas, x, θ et la force au fil de l'épisode, entre leurs limites hachurées. Le trait vertical est l'instant montré ; touchez pour vous déplacer.</figcaption>
+      <canvas id="c-film" role="img" aria-label="L'épisode en entier : poses du chariot et courbes de x, θ et de la force au fil du temps"></canvas>
+    </figure>
+
+    <div class="ruban-wrap">
+      <canvas id="c-ruban" role="img" aria-label="Le ruban de l'épisode : un trait par pas, vert s'il est garanti, ambre s'il est en repli, une marque rouge s'il viole une contrainte. Touchez-le pour vous déplacer."></canvas>
+      <div class="cles" id="cles-ruban"></div>
+    </div>
+
+    <div class="vues">
+      <figure class="vue v-scene">
+        <figcaption><b>Les fantômes de l'horizon</b> Le chariot et les 20 poses que le contrôleur prévoit, de plus en plus pâles. Vertes tant que le plan est couvert par des agents, grises au-delà : là, plus rien n'est garanti.</figcaption>
+        <canvas id="c-scene" role="img" aria-label="Le chariot, son pendule et les poses prévues sur l'horizon"></canvas>
+      </figure>
+      <figure class="vue v-couloir">
+        <figcaption><b>Le couloir</b> La variable choisie (elle vaut aussi pour l'horizon qui glisse), au fil du temps : le passé à gauche, le plan à droite dans son tube, la marge de sûreté. Le tube s'élargit avec l'horizon : l'erreur se compose. Les murs sont les contraintes.</figcaption>
+        <div class="segs" id="g-var" role="group" aria-label="Variable du couloir"></div>
+        <canvas id="c-couloir" role="img" aria-label="Le couloir : la variable choisie, le plan et son tube entre les contraintes"></canvas>
+        <label class="check"><input type="checkbox" id="k-vecu" checked> Montrer ce qui s'est vraiment passé ensuite</label>
+      </figure>
+      <figure class="vue v-glisse">
+        <figcaption><b>L'horizon qui glisse</b> À chaque pas, le contrôleur fait un nouveau plan de 20 pas, mais n'en applique que la première force. Ici, les plans des 12 derniers pas, de plus en plus pâles, chacun partant de l'état où il a été fait ; en noir, ce qui s'est vraiment passé. Quand les plans successifs se recouvrent, le modèle prévoyait juste ; quand ils divergent, le contrôleur corrige.</figcaption>
+        <canvas id="c-glisse" role="img" aria-label="Les plans successifs du contrôleur, chacun sur 20 pas, et la vraie trajectoire"></canvas>
+        <p class="note" id="n-glisse"></p>
+      </figure>
+      <figure class="vue v-sqp">
+        <figcaption><b>La SQP, une itération après l'autre</b> Le modèle n'est pas linéaire. Autour du plan courant (bleu pâle), on le remplace par sa tangente exacte, et un QP trouve la meilleure correction. Pointillés orange : ce que la tangente prévoit pour le plan corrigé ; le bleu suivant : ce que le modèle prévoit vraiment. Leur écart est l'erreur de linéarisation. En bas, les forces de chaque itération ; en pointillés rouges, les limites resserrées de la marge.</figcaption>
+        <canvas id="c-sqp" role="img" aria-label="Les itérations de la SQP : θ prévu sur l'horizon et les forces, à chaque itération, avec la prévision linéaire"></canvas>
+        <p class="note" id="n-sqp"></p>
+      </figure>
+      <figure class="vue v-carte">
+        <figcaption><b>La carte des agents</b> Chaque point est un agent, au centre de la région où son modèle local vaut, plus gros s'il a vu plus de points. Couleur : sa criticité à ce pas, la part qu'il prend dans une marge qui mange la place avant une contrainte. Cerclés de bleu : les agents sur lesquels le plan s'appuie. Pointillés : le plan, ses pas couverts en vert. Survolez un point pour voir sa région.</figcaption>
+        <div class="segs" id="g-proj" role="group" aria-label="Plan de projection"></div>
+        <canvas id="c-carte" role="img" aria-label="Les agents, leurs régions et leur criticité, avec le plan qui les traverse"></canvas>
+        <div class="bulle" id="bulle" hidden></div>
+      </figure>
+      <div class="vue explication" aria-live="polite">
+        <span class="sous">Pourquoi cette action</span>
+        <p id="pourquoi"></p>
+        <span class="sous">La bande de l'horizon</span>
+        <canvas id="c-place" role="img" aria-label="Pour chaque contrainte et chaque pas prévu, la part de la place que la marge prend"></canvas>
+        <p class="note">Une ligne par contrainte, une case par pas prévu : la part de la place avant le mur que la marge prend, sur la même échelle que la criticité. Hachuré : hors couverture, rien n'y est garanti. Encadré rouge : la contrainte qui décide.</p>
+      </div>
+    </div>
+
+
+    <div class="reglages">
+      <div class="carte">
+        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="1" max="15" step="1" value="5"></div>
+        <p class="note">Ce sont des épisodes réels du banc, enregistrés puis rejoués : la physique (pybullet) et le contrôleur ne tournent pas dans la page.</p>
+      </div>
+      <div class="carte">
+        <span class="sous">Cet épisode</span>
+        <p id="bilan" class="note"></p>
+      </div>
+      <div class="carte">
+        <span class="sous">Échelle de criticité</span>
+        <canvas id="c-echelle" role="img" aria-label="Échelle de couleur de la criticité, de nulle à forte"></canvas>
+        <p class="note">Criticité d'un agent : sa part de l'erreur d'un pas du plan, fois la part de la place que la marge prend à ce pas. À 1, toute l'erreur est la sienne et la marge prend toute la place : là, la contrainte ne peut plus être garantie, et c'est lui qu'il faudrait faire apprendre.</p>
+      </div>
+    </div>
+  </section>
+
+<!--SUITE-->
+</div>

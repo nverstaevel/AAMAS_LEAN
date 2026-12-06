@@ -305,3 +305,14 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.gain_range_juste
 #print axioms AMAS.Roles.sans_annonce_echoue
 #print axioms AMAS.Roles.annonce_suffit
+#print axioms AMAS.CommandeApprise.erreur_composee
+#print axioms AMAS.CommandeApprise.erreur_composee_serre
+#print axioms AMAS.CommandeApprise.bouclier
+#print axioms AMAS.CommandeApprise.hors_couverture
+#print axioms AMAS.CommandeApprise.optimiseur_trompe
+#print axioms AMAS.CommandeApprise.prudence_suffit
+#print axioms AMAS.CommandeApprise.contrainte_cause
+#print axioms AMAS.CommandeApprise.cout_contraintes
+#print axioms AMAS.CommandeApprise.borne_croissante
+#print axioms AMAS.CommandeApprise.apprendre_desserre
+#print axioms AMAS.CommandeApprise.bouclier_strict

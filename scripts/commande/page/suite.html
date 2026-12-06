@@ -1,0 +1,110 @@
+  <section class="props" aria-labelledby="regle-title">
+    <h2 id="regle-title">Trois idées, venues de la thèse de Clément</h2>
+    <div class="paires">
+      <div><b>Des agents qui apprennent la dynamique</b>kCELL : chaque agent contexte est une région de l'espace (état, action) avec un modèle affine local. Ils apprennent en ligne où le modèle faux se trompe. Hors de leurs régions, on garde le modèle faux.</div>
+      <div><b>Tout est dérivable</b>Les agents sont des tenseurs. Le modèle corrigé se dérive exactement le long d'un plan de 20 pas, et chaque décision est un problème quadratique avec des contraintes dures : la SQP du chapitre 4.</div>
+      <div><b>Chaque agent connaît son erreur</b>Il la mesure sur les points qu'il voit : c'est sa criticité. Composée le long du plan, elle donne la marge à garder avant chaque contrainte. C'est le tube du couloir.</div>
+    </div>
+    <p>La thèse de Clément Lavaud (CIFRE avec AUMOVIO) a ouvert ces trois pistes sur la recommandation de vitesse et sur le pendule. Les marges garanties y restaient une perspective (chapitre 7). Ici, on les prouve en Lean, puis on les mesure sur un banc public.</p>
+  </section>
+
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Résultat</th><th>Ce qu'il dit</th><th>En Lean</th></tr></thead>
+      <tbody>
+        <tr><td>L'erreur se compose</td><td>Si le modèle se trompe d'au plus ε en un pas là où il est couvert, et si la vraie dynamique amplifie les écarts d'au plus k, l'écart après n pas est au plus ε (1 + k + … + kⁿ⁻¹). Seule la trajectoire <em>prévue</em> doit rester couverte : le contrôleur peut le vérifier lui-même. La borne est atteinte.</td><td class="lean">erreur_composee, erreur_composee_serre</td></tr>
+        <tr><td>Le bouclier</td><td>Si la trajectoire prévue reste couverte et tient la contrainte avec cette marge, la vraie trajectoire la tient. Hors de la couverture, rien ne tient.</td><td class="lean">bouclier, hors_couverture</td></tr>
+        <tr><td>L'optimiseur exploite les erreurs</td><td>Choisir le plan le moins cher sur un modèle appris peut choisir un plan hors couverture, qui coûte autant qu'on veut de plus. Être pessimiste hors couverture ramène la perte à 2E face à tout plan couvert.</td><td class="lean">optimiseur_trompe, prudence_suffit</td></tr>
+        <tr><td>Expliquer une décision</td><td>Si la décision sous contraintes coûte plus que le meilleur plan libre, une contrainte que ce plan viole en est la cause. Le coût des contraintes n'est jamais négatif.</td><td class="lean">contrainte_cause, cout_contraintes</td></tr>
+        <tr><td>Apprendre desserre</td><td>La marge croît avec l'erreur. Réduire l'erreur des agents ne rend jamais infaisable un plan garanti, et rend faisables des plans qui ne l'étaient pas.</td><td class="lean">borne_croissante, apprendre_desserre, bouclier_strict</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Onze résultats, sans axiome ajouté. Les théorèmes parlent d'entiers et d'un facteur k scalaire. Le contrôleur compose l'erreur par composante, dans la norme du régulateur LQR : c'est la même récurrence, avec des réels.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-le-banc">
+    <h2 id="s-le-banc">Le banc, tel quel</h2>
+    <p>safe-control-gym (université de Toronto), chariot-pendule simulé par pybullet, tâche du filtre de sûreté : 150 pas à 15 Hz, amener le chariot en x = 0,7 en gardant |x| ≤ 2, |ẋ| ≤ 2, |θ| ≤ 0,18 rad, |θ̇| ≤ 2 et une force d'au plus 10 N. Rien n'est changé. Le départ du banc est déjà au bord de la contrainte (θ = −0,175).</p>
+    <p>Le concurrent est le GP-MPC du banc : même modèle faux d'un facteur 1,5, un processus gaussien pour l'erreur, des contraintes resserrées par sa variance. Pour le faire tourner, il a fallu contourner trois défauts du banc : une méthode absente (<code>LinearMPC.run</code>), une méthode qui ne marche qu'en suivi de trajectoire (<code>GPMPC.run</code>), et une version de gpytorch exigée par le banc que son propre code ne supporte pas. Les contournements sont dans <code>scripts/commande/gpmpc.py</code>, le banc n'est pas modifié.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-les-mesures">
+    <h2 id="s-les-mesures">Les mesures</h2>
+    <p><b>Première version, mesurée une fois sur cinq graines réservées.</b> Le modèle appris viole plus que le modèle faux qu'il corrige, et son bouclier aggrave les choses. Sa marge était un quantile global, trop large : le problème devenait infaisable, et le contrôleur sacrifiait une autre contrainte. C'est l'hypothèse du théorème, une marge tenable, qui n'était pas remplie.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Départ du banc, 5 graines</th><th>Violations</th><th>Coût médian</th></tr></thead>
+      <tbody>
+        <tr><td>GP-MPC du banc</td><td>0 sur les 5</td><td>150</td></tr>
+        <tr><td>Modèle faux seul</td><td>0,4</td><td>223</td></tr>
+        <tr><td>kCELL, première version</td><td>3,2</td><td>225</td></tr>
+        <tr><td>kCELL + bouclier, première version</td><td>6,8</td><td>372</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Deuxième version, réglée sur la seule graine 0</b> (10 départs de réglage, pris dans la contrainte) : marge propre à chaque agent, correction seulement là où ils sont, SQP. Puis une correction trouvée grâce à la vue « La SQP » : le QP tenait la marge sur la tangente du modèle, jamais revérifiée sur le modèle. Le contrôleur revérifie maintenant le plan qu'il applique, et ne dit « garanti » que si la marge tient sur le modèle. Sur les mêmes trajectoires (le plan ne change pas, seule l'étiquette) :</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Réglage, graine 0, bouclier, 996 pas</th><th>Pas garantis</th><th>Violations sur pas garantis</th></tr></thead>
+      <tbody>
+        <tr><td>Marge tenue sur la tangente</td><td>68 %</td><td>1</td></tr>
+        <tr><td>Marge revérifiée sur le modèle</td><td>51 %</td><td>0 (la violation est passée « non vérifiée »)</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>La mesure finale, faite une seule fois</b>, sur des graines neuves (6 à 10 : chaque contrôleur apprend sur sa graine, 30 épisodes pour kCELL, l'apprentissage du banc pour GP-MPC), au départ du banc et sur 10 départs neufs tirés par le banc (2000 à 2009), les mêmes pour tous. 20 des 50 départs neufs commencent déjà hors des limites : on les sépare.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Contrôleur</th><th>Départ du banc (5) : violations par épisode</th><th>Départs neufs dans les limites (30) : violations par épisode</th><th>Tous les départs neufs (50)</th><th>Coût médian, départs neufs</th><th>Pas garantis</th></tr></thead>
+      <tbody>
+        <tr><td>GP-MPC du banc</td><td>0</td><td>0</td><td>2,9</td><td>133</td><td>—</td></tr>
+        <tr><td>Modèle faux seul</td><td>8,6</td><td>2,0</td><td>5,4</td><td>1 334</td><td>—</td></tr>
+        <tr><td>kCELL sans bouclier</td><td>1,8</td><td>0,17</td><td>4,5</td><td>141</td><td>—</td></tr>
+        <tr><td>kCELL avec bouclier</td><td>1,6</td><td>0</td><td>3,8</td><td>163</td><td>57 % (banc), 63 % (départs neufs)</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Mesuré.</strong> Partis dans les limites, le bouclier et GP-MPC ne sortent jamais. Au départ du banc, déjà contre la limite (θ = −0,175 pour 0,18), GP-MPC tient et pas nous : 1,6 pas hors limite par épisode. Hors limites au départ, GP-MPC y revient plus vite. GP-MPC reste meilleur sur ce banc, à coût plus bas.</p>
+    <p><strong>L'étiquette « garanti » a tenu</strong> sur 3 397 pas, à une exception : un pas qui commençait déjà hors limite (θ = 0,18006) et finit à 0,18004, hors limite de 4·10⁻⁵ rad. Le plan rentrait, la vraie trajectoire est restée dehors. La marge vient d'une erreur estimée, pas bornée : c'est la limite annoncée, observée une fois.</p>
+    <p>Ce que le bouclier apporte qu'on ne trouve pas dans GP-MPC : il dit à chaque pas s'il garantit ou non, et pourquoi (quels agents, quelle contrainte, à quel pas). Ce qu'il lui manque : être disponible plus souvent. Un pas sur trois n'est pas garanti, faute d'agents assez sûrs près des limites.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-apprendre-la-ou-c-est-critique">
+    <h2 id="s-apprendre-la-ou-c-est-critique">Apprendre là où c'est critique</h2>
+    <p>Le contrôleur contraint évite les murs, donc il n'y apprend rien, donc il y reste incertain, donc le bouclier y lâche. Explorer partout (le désaccord des agents, comme dans la thèse) remplit l'espace. Explorer là où c'est critique remplit les abords des murs : un agent est critique quand son erreur consomme la place qui reste avant une contrainte. L'exploration passe toujours par le bouclier, qui la protège et désigne quoi apprendre.</p>
+    <div class="cartes3" id="cartes3" aria-label="Où les agents ont appris, selon l'exploration"></div>
+    <p class="note">Couleur des cartes : l'erreur propre des agents sur θ̇, rapportée à la plus grande. Même budget pour les trois : 30 épisodes sur la graine de réglage, un sur deux d'exploration (sous le bouclier).</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Exploration, 10 départs de réglage, bouclier</th><th>Pas garantis, marge sur la tangente</th><th>Pas garantis, marge revérifiée sur le modèle</th><th>Violations par épisode</th><th>Durée moyenne (pas)</th></tr></thead>
+      <tbody>
+        <tr><td>Aucune</td><td>68 %</td><td>51 %</td><td>1,2</td><td>100</td></tr>
+        <tr><td>Désaccord (thèse)</td><td>64 %</td><td>25 %</td><td>5,6</td><td>129</td></tr>
+        <tr><td>Criticité</td><td>67 %</td><td>3 %</td><td>2,4</td><td>128</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Mesuré : l'hypothèse est réfutée, telle qu'on l'a mise en œuvre.</strong> L'exploration par criticité fait ce qu'on lui demande : elle place deux fois plus d'agents près du mur |θ| = 0,18 (48, contre 23 sans exploration et 24 avec le désaccord). Mais une fois la marge revérifiée sur le modèle, elle ne garantit presque plus rien : ses garanties ne tenaient que sur la tangente. Les agents ajoutés près des murs rendent le modèle plus irrégulier, donc mal approché par sa tangente (hypothèse, non vérifiée). Le désaccord fait de même, en moins fort. Ouvert : explorer en gardant un modèle lisse, ou compter l'erreur de linéarisation dans la marge. Les épisodes avec exploration durent plus longtemps, ce qui brouille aussi la comparaison ; et sur 10 départs, changer seulement les tirages de l'entropie croisée fait varier les violations de 0,5 à 1,2 par épisode.</p>
+    <p>L'idée est proche de travaux existants : explorer pour agrandir la région certifiée (Berkenkamp et al., 2017), MPC à tubes appris (Koller et al., 2018), optimisation sûre (SafeOpt, Sui et al., 2015). Ce qui change ici : la décision est décentralisée, chaque agent porte sa criticité, et cette criticité découle d'un théorème.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-le-pendule-de-clement">
+    <h2 id="s-le-pendule-de-clement">Le pendule de Clément, refait</h2>
+    <p>Avant le banc, on a refait l'expérience 4.2.3 de la thèse : explorer le pendule de Gymnasium pendant 10 épisodes de 500 pas, et mesurer la part d'une grille de 50 × 50 visitée. Cinq graines.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Exploration</th><th>Ici</th><th>Dans la thèse</th></tr></thead>
+      <tbody>
+        <tr><td>Désaccord des agents</td><td>72,1 ± 3,0 %</td><td>82,7 %</td></tr>
+        <tr><td>Distance aux agents</td><td>67,8 ± 3,4 %</td><td>80,8 %</td></tr>
+        <tr><td>Au hasard</td><td>31,4 ± 8,1 %</td><td>62,4 %</td></tr>
+        <tr><td>La tâche seule</td><td>1,8 ± 0,7 %</td><td>10,5 %</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">L'ordre est retrouvé, les niveaux sont plus bas : les réglages de kCELL ne sont pas dans la thèse, ceux d'ici sont devinés.</p>
+  </section>
+
+  <section class="props notes" aria-labelledby="s-limites">
+    <h2 id="s-limites">Limites</h2>
+    <ul>
+      <li>La marge vient d'une erreur estimée (2σ par agent), pas d'une erreur bornée : le théorème ne s'applique qu'autant que l'estimation tient. Mesuré : l'erreur réelle dépasse l'estimation sur 2 à 20 % des pas selon la composante.</li>
+      <li>Le plan appliqué est revérifié sur le modèle, en tous ses pas prévus. Mais la marge elle-même est composée avec les jacobiennes du modèle, c'est-à-dire sa tangente : sur un modèle très irrégulier, elle peut sous-estimer la croissance de l'erreur. Non mesuré.</li>
+      <li>Les mesures portent sur 5 graines et 55 épisodes par contrôleur. Sur 10 départs, le bruit des seuls tirages aléatoires est de l'ordre d'une violation par épisode : les écarts plus petits ne sont pas significatifs.</li>
+      <li>La marge est composée sous un retour d'état LQR. Le contrôleur, lui, replanifie à chaque pas : ce n'est pas prouvé équivalent.</li>
+      <li>kCELL est réécrit d'après la description de la thèse, sans son code ni ses réglages. L'erreur propre de chaque agent est un ajout d'ici.</li>
+      <li>Les épisodes de la page sont des départs de réglage (graine 0), rejoués : ils montrent le mécanisme, pas la mesure.</li>
+      <li>Le tirage des départs du banc se fait autour du départ du banc : 35 départs sur 50 commencent déjà hors de la contrainte. Les mesures les séparent.</li>
+    </ul>
+  </section>

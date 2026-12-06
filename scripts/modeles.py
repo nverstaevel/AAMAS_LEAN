@@ -1,4 +1,4 @@
-# Modèles AMAS des vingt et une applications : schéma commun et fiches d'agents.
+# Modèles AMAS des vingt-deux applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -238,7 +238,17 @@ M['brasier'] = dict(page='brasier.html', titre='Feu, drones et camions',
  aria="Modèle AMAS de la lutte contre le feu : des drones lèvent le doute, des camions éteignent, et chacun annonce l'effet de ses actes sans dire qui il est.",
  cartes=[c(AG + ' et aidé', 'Drone', "Le feu dans un carré de sept cases, le vent, sa batterie.", "Quarante-huit mondes possibles du feu ; les zones que d'autres vont voir.", "Voler d'une ou deux cases, se recharger à la station.", "Estimer ce que coûte un doute.", "Directes et anonymes : ce qu'il voit, et la zone qu'il va voir.", "<b>Concurrence</b> : une zone déjà annoncée ne vaut plus rien pour lui. <b>Improductivité</b> : il va voir là où le doute coûte le plus."),
   c(AG + ' et aidé', 'Camion', "Le feu à une case de lui, le vent, son eau.", "Les mêmes mondes possibles, tirés pour lui ; les arrosages annoncés.", "Rouler selon le terrain, arroser, remplir sa cuve.", "Simuler le feu avec chacun de ses plans.", "Directes et anonymes : ce qu'il voit, et les cases qu'il arrosera.", "<b>Concurrence</b> : un feu que d'autres vont éteindre baisse peu sa perte, il va ailleurs. <b>Incompétence</b> : sans voir le feu, il compte sur ce que les autres voient.")])
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier', 'survie', 'brasier']
+M['commande'] = dict(page='commande.html', titre="Commander ce qu'on apprend",
+ env="Un chariot qui porte un pendule, une vraie physique inconnue, quatre limites à tenir.", adequat="le chariot va au but sans jamais sortir des limites.",
+ acteur='Agent contexte', a=[('Perçoit', "l'état et la force, le résidu observé après chaque pas"), ('Décide', "s'il est voisin du point, et ce qu'il prévoit"), ('Agit', "corrige le modèle faux, apprend, annonce son erreur")],
+ aide='Limite sur l\'horizon', b=[('En SNC', "quand l'erreur composée des agents prend la place qui reste"), ('Criticité', "la part de la place que la marge prend"), ('Elle décide', "par son multiplicateur, quelle limite pèse")],
+ percoit="la marge et la place restante", aidepar="tient la limite resserrée, ou dit qu'il ne peut pas",
+ regle="Le plan tient chaque limite resserrée de la marge composée des erreurs des agents ; revérifié sur le modèle, il est garanti. Sinon, le contrôleur garde une part de la marge, et le dit.",
+ forme="Bouclier : une erreur composée, une limite resserrée.", loc="Locale pour les agents, globale pour le plan sur l'horizon.", ecart="La preuve suppose une erreur bornée ; les agents l'estiment (2σ). Composée en norme, pas prouvée équivalente.",
+ aria="Modèle AMAS de la commande apprise : des agents contexte corrigent un modèle faux et annoncent leur erreur ; le plan garde une marge avant chaque limite.",
+ cartes=[c(AG, 'Agent contexte', "Le point (état, force) qu'on lui présente, puis le résidu observé.", "Sa région (centre, covariance), un modèle affine local, son erreur propre.", "Prédire une correction, apprendre (moindres carrés récursifs), se créer.", "Voter si le point est dans sa région, selon la distance de Mahalanobis.", "Les quatre plus proches votent, pondérés par la distance.", "<b>Inexactitude</b> : son erreur grandit, la marge aussi, le plan s'écarte. <b>Incompétence</b> : hors de toute région, le modèle faux reprend, avec son erreur mesurée."),
+  c(AI, 'Limite sur l\'horizon', cp="Elle n'agit pas. Elle est critique quand la marge ne laisse plus de place : le plan n'est plus garanti, et son multiplicateur désigne ce qui décide.")])
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier', 'survie', 'brasier', 'commande']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -288,7 +298,7 @@ def inserer(k):
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
     css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
-    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les vingt et un schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les vingt-deux schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
     css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
 .mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
 .mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
@@ -305,9 +315,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · vingt et une applications</span>
+    <span class="eyebrow">Théorie des AMAS · vingt-deux applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour vingt et un systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour vingt-deux systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">
@@ -316,7 +326,7 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
     <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
   </section>
   <section class="props" aria-labelledby="comp">
-    <h2 id="comp">Les vingt et un modèles en un tableau</h2>
+    <h2 id="comp">Les vingt-deux modèles en un tableau</h2>
     <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
 %s
     </tbody></table></div>

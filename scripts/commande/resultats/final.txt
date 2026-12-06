@@ -1,0 +1,10 @@
+== banc
+a_priori  épisodes   5  violations/épisode  8.60  sans violation   0  départs dedans   5 -> 8.6  coût méd 1310.9  pas moy  96.0  garantis None  viol. sur garantis 0
+appris    épisodes   5  violations/épisode  1.80  sans violation   1  départs dedans   5 -> 1.8  coût méd  167.2  pas moy  85.6  garantis None  viol. sur garantis 0
+bouclier  épisodes   5  violations/épisode  1.60  sans violation   0  départs dedans   5 -> 1.6  coût méd  218.4  pas moy 106.2  garantis 0.5706214689265536  viol. sur garantis 0
+gp_mpc    épisodes   5  violations/épisode  0.00  sans violation   5  départs dedans   5 -> 0.0  coût méd  150.3  pas moy 132.0  garantis None  viol. sur garantis 0
+== départs neufs
+a_priori  épisodes  50  violations/épisode  5.36  sans violation   2  départs dedans  30 -> 2.0  coût méd 1333.6  pas moy 147.3  garantis 0.0  viol. sur garantis 0
+appris    épisodes  50  violations/épisode  4.54  sans violation  28  départs dedans  30 -> 0.17  coût méd  140.7  pas moy  84.2  garantis None  viol. sur garantis 0
+bouclier  épisodes  50  violations/épisode  3.78  sans violation  32  départs dedans  30 -> 0.0  coût méd  163.1  pas moy  98.1  garantis 0.6306563391765185  viol. sur garantis 1
+gp_mpc    épisodes  50  violations/épisode  2.88  sans violation  35  départs dedans  30 -> 0.0  coût méd  133.2  pas moy 101.8  garantis None  viol. sur garantis 0

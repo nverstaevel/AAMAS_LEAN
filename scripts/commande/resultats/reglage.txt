@@ -1,0 +1,23 @@
+# Réglage, graine 0, 10 départs (500,502,503,504,507,508,509,513,515,519)
+# explo : marge tenue sur la tangente ; verif : revérifiée sur le modèle, avec recherche linéaire ; verif1 : revérifiée, sans recherche linéaire (retenu)
+== explo
+aucune     appris   garantis   0.0 %  violations/épisode  1.3  coût méd  161.3  pas moy  84.4  statuts {'nominal': 844}  violations par statut {'nominal': 13}
+aucune     bouclier garantis  68.9 %  violations/épisode  0.5  coût méd  236.5  pas moy  98.3  statuts {'repli 0.0': 223, 'repli 0.5': 75, 'garanti': 677, 'repli 0.25': 8}  violations par statut {'repli 0.0': 4, 'garanti': 1}
+desaccord  appris   garantis   0.0 %  violations/épisode  3.2  coût méd  170.7  pas moy  80.9  statuts {'nominal': 809}  violations par statut {'nominal': 32}
+desaccord  bouclier garantis  63.6 %  violations/épisode  5.5  coût méd  258.5  pas moy 125.3  statuts {'repli 0.0': 372, 'repli 0.25': 14, 'garanti': 797, 'repli 0.5': 70}  violations par statut {'repli 0.0': 55}
+criticite  appris   garantis   0.0 %  violations/épisode  2.7  coût méd  145.5  pas moy  78.4  statuts {'nominal': 784}  violations par statut {'nominal': 27}
+criticite  bouclier garantis  66.7 %  violations/épisode  2.1  coût méd  300.5  pas moy 129.9  statuts {'repli 0.0': 381, 'repli 0.5': 39, 'repli 0.25': 12, 'garanti': 867}  violations par statut {'repli 0.0': 21}
+== verif
+aucune     appris   garantis   0.0 %  violations/épisode  0.9  coût méd  172.4  pas moy  85.2  statuts {'nominal': 852}  violations par statut {'nominal': 9}
+aucune     bouclier garantis  58.7 %  violations/épisode  2.6  coût méd  215.3  pas moy 105.2  statuts {'repli 0.0': 250, 'garanti': 617, 'invérifié': 161, 'repli 0.5': 18, 'repli 0.25': 6}  violations par statut {'invérifié': 3, 'repli 0.0': 23}
+desaccord  appris   garantis   0.0 %  violations/épisode  2.2  coût méd  144.4  pas moy  79.7  statuts {'nominal': 797}  violations par statut {'nominal': 22}
+desaccord  bouclier garantis  24.7 %  violations/épisode  5.4  coût méd  295.4  pas moy 122.6  statuts {'repli 0.0': 349, 'invérifié': 537, 'repli 0.25': 10, 'garanti': 303, 'repli 0.5': 27}  violations par statut {'repli 0.0': 53, 'repli 0.25': 1}
+criticite  appris   garantis   0.0 %  violations/épisode  2.1  coût méd  158.8  pas moy  78.9  statuts {'nominal': 789}  violations par statut {'nominal': 21}
+criticite  bouclier garantis   2.8 %  violations/épisode  2.4  coût méd  210.7  pas moy 123.1  statuts {'invérifié': 847, 'repli 0.0': 321, 'repli 0.5': 24, 'garanti': 35, 'repli 0.25': 4}  violations par statut {'repli 0.0': 24}
+== verif1
+aucune     bouclier garantis  50.8 %  violations/épisode  1.2  coût méd  199.3  pas moy  99.6  statuts {'invérifié': 223, 'repli 0.0': 253, 'garanti': 506, 'repli 0.5': 12, 'repli 0.25': 2}  violations par statut {'repli 0.0': 10, 'invérifié': 2}
+desaccord  bouclier garantis  25.3 %  violations/épisode  5.6  coût méd  304.6  pas moy 128.5  statuts {'repli 0.0': 362, 'invérifié': 570, 'repli 0.5': 24, 'garanti': 325, 'repli 0.25': 4}  violations par statut {'repli 0.0': 55, 'invérifié': 1}
+criticite  bouclier garantis   2.6 %  violations/épisode  2.4  coût méd  257.2  pas moy 127.9  statuts {'repli 0.0': 326, 'invérifié': 906, 'garanti': 33, 'repli 0.5': 11, 'repli 0.25': 3}  violations par statut {'repli 0.0': 24}
+
+# Contrôle : sans recherche linéaire, mêmes trajectoires que l'ancien code, seule l'étiquette change
+trajectoires identiques : True [1, 0, 1, 2, 1, 0, 0, 1, 0, 6] [1, 0, 1, 2, 1, 0, 0, 1, 0, 6]

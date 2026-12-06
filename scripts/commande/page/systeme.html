@@ -1,0 +1,80 @@
+  <section class="props" aria-labelledby="s-cas">
+    <h2 id="s-cas">Le cas d'usage</h2>
+    <p>Un chariot roule sur un rail et porte un pendule. On ne le commande que par une force horizontale, d'au plus 10 N, quinze fois par seconde. La tâche, celle du banc safe-control-gym : en 10 secondes (150 pas), amener le chariot en x = 0,7 m et l'y stabiliser, pendule dressé, <strong>sans jamais sortir de quatre limites</strong>.</p>
+    <div class="table-wrap"><table class="etroite">
+      <thead><tr><th>Variable</th><th>Sens</th><th>Limite</th></tr></thead>
+      <tbody>
+        <tr><td>x</td><td>position du chariot</td><td>|x| ≤ 2 m</td></tr>
+        <tr><td>ẋ</td><td>vitesse du chariot</td><td>|ẋ| ≤ 2 m/s</td></tr>
+        <tr><td>θ</td><td>angle du pendule (0 : dressé)</td><td>|θ| ≤ 0,18 rad, environ 10°</td></tr>
+        <tr><td>θ̇</td><td>vitesse angulaire</td><td>|θ̇| ≤ 2 rad/s</td></tr>
+        <tr><td>u</td><td>force sur le chariot</td><td>|u| ≤ 10 N</td></tr>
+      </tbody>
+    </table></div>
+    <p>La difficulté n'est pas de stabiliser un pendule, c'est de le faire <strong>avec un modèle faux, qu'on corrige en marchant, en promettant de rester dans les limites</strong>. Le contrôleur reçoit les équations du chariot-pendule, mais avec des masses et une longueur fausses d'un facteur 1,5 : c'est la configuration du banc. La limite sur θ est étroite (10°) et le départ du banc est déjà à θ = −0,175 rad, contre la limite. Un modèle faux qui se croit juste prévoit que le pendule tient, et il tombe dehors.</p>
+    <p>C'est le problème de tout système qui apprend en service : un véhicule, un bras, un procédé. On veut l'apprentissage, parce que le modèle d'usine est faux. On veut la garantie, parce que sortir des limites coûte cher. Les deux se contrarient : un modèle appris se trompe là où il n'a rien vu, et un optimiseur va justement chercher ces endroits-là.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-systeme">
+    <h2 id="s-systeme">Le système</h2>
+    <figure class="schema">
+      <svg viewBox="0 0 780 250" role="img" aria-label="La boucle de commande : le banc donne l'état ; les agents corrigent le modèle faux et donnent leur erreur ; le modèle corrigé prévoit 20 pas et la marge ; la SQP linéarise et résout un QP sous contraintes resserrées, trois fois ; la première force est appliquée ; les agents apprennent l'écart observé.">
+        <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.3">
+          <rect x="10" y="80" width="120" height="70" rx="8"/>
+          <rect x="190" y="80" width="140" height="70" rx="8" style="stroke:var(--series-2)"/>
+          <rect x="390" y="80" width="160" height="70" rx="8"/>
+          <rect x="610" y="80" width="160" height="70" rx="8" style="stroke:var(--series-1)"/>
+        </g>
+        <g fill="currentColor" font-size="13" text-anchor="middle">
+          <text x="70" y="108" font-weight="600">Le banc</text><text x="70" y="126" font-size="11">pybullet, 15 Hz</text><text x="70" y="141" font-size="11">la vraie physique</text>
+          <text x="260" y="108" font-weight="600">Les agents</text><text x="260" y="126" font-size="11">kCELL : un modèle affine</text><text x="260" y="141" font-size="11">et une erreur chacun</text>
+          <text x="470" y="108" font-weight="600">L'horizon</text><text x="470" y="126" font-size="11">20 pas prévus (1,3 s)</text><text x="470" y="141" font-size="11">et la marge composée</text>
+          <text x="690" y="108" font-weight="600">La SQP</text><text x="690" y="126" font-size="11">linéariser, résoudre un QP</text><text x="690" y="141" font-size="11">sous contraintes resserrées</text>
+        </g>
+        <g fill="none" stroke="currentColor" stroke-width="1.3" marker-end="url(#fl)">
+          <line x1="130" y1="115" x2="188" y2="115"/>
+          <line x1="330" y1="115" x2="388" y2="115"/>
+          <line x1="550" y1="105" x2="608" y2="105"/>
+          <path d="M608,130 L550,130"/>
+          <path d="M690,150 L690,215 L70,215 L70,152"/>
+          <path d="M70,80 L70,40 L260,40 L260,78" stroke-dasharray="4 3"/>
+          <path d="M690,80 L690,40 L560,40" />
+        </g>
+        <g fill="currentColor" font-size="11" text-anchor="middle">
+          <text x="159" y="108">état s</text>
+          <text x="359" y="100">f₀ + γ r̂</text><text x="359" y="138">ε par pas</text>
+          <text x="579" y="98">S̄, Γ, m</text><text x="579" y="146">δu</text>
+          <text x="380" y="232">on applique la première force u₀, puis on recommence au pas suivant (horizon glissant)</text>
+          <text x="165" y="32">apprendre le résidu s′ − f₀(s, u)</text>
+          <text x="625" y="32" text-anchor="end">λ : la contrainte qui décide</text>
+        </g>
+      </svg>
+      <figcaption>La boucle, à chaque pas (1/15 s). Pointillés : l'apprentissage, après le pas. Les multiplicateurs λ du QP expliquent la décision.</figcaption>
+    </figure>
+
+    <ol class="etapes">
+      <li><b>Le modèle faux.</b> f₀(s, u) : les équations du chariot-pendule du banc, intégrées sur un pas, avec masses et longueur multipliées par 1,5. Il ne change jamais.</li>
+      <li><b>Les agents corrigent.</b> Chaque agent i est une région de l'espace (s, u) : un centre μᵢ et une covariance Σᵢ. Il porte un modèle affine rᵢ(z) = Aᵢ z + bᵢ de l'écart entre la vraie physique et f₀, et une erreur propre Vᵢ (moyenne glissante du carré de ses erreurs, par composante). En z = (s, u), les 4 agents les plus proches au sens de Mahalanobis votent :
+        <div class="formule">r̂(z) = Σᵢ wᵢ rᵢ(z),   wᵢ ∝ exp(−dᵢ²/2),   dᵢ² = (z − μᵢ)ᵀ Σᵢ⁻¹ (z − μᵢ)</div>
+        Près d'un agent (d² sous le seuil χ² à 95 %), on lui fait confiance ; loin, on revient au modèle faux :
+        <div class="formule">f(s, u) = f₀(s, u) + γ(z) r̂(z),   γ(z) = exp(−max(d²ₘᵢₙ − χ², 0) / χ²)</div></li>
+      <li><b>Chaque pas prévu a une erreur possible.</b> Ce que les agents savent de leur propre erreur, ou, hors couverture, l'erreur mesurée du modèle faux :
+        <div class="formule">εₜ = γ Σᵢ wᵢ · 2√Vᵢ + (1 − γ) ε₀</div>
+        C'est la criticité des agents : une erreur qui consomme la place restant avant une limite.</li>
+      <li><b>L'erreur se compose sur l'horizon.</b> Un écart au pas t grandit au pas t + 1, au plus d'un facteur que donne la jacobienne Aₜ du modèle bouclé par un régulateur LQR. La marge mₜ suit le théorème <code>erreur_composee</code> :
+        <div class="formule">m₀ = 0,   mₜ₊₁ = |Aₜ| mₜ + εₜ</div>
+        (et une seconde borne, dans la norme de Lyapunov du LQR ; on garde la plus petite). Après le premier pas hors couverture (γ &lt; ½), plus rien n'est garanti : la marge n'est pas imposée.</li>
+      <li><b>Le problème de commande prédictive.</b> Choisir 20 forces U = (u₀ … u₁₉) :
+        <div class="formule">min  Σₜ (sₜ − s*)ᵀ Q (sₜ − s*) + s₂₀ᵀ P s₂₀ + 0,1 Σₜ uₜ²
+  s.c.  sₜ₊₁ = f(sₜ, uₜ),   |sₜ| ≤ b − mₜ,   |uₜ| ≤ 10</div>
+        s* est le but, b les limites, P le coût terminal du LQR. Les limites sont <em>resserrées</em> de la marge : si le plan prévu tient les limites resserrées, la vraie trajectoire tient les vraies (théorème <code>bouclier</code>).</li>
+      <li><b>La SQP : linéariser, résoudre, recommencer.</b> f n'est pas linéaire, le problème n'est pas convexe. Autour d'un plan Ū, on prévoit la trajectoire S̄ et sa sensibilité exacte Γ = ∂S/∂U, par dérivation automatique à travers les agents. Pour un petit changement δu, la trajectoire est presque S̄ + Γ δu : le problème devient un QP convexe en δu, résolu par OSQP.
+        <div class="formule">min_δu  coût(S̄ + Γ δu, Ū + δu)   s.c.  |S̄ + Γ δu| ≤ b − m + e,   |δu| ≤ 3,   e ≥ 0 payé 10⁵</div>
+        On remplace Ū par Ū + δu et on recommence, trois fois. Le premier Ū vient d'une recherche par entropie croisée, ou du plan du pas précédent décalé.</li>
+      <li><b>Le repli et la revérification.</b> Si aucun plan ne tient toute la marge (les écarts e ne sont pas nuls), le contrôleur en garde ½, puis ¼, puis rien. Puis il revérifie le plan qu'il va appliquer sur le modèle lui-même, pas sur sa tangente : |S(U)| ≤ b − m(U) à tous les pas. Le pas n'est garanti qu'avec la marge entière et la revérification réussie : la page le montre en vert ; les replis et les plans non vérifiés en ambre.</li>
+      <li><b>Appliquer, apprendre, recommencer.</b> On applique u₀ seulement. Le banc donne s′ ; les agents apprennent le résidu s′ − f₀(s, u) (moindres carrés récursifs pour le modèle, Welford pour la région, nouvel agent si personne n'est assez proche) et mettent à jour leur erreur. Au pas suivant, tout recommence sur un horizon décalé.</li>
+      <li><b>Expliquer.</b> Le QP donne, pour chaque limite et chaque pas de l'horizon, un multiplicateur λₜ,ᵢ : ce que gagnerait le plan si cette limite reculait d'une unité. Le plus grand désigne la contrainte qui décide (théorème <code>contrainte_cause</code>).</li>
+    </ol>
+    <p class="note">Ce que la page montre plus bas, vue par vue : la tâche exécutée (l'épisode en entier), l'horizon et sa marge (les fantômes, le couloir), l'horizon qui glisse d'un pas à l'autre, les itérations de la SQP et l'erreur de la linéarisation, les agents et leur criticité, et l'explication de chaque décision.</p>
+  </section>

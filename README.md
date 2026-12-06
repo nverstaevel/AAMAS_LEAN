@@ -30,7 +30,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des vingt et une applications et de leur apport à la théorie** :
+**Présentation des vingt-deux applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -122,6 +122,11 @@ code et mesures : `scripts/gridcraft/`).
 <https://nverstaevel.github.io/AAMAS_LEAN/brasier.html> (source : `docs/brasier.html`,
 code et mesures : `scripts/brasier/`).
 
+**Commander ce qu'on apprend, sur le banc safe-control-gym** :
+<https://nverstaevel.github.io/AAMAS_LEAN/commande.html> (source : `docs/commande.html`,
+produite par `scripts/commande/page/` ; code et mesures : `scripts/commande/`, mesure finale
+dans `scripts/commande/resultats/final.txt`).
+
 Les pages sont publiées par `.github/workflows/pages.yml`. Le menu commun
 et le sommaire de chaque page sont insérés par `python3 scripts/menu.py` (pages
 rangées par thème dans le script). Il se lance en dernier.
@@ -130,7 +135,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les vingt et un modèles AMAS en schémas** :
+**Les vingt-deux modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -180,6 +185,7 @@ secondes.
 | `AMAS/Roles.lean` | Coopérer entre rôles différents : effets annoncés, compétence mixte (`docs/brasier.html`) |
 | `AMAS/Couplage.lean` | Le couplage à ε près : ce que coûte une criticité locale qui n'approche que la perte |
 | `AMAS/CriticiteApprise.lean` | Apprendre une criticité : l'ordre et le zéro suffisent ; ce qu'aucun apprentissage ne corrige |
+| `AMAS/CommandeApprise.lean` | Commander avec un modèle appris : erreur composée, bouclier, prudence hors couverture, explication par les contraintes (`docs/commande.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
@@ -897,6 +903,35 @@ que 0,55 ± 0,34 point. Les cibles d'apprentissage viennent du simulateur, à pa
 agents ; sans simulateur, apprendre un gain demande de faire varier l'aide.
 Dans la colonie (application 16), les agents apprennent les paramètres d'une criticité dont la forme
 est écrite ; ici, la fonction elle-même est apprise, hors ligne.
+
+### 31. Commander ce qu'on apprend (`CommandeApprise`)
+
+* `erreur_composee`, `erreur_composee_serre` (L1) : si le modèle se trompe d'au plus `ε` en un pas là
+  où il est couvert, et si la vraie dynamique amplifie les écarts d'au plus `k`, l'écart après `n` pas
+  est au plus `ε (1 + k + … + kⁿ⁻¹)`, pourvu que la trajectoire *prévue* reste couverte ; la borne est
+  atteinte.
+* `bouclier`, `hors_couverture` (L2) : un plan couvert qui tient les limites resserrées de cette marge
+  garantit la vraie trajectoire ; hors couverture, aucune borne ne tient.
+* `optimiseur_trompe`, `prudence_suffit` (L3) : le plan le moins cher sur un modèle appris peut sortir
+  de la couverture et coûter autant qu'on veut de plus ; être pessimiste hors couverture ramène la perte
+  à `2E` face à tout plan couvert.
+* `contrainte_cause`, `cout_contraintes` (L4) : si la décision contrainte coûte plus que le meilleur plan
+  libre, une contrainte que ce plan viole en est la cause ; le coût des contraintes n'est jamais négatif.
+* `borne_croissante`, `apprendre_desserre`, `bouclier_strict` (L5) : la marge croît avec l'erreur ;
+  réduire l'erreur ne rend jamais infaisable un plan garanti, et rend faisables des plans qui ne
+  l'étaient pas.
+
+Les théorèmes parlent d'entiers et d'un facteur `k` scalaire ; le contrôleur compose l'erreur par
+composante, sous un retour d'état LQR, avec une erreur estimée (2σ par agent) et non bornée.
+
+Mesuré une seule fois (graines neuves 6 à 10, départ du banc et départs neufs 2000 à 2009, les mêmes
+pour tous) : partis dans les limites, le bouclier et le GP-MPC du banc n'en sortent jamais ; au départ
+du banc, déjà contre la limite, GP-MPC tient et le bouclier sort de 1,6 pas par épisode. Un pas n'est
+dit garanti que si la marge tient sur le modèle (pas seulement sur sa tangente) ; l'étiquette a tenu
+sur 3 397 pas, sauf un pas parti déjà hors limite (4·10⁻⁵ rad). Explorer là où la criticité est forte
+n'a pas augmenté la part de pas garantis.
+
+Application : commander ce qu'on apprend (`docs/commande.html`).
 
 ## Axiomes
 

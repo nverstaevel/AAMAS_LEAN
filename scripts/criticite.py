@@ -164,6 +164,14 @@ PAGES = {
   apport="C'est la première application où les agents n'ont pas les mêmes capacités. "+m('decision_baisse')+" montre que chaque décision baisse la criticité globale prévue sans connaître aucun autre rôle. "+m('competence_mixte_ssi')+" dit quand l'équipe suffit : toute difficulté peut être baissée par au moins un agent. "+m('effet_vaut_role')+" explique pourquoi annoncer un effet vaut dire qui l'on est.",
   limite="La preuve suppose une prévision commune. Dans le jeu, chacun prévoit avec sa propre idée du feu. La batterie suit une règle simple, hors de la criticité.",
   lean=['Roles']),
+ 'commande.html': dict(
+  intro="Deux criticités. Celle des <b>agents contexte</b>, leur erreur propre, est <b>locale</b> : chacun la mesure sur les points qu'il voit. Celle des <b>limites</b>, la place que la marge leur laisse, est <b>globale</b> : elle compose les erreurs de tous les agents traversés par le plan, sur 20 pas.",
+  lignes=[("Agent contexte", "il se trompe sur les points qu'il couvre", "une erreur d'un pas <b>bornée</b>, ε, là où le modèle est couvert", "son <b>erreur propre</b> : 2σ, la moyenne glissante du carré de ses erreurs, par composante"),
+          ("Limite, à un pas de l'horizon", "la marge composée prend toute la place qui reste avant elle", "la <b>marge</b> ε (1 + k + … + kⁿ⁻¹) après n pas, comparée à la place", "la marge composée sous le régulateur LQR, rapportée à la place ; à 1 ou plus, le pas n'est pas garanti")],
+  role="Elle sert trois fois. La marge <strong>resserre</strong> chaque limite dans le problème de commande. Si aucun plan ne tient, le contrôleur <strong>se replie</strong> sur une part de la marge et le dit. Et le multiplicateur de la limite qui pèse le plus <strong>explique</strong> la décision : quelle limite, à quel pas, à quel prix.",
+  apport="C'est la première application où l'environnement est une vraie physique, apprise en marchant. "+m('erreur_composee')+" et "+m('bouclier')+" font de l'erreur propre des agents une garantie sur la vraie trajectoire. "+m('prudence_suffit')+" montre pourquoi il faut être pessimiste hors couverture : sinon l'optimiseur va chercher les erreurs du modèle. "+m('apprendre_desserre')+" montre qu'apprendre ne fait jamais perdre une garantie.",
+  limite="La preuve suppose l'erreur bornée ; les agents l'estiment, et l'estimation est dépassée sur 2 à 20 % des pas. La criticité de la limite est globale : elle demande le plan entier. Envoyer les agents apprendre là où cette criticité est forte n'a pas payé (mesuré).",
+  lean=['CommandeApprise']),
 }
 def section(p):
     d = PAGES[p]
@@ -198,7 +206,7 @@ if __name__ == '__main__':
         f = 'docs/' + p
         s = open(f).read()
         s = re.sub(r'  <!-- criticite:debut -->.*?<!-- criticite:fin -->\n\n', '', s, flags=re.S)
-        i = s.index('Ce qui est prouvé, ce qui est mesuré</h2>')
+        i = s.index('Ce qui est prouvé, ce qui est mesuré</h2>') if 'Ce qui est prouvé, ce qui est mesuré</h2>' in s else s.index('Ce qui est prouvé</h2>')
         i = s.rindex('<section', 0, i)
         i = s.rindex('\n', 0, i) + 1
         s = s[:i] + section(p) + s[i:]
@@ -207,7 +215,8 @@ if __name__ == '__main__':
             j = s.index('</header>')
             k = s.rfind('</div>', 0, j)
             a = '<a href="#criticite">Où est la criticité ?</a>'
-            if k > s.index('<header>') and 'class="links"' in s[s.index('<header>'):j]:
+            h = re.search(r'<header[ >]', s).start()   # <header> ou <header id="…">
+            if k > h and 'class="links"' in s[h:j]:
                 s = s[:k].rstrip() + '\n      ' + a + '\n    ' + s[k:]
             else:
                 s = s[:j].rstrip() + '\n    <p>' + a + '</p>\n  ' + s[j:]

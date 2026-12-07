@@ -13,7 +13,7 @@ env = C.banc(randomized_init=False); pf = C.avec_gain(C.parametres(env, 1.5))
 S = np.concatenate([np.array(J['etats'][:-1]) for J in R]); U = np.concatenate([np.array(J['actions']) for J in R]); S2 = np.concatenate([np.array(J['etats'][1:]) for J in R])
 print(f'{len(S)} transitions')
 for k in KS:
-    E, o = K.nouveau(5, 4, N=256, k=k); z = np.load(os.path.join(ici, 'donnees/chariot2-modele-0.npz')); E = {q: jnp.array(z[q]) for q in E}
+    E, o = K.nouveau(5, 4, N=256, k=k); z = np.load(os.path.join(ici, 'donnees/chariot2-modele-0.npz')); E = {q: jnp.array(z[q]) if q in z else E[q] for q in E}
 
     def un(s, u):
         s2, eps, g = C.pas(E, o, pf, s, u, ea, 1.)

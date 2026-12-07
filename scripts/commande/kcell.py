@@ -21,7 +21,8 @@ class Opt(dict):  # options figées, utilisables comme argument statique de jax.
     def __getattr__(s, k): return s[k]
 
 
-DEF = dict(N=512, xi=95., l=1., k=4, ksteep=5., lam=.1, tau=-.5, Nshort=20, Nini=10, reg=1e-4, rls=1e3, aV=.05)
+DEF = dict(N=512, xi=95., l=1., k=4, ksteep=5., lam=.1, tau=-.5, Nshort=20, Nini=10, reg=1e-4, rls=1e3, aV=.05,
+           reveil=0., aS=.2, sS=.5, Nre=30)   # oubli par criticité : désactivé si reveil = 0
 
 
 def nouveau(d, m, **o):
@@ -29,7 +30,7 @@ def nouveau(d, m, **o):
     E = dict(mu=jnp.zeros((N, d)), S=jnp.tile(jnp.eye(d), (N, 1, 1)), Si=jnp.tile(jnp.eye(d), (N, 1, 1)), T=jnp.zeros((N, m, d + 1)),
              P=jnp.tile(jnp.eye(d + 1) * o['rls'], (N, 1, 1)), n=jnp.zeros(N), C=jnp.zeros(N), M=jnp.zeros(N, bool),
              Bx=jnp.zeros((o['Nshort'], d)), By=jnp.zeros((o['Nshort'], m)), nb=jnp.zeros((), jnp.int32), ni=jnp.zeros((), jnp.int32),
-             age=jnp.zeros(N), V=jnp.zeros((N, m)))
+             age=jnp.zeros(N), V=jnp.zeros((N, m)), surprise=jnp.zeros(N), reveils=jnp.zeros((), jnp.int32), apprenti=jnp.zeros(N))
     return E, Opt({**o, 'seuil': float(chi2.ppf(o['xi'] / 100, d)), 'd': d, 'm': m})
 
 
@@ -120,6 +121,21 @@ def apprend(E, o, x, y):
 
     # avant toute mise à jour : chaque agent voisin (ou le plus proche) mesure sa propre erreur sur ce point
     qui = jnp.where(nv > 0, V, jnp.arange(V.shape[0]) == proche) & E['M']
+    # oubli par criticité : un agent est surpris quand le point tombe hors de l'erreur qu'il s'attribue (reveil · σ, sur une
+    # composante au moins). Une surprise qui dure (moyenne glissante au-delà de sS) veut dire que le monde a changé là où il
+    # vaut : il oublie son modèle (covariance des moindres carrés remise à neuf), garde sa région et son erreur, qui reste
+    # haute tant qu'il n'a pas réappris. Décision locale, prise par l'agent sur sa propre criticité.
+    if o['reveil'] > 0:
+        surpris = (((y[None] - Yl) ** 2) > o['reveil'] ** 2 * jnp.maximum(E['V'], 1e-12)).any(1)
+        sp = jnp.where(qui, (1 - o['aS']) * E['surprise'] + o['aS'] * surpris, E['surprise'])
+        rv = qui & (sp > o['sS'])
+        d1 = E['P'].shape[-1]
+        E = {**E, 'surprise': jnp.where(rv, 0., sp), 'P': jnp.where(rv[:, None, None], jnp.eye(d1) * o['rls'], E['P']), 'reveils': E['reveils'] + rv.sum(),
+             'apprenti': jnp.where(rv, float(o['Nre']), E['apprenti'])}
+        # réveillé, l'agent réapprend sur chaque point qu'il voit, pendant Nre points, sans attendre de battre la référence
+        ap = qui & (E['apprenti'] > 0); z = un(x); Pz = jnp.einsum('nde,e->nd', E['P'], z); gn = Pz / (1 + Pz @ z)[:, None]
+        T2 = E['T'] + jnp.einsum('nm,nd->nmd', y[None] - Yl, gn); P2 = E['P'] - jnp.einsum('nd,ne->nde', gn, Pz)
+        E = {**E, 'T': jnp.where(ap[:, None, None], T2, E['T']), 'P': jnp.where(ap[:, None, None], P2, E['P']), 'apprenti': E['apprenti'] - ap}
     E = {**E, 'V': jnp.where(qui[:, None], (1 - o['aV']) * E['V'] + o['aV'] * (y[None] - Yl) ** 2, E['V'])}
     E = jax.lax.switch(jnp.minimum(nv, 2), [incompetence, specialisation, imprecision], E)
     # inutilité : les voisins dont la confiance est trop basse disparaissent (jamais le dernier agent)

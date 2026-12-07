@@ -5,7 +5,7 @@ B = np.array([2., 2., .18, 2.]); tot = {}
 env = C.banc(randomized_init=False); pf = C.avec_gain(C.parametres(env, 1.5))
 for cadre in ['banc', 'final']:
     for g in range(6, 11):
-        E, o = C.nouveau(); z = np.load(f'donnees/chariot2-modele-{g}.npz'); E = {k: jnp.array(z[k]) for k in E}
+        E, o = C.nouveau(); z = np.load(f'donnees/chariot2-modele-{g}.npz'); E = {k: jnp.array(z[k]) if k in z else E[k] for k in E}
         ea = jnp.array(json.load(open(f'donnees/chariot2-apprentissage-{g}.json'))['eps_a_priori'])
         f = jax.jit(jax.vmap(lambda s, u: C.pas(E, o, pf, s, u, ea, 1.)[2]))
         for J in json.load(open(f'donnees/chariot2-bouclier-{g}-{cadre}.json')):

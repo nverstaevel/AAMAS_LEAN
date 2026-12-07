@@ -20,7 +20,7 @@ r = lambda a, n=4: np.round(np.asarray(a, float), n).tolist()
 
 
 def charge(sx):
-    E, o = C.nouveau(); z = np.load(os.path.join(ici, f'donnees/chariot2-modele-0{sx}.npz')); E = {k: jnp.array(z[k]) for k in E}
+    E, o = C.nouveau(); z = np.load(os.path.join(ici, f'donnees/chariot2-modele-0{sx}.npz')); E = {k: jnp.array(z[k]) if k in z else E[k] for k in E}
     A = json.load(open(os.path.join(ici, f'donnees/chariot2-apprentissage-0{sx}.json')))
     return E, o, jnp.array(A['eps_a_priori'])
 

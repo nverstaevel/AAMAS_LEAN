@@ -268,7 +268,7 @@ if __name__ == '__main__':
                   open(os.path.join(ici, f'donnees/chariot2-apprentissage-{g}{suffixe}.json'), 'w'))
     else:
         sx = os.environ.get('MODELE', '')
-        E, o = nouveau(); z = np.load(os.path.join(ici, f'donnees/chariot2-modele-{g}{sx}.npz')); E = {k: jnp.array(z[k]) for k in E}
+        E, o = nouveau(); z = np.load(os.path.join(ici, f'donnees/chariot2-modele-{g}{sx}.npz')); E = {k: jnp.array(z[k]) if k in z else E[k] for k in E}
         A = json.load(open(os.path.join(ici, f'donnees/chariot2-apprentissage-{g}{sx}.json')))
         ea, ex = jnp.array(A['eps_a_priori']), jnp.array(A['eps_exact']); vide = nouveau()[0]
         V = dict(a_priori=(vide, pf, qpf, ea, 0., 1.), appris=(E, pf, qpf, ea, 1., 0.), bouclier=(E, pf, qpf, ea, 1., 1.),

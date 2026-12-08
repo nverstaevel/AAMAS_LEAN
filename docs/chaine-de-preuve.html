@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Chaîne de preuve AMAS</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -244,7 +245,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
     <h1>De l'adéquation fonctionnelle à l'auto-organisation prouvée</h1>
     <p class="lede">Les étapes successives de la démonstration, depuis le théorème de l'adéquation fonctionnelle jusqu'à la convergence par criticité, puis ses prolongements : revenir de toute perturbation, apprendre, s'entendre à plusieurs, décider entre soi. Chaque élément indique s'il reprend la théorie existante, s'il vérifie ou précise une affirmation de la théorie, ou s'il est nouveau. La théorie de référence est la thèse de V. Camps (1998), qui énonce et démontre sur papier le théorème de l'adéquation fonctionnelle, et sa présentation par Capera et al. (2003) ; <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html#ref-title">voir les références</a>.</p>
     <p><a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html"><strong>Nouveau venu ? La théorie et la démarche en une page</strong></a></p>
-    <p><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html"><strong>Les vingt et une applications et ce qu'elles apportent à la théorie</strong></a></p>
+    <p><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html"><strong>Les vingt-trois applications et ce qu'elles apportent à la théorie</strong></a></p>
   </header>
   <a class="demo-banner" href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--new, var(--series-1));border-radius:12px;padding:16px 18px">
     <span style="font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:600">Démonstration phare</span>
@@ -683,7 +684,8 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
             <ul><li>L'erreur d'un pas se compose : ε (1 + k + … + kⁿ⁻¹) après n pas, si la trajectoire prévue reste couverte. La borne est atteinte.</li>
               <li>Le bouclier : un plan couvert qui garde cette marge avant chaque limite garantit la vraie trajectoire. Hors couverture, rien ne tient.</li>
               <li>Un optimiseur va chercher les erreurs du modèle ; être pessimiste hors couverture ramène la perte à 2E.</li>
-              <li>La contrainte qui pèse explique la décision, et apprendre ne retire jamais une garantie. Mesuré sur <a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html#s-les-mesures">safe-control-gym</a> : l'étiquette « garanti » tient, mais n'est posée que sur un peu plus d'un pas sur deux.</li></ul></div>
+              <li>La contrainte qui pèse explique la décision, et apprendre ne retire jamais une garantie. Mesuré sur <a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html#s-les-mesures">safe-control-gym</a> : l'étiquette « garanti » tient, mais n'est posée que sur un peu plus d'un pas sur deux.</li>
+              <li>Le <a href="https://nverstaevel.github.io/AAMAS_LEAN/drone.html">drone</a> et la <a href="https://nverstaevel.github.io/AAMAS_LEAN/vitesse.html">voiture</a> reprennent ce bouclier sans nouveau théorème. Ils ajoutent deux règles, mesurées et non prouvées : un agent oublie quand sa propre surprise dure, et le système rend la main quand la couverture manque ou qu'aucun plan ne tient, même sans marge.</li></ul></div>
         </div>
         <div class="chips"><a class="chip" href="#e-erreur-composee">erreur_composee</a><a class="chip" href="#e-bouclier">bouclier</a><a class="chip" href="#e-prudence-suffit">prudence_suffit</a><a class="chip" href="#e-contrainte-cause">contrainte_cause</a><a class="chip" href="#e-apprendre-desserre">apprendre_desserre</a></div>
       </div>
@@ -710,6 +712,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
         <li>Taille des ententes : on sait que l'élargir aide, et qu'à la taille maximale on s'arrête sur un optimum. On ne sait pas prévoir quelle taille suffit à un problème donné.</li>
         <li>Remonter à la cause : quelle criticité désignerait l'agent responsable, et non celui qui souffre ?</li>
         <li>Criticité réelle : avec des nombres à virgule, il faudrait un seuil de décroissance.</li>
+        <li>Monde qui change : la marge du bouclier repose sur une erreur que les agents estiment. Quand le monde change, elle est fausse un temps ; borner ce temps reste à faire (<a href="https://nverstaevel.github.io/AAMAS_LEAN/drone.html">le drone</a>).</li>
       </ul>
     </div>
   </section>
@@ -913,7 +916,7 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
   </section>
   <section class="index" aria-labelledby="apps-title">
     <h2 id="apps-title">Ce que démontre chaque application</h2>
-    <p>Les quinze premières applications ont leurs propres théorèmes. Les sept suivantes (la colonie, apprendre à cuisiner, la brigade, l'atelier, la survie, la lutte contre le feu et la commande apprise) ont donné les étapes 12 à 19 : leurs énoncés sont dans le répertoire ci-dessus. Chaque page d'application donne les conditions exactes. <code>AMAS/Instances.lean</code> relie les douze premières au cadre.</p>
+    <p>Les quinze premières applications ont leurs propres théorèmes. Les sept suivantes (la colonie, apprendre à cuisiner, la brigade, l'atelier, la survie, la lutte contre le feu et la commande apprise) ont donné les étapes 12 à 19 : leurs énoncés sont dans le répertoire ci-dessus. La suite de la commande apprise (le drone) et la vingt-troisième (conseiller une vitesse) n'ajoutent pas de théorème : elles reposent sur le bouclier de l'étape 19. Chaque page d'application donne les conditions exactes. <code>AMAS/Instances.lean</code> relie les douze premières au cadre.</p>
     <div class="table-wrap">
       <table>
         <thead><tr><th scope="col">Application</th><th scope="col">Ce qui est démontré</th><th scope="col">Principaux théorèmes</th></tr></thead>

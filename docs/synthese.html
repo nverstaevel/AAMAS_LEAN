@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Synthèse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -247,10 +248,10 @@ canvas.wh-cv { display: block; max-width: 100%; }
 </div></div></details>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
-<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#bref-title">En bref</a><a href="#garanti-title">Ce que la théorie garantit</a><a href="#pas-garanti-title">Ce qu'elle ne garantit pas</a><a href="#quand-title">Quand choisir un AMAS</a><a href="#emploi-title">Comment s'y prendre</a><a href="#solide-title">Jusqu'où croire ces résultats</a><a href="#ouvert-title">Quatre questions ouvertes</a></nav></aside>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#bref-title">En bref</a><a href="#garanti-title">Ce que la théorie garantit</a><a href="#pas-garanti-title">Ce qu'elle ne garantit pas</a><a href="#quand-title">Quand choisir un AMAS</a><a href="#emploi-title">Comment s'y prendre</a><a href="#solide-title">Jusqu'où croire ces résultats</a><a href="#ouvert-title">Cinq questions ouvertes</a></nav></aside>
 <div class="page">
   <header id="haut">
-    <span class="eyebrow">Théorie des AMAS · synthèse de vingt-deux applications</span>
+    <span class="eyebrow">Théorie des AMAS · synthèse de vingt-trois applications</span>
     <h1>Ce que garantissent les AMAS, et quand les choisir</h1>
     <p class="lede">Un système multi-agent adaptatif (AMAS) s'organise par la coopération de ses agents : chacun aide en priorité celui qui est le plus en difficulté. Cette page résume ce que ce projet a démontré en Lean, ce qu'il a mesuré, et ce qui résiste.</p>
   </header>
@@ -278,6 +279,7 @@ canvas.wh-cv { display: block; max-width: 100%; }
         <tr><td><strong>Se répartir le travail sans chef est presque optimal</strong>, pour les valeurs que se donnent les agents</td><td>Les enchères vont jusqu'à l'équilibre, avec une information commune</td><td><span class="lean">enchere_presque_optimale</span></td></tr>
         <tr><td><strong>Le plus critique avance toujours</strong>, quel que soit le nombre d'agents</td><td>Il reste une case libre, et aucune case ne coupe le lieu en deux</td><td><span class="lean">peut_pousser</span></td></tr>
         <tr><td><strong>Un comportement quelconque finit le travail</strong>, même appris ou hostile</td><td>Il est encadré par un plan de secours qui peut encore finir à temps</td><td><span class="lean">filet</span></td></tr>
+        <tr><td><strong>Un plan fait sur un modèle appris tient les vraies limites</strong>, même si le modèle de départ est faux</td><td>Chaque agent annonce une erreur qui couvre la vraie, et le plan reste là où des agents savent. On garde avant chaque limite l'erreur composée le long du plan</td><td><span class="lean">bouclier, erreur_composee</span></td></tr>
         <tr><td><strong>Les agents s'arrêtent, quelle que soit leur façon de choisir</strong>, même en agissant à plusieurs. Si tous peuvent s'entendre, ils s'arrêtent sur un plan optimal</td><td>Chaque entente fait baisser la criticité globale. La fin optimale demande d'examiner toutes les ententes, ce qui est vite hors de portée</td><td><span class="lean">choix_libre, bloque_ssi_optimal</span></td></tr>
         <tr><td><strong>Un groupe peut décider sans voir les autres</strong> : s'il fait baisser ses propres criticités, la criticité globale baisse</td><td>Ses actes ne changent pas la criticité des absents</td><td><span class="lean">Abri.locale_globale</span></td></tr>
         <tr><td><strong>Des agents de rôles différents peuvent coopérer sans se connaître</strong> : chaque décision baisse la criticité globale prévue</td><td>Chacun annonce l'effet de ses actes, dans une unité commune, et tous prévoient la même chose</td><td><span class="lean">decision_baisse, effet_vaut_role</span></td></tr>
@@ -294,6 +296,7 @@ canvas.wh-cv { display: block; max-width: 100%; }
       <li><strong>Que coopérer suffise toujours.</strong> Sans couplage avec l'environnement, des agents peuvent coopérer pour rien (<span class="lean">reciproque_naive_fausse</span>). Agir tous en même temps peut osciller sans fin (<span class="lean">sync_sans_potentiel</span>), sauf à <a href="https://nverstaevel.github.io/AAMAS_LEAN/stabilisation.html">laisser passer le mieux classé</a>. Certains blocages demandent d'agir à plusieurs (<span class="lean">convergence_collective</span>).</li>
       <li><strong>Que la criticité désigne la cause.</strong> Elle montre où l'on souffre. Réparer toujours celui qui souffre peut ne jamais rien changer (<span class="lean">symptome_trompeur</span>). Pour corriger ses habitudes, une équipe n'a rien gagné à viser la plus critique plutôt qu'une au hasard.</li>
       <li><strong>Des bornes serrées.</strong> Certaines sont presque atteintes (colonie : 1 354 tours observés pour 1 510 démontrés). D'autres sont six à sept fois trop larges, ou bien davantage.</li>
+      <li><strong>Que l'erreur annoncée soit juste.</strong> Le bouclier la suppose. Quand le vent se lève sur le <a href="https://nverstaevel.github.io/AAMAS_LEAN/drone.html">drone</a>, les agents se trompent plus qu'ils ne le croient, jusqu'à ce qu'ils réapprennent. Hors de la région des agents, rien n'est garanti, et l'optimiseur y va volontiers.</li>
       <li><strong>Le programme.</strong> Lean vérifie les énoncés, pas le code des simulations.</li>
     </ul></div>
   </section>
@@ -316,6 +319,8 @@ canvas.wh-cv { display: block; max-width: 100%; }
         <tr><td>Une charge au-delà de la capacité</td><td><a href="https://nverstaevel.github.io/AAMAS_LEAN/feux-toulouse.html">Feux</a> saturés : 146 s de retard moyen contre 91 pour max-pressure. <a href="https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html">Entrepôt</a> : 633 commandes contre 671 pour PIBT</td><td><strong>La référence</strong>. L'AMAS dit qu'il manque des moyens</td></tr>
         <tr><td>Un monde que l'on sait simuler, où l'on peut s'entraîner longtemps</td><td><a href="https://nverstaevel.github.io/AAMAS_LEAN/colonie.html">Colonie</a> : 0,27 % de dégâts pour une criticité apprise par PPO, 1,27 % pour ma formule</td><td><strong>L'apprentissage</strong>, mais sous garantie</td></tr>
         <tr><td>Garantir une limite avec un modèle appris en marchant</td><td><a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html">Commande apprise</a>, graines neuves : partis dans les limites, ni le bouclier ni GP-MPC n'en sortent ; au départ du banc, contre la limite, GP-MPC tient (0 pas hors limite par épisode, contre 1,6). Le bouclier dit à chaque pas s'il garantit, et pourquoi</td><td><strong>La référence</strong>, l'AMAS explique</td></tr>
+        <tr><td>Conseiller un conducteur, et savoir quand lui rendre la main</td><td><a href="https://nverstaevel.github.io/AAMAS_LEAN/vitesse.html">Vitesse</a>, trafic dense, routes neuves : 104 pas hors sûreté pour le conducteur seul, 15 en partage, en électrique ; 107 contre 1 en essence. Aucune priorité refusée, aucun piéton gêné. Le système conduit 89 à 98 % du temps. Énergie : +0,2 % et −2,2 %, rien de net</td><td><strong>AMAS en relais</strong>, pour la sûreté. Comparé au conducteur seul, pas encore à une autre méthode de conseil</td></tr>
+        <tr><td>Un monde qui change en cours de route</td><td><a href="https://nverstaevel.github.io/AAMAS_LEAN/drone.html">Drone</a>, vent levé après 0,4 s, vols de réglage : des agents figés n'atteignent jamais le but (0 sur 5), des agents qui apprennent en vol l'atteignent (5 sur 5), plus vite s'ils oublient. La garantie ne couvre que 8 à 23 % des pas</td><td><strong>Apprendre en vol</strong>, indispensable. Pas encore mesuré sur des graines neuves, ni comparé</td></tr>
         <tr><td>Des données bruitées</td><td><a href="https://nverstaevel.github.io/AAMAS_LEAN/classifieur.html">Classifieur</a>, 5 % d'étiquettes fausses : XCSF fait mieux, et l'AMAS gonfle sans fin</td><td><strong>La référence</strong></td></tr>
       </tbody></table></div>
   </section>
@@ -331,6 +336,8 @@ canvas.wh-cv { display: block; max-width: 100%; }
       <li><strong>Agir à plusieurs, mais pas au même endroit.</strong> Entre deux agents dont les effets se croisent, laisser passer le plus critique. C'est ce qui évite l'oscillation.</li>
       <li><strong>Bloqués ? S'entendre à plus.</strong> Laisser un agent critique solliciter ceux qu'il gêne, négocier à blanc, et n'appliquer que si la criticité globale baisse.</li>
       <li><strong>Tenir l'inconnu pour critique.</strong> Sinon, ce qu'on sous-estime n'est jamais visité, donc jamais corrigé.</li>
+      <li><strong>Rendre la main avant de ne plus savoir.</strong> La couverture des agents dit où le modèle ne sait pas. Ramener la consigne dans cette région avant de rendre la main a ôté les trois quarts des fausses alertes. Et quand aucun plan ne tient, même sans marge, le dire et rendre la main.</li>
+      <li><strong>Laisser chaque agent juger sa surprise.</strong> Un agent qui se trompe durablement plus qu'il ne l'annonce oublie son modèle, mais garde son erreur haute tant qu'il n'a pas réappris. Personne n'a à dire que le monde a changé.</li>
       <li><strong>Calculer le certificat d'impossibilité.</strong> Il dit quand ajouter des moyens plutôt que chercher encore.</li>
       <li><strong>Simuler contre une vraie référence.</strong> C'est ce qui a corrigé le plus de règles ici, même après une preuve.</li>
     </ol>
@@ -348,14 +355,15 @@ canvas.wh-cv { display: block; max-width: 100%; }
   </section>
 
   <section class="props" aria-labelledby="ouvert-title">
-    <h2 id="ouvert-title">Quatre questions ouvertes</h2>
+    <h2 id="ouvert-title">Cinq questions ouvertes</h2>
     <div class="notes"><ul>
       <li><strong>Remonter à la cause.</strong> Quelle criticité désignerait l'agent responsable d'une perte, et non celui qui la subit ? On sait écarter ce qui n'est en cause dans rien, en relisant le passé. On ne sait pas encore prévoir si un changement serait en mieux, et une première tentative a échoué.</li>
       <li><strong>Réunir les garanties.</strong> Peut-on n'oublier personne et ne rien laisser se vider, avec une seule criticité ?</li>
       <li><strong>Supporter des agents en panne pour de bon, ou qui mentent.</strong> Nos garanties de retour ne valent que pour des perturbations passagères.</li>
+      <li><strong>Garantir pendant que le monde change.</strong> La marge du bouclier vient d'une erreur que les agents estiment, pas d'une borne. Quand le monde change, elle est fausse un temps : combien de temps, et peut-on le borner ? En trois dimensions, le drone ne tient encore rien.</li>
       <li><strong>Payer le local.</strong> Que perd-on, en général, quand chacun ne voit que ses voisins ? La brigade dit « très peu », la <a href="https://nverstaevel.github.io/AAMAS_LEAN/survie.html">survie</a> dit « beaucoup » : 28 points de survie de moins avec une voix à trois cases. On sait seulement qu'un groupe peut décider sans voir les autres (<span class="lean">Abri.locale_globale</span>).</li>
     </ul></div>
-    <p>Pour aller plus loin : la <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">présentation</a> de la théorie et de la démarche, la <a href="https://nverstaevel.github.io/AAMAS_LEAN/">chaîne de preuve</a>, et les <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">vingt-deux applications</a> avec leurs leçons et tous les points ouverts.</p>
+    <p>Pour aller plus loin : la <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">présentation</a> de la théorie et de la démarche, la <a href="https://nverstaevel.github.io/AAMAS_LEAN/">chaîne de preuve</a>, et les <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">vingt-trois applications</a> avec leurs leçons et tous les points ouverts.</p>
   </section>
 </div>
 <script id="site-nav-script">

@@ -69,6 +69,8 @@ jobs:
           envelopper docs/survie.html _site/survie.html
           envelopper docs/brasier.html _site/brasier.html
           envelopper docs/commande.html _site/commande.html
+          envelopper docs/drone.html _site/drone.html
+          envelopper docs/vitesse.html _site/vitesse.html
           envelopper docs/entrepot.html _site/entrepot.html
           envelopper docs/presentation.html _site/presentation.html
           envelopper docs/synthese.html _site/synthese.html

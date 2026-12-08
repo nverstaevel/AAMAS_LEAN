@@ -1,0 +1,256 @@
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application 22, suite · safe-control-gym</span>
+    <h1>Voler dans un monde qui change</h1>
+    <p class="lede">Un petit drone doit rejoindre un point et y rester, sans sortir de ses limites. Le contrôleur ne connaît qu'un modèle faux ; des agents contexte apprennent en vol où il se trompe. Puis le vent se lève. <strong>Les agents qui apprennent en vol ramènent-ils le drone à un vol normal, et le bouclier sait-il, pendant ce temps, ce qu'il peut garantir ?</strong> Premiers vols : sous le vent, des agents figés n'atteignent jamais le but ; des agents qui apprennent en vol, si. La garantie, elle, reste rare.</p>
+    <div class="links">
+      <a href="#s-cas">Le cas d'usage</a><a href="#s-modele-faux">Le modèle faux</a><a href="#s-bouclier">Le bouclier</a><a href="#s-oubli">L'oubli</a><a href="#s-agnostique">Sans modèle faux, par démonstration</a><a href="#ch1-titre">1. Cinq équipes, un vent</a><a href="#ch2-titre">2. Les agents sentent le vent</a><a href="#ch3-titre">3. Le bouclier sous le vent</a><a href="#ch4-titre">4. En trois dimensions</a><a href="#ch5-titre">5. Regarder un pilote</a><a href="#s-autonomie">Vers l'autonomie</a><a href="#s-resultats">Premiers résultats</a><a href="#s-limites">Limites</a>
+      <a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html">Le chariot, d'abord</a><a href="https://github.com/utiasDSL/safe-control-gym" target="_blank" rel="noopener">Le banc d'origine</a>
+    </div>
+  </header>
+
+  <p class="intro avertissement"><b>Page en construction.</b> Les vols montrés sont des vols de réglage (graine 0), rejoués : ils montrent le mécanisme, pas une mesure. La mesure, une seule fois sur des graines neuves, viendra après le réglage.</p>
+
+  <section class="props" aria-labelledby="s-cas">
+    <h2 id="s-cas">Le cas d'usage</h2>
+    <p>Le quadrotor 2D du banc safe-control-gym, tâche du filtre de sûreté, sans rien changer. Le drone vole dans un plan vertical. On le commande par la poussée de ses deux moteurs, cinquante fois par seconde. En 6 secondes (300 pas), il doit rejoindre x = 0, z = 1 m et y rester, <strong>sans sortir de six limites</strong>.</p>
+    <div class="table-wrap"><table class="etroite">
+      <thead><tr><th>Variable</th><th>Sens</th><th>Limite</th></tr></thead>
+      <tbody>
+        <tr><td>x, ẋ</td><td>position et vitesse horizontales</td><td>|x| ≤ 2 m, |ẋ| ≤ 2 m/s</td></tr>
+        <tr><td>z, ż</td><td>hauteur et vitesse verticale</td><td>0 ≤ z ≤ 2 m, |ż| ≤ 2 m/s</td></tr>
+        <tr><td>θ</td><td>inclinaison</td><td>|θ| ≤ 0,2 rad, environ 11°</td></tr>
+        <tr><td>θ̇</td><td>vitesse de rotation</td><td>|θ̇| ≤ 1 rad/s</td></tr>
+        <tr><td>T₁, T₂</td><td>poussée de chaque moteur</td><td>entre 0,056 et 0,297 N</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Le vent</b> est une perturbation native du banc : une force horizontale constante sur le drone, qui se lève à un instant choisi et ne retombe plus. Pour tenir sa position contre lui, le drone doit pencher face au vent, d'un angle tel que tan θ = vent / poids. Le drone pèse 27 g, son poids fait 0,26 N : un vent de 0,05 N demanderait 0,19 rad, presque toute la place permise (0,2). On prend 0,02 N : le drone doit pencher de 0,08 rad, plus du tiers de la place.</p>
+    <p class="note">Le banc tire des départs souvent au-dessus de z = 2, hors limites, où l'épisode s'arrête au premier pas. On garde son tirage et on saute ces départs, en les comptant. L'épisode s'arrête aussi quand le drone est au but (à 0,1 près) : un vent qui se lèverait après n'aurait aucun effet. Il se lève donc tôt, au pas 20 (0,4 s).</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-modele-faux">
+    <h2 id="s-modele-faux">Le modèle faux : ce que c'est, à quoi il sert</h2>
+    <p><b>Ce que c'est.</b> Les équations du drone, celles du banc : deux poussées, une masse, une inertie. Leur forme est juste ; la masse et l'inertie sont fausses d'un facteur 1,5. Le modèle croit le drone plus lourd : pour tenir en l'air, il pense devoir pousser à 0,198 N par moteur, quand il en faut 0,132. Seul, il se trompe de 0,15 m/s par pas sur la vitesse verticale. Pour le chariot, ce facteur 1,5 vient du banc lui-même (son GP-MPC) ; pour le drone, le banc ne le donne pas : c'est notre choix, par analogie.</p>
+    <p><b>À quoi il sert.</b> C'est le point de départ : les agents n'apprennent que l'écart entre la vraie physique et ce modèle, plus petit et plus régulier que la dynamique entière. Là où aucun agent ne sait, le contrôleur revient à lui, avec une marge fixe, son erreur mesurée. Il fournit aussi le régulateur qui sert à composer la marge. Il est faux exprès : une garantie qui n'existerait qu'avec un modèle juste ne servirait à rien. Le vent, lui, n'est dans aucun modèle : personne ne le prévoit.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-bouclier">
+    <h2 id="s-bouclier">Le bouclier</h2>
+    <p>Le même que pour <a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html#s-bouclier">le chariot</a>. Un filtre entre le contrôleur et le drone : il ne laisse passer qu'un plan qui tient des limites <em>resserrées</em>, chaque limite moins une marge faite de l'erreur que les agents s'attribuent, composée le long des 20 pas prévus (0,4 s). Si le plan prévu tient les limites resserrées, le vrai vol tient les vraies (théorème <code>bouclier</code>, prouvé en Lean), tant que les erreurs annoncées sont justes. Quand aucun plan ne le peut, le pas n'est pas garanti, et le contrôleur le dit.</p>
+    <p>Le vent met cette hypothèse à l'épreuve : d'un coup, les agents se trompent plus qu'ils ne le croient. C'est ce qu'on veut voir. Combien de temps l'erreur annoncée reste-t-elle fausse, que fait le bouclier pendant ce temps, et quand la garantie revient-elle ?</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-oubli">
+    <h2 id="s-oubli">Les agents qui oublient</h2>
+    <p>Un agent kCELL apprend en continu, point après point, et ne revient jamais sur ce qu'il a appris. Quand le monde change, son vieux modèle et les nouveaux points se mélangent. On lui ajoute une règle locale, fondée sur sa propre criticité :</p>
+    <ol class="etapes">
+      <li><b>La surprise.</b> À chaque point qu'il voit, l'agent compare l'écart observé à l'erreur qu'il s'attribue. Un écart au-delà de deux fois cette erreur, sur une composante au moins, est une surprise.</li>
+      <li><b>Le réveil.</b> Quand les surprises durent (leur moyenne glissante dépasse ½), l'agent conclut que le monde a changé là où il vaut. Il oublie son modèle, garde sa région, et garde son erreur, qui reste haute tant qu'il n'a pas réappris : le bouclier reste prudent là où il pèse.</li>
+      <li><b>Le réapprentissage.</b> Pendant 30 points, il apprend sur chaque point qu'il voit, sans attendre de battre la référence de kCELL.</li>
+    </ol>
+    <p>Personne ne dit aux agents que le vent s'est levé. C'est leur criticité qui le détecte, agent par agent.</p>
+  </section>
+
+  <p class="intro" id="scene-title">Les chapitres qui suivent rejouent des vols réels du banc, enregistrés. Chaque chapitre a son propre lecteur et se lit seul. Les cinq équipes partent du même départ, dans le même vent. Trois partagent le même modèle appris sur le modèle faux et ne diffèrent que par leur façon d'apprendre en vol (figés, en apprenant, en oubliant) ; deux sont agnostiques, l'une lancée au hasard, l'autre par démonstration.</p>
+
+  <section class="props" aria-labelledby="s-agnostique">
+    <h2 id="s-agnostique">Sans modèle faux : apprendre seul, ou en regardant un pilote</h2>
+    <p>Le modèle faux suppose qu'on connaît la forme des équations du drone, seulement pas ses chiffres. Dans beaucoup d'applications, on n'a même pas cela. Deux équipes partent donc de rien : leur modèle a priori est « rien ne bouge » (l'état suivant égale l'état présent), et les agents apprennent toute la dynamique, pas seulement l'écart à un modèle. Sans modèle, on ne peut pas planifier : il faut d'abord des données. Elles viennent de l'une de deux façons.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>Exploration au hasard</th><th>Apprentissage par démonstration</th></tr></thead>
+      <tbody>
+        <tr><td>Qui vole au début</td><td>Personne : 30 vols où les poussées sont tirées au hasard autour d'une moyenne elle-même tirée au hasard</td><td>Un pilote : le PID du banc (controllers/pid), 30 vols, avec un peu de bruit sur ses poussées pour montrer plus de situations</td></tr>
+        <tr><td>Ce que les agents reçoivent</td><td>Les transitions observées</td><td>Les transitions observées, et rien de ce que sait le pilote</td></tr>
+        <tr><td>Où passent les données</td><td>Là où le hasard emmène le drone, avant qu'il ne tombe ; jamais au but immobile</td><td>Là où le pilote va : jusqu'au vol stationnaire au but</td></tr>
+        <tr><td>Équilibre appris après 10 vols, en 2D (vrai : 0,1323 N)</td><td>faux : 0,086 et 0,094 N, cohérent avec le modèle appris</td><td>0,1337 et 0,1331 N</td></tr>
+        <tr><td>Le même, en 3D (vrai : 0,0662 N par moteur)</td><td>aucun régulateur utilisable, même après 15 vols pilotés</td><td>0,0654 à 0,0664 N</td></tr>
+      </tbody>
+    </table></div>
+    <p>L'apprentissage par démonstration reprend l'idée d'origine de la thèse de Clément Blanco-Volles : pour recommander une vitesse, on observe la conduite du conducteur ; c'est lui qui explore, pas le système. Ici, le pilote connaît la physique du drone, mais rien n'en passe dans notre modèle : les agents ne voient que ce qui s'est passé. Le pilote ignore nos limites et les dépasse souvent (18 à 52 pas hors limite par vol en 2D, 160 à 210 en 3D, surtout sur les vitesses de rotation) ; ce sont ses sorties, pas celles du contrôleur, et elles montrent aux agents des situations qu'on ne veut pas provoquer soi-même. En revanche, les agents ne couvrent que là où il est allé : ailleurs, le bouclier le dit, le pas est « non couvert ».</p>
+    <ul>
+      <li><strong>Le régulateur vient du modèle appris.</strong> La marge du bouclier se compose sous un régulateur (un LQR). Sans physique, on le calcule sur le modèle des agents : on y cherche la poussée qui tient le drone immobile au but, puis on résout l'équation de Riccati. Si les agents n'y arrivent pas, ou si la solution n'est pas définie positive, on garde un régulateur neutre (poussée à mi-bornes, aucun retour), et on réessaie avant chaque vol.</li>
+      <li><strong>L'erreur a priori ε₀ devient grande.</strong> Là où aucun agent ne couvre, le contrôleur annonce l'écart d'un pas à « rien ne bouge » : il dit honnêtement qu'il ne sait rien, et la marge le traduit.</li>
+      <li><strong>Le piège de l'exploration au hasard.</strong> Le faux équilibre est cohérent avec le modèle appris : notre vérification l'accepte. Les premiers vols pilotés sont alors mauvais (50 pas hors limite sur 51), puis les données ramenées près du but le corrigent ; dans un premier apprentissage en 2D, interrompu, l'équilibre appris valait 0,1325 N à partir du 8<sup>e</sup> vol. En 3D, avec douze variables et quatre moteurs, cela n'arrive pas : 15 vols de 14 pas environ, couverture nulle.</li>
+    </ul>
+    <p>Une troisième voie reste à essayer : partir de la démonstration, puis laisser le contrôleur explorer lui-même là où ses agents ne couvrent pas, sous la protection du bouclier. L'exploration guidée par la criticité a été réfutée sur le chariot telle qu'elle était écrite ; il faut une autre forme, sûre par construction.</p>
+  </section>
+
+  <section class="chapitre" aria-labelledby="ch1-titre">
+    <h2 id="ch1-titre"><span class="num">1</span>Cinq équipes d'agents, un même vent</h2>
+    <p class="question">Apprendre en vol ramène-t-il le drone au but ?</p>
+    <p class="intro">Pour chaque équipe : à gauche, le drone dans son plan de vol à l'instant choisi, et sa trace ; à droite, x, θ et θ̇ sur tout le vol, entre leurs limites hachurées. Le trait bleu vertical marque le lever du vent.</p>
+    <div class="carte barre lecteur" id="l1"></div>
+    <div class="trio" id="trio"></div>
+    <p class="regarder" id="regarder1"><b>Ce qu'il faut regarder.</b> Après le lever du vent, la courbe de x. Les agents figés tiennent le drone, mais décalé : ils n'ont pas appris le vent, le drone n'atteint pas le but en 6 s. Les agents qui apprennent en vol corrigent le décalage et le drone arrive (69 pas) ; ceux qui oublient arrivent aussi, plus tard sur ce vol (123 pas). Les deux équipes agnostiques montrent leurs limites : celle lancée au hasard tombe en 5 pas ; celle qui a regardé le pilote vole les 6 s, mais presque toujours hors des limites (288 pas sur 300), parce que le contrôleur l'emmène hors de ce que le pilote a montré (chapitre 5). Le rouge : chaque pas hors d'une limite.</p>
+  </section>
+
+  <section class="chapitre" aria-labelledby="ch2-titre">
+    <h2 id="ch2-titre"><span class="num">2</span>Les agents sentent le vent</h2>
+    <p class="question">Quand les agents se rendent-ils compte que le monde a changé ?</p>
+    <p class="intro">Choisissez une équipe et une variable. En noir, l'erreur réelle de la prévision d'un pas ; en bleu, l'erreur que le contrôleur annonce pour ce pas (celle des agents, ou hors de leur région celle de l'a priori : le modèle faux, ou « rien ne bouge » pour les équipes agnostiques). En dessous, la couverture des agents (γ) et, pour l'équipe qui oublie, chaque réveil d'un agent.</p>
+    <div class="carte barre lecteur" id="l2"></div>
+    <div class="segs" id="g-var2" role="group" aria-label="Variable"></div>
+    <figure class="vue large">
+      <figcaption><b>Erreur réelle et erreur annoncée</b> Échelle logarithmique. Quand le noir passe au-dessus du bleu, l'erreur annoncée était fausse : la marge du bouclier était trop petite à ce pas.</figcaption>
+      <canvas id="c-erreur" role="img" aria-label="Erreur réelle et erreur annoncée de la prévision d'un pas, au fil du vol"></canvas>
+    </figure>
+    <p class="etat" id="e2" aria-live="polite"></p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Au lever du vent, le noir saute au-dessus du bleu : les agents se trompent plus qu'ils ne le croient. Le temps que le bleu rattrape le noir, c'est le temps de détection. Figés, les agents n'apprennent rien : leur erreur annoncée ne bouge pas. En apprenant, leur erreur propre monte, et la marge avec elle. En oubliant, des agents se réveillent (traits orange) et réapprennent.</p>
+  </section>
+
+  <section class="chapitre" aria-labelledby="ch3-titre">
+    <h2 id="ch3-titre"><span class="num">3</span>Le bouclier sous le vent</h2>
+    <p class="question">Que promet le bouclier, pendant que les agents réapprennent ?</p>
+    <p class="intro">Choisissez une équipe. À gauche, le drone et les 20 poses que le contrôleur prévoit (0,4 s), vertes tant que des agents couvrent le plan, grises au-delà. À droite, le couloir d'une variable : le passé, le plan prévu dans son tube (la marge), les limites.</p>
+    <div class="carte barre lecteur" id="l3"></div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Le plan, en fantômes</b> Le drone dans son plan vertical (x, z), incliné de θ. La flèche bleue : le vent. Le point vert : le but.</figcaption>
+        <canvas id="c-scene" role="img" aria-label="Le drone, son plan prévu et le vent"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Le couloir</b> Le passé à gauche, le plan prévu à droite dans son tube. Le bouclier exige que le tube reste entre les murs ; en orange, ce qui s'est vraiment passé ensuite.</figcaption>
+        <div class="segs" id="g-var3" role="group" aria-label="Variable du couloir"></div>
+        <canvas id="c-couloir" role="img" aria-label="Le couloir : la variable choisie, le plan et son tube entre les limites"></canvas>
+      </figure>
+    </div>
+    <p class="etat" id="e3" aria-live="polite"></p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Avant le vent, le tube est étroit là où les agents couvrent le plan. Après, deux choses peuvent arriver. Si l'erreur annoncée reste petite alors que la réalité a changé, l'orange sort du tube : la promesse est fausse, et c'est le danger. Si l'erreur annoncée monte, le tube s'élargit, touche les murs, et le bouclier cesse de promettre : la bande passe à l'ambre. Il dit alors honnêtement qu'il ne sait pas.</p>
+  </section>
+
+  <section class="chapitre" id="ch4" aria-labelledby="ch4-titre">
+    <h2 id="ch4-titre"><span class="num">4</span>Le drone en trois dimensions</h2>
+    <p class="question">Le même contrôleur tient-il le quadrotor complet du banc, quatre moteurs et trois angles ?</p>
+    <p class="intro">Le banc propose aussi un quadrotor 3D (quadrotor_3D_stab.yaml) : douze variables d'état (position, vitesse, roulis φ, tangage θ, lacet ψ et leurs vitesses p, q, r), quatre poussées, même but (x = y = 0, z = 1), même vent selon x. Le contrôleur est le même, sans réglage nouveau ; seuls changent les équations du modèle faux (celles du banc, en 3D) et les poids du MPC du banc.</p>
+    <div class="carte barre lecteur" id="l4"></div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Le drone et son plan, à plat</b> En haut, vu de côté (x, z), là où souffle le vent ; en bas, vu de dessus (x, y), à la même échelle. Hachuré : hors des limites ; le but en vert. Le drone est dessiné grossi pour qu'on voie son attitude : de côté, ses bras penchent avec le tangage θ ; le trait qui en sort est l'axe de poussée ; le rotor marqué d'un cercle vide est l'avant. En fantômes, le plan prévu, vert tant que des agents le couvrent.</figcaption>
+        <canvas id="c-3d" role="img" aria-label="Le drone vu de côté et de dessus, son plan prévu et le vent"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Les limites qui serrent</b> z, puis les trois angles et q, sur tout le vol, et la bande des statuts. Les angles φ, ψ et la vitesse q sont bornés à 0,2 ; θ à 1 rad.</figcaption>
+        <canvas id="c-pistes3d" role="img" aria-label="z, φ, θ, ψ et q sur tout le vol, avec leurs limites, et le statut de chaque pas"></canvas>
+      </figure>
+    </div>
+    <p class="etat" id="e4" aria-live="polite"></p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Les limites du banc, en 3D, ne sont pas symétriques : le fichier range les bornes par paires (angle, vitesse) alors que l'état range les trois angles puis les trois vitesses. Lu tel quel, ce que le banc vérifie, θ est borné à 1 rad mais q, la vitesse de tangage, à 0,2 rad/s. C'est souvent q qui sort : le drone a le droit de pencher, pas de pencher vite. On garde ces limites telles quelles, comme le banc.</p>
+  </section>
+
+  <section class="chapitre" id="ch5" aria-labelledby="ch5-titre">
+    <h2 id="ch5-titre"><span class="num">5</span>Apprendre en regardant un pilote</h2>
+    <p class="question">Ce que les agents apprennent en regardant le pilote est-il juste, et le contrôleur sait-il s'en servir ?</p>
+    <p class="intro">On rejoue l'apprentissage par démonstration, vol après vol, et on valide le modèle des agents en deux temps. D'abord <b>seul</b>, sur 5 vols du pilote qu'il n'a jamais vus : prévoit-il juste, et l'erreur qu'il annonce est-elle honnête ? Ensuite <b>dans le MPC</b> : quand c'est le contrôleur qui pilote avec ce modèle. Choisissez combien de vols de démonstration les agents ont vus.</p>
+    <div class="carte barre">
+      <div class="segs"><span class="sous">Vols vus</span><span class="segs" id="g-k5" role="group" aria-label="Nombre de vols de démonstration vus"></span><span class="segs" id="g-dim5" role="group" aria-label="2D ou 3D"></span></div>
+    </div>
+    <p class="etat" id="e5" aria-live="polite"></p>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Ce que le pilote montre : <span id="t-carte1"></span></b> Les vols du pilote jusqu'ici (le dernier en foncé) et les agents nés de ce qu'ils ont vu : chacun est un point bleu (son centre), d'autant plus foncé qu'il se sait précis ; la moitié la plus précise porte aussi son ellipse à un écart-type. La fenêtre va là où vole le pilote, souvent hors des limites (hachuré). Point vert : le but.</figcaption>
+        <canvas id="c-carte1" role="img" aria-label="Vols du pilote et agents, projetés sur deux variables"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>… et sur <span id="t-carte2"></span></b> Là où les limites serrent. Le pilote les dépasse souvent ; les agents apprennent aussi de ces passages, qu'on ne voudrait pas provoquer soi-même.</figcaption>
+        <canvas id="c-carte2" role="img" aria-label="Vols du pilote et agents, sur l'angle et sa vitesse"></canvas>
+      </figure>
+    </div>
+    <h3>Le modèle seul, sur des vols jamais vus</h3>
+    <div class="segs" id="g-var5" role="group" aria-label="Variable"></div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Prévoit-il juste ?</b> En bleu, l'erreur médiane d'un pas du modèle des agents, selon le nombre de vols vus (échelle logarithmique). En références : l'a priori « rien ne bouge », le modèle faux seul, et le modèle faux corrigé par ses agents (le réglage avec modèle faux).</figcaption>
+        <canvas id="c-erreurs5" role="img" aria-label="Erreur d'un pas selon le nombre de vols de démonstration vus, avec les références"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Dit-il vrai sur lui-même ?</b> En bleu, la part des pas où l'erreur réelle reste sous l'erreur que le modèle annonce (ε, celle qui fait la marge du bouclier) ; le pointillé vert marque 95 %. En noir, la part des pas du pilote couverts par des agents (γ ≥ ½).</figcaption>
+        <canvas id="c-honnete5" role="img" aria-label="Part des pas où l'erreur annoncée couvre l'erreur réelle, et part des pas couverts"></canvas>
+      </figure>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Sur l'horizon du MPC</b> Le contrôleur prévoit 20 pas d'avance. Depuis des instants des vols de test, on prévoit 20 pas avec les poussées que le pilote a vraiment données, et on mesure l'écart au vrai vol. Une courbe par nombre de vols vus ; la plus épaisse est celle choisie.</figcaption>
+        <canvas id="c-horizon5" role="img" aria-label="Écart entre le plan prévu et le vrai vol, pas par pas sur l'horizon"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Dans le MPC</b> Les vols où le contrôleur pilote lui-même, dans l'ordre de l'apprentissage, pour les trois façons d'apprendre. Lus dans les journaux d'apprentissage, en cours.</figcaption>
+        <div class="cles" id="cles5"></div>
+        <canvas id="c-mpc5" role="img" aria-label="Pas hors limite, pas garantis et couverture, vol après vol, pour les trois façons d'apprendre"></canvas>
+      </figure>
+    </div>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Seul, le modèle appris en regardant le pilote est bon, et honnête : sur les vols du pilote, il prévoit mieux que le modèle faux corrigé par ses agents, et son erreur annoncée couvre l'erreur réelle dans 93 à 98 % des pas, ce que vise une marge à deux écarts-types. Mais dès que le contrôleur pilote, la couverture tombe : le MPC emmène le drone là où le pilote n'est jamais allé. C'est le cas que prévoit la preuve L3 (<a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html">commander ce qu'on apprend</a>) : un optimiseur sur un modèle appris peut choisir un plan hors couverture, aussi mauvais qu'on veut.</p>
+    <h3>Ce qu'on a essayé pour s'en servir, et ce que cela a donné</h3>
+    <p>Quatre essais, sur le modèle appris en 30 démonstrations, agents figés, départs 600 à 602 du banc. Ce sont des vols de réglage.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Essai</th><th>Idée</th><th>Ce qu'on a vu</th></tr></thead>
+      <tbody>
+        <tr><td>Pessimisme hors couverture</td><td>Le remède démontré en Lean (<code>prudence_suffit</code>) : le coût du plan augmente avec la distance à la couverture, pour que l'optimiseur préfère rester là où les agents savent.</td><td>Pas d'amélioration : avec un poids de 10 ou de 100, le drone sort autant ou plus des limites (départ 600 : 30 pas hors limite sans pessimisme, 93 et 59 avec). La pénalité, linéarisée dans le QP, ne ramène pas le plan dans la couverture.</td></tr>
+        <tr><td>Diagnostic</td><td>Où se perd la couverture ? On mesure la distance aux agents sur l'état seul, sur les poussées seules, et sur les deux ensemble.</td><td>Au premier pas, l'état est couvert, mais pas le couple (état, poussées) : les agents ont appris le pilote autant que le drone, et dans chaque état ils ne connaissent que les poussées que le pilote y donnait. Le contrôleur pousse autrement (une poussée différentielle quatre fois plus forte, ou nulle), et dès lors emmène le drone dans des états que le pilote n'a jamais visités : sur tout le vol, même l'état seul n'est couvert que 0 à 3 % du temps.</td></tr>
+        <tr><td>Relais</td><td>Quand le contrôleur ne se sait pas couvert pour le pas qu'il va jouer, il rend la main au pilote, qui joue ce pas (statut « pilote »).</td><td>Le pilote joue 73 à 95 % des pas, et les sorties de limite sont alors presque toutes les siennes. Le relais rend le vol possible, pas autonome.</td></tr>
+        <tr><td>Couverture séparée</td><td>Couvrir l'état et les poussées séparément dans chaque agent, avec une largeur minimale sur les poussées.</td><td>Hors ligne, sur les mêmes vols : le contrôleur passe de 1 % à 2 % de pas couverts. L'honnêteté ne bouge pas, la couverture non plus.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Conclusion du réglage : regarder le pilote suffit à apprendre le drone, pas à le piloter autrement que lui. Il faut que le contrôleur voie ce qui se passe quand il pousse à sa façon, donc qu'il essaie, prudemment : c'est l'objet de la section suivante.</p>
+
+  </section>
+
+  <section class="props" aria-labelledby="s-autonomie">
+    <h2 id="s-autonomie">Vers l'autonomie : voler seul, et savoir demander la main</h2>
+    <p>Le but n'est pas d'avoir un pilote à côté. La démonstration et la reprise de contrôle ne servent qu'à démarrer à froid. À la fin, on veut un drone qui vole seul, qui généralise sa tâche à des départs et des vents qu'il n'a jamais vus, et qui, dans une situation inconnue, le dit et demande qu'on reprenne la main, plutôt que de promettre à tort. Le plan, en quatre étapes, chacune mesurée :</p>
+    <ol>
+      <li><strong>Couverture séparée.</strong> Faite (tableau ci-dessus) : elle ne suffit pas seule.</li>
+      <li><strong>Pilotage partagé, puis retrait du pilote.</strong> Le contrôleur pilote dès qu'il se sait couvert, apprend en vol de tous les pas, les siens et ceux du pilote ; la part du pilote doit baisser vol après vol. Puis on retire le pilote : le contrôleur ne fait plus que demander la main. On compte ces demandes : utiles (sans elles, le vol sortait d'une limite), fausses alertes, et manquées (une sortie sans demande).</li>
+      <li><strong>Explorer au bord, sous le bouclier.</strong> Deux criticités se partagent la décision. La criticité de la tâche (globale : l'écart au but et aux limites, la même pour tous) dit ce qui presse ; la criticité de connaissance (locale : celle de chaque agent, l'écart entre l'erreur qu'il annonce et celle qu'il constate, ou l'absence d'agent) dit où l'on ne sait pas. Quand la tâche n'est pas critique, le contrôleur aide la plus critique des deux, donc explore : il essaie des poussées un peu hors de ce qu'ont vu les agents, au bord de la couverture, et seulement si le plan reste garanti. Quand la tâche devient critique, elle passe devant.</li>
+      <li><strong>Généraliser, mesuré une fois.</strong> Tout le réglage se fait sur la graine 0. La mesure finale se fait une seule fois, sur les graines 11 à 15, réservées : départs, vents et bruits jamais vus.</li>
+    </ol>
+    <p>Ce qui est prouvé : le bouclier tient ses promesses tant que l'erreur annoncée couvre l'erreur réelle (chapitre 3), et le pessimisme hors couverture suffit en théorie (L3). Ce qui est mesuré : le modèle appris par démonstration est honnête sur les vols du pilote. Ce qui est ouvert : les étapes 2 à 4.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-resultats">
+    <h2 id="s-resultats">Premiers résultats, sur le réglage</h2>
+    <p>Graine 0, modèle appris en 10 épisodes sans vent, 5 départs du banc pris dans les limites, une seule série par variante. Ce sont des vols de réglage : ils orientent, ils ne mesurent pas.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Sans vent</th><th>Arrivés au but</th><th>Pas hors limite (5 vols)</th><th>Pas garantis</th></tr></thead>
+      <tbody>
+        <tr><td>Modèle faux seul</td><td>2 sur 5</td><td>616</td><td>10 à 58 %</td></tr>
+        <tr><td>Agents figés</td><td>5 sur 5</td><td>16</td><td>0 à 35 %</td></tr>
+        <tr><td>Agents qui apprennent en vol</td><td>5 sur 5</td><td>14</td><td>10 à 42 %</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Vent de 0,02 N au pas 20</th><th>Arrivés au but</th><th>Durée moyenne jusqu'au but</th><th>Pas hors limite (5 vols)</th><th>Pas garantis</th></tr></thead>
+      <tbody>
+        <tr><td>Agents figés</td><td>0 sur 5</td><td>—</td><td>25</td><td>0 %</td></tr>
+        <tr><td>Agents qui apprennent</td><td>5 sur 5</td><td>140 pas (2,8 s)</td><td>35</td><td>9 à 18 %</td></tr>
+        <tr><td>Agents qui apprennent et oublient</td><td>5 sur 5</td><td>85 pas (1,7 s)</td><td>44</td><td>8 à 23 %</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Ce qu'on voit.</strong> Le modèle faux seul fait osciller le drone en rotation : presque toutes ses sorties sont sur θ̇. Les agents corrigent cela dès le départ. Sous le vent, apprendre en vol est indispensable : figés, les agents tiennent le drone décalé de 9 cm et penché, sans jamais atteindre le but. L'oubli fait arriver plus vite, au prix de plus de sorties ; sur 5 vols, ce n'est pas une conclusion.</p>
+    <p><strong>Ce qui ne va pas encore.</strong> La garantie est rare : 10 à 40 % des pas sans vent, 10 à 20 % avec. On soupçonnait l'erreur du modèle faux sur θ̇ (0,5 rad/s par pas), qui gonfle la marge dès qu'un pas du plan sort de la région des agents, et un apprentissage trop court. D'où des apprentissages plus longs ; les cinq derniers vols pilotés par le contrôleur, sans vent :</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Apprentissage (sans vent)</th><th>Vols faits</th><th>Pas par vol</th><th>Pas hors limite par vol</th><th>Pas garantis</th><th>Couverture γ</th></tr></thead>
+      <tbody>
+        <tr><td>2D, modèle faux puis agents</td><td>30 sur 30</td><td>86</td><td>3</td><td>43 %</td><td>0,67</td></tr>
+        <tr><td>2D, agnostique, au hasard</td><td>30 sur 30</td><td>62</td><td>36</td><td>7 %</td><td>0,26</td></tr>
+        <tr><td>2D, agnostique, par démonstration</td><td>30 sur 30</td><td>87</td><td>61</td><td>3 %</td><td>0,24</td></tr>
+        <tr><td>3D, agnostique, au hasard</td><td>15 sur 15</td><td>19</td><td>10</td><td>3 %</td><td>0,07</td></tr>
+        <tr><td>3D, agnostique, par démonstration</td><td>15 sur 15</td><td>31</td><td>24</td><td>4 %</td><td>0,05</td></tr>
+        <tr><td>3D, modèle faux puis agents</td><td>6 sur 15 (en cours)</td><td>233</td><td>164</td><td>3 %</td><td>0,08</td></tr>
+      </tbody>
+    </table></div>
+    <p>En 2D, l'apprentissage long double la part garantie avec le modèle faux (de 10 à 40 % vers 43 % en moyenne, jusqu'à 48 %), avec 3 pas hors limite par vol. Les équipes agnostiques, elles, se dégradent en fin d'apprentissage : à mi-parcours, elles sortaient 10 et 26 pas par vol avec 27 % de pas garantis ; sur les cinq derniers vols, 36 et 61, avec 7 et 3 %. Apprendre sans modèle, en ne voyant que ses propres vols, ne converge pas ici : sans le modèle faux, les agents ne couvrent pas assez la région où vole le drone (γ 0,25). En 3D, rien ne tient encore : les vols agnostiques de 15 à 37 pas s'arrêtent parce que le drone quitte l'espace du banc, et avec le modèle faux, après six vols, le drone passe encore l'essentiel de l'épisode hors des limites. Un vol 3D prend une à deux heures de calcul ; les neuf derniers vols de cette série sont en cours.</p>
+  </section>
+
+  <section class="props notes" aria-labelledby="s-limites">
+    <h2 id="s-limites">Limites</h2>
+    <ul>
+      <li>Réglage seulement : une graine, 5 départs, une série par variante. Rien n'est encore mesuré sur des graines neuves, et aucune base de comparaison (le MPC du banc, un GP-MPC) n'a encore volé.</li>
+      <li>Le facteur 1,5 du modèle faux est repris du chariot ; le banc ne donne pas de configuration GP-MPC pour le drone.</li>
+      <li>Le pilote de démonstration est le PID du banc, tel quel. Un autre pilote montrerait d'autres situations ; la couverture des agents, donc la garantie, en dépend. Le budget compare 30 vols de démonstration à 30 vols au hasard, pas un nombre égal de pas : les vols du pilote durent plus longtemps.</li>
+      <li>Le vent est constant après son lever : pas de rafales. Le banc en propose d'autres formes (bruit, impulsions), non essayées.</li>
+      <li>La marge vient d'une erreur estimée par les agents, pas bornée. Le vent la met justement en défaut pendant un temps : c'est ce temps qu'on veut mesurer, et borner.</li>
+      <li>Le relais compte comme sorties de limite celles du pilote : avec lui, on mesure la sûreté du vol partagé, pas celle du contrôleur seul.</li>
+      <li>Le contrôleur prend 1,3 s par pas de 20 ms : il est cinquante fois trop lent pour voler en vrai. Les vols sont simulés pas à pas.</li>
+    </ul>
+  </section>
+</div>

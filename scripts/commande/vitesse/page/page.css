@@ -1,0 +1,10 @@
+/* La recommandation de vitesse */
+#c-volant { aspect-ratio: 16 / 10; }
+#c-horizon { aspect-ratio: auto; height: 100%; min-height: 300px; }
+#c-crit { aspect-ratio: auto; height: 220px; }
+#c-carte { aspect-ratio: auto; height: 220px; }
+#c-trajet { aspect-ratio: auto; height: 260px; cursor: pointer; }
+#journal pre { font-size: 0.75rem; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+#c-agents { aspect-ratio: auto; height: 300px; }
+.direct-seul[hidden] { display: none !important; }
+#c-contraintes { aspect-ratio: auto; height: 430px; cursor: pointer; }

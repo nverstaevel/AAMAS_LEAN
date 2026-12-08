@@ -27,6 +27,8 @@ THEMES = [
     ('survie.html', 'Survivre ensemble', "Un abri, des gardes qui se relaient, des monstres"),
     ('brasier.html', 'Feu, drones et camions', "Deux rôles coopèrent sans se connaître"),
     ('commande.html', "Commander ce qu'on apprend", "Garantir une limite avec un modèle appris"),
+    ('drone.html', 'Le drone qui apprend', "Voler sous le vent, apprendre d'un pilote"),
+    ('vitesse.html', 'Conseiller une vitesse', "Rouler sûr, et savoir rendre la main"),
     ('essaim.html', 'Essaim qui se répare', "Des milliers de robots tiennent une forme"),
     ('entrepot.html', 'Entrepôt robotisé', "Des robots qui se cèdent le passage"),
     ('simulation.html', 'Patrouille', "Garder un terrain sans oublier de case"),

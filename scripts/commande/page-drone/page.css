@@ -1,0 +1,8 @@
+/* Le drone : la vue d'erreur, pleine largeur */
+.vue.large canvas { aspect-ratio: auto; height: 300px; }
+#trio .rangee canvas { height: 190px; }
+#c-3d { height: 380px; aspect-ratio: auto; }
+#c-pistes3d { height: 380px; aspect-ratio: auto; }
+#ch5 canvas { height: 280px; aspect-ratio: auto; }
+#ch5 h3 { margin-top: 28px; }
+#c-mpc5 { height: 320px; }

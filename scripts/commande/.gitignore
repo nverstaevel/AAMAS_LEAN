@@ -4,3 +4,8 @@ donnees/
 __pycache__/
 depot-pybullet/
 page/donnees.js
+page-drone/donnees.js
+page-drone/donnees3d.js
+page-drone/apprentissage.js
+page-drone/apprentissage3d.js
+vitesse/page/donnees*.js

@@ -1,0 +1,160 @@
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application 23 · recommandation de vitesse</span>
+    <h1>Conseiller une vitesse, et savoir rendre la main</h1>
+    <p class="lede">Une voiture, électrique ou à essence, roule sur une route qu'elle ne connaît que par sa carte : virages, pentes, limitations, intersections, feux ; au milieu d'un trafic qui ne l'attend pas : voitures qui croisent, piétons qui traversent. Un système lui conseille, dix secondes d'avance, la vitesse qui coûte le moins d'énergie sans rien céder à la sûreté ni trop au confort. Il ne connaît rien de la voiture : ses agents l'apprennent en regardant conduire. <strong>Peut-il conduire seul, avec une garantie, et dire quand il ne sait pas ?</strong></p>
+    <div class="links">
+      <a href="#s-cas">Le cas</a><a href="#s-criticites">Les criticités</a><a href="#s-bouclier">Le bouclier</a><a href="#ch1-titre">1. Au volant</a><a href="#s-apprentissage">L'apprentissage</a><a href="#s-mesure">La mesure</a><a href="#s-limites">Limites</a>
+      <a href="drone.html">Le drone, d'abord</a>
+    </div>
+  </header>
+
+  <p class="intro avertissement"><b>Où l'on en est.</b> Version 3 : du trafic dense (voitures qui croisent aux cédez-le-passage et aux stops, piétons sur les passages) et deux voitures, électrique et à essence. Le trajet rejoué au chapitre 1 est celui de la route de réglage 4, pour l'une ou l'autre voiture ; le direct, calculé par votre navigateur, laisse choisir la longueur du trajet. Mesuré une fois sur cinq routes réservées neuves : le système ne refuse jamais une priorité ni un piéton, et la sûreté gagne nettement sur le conducteur seul (104 → 15 pas hors sûreté en électrique, 107 → 1 en essence) ; l'énergie ne gagne rien de net en électrique (+0,2 %), un peu en essence (−2,2 % en moyenne, mais de −6,6 % à +4,0 % selon la route). Les mesures précédentes, sans croisements ni piétons, sont gardées plus bas.</p>
+
+  <section class="props" aria-labelledby="s-cas">
+    <h2 id="s-cas">Le cas</h2>
+    <p>C'était l'idée d'origine de la thèse de Clément Blanco-Volles : recommander une vitesse en observant la conduite du conducteur. On la reprend avec ce qu'on a construit pour <a href="drone.html">le drone</a> : des agents qui apprennent la dynamique, un contrôleur prédictif, un bouclier, la démonstration pour démarrer à froid, et la reprise de contrôle quand le système ne sait pas.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>Ce que c'est ici</th></tr></thead>
+      <tbody>
+        <tr><td>Donné au système</td><td>Le contexte de conduite : la carte devant (pente, courbure, vitesse réglementaire), les intersections à venir et leur type (priorité, cédez-le-passage, stop, feu), la direction suivie (on tourne ou non), l'état des feux et le temps avant leur changement (comme les diffuse une infrastructure connectée), la distance et la vitesse du véhicule de devant ; les voitures qui approchent sur la route croisée (à moins de 120 m, comme les verrait un capteur ou une communication entre véhicules) et les piétons vus (à moins de 100 m), d'où l'on tire quand la zone sera occupée.</td></tr>
+        <tr><td>Appris par les agents</td><td>La voiture : ce que fait une consigne d'accélération (retard de la chaîne de traction, masse, traînée, roulement, pente, limites du moteur et des freins), et ce qu'elle coûte en énergie. Électrique : rendement du moteur selon la charge, récupération au freinage, plafonnée, consommation des auxiliaires. Essence : l'essence brûlée, qui dépend du rapport engagé, du ralenti, de la coupure d'injection au lever de pied ; pas de récupération. Chaque voiture a ses propres agents. Le modèle a priori est « rien ne bouge » : aucune physique n'est donnée.</td></tr>
+        <tr><td>Le simulateur</td><td>Écrit pour cette page, d'après une graine : une route de 4 à 4,5 km (lignes droites, virages de 60 à 400 m de rayon, quarts de tour aux intersections, relief jusqu'à 7 %, zones à 50, 70, 90 km/h) ; en direct, sa longueur se choisit, de 1 à 30 km. Deux voitures : électrique de 1 650 kg (110 kW, récupération jusqu'à 60 kW) ; à essence de 1 300 kg (90 kW, boîte à 5 rapports changés pour garder 20 % de réserve de puissance, ralenti à 800 tr/min, coupure d'injection et frein moteur au lever de pied, consommation selon la droite de Willans : l'essence couvre le travail utile plus les pertes du moteur, qui croissent avec le régime). Le trafic : des véhicules devant qui entrent et sortent aux intersections ; aux « cédez le passage » et aux stops, des voitures qui croisent, prioritaires, de 8 à 14 m/s, toutes les 8 à 25 s en moyenne ; des passages piétons en zone 50 (parfois 70), où arrive un piéton toutes les 12 à 40 s. Un piéton au bord du trottoir regarde 1 s, puis traverse (4 à 7 s), sauf si une voiture ne peut plus s'arrêter confortablement (2,5 m/s²) : il la laisse passer. Les voitures qui croisent ne réagissent pas à la nôtre : c'est à elle de céder. Pas de 0,5 s.</td></tr>
+        <tr><td>Le conducteur</td><td>Un modèle de conducteur classique (IDM, Treiber 2000) qui anticipe virages, limitations, stops et feux, garde un temps inter-véhicules, avec un peu de bruit. Il cède : il s'engage dans un carrefour ou sur un passage s'il a le temps de dégager la zone avant la prochaine voiture ou le prochain piéton, avec sa propre marge (0,5 à 2 s), et s'arrête sinon. Il conduit les premiers trajets, les agents regardent ; ensuite il suit le conseil, et reprend la main quand le système la lui rend. Comme un humain, il n'est pas parfait : il dépasse souvent un peu la vitesse permise en entrée de virage ou de zone.</td></tr>
+        <tr><td>Le conseil</td><td>Une vitesse sur 10 s (20 pas), recalculée à chaque pas : le MPC choisit les consignes d'accélération qui minimisent énergie, inconfort et retard, sous les contraintes du bouclier. L'énergie compte aussi ce que le plan laisse en fin d'horizon : la vitesse et l'altitude acquises valent ce qu'elles ont coûté (deux coefficients appris sur les démonstrations, par moindres carrés). Sans ce terme, freiner sur 10 s paraît un gain (en électrique, on récupère ; en essence, on ne brûle plus rien), et la relance d'après l'horizon ne coûte rien : le plan serait myope.</td></tr>
+        <tr><td>Ce qui économise</td><td>Les deux voitures n'économisent pas de la même façon. À essence, un freinage est de l'énergie perdue et un arrêt coûte le ralenti (environ 0,9 L/h) : anticiper pour moins freiner et moins s'arrêter devrait payer davantage. Électrique, la récupération au freinage est bonne : l'énergie se gagne surtout par la douceur (moins d'à-coups, des accélérations modérées), un peu par l'anticipation. Mesuré avec le seul conducteur, sur la route 4 : plus doux, il consomme 2 à 5 % de moins (au prix de quelques pourcents de temps) ; plus brusque, 3 à 6 % de plus. C'est l'ordre de grandeur du gain à attendre, pas plus. Le réglage du coût a donc surtout porté sur le confort (poids 10 sur l'accélération, 6 sur les à-coups, 0,3 sur le retard, 0,25 sur l'énergie), sur trois routes de réglage, avec la voiture électrique ; la voiture à essence garde les mêmes poids, sans nouveau réglage.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="props" aria-labelledby="s-criticites">
+    <h2 id="s-criticites">Les criticités</h2>
+    <p>Chaque critère dit à quel point il est mal servi, entre 0 et 1. Le coût du MPC pèse chacun par sa criticité : le système aide le plus critique. La sûreté n'est pas un poids : c'est une contrainte, tenue par le bouclier ; sa criticité dit seulement combien il reste de jeu.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Criticité</th><th>Portée</th><th>Ce qu'elle mesure</th></tr></thead>
+      <tbody>
+        <tr><td>Sûreté</td><td>globale</td><td>Le jeu le plus serré entre le plan et une contrainte (vitesse permise, ligne d'arrêt, distance de sécurité, zone à céder) : 0 à 10 m (ou m/s) de jeu ou plus, 1 au contact.</td></tr>
+        <tr><td>Progression</td><td>globale</td><td>Le retard sur la vitesse désirée (la limite, ou la vitesse confortable du virage, anticipée).</td></tr>
+        <tr><td>Énergie</td><td>globale</td><td>La consommation glissante : électrique, 0 à 80 Wh/km, 1 à 240 ; essence, 0 à 250 Wh/km d'essence brûlée (2,8 L/100 km), 1 à 750 (8,4 L/100 km).</td></tr>
+        <tr><td>Confort</td><td>globale</td><td>L'accélération (2 m/s² = 1) et les à-coups (3 m/s³ = 1).</td></tr>
+        <tr><td>Connaissance</td><td>locale</td><td>1 − γ : le manque de couverture des agents là où l'on est (l'état et la consigne). C'est elle qui décide de rendre la main.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="props" aria-labelledby="s-bouclier">
+    <h2 id="s-bouclier">Le bouclier, et la reprise de contrôle</h2>
+    <p>Comme pour le drone, un plan n'est <b>garanti</b> que s'il tient toutes les contraintes sur tout l'horizon avec une marge faite des erreurs que les agents s'attribuent, composées pas à pas. Les contraintes :</p>
+    <ul>
+      <li>ne pas dépasser la vitesse réglementaire, ni √(3/κ) en virage (3 m/s² latéraux), sur toute la zone où l'on peut être ;</li>
+      <li>s'arrêter avant la ligne d'un stop, et d'un feu qui sera rouge ou orange, ou l'avoir franchie avant ;</li>
+      <li>céder le passage aux voitures qui croisent (aux « cédez le passage », et aux stops une fois l'arrêt marqué) et aux piétons : chaque voiture ou piéton vu occupe la zone (le carrefour, ou le passage et la longueur de notre voiture) pendant une fenêtre de temps connue, élargie d'1 s de chaque côté. Comme au feu : passer en entier avant la fenêtre, ou rester avant la ligne tant que la zone est occupée. Un piéton au bord du trottoir compte comme s'il traversait dans la seconde, sauf si la voiture ne peut déjà plus s'arrêter confortablement (alors il la laisse passer) ;</li>
+      <li>pouvoir s'arrêter derrière le véhicule de devant même s'il freine à fond maintenant (8 m/s²), avec 0,5 s de réaction et un freinage de 6 m/s² : une règle de distance de sécurité du type RSS. Ce pire est exigé pour le pas qui vient ; au-delà, le véhicule de devant est prévu à vitesse constante, et le pire est revérifié à chaque pas.</li>
+    </ul>
+    <p><b>Rendre la main.</b> Le système conduit tant qu'il sait : le premier pas de son plan est couvert par ses agents (γ ≥ ½). Sinon, avant de rendre la main, il tente de <b>rester en terrain connu</b> : l'optimiseur choisit volontiers une consigne que les agents n'ont jamais vue (c'est le résultat L3 de <a href="commande.html">la page du chariot</a>), alors il ramène la première consigne vers la dernière jouée, que les agents viennent d'apprendre, par quarts, et garde le premier plan dont le premier pas est couvert et qui tient toujours sa marge. Il ne le fait que si le plan d'origine tenait sa marge : en repli, la voiture est déjà hors sûreté, et freiner moins fort pour rester en terrain connu serait pire (essayé : les pas manqués passaient de 3 à 20). Si rien ne marche, il rend la main au conducteur ; il la reprend quand ses trois premiers pas sont couverts, après 2 s au moins. Il rend aussi la main quand <b>aucun plan ne tient la sûreté, même sans marge</b> : d'après son modèle, il ne sait pas s'en sortir (la voiture arrive trop vite, ou les agents n'ont pas encore vu de freinage assez fort). Ajouté avec le trafic dense : en direct, des agents encore jeunes continuaient sinon de conduire en freinant mollement vers une voiture arrêtée. Il la rend aussi quand il est <b>bloqué</b> : arrêté depuis plus de 3 s sans rien qui le retienne (pas de feu rouge proche, pas de véhicule devant proche, pas de ligne de stop à moins de 6 m, personne à qui céder dans les 8 s), parce que sa marge lui interdit d'avancer avec garantie, devant un stop encore loin, à un cédez-le-passage ou dans un virage serré ; il la reprend quand le conducteur a marqué l'arrêt, ou relancé la voiture. Chaque demande est classée : <em>utile</em> si, dans une copie du monde où personne ne reprend, son plan serait sorti de la sûreté dans les 4 s ; <em>fausse alerte</em> sinon. Une sortie de sûreté pendant que le système conduit est une demande <em>manquée</em>. Les blocages sont comptés à part.</p>
+  </section>
+
+  <section class="chapitre" id="ch1" aria-labelledby="ch1-titre">
+    <h2 id="ch1-titre"><span class="num">1</span>Au volant</h2>
+    <p class="question">Que conseille le système, pourquoi, et quand rend-il la main ?</p>
+    <p class="intro">Le même trajet, deux fois : le conducteur seul, puis le partage, où le conducteur suit le conseil. À gauche, ce que voit le conducteur ; à droite, ce que pense le système. Deux sources : le trajet <b>enregistré</b>, calculé en Python avec les agents de l'apprentissage (c'est lui qui fait foi), ou le <b>direct</b>, calculé ici même par votre navigateur, où des agents partent de rien et apprennent sous vos yeux.</p>
+    <div class="carte barre">
+      <div class="segs"><span class="sous">Source</span><span class="segs" id="g-source" role="group"><button type="button" data-v="enregistre" aria-pressed="true">Trajet enregistré</button><button type="button" data-v="direct" aria-pressed="false">En direct</button></span>
+        <span class="sous">Voiture</span><span class="segs" id="g-veh" role="group"><button type="button" data-v="ve" aria-pressed="true">Électrique</button><button type="button" data-v="essence" aria-pressed="false">Essence</button></span>
+        <span class="direct-seul" hidden><label class="sous" for="n-km">Longueur</label> <input type="number" id="n-km" min="1" max="30" step="1" value="4" style="width:4.5em"> km <button type="button" id="b-route">Nouvelle route</button> <button type="button" id="b-oublie" title="Les agents de cette voiture repartent de zéro">Oublier</button></span></div>
+      <div class="segs"><button type="button" class="primary" id="b-lecture">Lecture</button><input type="range" id="curseur" min="0" value="0" aria-label="Instant du trajet" style="width:min(320px,50vw)"></div>
+      <div class="segs"><span class="sous">Conduite</span><span class="segs" id="g-mode" role="group"><button type="button" data-v="partage" aria-pressed="true">Partagée</button><button type="button" data-v="conducteur" aria-pressed="false">Conducteur seul</button></span>
+        <span class="sous">Vitesse</span><span class="segs" id="g-vit" role="group"><button type="button" data-v="1" aria-pressed="false">×1</button><button type="button" data-v="4" aria-pressed="true">×4</button><button type="button" data-v="10" aria-pressed="false">×10</button></span></div>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>La vue du conducteur</b> La route devant, ses panneaux, ses feux, le véhicule qui précède, les voitures qui croisent, les passages et les piétons (violet : il attend au bord ; orange : il traverse). Pour l'essence, le rapport engagé. En bas, la vitesse, le conseil du système pour dans 2 s (vert quand c'est lui qui conduit), et qui a la main ; l'alerte ambre quand le système la rend.</figcaption>
+        <canvas id="c-volant" role="img" aria-label="La route vue du poste de conduite, avec le tableau de bord"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Le plan, sur 220 m devant</b> La vitesse prévue (bleu) et sa marge (bande), point vert là où des agents couvrent. Hachuré : au-dessus de la vitesse permise. Pointillé : la vitesse désirée. Traits : lignes d'arrêt (rouge si le feu sera rouge pendant l'horizon), lignes où céder (une voiture qui croise ou un piéton occupera la zone pendant l'horizon), et le point où l'on devrait s'arrêter si le véhicule de devant freinait à fond. En direct, en traits fins, d'autres plans essayés au même pas (vert pâle : garantis eux aussi, gris : non).</figcaption>
+        <canvas id="c-horizon" role="img" aria-label="La vitesse prévue sur l'horizon, sa marge, et les contraintes de sûreté"></canvas>
+      </figure>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Les criticités</b> En ambre, la plus critique : celle que le système aide en premier. La connaissance est locale (celle des agents ici) ; les autres, globales.</figcaption>
+        <canvas id="c-crit" role="img" aria-label="Les cinq criticités à cet instant"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Où l'on est</b> La route vue de dessus ; en ambre les feux, en rouge les stops et les cédez-le-passage, en bleu les passages piétons.</figcaption>
+        <canvas id="c-carte" role="img" aria-label="La route vue de dessus et la position de la voiture"></canvas>
+      </figure>
+    </div>
+    <figure class="vue direct-seul" hidden>
+      <figcaption><b>Les agents, en direct</b> Chaque agent vaut pour une région de l'espace (vitesse, consigne précédente, consigne, pente) ; on en voit l'ombre sur le plan vitesse–consigne (plus foncée : il se trompe plus sur la vitesse qui suit). Les points du plan : vert s'ils tombent dans une région connue (γ ≥ ½), ambre sinon ; en noir, le pas joué. Quand le premier pas sort des régions connues, le système rend la main.</figcaption>
+      <canvas id="c-agents" role="img" aria-label="Les régions des agents dans le plan vitesse-consigne, et les pas du plan"></canvas>
+    </figure>
+    <figure class="vue">
+      <figcaption><b>Le trajet entier</b> La vitesse, conducteur seul (gris) et partagé (bleu), sous la vitesse permise (rosé au-dessus) ; la bande dessous dit qui conduit (vert : le système), les triangles ambre sont ses demandes de main. Dessous, l'énergie : ce que le partage tire de la batterie (électrique, en Wh) ou brûle d'essence (en mL) <em>en plus</em> du conducteur seul, depuis le départ, à distance égale (rouge : il dépense plus ; vert : il économise). Touchez pour vous placer.</figcaption>
+      <canvas id="c-trajet" role="img" aria-label="Vitesse sur tout le trajet pour les deux conduites, et l'écart d'énergie entre elles"></canvas>
+      <p class="etat" id="e-energie" aria-live="polite"></p>
+    </figure>
+    <figure class="vue">
+      <figcaption><b>Les contraintes, sur tout le trajet</b> Le jeu réellement laissé à chaque contrainte de sûreté, pas à pas : au-dessus de zéro, on est dedans ; en dessous (rosé), on est sorti. Vitesse : la vitesse permise moins la vitesse. Lignes d'arrêt : la distance à la ligne d'un stop pas encore marqué ou d'un feu rouge (ou orange, si l'on peut encore s'arrêter), moins la distance qu'il faut pour s'arrêter à 6 m/s² ; rien quand aucune ligne n'oblige. Véhicule de devant : l'écart moins la distance que demande la règle RSS du bouclier ; rien quand la voie est libre. Céder : devant une zone occupée maintenant (à 1 s près) par une voiture qui croise ou un piéton, la distance à la ligne moins la distance d'arrêt ; dedans pendant qu'elle est occupée, sous zéro. Gris : conducteur seul ; bleu : partagé. Ces jeux sont lus sans tolérance : le décompte « hors sûreté » du reste de la page accorde 0,3 m/s sur la vitesse, et ne compte, devant, que les écarts de moins d'une demi-seconde ; la règle RSS est plus exigeante.</figcaption>
+      <canvas id="c-contraintes" role="img" aria-label="Le jeu laissé à chaque contrainte de sûreté sur tout le trajet, pour les deux conduites"></canvas>
+    </figure>
+    <p class="etat" id="e-v" aria-live="polite"></p>
+  </section>
+
+  <section class="props" aria-labelledby="s-apprentissage">
+    <h2 id="s-apprentissage">L'apprentissage</h2>
+    <p>Dix trajets de démonstration sur des routes d'apprentissage : le conducteur conduit, avec plus de bruit que d'habitude et une allure tirée au hasard, pour montrer plus de situations ; les agents regardent. Puis vingt trajets partagés : le conducteur suit le conseil, reprend la main quand le système la rend, et les agents apprennent de tous les pas. Tout le réglage se fait sur ces routes et sur la route montrée ici ; les routes 11 à 25 sont réservées à la mesure (11 à 20 ont servi aux versions 1 et 2, 21 à 25 à la version 3). En version 3, chaque voiture a son propre apprentissage, dans le monde à trafic dense, sur les mêmes trente routes : le journal ci-dessous est celui de la voiture choisie.</p>
+    <div id="journal"></div>
+  </section>
+
+
+  <section class="props" aria-labelledby="s-mesure">
+    <h2 id="s-mesure">La mesure</h2>
+    <h3>Version 3 : trafic dense, deux voitures</h3>
+    <p>Une seule fois, après l'apprentissage, sur cinq routes réservées neuves, 21 à 25 : chaque route conduite par le conducteur seul, puis en partage (les agents continuent d'apprendre en route), pour chaque voiture. Rien n'a été réglé sur ces routes ; les seules règles ajoutées pour la version 3 (céder ; rendre la main quand aucun plan n'est tenable ; ne pas compter comme engagée une voiture qui a rampé de moins d'un mètre au-delà de la ligne) l'ont été d'après le direct et les routes d'apprentissage. Chaque case lit « conducteur seul → partage ».</p>
+    <p><b>Voiture électrique</b></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Route</th><th>Pas hors sûreté (dont système)</th><th>kWh/100 km</th><th>À-coups (m/s³)</th><th>Durée (s)</th><th>Système conduit / plans garantis</th><th>Demandes (utiles / fausses / blocages)</th></tr></thead>
+      <tbody><tr><td>21</td><td>10 → 1 (0)</td><td>16,1 → 16,3 (+1,0 %)</td><td>0,54 → 0,75</td><td>396 → 406</td><td>92 % / 78 %</td><td>8 (2 / 3 / 3)</td></tr><tr><td>22</td><td>34 → 1 (0)</td><td>16,3 → 15,9 (−2,2 %)</td><td>0,54 → 0,48</td><td>348 → 348</td><td>92 % / 78 %</td><td>6 (1 / 3 / 2)</td></tr><tr><td>23</td><td>28 → 7 (0)</td><td>14,6 → 14,4 (−0,8 %)</td><td>0,51 → 0,52</td><td>374 → 372</td><td>91 % / 76 %</td><td>8 (1 / 6 / 1)</td></tr><tr><td>24</td><td>1 → 0 (0)</td><td>11,5 → 11,6 (+0,7 %)</td><td>0,52 → 0,46</td><td>366 → 380</td><td>91 % / 82 %</td><td>9 (0 / 7 / 2)</td></tr><tr><td>25</td><td>31 → 6 (1)</td><td>12,0 → 12,3 (+2,3 %)</td><td>0,54 → 0,49</td><td>336 → 329</td><td>97 % / 75 %</td><td>4 (2 / 2 / 0)</td></tr></tbody>
+    </table></div>
+    <p><b>Voiture à essence</b></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Route</th><th>Pas hors sûreté (dont système)</th><th>L/100 km</th><th>À-coups (m/s³)</th><th>Durée (s)</th><th>Système conduit / plans garantis</th><th>Demandes (utiles / fausses / blocages)</th></tr></thead>
+      <tbody><tr><td>21</td><td>9 → 0 (0)</td><td>8,91 → 8,79 (−1,4 %)</td><td>0,52 → 0,61</td><td>395 → 406</td><td>89 % / 72 %</td><td>10 (0 / 6 / 4)</td></tr><tr><td>22</td><td>35 → 1 (0)</td><td>8,33 → 8,09 (−2,9 %)</td><td>0,52 → 0,61</td><td>348 → 350</td><td>90 % / 74 %</td><td>8 (1 / 5 / 2)</td></tr><tr><td>23</td><td>28 → 0 (0)</td><td>8,27 → 7,72 (−6,6 %)</td><td>0,48 → 0,52</td><td>374 → 373</td><td>94 % / 75 %</td><td>4 (1 / 1 / 2)</td></tr><tr><td>24</td><td>1 → 0 (0)</td><td>6,80 → 7,08 (+4,0 %)</td><td>0,49 → 0,49</td><td>366 → 381</td><td>95 % / 82 %</td><td>5 (0 / 3 / 2)</td></tr><tr><td>25</td><td>34 → 0 (0)</td><td>6,91 → 6,62 (−4,2 %)</td><td>0,52 → 0,45</td><td>336 → 328</td><td>98 % / 85 %</td><td>1 (1 / 0 / 0)</td></tr></tbody>
+    </table></div>
+    <p><b>Mesuré.</b> Aucune priorité refusée, aucun piéton gêné, ni par le système ni par le conducteur : tous les pas hors sûreté de ces dix trajets sont des dépassements de la vitesse permise. Le conducteur seul en fait 104 (électrique) et 107 (essence) ; en partage, 15 et 1. Le système n'en a fait qu'un seul pendant qu'il conduisait (électrique, route 25 : une demande manquée) ; les autres sont du conducteur, quand il avait la main. Le système conduit 89 à 98 % du temps, avec un plan garanti 72 à 85 % du temps, et rend la main 1 à 10 fois par trajet de 4 km ; sur 63 demandes, 9 utiles, 36 fausses alertes, 18 blocages.</p>
+    <p><b>Mesuré : l'énergie.</b> Électrique : pas de gain, +0,2 % en moyenne (de −2,2 % à +2,3 %), comme avant le trafic dense. Essence : −2,2 % en moyenne (de −6,6 % à +4,0 %), un gain sur quatre routes sur cinq. C'est dans le sens attendu (sans récupération, chaque freinage évité compte), mais cinq routes et un écart de −6,6 % à +4,0 % ne suffisent pas à le revendiquer. Le confort ne change pas nettement (les à-coups montent sur cinq trajets, baissent sur quatre, restent égaux sur un) ; la durée, à 5 % près.</p>
+    <p><b>Ouvert.</b> Les fausses alertes restent le gros des demandes (36 sur 63). Les blocages ont augmenté avec les arrêts plus fréquents (18, contre 11 et 12 avant le trafic dense) : arrêté à un cédez-le-passage ou derrière un piéton, la marge interdit souvent de repartir avec garantie, et le système rend la main au conducteur pour la relance.</p>
+    <h3>Avant le trafic dense : voiture électrique seule</h3>
+    <p>Version 1. Une seule fois, après le réglage, sur les cinq routes réservées 11 à 15, que ni l'apprentissage ni le réglage n'ont vues : chaque route conduite par le conducteur seul, puis en partage (les agents continuent d'apprendre en route). Chaque case lit « conducteur seul → partage ».</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Route</th><th>Pas hors sûreté (dont système)</th><th>kWh/100 km</th><th>À-coups (m/s³)</th><th>Durée (s)</th><th>Système conduit / plans garantis</th><th>Demandes (utiles / fausses / blocages)</th></tr></thead>
+      <tbody><tr><td>11</td><td>0 → 0 (0)</td><td>10,8 → 11,1</td><td>0,49 → 0,52</td><td>429 → 428</td><td>93 % / 84 %</td><td>8 (2 / 4 / 2)</td></tr><tr><td>12</td><td>43 → 3 (0)</td><td>16,5 → 16,9</td><td>0,81 → 0,67</td><td>352 → 355</td><td>92 % / 80 %</td><td>8 (2 / 5 / 1)</td></tr><tr><td>13</td><td>5 → 3 (0)</td><td>15,5 → 15,5</td><td>0,46 → 0,52</td><td>367 → 366</td><td>91 % / 78 %</td><td>7 (0 / 3 / 4)</td></tr><tr><td>14</td><td>0 → 0 (0)</td><td>12,6 → 12,5</td><td>0,53 → 0,40</td><td>288 → 287</td><td>95 % / 93 %</td><td>5 (0 / 5 / 0)</td></tr><tr><td>15</td><td>7 → 6 (0)</td><td>15,0 → 15,0</td><td>0,55 → 0,68</td><td>360 → 374</td><td>84 % / 72 %</td><td>15 (2 / 10 / 3)</td></tr></tbody>
+    </table></div>
+    <p><b>Mesuré.</b> La sûreté : 55 pas hors sûreté pour le conducteur seul, 12 en partage, et aucun pendant que le système conduisait (0 demande manquée) : les 12 restants sont du conducteur, quand il avait la main. Le système conduit 84 à 95 % du temps, avec un plan garanti 72 à 93 % du temps, et rend la main 5 à 15 fois par trajet de 4 km.</p>
+    <p><b>Mesuré, et négatif.</b> L'énergie : pas de gain. En moyenne +1,0 % (de −0,5 % à +2,8 %) ; le gain de 2 à 4 % vu au réglage ne se retrouve pas sur des routes nouvelles. Le confort non plus : les à-coups baissent sur deux routes et montent sur trois. Le temps de trajet est le même, à 4 % près.</p>
+    <p><b>Ouvert, à ce moment-là.</b> Les fausses alertes restaient nombreuses (27 sur 43 demandes) : le contrefactuel sur 4 s est sévère pour le système, mais la plupart des demandes ne prévenaient rien. D'où la version 2.</p>
+    <h3>Moins de fausses alertes : la version 2</h3>
+    <p>La mesure ci-dessus a montré trop de fausses alertes. La version 2 ajoute une seule règle, réglée sur les routes de réglage seulement : avant de rendre la main parce que le premier pas sort de la région des agents, ramener la première consigne vers la dernière jouée, si le plan tenait sa marge (voir <a href="#s-bouclier">le bouclier</a>). Elle réapprend sur les mêmes trajets. Les routes 11 à 15 ayant déjà servi, la comparaison se fait sur cinq routes réservées neuves, 16 à 20, une seule fois, les deux versions sur les mêmes routes. Chaque case lit « version 1 → version 2 », ou « conducteur seul → version 1 → version 2 ».</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Route</th><th>Pas hors sûreté (dont système)</th><th>Demandes (utiles / fausses / blocages)</th><th>Système conduit</th><th>Plans garantis</th><th>Énergie, contre le conducteur seul</th><th>À-coups (m/s³)</th><th>Durée (s)</th></tr></thead>
+      <tbody><tr><td>16</td><td>5 → 3 (0) → 2 (1)</td><td>8 (0 / 7 / 1) → 4 (1 / 2 / 1)</td><td>92 → 96 %</td><td>78 → 82 %</td><td>−0,5 % → −0,5 %</td><td>0,45 → 0,45 → 0,43</td><td>323 → 332 → 334</td></tr><tr><td>17</td><td>8 → 9 (0) → 7 (2)</td><td>16 (1 / 12 / 3) → 9 (1 / 5 / 3)</td><td>85 → 89 %</td><td>74 → 75 %</td><td>+0,2 % → +0,4 %</td><td>0,53 → 0,93 → 0,54</td><td>373 → 372 → 372</td></tr><tr><td>18</td><td>4 → 3 (0) → 12 (2)</td><td>14 (2 / 9 / 3) → 4 (1 / 1 / 2)</td><td>88 → 94 %</td><td>76 → 81 %</td><td>−2,3 % → −2,7 %</td><td>0,53 → 0,81 → 0,78</td><td>385 → 379 → 384</td></tr><tr><td>19</td><td>16 → 12 (4) → 6 (2)</td><td>18 (3 / 13 / 2) → 10 (2 / 5 / 3)</td><td>84 → 89 %</td><td>70 → 76 %</td><td>−2,5 % → −4,0 %</td><td>0,61 → 0,86 → 0,54</td><td>358 → 388 → 383</td></tr><tr><td>20</td><td>10 → 10 (5) → 0 (0)</td><td>13 (1 / 10 / 2) → 3 (0 / 0 / 3)</td><td>88 → 95 %</td><td>72 → 81 %</td><td>+4,2 % → +2,8 %</td><td>0,49 → 0,77 → 0,43</td><td>368 → 370 → 430</td></tr></tbody>
+    </table></div>
+    <p><b>Mesuré.</b> Les fausses alertes passent de 51 à 13 sur les cinq routes (−75 %) ; les demandes utiles de 7 à 5, les blocages de 11 à 12. Le système conduit plus (89 à 96 % du temps, contre 84 à 92 %), avec plus de plans garantis (75 à 82 %, contre 70 à 78 %), et les à-coups baissent sur quatre routes sur cinq. Les pas manqués, hors sûreté pendant que le système conduit, passent de 9 à 7 : ils ne sont pas à zéro, ni avant ni après, sur ces routes-là.</p>
+    <p><b>Mesuré, et à surveiller.</b> Sur la route 18, la version 2 fait 12 pas trop près du véhicule de devant (le conducteur seul : 4), dont 10 quand le conducteur a la main, après une demande : rendre la main au dernier moment laisse au conducteur une situation déjà serrée. Sur la route 20, elle met 17 % de temps de plus, à cause de trois blocages. L'énergie reste à peu près celle du conducteur : −0,8 % en moyenne (de −4,0 % à +2,8 %), contre −0,2 % pour la version 1 ; ce n'est pas un gain qu'on puisse revendiquer sur cinq routes.</p>
+
+  </section>
+
+  <section class="props notes" aria-labelledby="s-limites">
+    <h2 id="s-limites">Limites</h2>
+    <ul>
+      <li>Les voitures qui croisent ne réagissent pas à la nôtre, et un piéton a une règle simple (il traverse si la voiture peut encore s'arrêter à 2,5 m/s²) : le trafic dense est déterministe une fois vu, ce qui rend la garantie possible. Un vrai piéton peut s'élancer sans regarder ; une vraie voiture peut forcer le passage.</li>
+      <li>Le simulateur est le nôtre : la voiture, le conducteur et le trafic sont des modèles simples (une dynamique longitudinale, un IDM), pas un banc reconnu. La voiture est la seule chose que les agents apprennent ; le comportement du véhicule de devant est traité au pire (il peut freiner à fond), pas appris.</li>
+      <li>La garantie porte sur le modèle appris : elle tient tant que l'erreur annoncée par les agents couvre l'erreur réelle. Elle ne couvre pas un feu ou une limitation que la carte ne donnerait pas.</li>
+      <li>Les demandes de main sont jugées sur 4 s, avec le plan du système joué tel quel : une demande peut être utile au-delà.</li>
+      <li>Le conseil est appliqué tel quel quand le système conduit : un vrai conducteur le suivrait avec retard et imprécision.</li>
+      <li>Le direct n'est pas le trajet enregistré : ses agents partent de rien au lieu de trente trajets d'apprentissage (ils apprennent ensuite à chaque pas du trajet partagé, et gardent ce qu'ils ont appris d'une route à l'autre, pour chaque voiture ; « Oublier » les remet à zéro), son plan est cherché par échantillonnage (une centaine de profils par pas, vérifiés exactement sur le modèle appris avec leur marge) au lieu d'un QP linéarisé, et ses routes sont tirées par un autre générateur de hasard. Ses chiffres illustrent le mécanisme ; ceux qui font foi viennent de Python.</li>
+    </ul>
+  </section>
+</div>

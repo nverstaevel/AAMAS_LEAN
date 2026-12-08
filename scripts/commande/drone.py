@@ -18,50 +18,182 @@ import kcell as K
 ici = os.path.dirname(os.path.abspath(__file__)); os.makedirs(os.path.join(ici, 'donnees'), exist_ok=True)
 from safe_control_gym.utils.registration import make
 
-CFG = yaml.safe_load(open(os.path.join(ici, 'depot/examples/mpsc/config_overrides/quadrotor_2D/quadrotor_2D_stab.yaml')))['task_config']
-LO = jnp.array([-2., -2., 0., -2., -.2, -1.]); HI = jnp.array([2., 2., 2., 2., .2, 1.])
-BUT = jnp.array([0., 0., 1., 0., 0., 0.])
-Q = jnp.array([5., .1, 5., .1, .1, .1]); R = .1           # poids du MPC du banc (mpc_quadrotor_2D_stab.yaml)
-T = 20; NX, NU = 6, 2                                    # horizon du MPC du banc
+DIM = int(os.environ.get('DIM', 2))   # 2 : quadrotor 2D (x, z, θ) ; 3 : quadrotor 3D du banc (x, y, z, φ, θ, ψ, quatre moteurs)
+NOMF = 'drone' if DIM == 2 else 'drone3d'
+CFG = yaml.safe_load(open(os.path.join(ici, f'depot/examples/mpsc/config_overrides/quadrotor_{DIM}D/quadrotor_{DIM}D_stab.yaml')))['task_config']
+if DIM == 2:
+    LO = jnp.array([-2., -2., 0., -2., -.2, -1.]); HI = jnp.array([2., 2., 2., 2., .2, 1.])
+    BUT = jnp.array([0., 0., 1., 0., 0., 0.])
+    Q = jnp.array([5., .1, 5., .1, .1, .1]); NX, NU = 6, 2   # poids du MPC du banc (mpc_quadrotor_2D_stab.yaml)
+    IACC = jnp.array([3, 5])                                 # au but immobile, ce que la poussée change : ż, θ̇
+    MODES = np.array([[1., 1.], [1., -1.]])                  # bruit d'exploration : monter, pencher
+else:
+    # les limites du banc telles qu'écrites dans quadrotor_3D_stab.yaml, lues dans l'ordre de l'état
+    # (x, ẋ, y, ẏ, z, ż, φ, θ, ψ, p, q, r) : le fichier les range par paires (angle, vitesse), si bien que θ est borné à 1 rad
+    # et q à 0,2 rad/s ; c'est ce que le banc vérifie, on le garde
+    LO = jnp.array([float(v) for v in CFG['constraints'][0]['lower_bounds']]); HI = jnp.array([float(v) for v in CFG['constraints'][0]['upper_bounds']])
+    BUT = jnp.array([0., 0., 0., 0., 1., 0., 0., 0., 0., 0., 0., 0.])
+    Q = jnp.array([5., .1, 5., .1, 5., .1, .1, .1, .1, .1, .1, .1]); NX, NU = 12, 4   # mpc_quadrotor_3D_stab.yaml
+    IACC = jnp.array([5, 9, 10, 11])                         # ż, p, q, r
+    MODES = np.array([[1., 1., 1., 1.], [1., 1., -1., -1.], [-1., 1., 1., -1.], [-1., 1., -1., 1.]])   # monter, rouler, tanguer, lacet
+R = .1; T = 20                                           # R et horizon du MPC du banc
 N_SQP = int(os.environ.get('N_SQP', 3)); RAYON = float(os.environ.get('RAYON', .05)); ECART = 1e5
+# pessimisme hors couverture (AMAS/CommandeApprise.lean, prudence_suffit) : chaque pas du plan paie PESS fois son manque de
+# couverture, la distance (Mahalanobis, en unités du seuil) à l'agent le plus proche au-delà de γ = ½ ; nul sur un pas couvert
+PESS = float(os.environ.get('PESS', 0.)); LN2 = float(np.log(2.))
 EPISODES = int(os.environ.get('EPISODES', 10)); FRACTIONS = (.5, .25, 0.)
 COEF = float(os.environ.get('COEF', 1.5))
+# a priori : 'faux' (les équations du banc, masse et inertie × COEF) ou 'aucun' (rien ne bouge, s' = s : apprentissage agnostique)
+PRIOR = os.environ.get('PRIOR', 'faux'); NALEA = int(os.environ.get('NALEA', 20))
+# comment les agents agnostiques reçoivent leurs premières données : 'hasard' (poussées tirées au hasard) ou 'demo'
+# (apprentissage par démonstration : le PID du banc pilote, avec un peu de bruit, et les agents regardent)
+EXPLO = os.environ.get('EXPLO', 'hasard')
+BRUIT_DIFF = float(os.environ.get('BRUIT_DIFF', 1.))   # démonstrations : facteur sur le bruit d'écart entre moteurs (ce qui fait pencher)
+# relais (RELAIS=1) : le contrôleur part aussi du plan du pilote (le PID déroulé sur le modèle appris), et lui rend la main pour
+# tout pas que ses agents ne couvrent pas (γ < ½) ; ces pas-là sont étiquetés « pilote »
+RELAIS = os.environ.get('RELAIS', '') not in ('', '0'); _PILOTE = None
+TRACE = os.environ.get('TRACE', '') != ''   # garde le plan, sa marge et sa couverture à chaque pas (pour la page)
+MODELE = os.environ.get('MODELE', '')       # suffixe du modèle appris lu (drone-modele-<graine><MODELE>.npz)
 
 
 def banc(**kw):
     return make('quadrotor', **{**CFG, 'cost': 'quadratic', 'normalized_rl_action_space': False, **kw})
 
 
-def symbolique(p, s, u):   # mêmes équations que quadrotor.py (2D), intégrées en RK4
-    def f(s):
+def rot(phi, th, psi):   # csRotXYZ du banc : Rz(ψ) Ry(θ) Rx(φ)
+    c, s_ = jnp.cos, jnp.sin
+    Rx = jnp.array([[1., 0., 0.], [0., c(phi), -s_(phi)], [0., s_(phi), c(phi)]])
+    Ry = jnp.array([[c(th), 0., s_(th)], [0., 1., 0.], [-s_(th), 0., c(th)]])
+    Rz = jnp.array([[c(psi), -s_(psi), 0.], [s_(psi), c(psi), 0.], [0., 0., 1.]])
+    return Rz @ Ry @ Rx
+
+
+def symbolique(p, s, u):   # mêmes équations que quadrotor.py (_setup_symbolic, 2D ou 3D), intégrées en RK4
+    def f2(s):
         x, xd, z, zd, th, thd = s; F = u[0] + u[1]
         return jnp.array([xd, jnp.sin(th) * F / p['m'], zd, jnp.cos(th) * F / p['m'] - p['g'], thd, p['L'] * (u[1] - u[0]) / p['I'] / jnp.sqrt(2.)])
+
+    def f3(s):
+        phi, th, psi = s[6], s[7], s[8]; w = s[9:12]; f1, f2_, f3_, f4 = u
+        acc = rot(phi, th, psi) @ jnp.array([0., 0., f1 + f2_ + f3_ + f4]) / p['m'] - jnp.array([0., 0., p['g']])
+        Mb = jnp.array([p['L'] / jnp.sqrt(2.) * (f1 + f2_ - f3_ - f4), p['L'] / jnp.sqrt(2.) * (-f1 + f2_ + f3_ - f4), p['km'] * (-f1 + f2_ - f3_ + f4)])
+        J = p['J']; wd = (Mb - jnp.cross(w, J * w)) / J
+        T_ = jnp.array([[1., jnp.sin(phi) * jnp.tan(th), jnp.cos(phi) * jnp.tan(th)], [0., jnp.cos(phi), -jnp.sin(phi)],
+                        [0., jnp.sin(phi) / jnp.cos(th), jnp.cos(phi) / jnp.cos(th)]])
+        return jnp.concatenate([jnp.array([s[1], acc[0], s[3], acc[1], s[5], acc[2]]), T_ @ w, wd])
+    f = f2 if DIM == 2 else f3
     h = p['dt']; k1 = f(s); k2 = f(s + h / 2 * k1); k3 = f(s + h / 2 * k2); k4 = f(s + h * k3)
-    return s + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    return s + p['a'] * h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)   # a = 0 : a priori agnostique, rien ne bouge
 
 
 def parametres(env, coef):
     """Le modèle que le contrôleur connaît : masse et inertie multipliées par coef. Sa poussée d'équilibre, son LQR au but
     (gain K et coût terminal P, comme l'option use_lqr_gain_and_terminal_cost du MPC du banc)."""
     lo, hi = env.physical_action_bounds
-    p = dict(m=env.MASS * coef, I=env.J[1, 1] * coef, L=env.L, g=env.GRAVITY_ACC, dt=env.CTRL_TIMESTEP, ulo=jnp.array(lo, float), uhi=jnp.array(hi, float))
-    p['uh'] = jnp.ones(NU) * p['m'] * p['g'] / 2
+    p = dict(m=env.MASS * coef, I=env.J[1, 1] * coef, J=jnp.array(np.diag(env.J)) * coef, km=env.KM / env.KF, L=env.L, g=env.GRAVITY_ACC,
+             dt=env.CTRL_TIMESTEP, ulo=jnp.array(lo, float), uhi=jnp.array(hi, float), uvrai=env.MASS * env.GRAVITY_ACC / NU)
+    p['uh'] = jnp.ones(NU) * p['m'] * p['g'] / NU; p['a'] = 1.; p['uin'] = p['uh']
+    if PRIOR == 'aucun':   # rien de connu : ni masse, ni équilibre ; le régulateur viendra du modèle appris (regle)
+        p.update(a=0., uh=(p['ulo'] + p['uhi']) / 2, uin=(p['ulo'] + p['uhi']) / 2, P=jnp.eye(NX), K=jnp.zeros((NU, NX))); return p
     A = np.asarray(jax.jacobian(lambda s: symbolique(p, s, p['uh']))(BUT)); B = np.asarray(jax.jacobian(lambda u: symbolique(p, BUT, u))(p['uh']))
     P = sl.solve_discrete_are(A, B, np.diag(np.asarray(Q)), R * np.eye(NU))
     p['P'] = jnp.array(P); p['K'] = jnp.array(-np.linalg.solve(R * np.eye(NU) + B.T @ P @ B, B.T @ P @ A))
     return p
 
 
-def entree(p, s, u): return jnp.concatenate([s, (u - p['uh']) / (p['uhi'] - p['ulo'])])
+def entree(p, s, u): return jnp.concatenate([s, (u - p['uin']) / (p['uhi'] - p['ulo'])])
+
+
+def regle(E, o, p):
+    """Agnostique : l'équilibre et le LQR viennent du modèle appris (a priori + agents). Poussée d'équilibre par
+    Gauss-Newton sur f(but, u) = but ; puis A, B au but et l'équation de Riccati. Si elle n'a pas de solution, p reste tel quel."""
+    # extrapolation brute des agents les plus proches, sans γ : le but n'est souvent jamais visité pendant l'exploration,
+    # γ y vaudrait 0 et le modèle y serait « rien ne bouge ». Ce modèle ne sert qu'au régulateur, pas à la garantie.
+    f = lambda s, u: symbolique(p, s, u) + K.predit(E, o, entree(p, s, u))[0]
+    u = p['uh']
+    for _ in range(30):
+        # au but immobile, seules ż et θ̇ dépendent de la poussée : deux équations, deux inconnues
+        r = (f(BUT, u) - BUT)[IACC]; J = jax.jacobian(lambda u: f(BUT, u)[IACC])(u)
+        u = jnp.clip(u - jnp.linalg.lstsq(J, r)[0], p['ulo'], p['uhi'])
+    res = float(jnp.abs((f(BUT, u) - BUT)[IACC]).max()); bord = bool(jnp.any(jnp.isclose(u, p['ulo']) | jnp.isclose(u, p['uhi'])))
+    if res > 2e-3 or bord:   # le modèle ne sait pas encore tenir le drone immobile au but : on garde le régulateur neutre
+        print(f'regle : pas d\'équilibre appris (résidu {res:.1e}, poussées {np.round(np.asarray(u), 4)})', flush=True); return p
+    A = np.asarray(jax.jacobian(lambda s: f(s, u))(BUT)); B = np.asarray(jax.jacobian(lambda u: f(BUT, u))(u))
+    try:
+        P = sl.solve_discrete_are(A, B, np.diag(np.asarray(Q)), R * np.eye(NU))
+    except Exception as x:
+        print('regle : pas de LQR', x, flush=True); return p
+    P = (P + P.T) / 2
+    if not np.all(np.isfinite(P)) or np.linalg.eigvalsh(P).min() <= 1e-9:   # Riccati « résolue » mais P non définie positive
+        print('regle : LQR appris rejeté (P non définie positive)', flush=True); return p
+    print(f'regle : équilibre appris {np.round(np.asarray(u), 4)} (vrai {p['uvrai']:.4f}), écart au but {float(jnp.abs(f(BUT, u) - BUT).max()):.2e}', flush=True)
+    return {**p, 'uh': u, 'P': jnp.array(P), 'K': jnp.array(-np.linalg.solve(R * np.eye(NU) + B.T @ P @ B, B.T @ P @ A))}
+
+
+def explore(env, E, o, p, rng):
+    """Un épisode d'exploration sans modèle : une poussée moyenne tirée au hasard, plus un bruit corrélé sur chaque moteur."""
+    for _ in range(100):
+        s = np.asarray(env.reset()[0], float)
+        if bool(((s >= np.asarray(LO)) & (s <= np.asarray(HI))).all()): break
+    # bruit corrélé : commun aux deux moteurs (monter, descendre) et, plus faible, différentiel (pencher) ; un écart de
+    # poussée entre moteurs fait basculer le drone en quelques pas, d'où l'amplitude dix fois plus petite
+    lo, hi = np.asarray(p['ulo']), np.asarray(p['uhi']); e = (hi - lo)[0] / .2404   # échelle : 1 pour les bornes du 2D
+    c = lo + rng.uniform(.18, .47) * (hi - lo); b = np.zeros(len(MODES)); J = dict(etats=[s.tolist()], actions=[])
+    sig = e * np.array([.004] + [.0004] * (len(MODES) - 1))
+    for t in range(300):
+        b = .9 * b + rng.normal(0, sig); u = np.clip(c + b @ MODES, lo, hi)
+        s2, _, fini, _ = env.step(u); s2 = np.asarray(s2, float)
+        E = K.apprend(E, o, entree(p, jnp.array(s), jnp.array(u)), jnp.array(s2) - symbolique(p, jnp.array(s), jnp.array(u)))
+        J['actions'].append(u.tolist()); J['etats'].append(s2.tolist()); s = s2
+        if fini: break
+    J['pas'] = len(J['actions']); return E, J
+
+
+def demontre(env, E, o, p, pilote, rng):
+    """Un vol de démonstration : le PID du banc (controllers/pid) pilote, les agents apprennent de ce qu'ils voient.
+    Le pilote connaît la physique du drone ; notre modèle n'en reçoit rien, seulement les transitions observées. Un bruit
+    corrélé, comme celui de l'exploration, élargit ce que le pilote montre. Le pilote ignore nos limites : il les dépasse."""
+    for _ in range(100):
+        s, info = env.reset(); s = np.asarray(s, float)
+        if bool(((s >= np.asarray(LO)) & (s <= np.asarray(HI))).all()): break
+    pilote.reset(); lo, hi = np.asarray(p['ulo']), np.asarray(p['uhi']); e = (hi - lo)[0] / .2404
+    b = np.zeros(len(MODES)); sig = e * np.array([.004] + [.0004 * BRUIT_DIFF] * (len(MODES) - 1)); J = dict(etats=[s.tolist()], actions=[], viol=0)
+    for t in range(300):
+        b = .9 * b + rng.normal(0, sig); u = np.clip(np.asarray(pilote.select_action(s, info), float) + b @ MODES, lo, hi)
+        s2, _, fini, info = env.step(u); s2 = np.asarray(s2, float); J['viol'] += int(info.get('constraint_violation', 0))
+        E = K.apprend(E, o, entree(p, jnp.array(s), jnp.array(u)), jnp.array(s2) - symbolique(p, jnp.array(s), jnp.array(u)))
+        J['actions'].append(u.tolist()); J['etats'].append(s2.tolist()); s = s2
+        if fini: break
+    J['pas'] = len(J['actions']); return E, J
+
+
+def le_pilote():
+    global _PILOTE
+    if _PILOTE is None:
+        from safe_control_gym.controllers.pid.pid import PID
+        _PILOTE = PID(env_func=lambda: banc(randomized_init=False))
+    return _PILOTE
+
+
+def plan_pilote(E, o, p, pil, s):
+    """Ce que ferait le pilote sur l'horizon, déroulé sur le modèle appris ; son état interne (intégrateurs) est remis
+    ensuite comme avant."""
+    sauve = [np.copy(pil.integral_pos_e), np.copy(pil.last_rpy), np.copy(pil.integral_rpy_e)]; U = []; s = np.asarray(s, float)
+    for _ in range(T):
+        u = np.clip(np.asarray(pil.select_action(s, None), float), np.asarray(p['ulo']), np.asarray(p['uhi'])); U.append(u)
+        s = np.asarray(pas(E, o, p, jnp.array(s), jnp.array(u), jnp.zeros(NX), 1.)[0])
+    pil.integral_pos_e, pil.last_rpy, pil.integral_rpy_e = sauve
+    return jnp.array(np.array(U))
 
 
 def nouveau(**kw):
-    return K.nouveau(NX + NU, NX, N=512, **{**json.loads(os.environ.get('KCELL', '{}')), **kw})
+    return K.nouveau(NX + NU, NX, **{'N': 512, **json.loads(os.environ.get('KCELL', '{}')), **kw})
 
 
 def charge(g, **kw):
-    E, o = nouveau(**kw); z = np.load(os.path.join(ici, f'donnees/drone-modele-{g}.npz'))
-    return {k: jnp.array(z[k]) if k in z else E[k] for k in E}, o
+    E, o = nouveau(**kw); z = np.load(os.path.join(ici, f'donnees/{NOMF}-modele-{g}{MODELE}.npz'))
+    E = {k: jnp.array(z[k]) if k in z else E[k] for k in E}
+    return (K.recalcule(E, o) if o['bloc'] > 0 else E), o
 
 
 def pas(E, o, p, s, u, eps0, gate):
@@ -77,6 +209,22 @@ def plan(E, o, p, s0, U, eps0, gate):
     def f(s, u):
         s2, e, g = pas(E, o, p, s, u, eps0, gate); return s2, (s2, e, g)
     return jax.lax.scan(f, s0, U)[1]
+
+
+def manque(E, o, p, s, u):
+    """Le manque de couverture d'un pas : (d²min - seuil)/seuil au-delà de ln 2, c'est-à-dire nul si γ ≥ ½. Contrairement à γ,
+    qui s'écrase à 0 loin des agents, il croît avec la distance : son gradient montre le chemin du retour."""
+    d2 = K.predit(E, o, entree(p, s, u))[1]['d2']; dmin = jnp.min(jnp.where(jnp.isfinite(d2), d2, 1e30))
+    return jnp.maximum(jnp.minimum(jnp.maximum(dmin - o['seuil'], 0.) / o['seuil'], 50.) - LN2, 0.)
+
+
+@partial(jax.jit, static_argnums=(1,))
+def couverture_plan(E, o, p, s0, U, eps0, gate):
+    """Le manque de couverture de chaque pas du plan, et sa sensibilité aux poussées (pour le QP)."""
+    def q(U):
+        S = plan(E, o, p, s0, U, eps0, gate)[0]; X = jnp.concatenate([s0[None], S[:-1]])
+        return jax.vmap(lambda s, u: manque(E, o, p, s, u))(X, U)
+    return q(U), jax.jacfwd(q)(U).reshape(T, T * NU)
 
 
 @partial(jax.jit, static_argnums=(1,))
@@ -115,10 +263,14 @@ class QP:
         but = np.tile(np.asarray(BUT), T); uh = np.tile(np.asarray(p['uh']), T)
         self.haut = s <= self.hi + self.e; self.bas = -s <= -self.lo + self.e
         cout = cp.sum_squares(W @ (s - but)) + R * cp.sum_squares(u - uh) + ECART * cp.sum(self.e)
-        self.pb = cp.Problem(cp.Minimize(cout), [self.haut, self.bas, u >= np.tile(np.asarray(p['ulo']), T), u <= np.tile(np.asarray(p['uhi']), T),
-                                                 cp.abs(self.du) <= RAYON])
+        cont = [self.haut, self.bas, u >= np.tile(np.asarray(p['ulo']), T), u <= np.tile(np.asarray(p['uhi']), T), cp.abs(self.du) <= RAYON]
+        if PESS > 0:   # le manque de couverture, linéarisé : c ≥ q + Gq δu, c ≥ 0
+            self.q = cp.Parameter(T); self.Gq = cp.Parameter((T, m)); self.c = cp.Variable(T, nonneg=True)
+            cont.append(self.c >= self.q + self.Gq @ self.du); cout = cout + PESS * cp.sum(self.c)
+        self.pb = cp.Problem(cp.Minimize(cout), cont)
 
-    def resout(self, G, S, lo, hi, U):
+    def resout(self, G, S, lo, hi, U, q=None, Gq=None):
+        if PESS > 0: self.q.value = np.asarray(q); self.Gq.value = np.asarray(Gq)
         self.G.value = np.asarray(G); self.S.value = np.asarray(S).ravel(); self.lo.value = np.asarray(lo).ravel(); self.hi.value = np.asarray(hi).ravel()
         self.U.value = np.asarray(U).ravel()
         try:
@@ -136,25 +288,29 @@ def tient(S, M, a):
     lo, hi = limites(M, a); return bool(jnp.all((S <= hi + 1e-4) & (S >= lo - 1e-4)))
 
 
-def lqr_plan(p, s0):
-    """Plan de départ : le LQR du modèle, déroulé sur le modèle faux seul."""
+def lqr_plan(p, s0, E=None, o=None):
+    """Plan de départ : le LQR du modèle, déroulé sur le modèle faux seul ; en agnostique (E donné), sur le modèle des agents,
+    puisque l'a priori « rien ne bouge » ne dit rien de ce que fait le LQR."""
     def f(s, _):
-        u = jnp.clip(p['uh'] + p['K'] @ (s - BUT), p['ulo'], p['uhi']); return symbolique(p, s, u), u
+        u = jnp.clip(p['uh'] + p['K'] @ (s - BUT), p['ulo'], p['uhi'])
+        return symbolique(p, s, u) + (0. if E is None else K.predit(E, o, entree(p, s, u))[0]), u
     return jax.lax.scan(f, s0, None, length=T)[1]
 
 
-def commande(E, o, p, qp, s, Uprec, eps0, gate, avec_marge):
+def commande(E, o, p, qp, s, Uprec, eps0, gate, avec_marge, candidats=()):
     """Comme chariot2.commande : SQP depuis le meilleur du plan précédent décalé et du LQR, bouclier, repli, revérification."""
     s = jnp.array(s); statut = 'garanti' if avec_marge else 'nominal'; info = None
-    cout = lambda U: float((((plan(E, o, p, s, U, eps0, gate)[0] - BUT) ** 2) * Q).sum())
-    U = min([Uprec, lqr_plan(p, s)], key=cout)
+    pess = (lambda U: PESS * float(couverture_plan(E, o, p, s, U, eps0, gate)[0].sum())) if PESS > 0 else (lambda U: 0.)
+    cout = lambda U: float((((plan(E, o, p, s, U, eps0, gate)[0] - BUT) ** 2) * Q).sum()) + pess(U)
+    U = min([Uprec, lqr_plan(p, s, *((E, o) if PRIOR == 'aucun' else ()))] + list(candidats), key=cout)
     S, G, M, gam = linearise(E, o, p, s, U, eps0, gate, avec_marge)
+    qc = couverture_plan(E, o, p, s, U, eps0, gate) if PESS > 0 else (None, None)
     for _ in range(N_SQP):
-        r = qp.resout(G, S, *limites(M, 1.), U); garanti = True
+        r = qp.resout(G, S, *limites(M, 1.), U, *qc); garanti = True
         if r is not None and avec_marge and r[1].max() > 1e-5:
             garanti = False
             for a in FRACTIONS:
-                r2 = qp.resout(G, S, *limites(M, a), U)
+                r2 = qp.resout(G, S, *limites(M, a), U, *qc)
                 if r2 is not None and (r2[1].max() <= 1e-5 or a == 0.):
                     r = r2; statut = f'repli {a}'; break
         if r is None:
@@ -162,12 +318,13 @@ def commande(E, o, p, qp, s, Uprec, eps0, gate, avec_marge):
         du, e, dh, db = r
         info = dict(ecarts=e, mult=np.reshape(np.abs(dh) + np.abs(db), (T, NX)), garanti=garanti)
         U = jnp.clip(U + jnp.array(du), p['ulo'], p['uhi']); S, G, M, gam = linearise(E, o, p, s, U, eps0, gate, avec_marge)
+        if PESS > 0: qc = couverture_plan(E, o, p, s, U, eps0, gate)
     if info is not None and avec_marge and statut != 'echec' and fraction(statut) > 0 and not tient(S, M, fraction(statut)):
         statut = 'invérifié'
     if info is not None and avec_marge and gate > 0 and fraction(statut) > 0 and float(jnp.abs(M[0]).sum()) == 0.:
         statut = 'non couvert'
     if info is None: info = {}
-    info.update(statut=statut, U=np.asarray(U), marge=np.asarray(M), gam=np.asarray(gam))
+    info.update(statut=statut, U=np.asarray(U), marge=np.asarray(M), gam=np.asarray(gam), S=np.asarray(S))
     return U, info
 
 
@@ -177,12 +334,18 @@ def episode(env, E, o, p, qp, eps0, gate, avec_marge, apprend=False):
     for sautes in range(100):
         obs, _ = env.reset(); s = np.asarray(obs, float)
         if bool(((s >= np.asarray(LO)) & (s <= np.asarray(HI))).all()): break
-    U = lqr_plan(p, jnp.array(s))
+    U = lqr_plan(p, jnp.array(s), *((E, o) if PRIOR == 'aucun' else ()))
     J = dict(sautes=sautes, etats=[s.tolist()], actions=[], statuts=[], viol=[], err=[], eps=[], gam=[], causes=[])
     pj = jax.jit(lambda E, s, u: pas(E, o, p, s, u, eps0, gate))
+    if RELAIS: pil = le_pilote(); pil.reset()
     for t in range(int(env.CTRL_FREQ * env.EPISODE_LEN_SEC)):
-        U, info = commande(E, o, p, qp, s, U, eps0, gate, avec_marge)
-        u = np.asarray(U[0]); sp, ep, g = pj(E, jnp.array(s), jnp.array(u))
+        U, info = commande(E, o, p, qp, s, U, eps0, gate, avec_marge, candidats=[plan_pilote(E, o, p, pil, s)] if RELAIS else ())
+        u = np.asarray(U[0])
+        if RELAIS:
+            up = np.clip(np.asarray(pil.select_action(s, None), float), np.asarray(p['ulo']), np.asarray(p['uhi']))   # le pilote suit toujours le vol
+            if info['statut'] == 'echec' or float(np.asarray(info['gam'])[0]) < .5:   # pas couvert : on rend la main
+                u = up; info['statut'] = 'pilote'; U = U.at[0].set(jnp.array(u))
+        sp, ep, g = pj(E, jnp.array(s), jnp.array(u))
         obs, _, fini, info2 = env.step(u); s2 = np.asarray(obs, float)
         if apprend:
             E = K.apprend(E, o, entree(p, jnp.array(s), jnp.array(u)), jnp.array(s2) - symbolique(p, jnp.array(s), jnp.array(u)))
@@ -190,7 +353,10 @@ def episode(env, E, o, p, qp, eps0, gate, avec_marge, apprend=False):
         if m is not None and m.max() > 1e-4:
             h, i = np.unravel_index(int(np.argmax(m)), m.shape); J['causes'].append([t, int(h) + 1, int(i), float(m.max())])
         J['statuts'].append(info['statut']); J['viol'].append(int(info2.get('constraint_violation', 0)))
-        J['err'].append(np.abs(s2 - np.asarray(sp)).round(5).tolist()); J['eps'].append(np.asarray(ep).round(5).tolist()); J['gam'].append(round(float(g), 3))
+        J['err'].append(np.abs(s2 - np.asarray(sp)).round(5).tolist()); J['eps'].append(np.asarray(ep).round(5).tolist()); J['gam'].append(round(float(g), 3)); J.setdefault('reveils', []).append(int(E['reveils']))
+        if TRACE:
+            J.setdefault('S', []).append(info['S'].round(4).tolist()); J.setdefault('M', []).append(np.asarray(info['marge']).round(4).tolist())
+            J.setdefault('cg', []).append(np.asarray(info['gam']).round(2).tolist())
         J['actions'].append(u.tolist()); J['etats'].append(s2.tolist()); s = s2
         U = jnp.concatenate([U[1:], U[-1:]])
         if fini: break
@@ -203,32 +369,52 @@ def episode(env, E, o, p, qp, eps0, gate, avec_marge, apprend=False):
 def resume(J):
     st = J['statuts']; n = len(st)
     dep = np.mean([(np.array(e) > np.array(q)).any() for e, q in zip(J['err'], J['eps'])])
-    return f"pas {n} violations {J['violations']} garantis {sum(x == 'garanti' for x in st) / n:.0%} dépassée {dep:.0%} γ {np.mean(J['gam']):.2f} coût {J['cout']:.1f}"
+    pil = sum(x == 'pilote' for x in st); vp = sum(v for v, x in zip(J['viol'], st) if x == 'pilote')
+    rel = f" pilote {pil / n:.0%} (dont {vp} hors limite)" if pil else ''
+    return f"pas {n} violations {J['violations']} garantis {sum(x == 'garanti' for x in st) / n:.0%} dépassée {dep:.0%} γ {np.mean(J['gam']):.2f} coût {J['cout']:.1f}{rel}"
 
 
 if __name__ == '__main__':
     quoi, g = sys.argv[1], int(sys.argv[2])
+    def sauve(E, p, journaux, n):   # à chaque épisode : un arrêt en cours de route ne perd que l'épisode en cours
+        np.savez(os.path.join(ici, f'donnees/{NOMF}-modele-{g}{MODELE}.npz'), **{k: np.asarray(v) for k, v in E.items()})
+        e = [np.abs(np.array(J['etats'][t + 1]) - np.asarray(symbolique(p, jnp.array(J['etats'][t]), jnp.array(J['actions'][t])))) for J in journaux for t in range(J['pas'])]
+        json.dump(dict(eps_a_priori=np.quantile(np.array(e), .95, axis=0).tolist(), episodes=n), open(os.path.join(ici, f'donnees/{NOMF}-apprentissage-{g}{MODELE}.json'), 'w'))
     if quoi == 'apprend':
         env = banc(randomized_init=True, seed=g); p = parametres(env, COEF); qp = QP(p); E, o = nouveau(); t0 = time.time(); journaux = []
+        if PRIOR == 'aucun':   # sans modèle, on ne peut pas planifier : d'abord explorer au hasard
+            rng = np.random.default_rng(g)
+            if EXPLO == 'demo':
+                from safe_control_gym.controllers.pid.pid import PID
+                pilote = PID(env_func=lambda: banc(randomized_init=False))
+            for ep in range(NALEA):
+                if EXPLO == 'demo':
+                    E, J = demontre(env, E, o, p, pilote, rng); journaux.append(J)
+                    print(f'demo {ep} pas {J["pas"]} hors limite {J["viol"]} agents {K.nb(E)} {time.time() - t0:.0f}s', flush=True)
+                else:
+                    E, J = explore(env, E, o, p, rng); journaux.append(J)
+                    print(f'explore {ep} pas {J["pas"]} agents {K.nb(E)} {time.time() - t0:.0f}s', flush=True)
+            sauve(E, p, journaux, 0)
         for ep in range(EPISODES):
+            if PRIOR == 'aucun': p = regle(E, o, p); qp = QP(p)
             E, J = episode(env, E, o, p, qp, jnp.zeros(NX), 1., 1., apprend=True); journaux.append(J)
             print(f'apprend {ep} {resume(J)} agents {K.nb(E)} {time.time() - t0:.0f}s', flush=True)
-        np.savez(os.path.join(ici, f'donnees/drone-modele-{g}.npz'), **{k: np.asarray(v) for k, v in E.items()})
-        e = [np.abs(np.array(J['etats'][t + 1]) - np.asarray(symbolique(p, jnp.array(J['etats'][t]), jnp.array(J['actions'][t])))) for J in journaux for t in range(J['pas'])]
-        json.dump(dict(eps_a_priori=np.quantile(np.array(e), .95, axis=0).tolist()), open(os.path.join(ici, f'donnees/drone-apprentissage-{g}.json'), 'w'))
+            sauve(E, p, journaux, ep + 1)
     elif quoi == 'vole':
         F = float(os.environ.get('VENT', 0.)); DEBUT = int(os.environ.get('DEBUT', 100))
         departs = os.environ.get('DEPARTS', 'banc'); nom = os.environ.get('NOM', departs if departs == 'banc' else 'departs')
-        ea = jnp.array(json.load(open(os.path.join(ici, f'donnees/drone-apprentissage-{g}.json')))['eps_a_priori'])
+        ea = jnp.array(json.load(open(os.path.join(ici, f'donnees/{NOMF}-apprentissage-{g}{MODELE}.json')))['eps_a_priori'])
         for v in sys.argv[3:]:
             E, o = charge(g, reveil=float(os.environ.get('REVEIL', 2.)) if v == 'oubli' else 0.); vide = nouveau()[0]
             Ev, gate, marge, apprend = dict(a_priori=(vide, 0., 1., False), fige=(E, 1., 1., False), apprend=(E, 1., 1., True), oubli=(E, 1., 1., True),
                                             sans_bouclier=(E, 1., 0., True))[v]
             R_ = []
             for n, d in enumerate([None] if departs == 'banc' else map(int, departs.split(','))):
-                vent = {'dynamics': [dict(disturbance_func='step', magnitude=[F, 0.], step_offset=DEBUT if n == 0 else 0)]} if F else None
+                vent = {'dynamics': [dict(disturbance_func='step', magnitude=[F] + [0.] * (DIM - 1), step_offset=DEBUT if n == 0 else 0)]} if F else None
                 env = banc(randomized_init=d is not None, seed=d if d is not None else g, disturbances=vent)
-                p = parametres(env, COEF); qp = QP(p)
+                p = parametres(env, COEF)
+                if PRIOR == 'aucun': p = regle(Ev, o, p)
+                qp = QP(p)
                 Ev, J = episode(env, Ev, o, p, qp, ea, gate, marge, apprend); J['depart'] = d; R_.append(J)
                 print(f'{v} {n} départ {d} {resume(J)} agents {K.nb(Ev)}', flush=True)
-            json.dump(R_, open(os.path.join(ici, f'donnees/drone-{v}-{g}-{nom}-{F}.json'), 'w'))
+            json.dump(R_, open(os.path.join(ici, f'donnees/{NOMF}-{v}-{g}-{nom}-{F}.json'), 'w'))

@@ -1,6 +1,6 @@
 # Commander ce qu'on apprend (application 22)
 
-Des agents contexte (kCELL, réécrit en JAX d'après la thèse de Clément Lavaud) corrigent un modèle faux
+Des agents contexte (kCELL, réécrit en JAX d'après la thèse de Clément Blanco-Volles) corrigent un modèle faux
 d'un chariot-pendule ; un contrôleur prédictif (SQP sur 20 pas) garde une marge, composée des erreurs des
 agents, avant chaque limite. Banc : safe-control-gym, tâche du filtre de sûreté (`cartpole_stab.yaml`),
 sans modification. Page : `docs/commande.html`. Preuves : `AMAS/CommandeApprise.lean`.

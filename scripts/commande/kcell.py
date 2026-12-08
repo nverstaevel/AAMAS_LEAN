@@ -1,4 +1,4 @@
-"""kCELL (thèse de C. Lavaud ?, chapitre 3.3), réécrit en JAX d'après sa description : un AMAS d'agents contexte qui apprend
+"""kCELL (thèse de C. Blanco-Volles, chapitre 3.3), réécrit en JAX d'après sa description : un AMAS d'agents contexte qui apprend
 une dynamique en ligne. Représentation tensorielle (chapitre 4.1) : réservoir de N places, un masque des places occupées.
 
 Agent i : centre mu_i et covariance S_i (forme, mise à jour de Welford), modèle affine Theta_i (moindres carrés récursifs),
@@ -22,7 +22,24 @@ class Opt(dict):  # options figées, utilisables comme argument statique de jax.
 
 
 DEF = dict(N=512, xi=95., l=1., k=4, ksteep=5., lam=.1, tau=-.5, Nshort=20, Nini=10, reg=1e-4, rls=1e3, aV=.05,
-           reveil=0., aS=.2, sS=.5, Nre=30)   # oubli par criticité : désactivé si reveil = 0
+           reveil=0., aS=.2, sS=.5, Nre=30,   # oubli par criticité : désactivé si reveil = 0
+           bloc=0, ularg=0.)   # couverture séparée : si bloc > 0, les bloc premières entrées (l'état) et les autres (les commandes)
+                               # sont décorrélées dans l'ellipse d'un agent, et les commandes ont un écart-type d'au moins ularg
+
+
+def _inv(S, o):
+    """L'inverse de l'ellipse d'un agent (ou d'un lot d'agents). Avec bloc > 0, on oublie la corrélation état–commande :
+    l'agent couvre « cet état, avec une plage de commandes », et non plus seulement la commande qu'on y a vue."""
+    d = S.shape[-1]; R = o['reg'] * jnp.eye(d)
+    if o['bloc'] > 0:
+        b = o['bloc']; m = jnp.zeros((d, d)).at[:b, :b].set(1.).at[b:, b:].set(1.)
+        R = R + o['ularg'] ** 2 * jnp.diag(jnp.arange(d) >= b); S = S * m
+    return jnp.linalg.inv(S + R)
+
+
+def recalcule(E, o):
+    """Recalcule les inverses des ellipses depuis les covariances (pour changer d'option sur un modèle appris)."""
+    return {**E, 'Si': _inv(E['S'], o)}
 
 
 def nouveau(d, m, **o):
@@ -62,8 +79,8 @@ def base(E, o, x):  # régression linéaire sur les derniers points (référence
 
 def _forme(E, i, x, o):  # Welford
     n = E['n'][i] + 1; mu0 = E['mu'][i]; mu = mu0 + (x - mu0) / n
-    S = (E['S'][i] * (n - 1) + jnp.outer(x - mu0, x - mu)) / n; Sr = S + o['reg'] * jnp.eye(x.shape[0])
-    return {**E, 'mu': E['mu'].at[i].set(mu), 'S': E['S'].at[i].set(S), 'Si': E['Si'].at[i].set(jnp.linalg.inv(Sr)), 'n': E['n'].at[i].set(n)}
+    S = (E['S'][i] * (n - 1) + jnp.outer(x - mu0, x - mu)) / n
+    return {**E, 'mu': E['mu'].at[i].set(mu), 'S': E['S'].at[i].set(S), 'Si': E['Si'].at[i].set(_inv(S, o)), 'n': E['n'].at[i].set(n)}
 
 
 def _modele(E, i, x, y):  # moindres carrés récursifs, sans oubli
@@ -73,10 +90,10 @@ def _modele(E, i, x, y):  # moindres carrés récursifs, sans oubli
 
 def _cree(E, o):  # nouvel agent, initialisé sur les derniers points
     i = jnp.argmin(E['M']); n = o['Nini']; X = E['Bx'][-n:]; Y = E['By'][-n:]; Z = un(X)
-    mu = X.mean(0); S = jnp.cov(X.T, bias=True).reshape(o['d'], o['d']); Sr = S + o['reg'] * jnp.eye(o['d'])
+    mu = X.mean(0); S = jnp.cov(X.T, bias=True).reshape(o['d'], o['d'])
     P = jnp.linalg.inv(Z.T @ Z + jnp.eye(Z.shape[1]) / o['rls']); T = (P @ Z.T @ Y).T
     V = ((Y - Z @ T.T) ** 2).mean(0) * n / max(n - Z.shape[1], 1)   # erreur résiduelle de l'ajustement initial
-    return {**E, 'mu': E['mu'].at[i].set(mu), 'S': E['S'].at[i].set(S), 'Si': E['Si'].at[i].set(jnp.linalg.inv(Sr)), 'T': E['T'].at[i].set(T),
+    return {**E, 'mu': E['mu'].at[i].set(mu), 'S': E['S'].at[i].set(S), 'Si': E['Si'].at[i].set(_inv(S, o)), 'T': E['T'].at[i].set(T),
             'P': E['P'].at[i].set(P), 'n': E['n'].at[i].set(n), 'C': E['C'].at[i].set(0.), 'M': E['M'].at[i].set(True), 'ni': jnp.zeros((), jnp.int32),
             'age': E['age'].at[i].set(0.), 'V': E['V'].at[i].set(V)}
 
@@ -111,7 +128,7 @@ def apprend(E, o, x, y):
         # forme (Welford) pour les agents utiles au groupe, modèle (moindres carrés récursifs) pour les nuisibles, tous à la fois
         n = E['n'] + 1; mu = E['mu'] + (x[None] - E['mu']) / n[:, None]
         S = (E['S'] * (n - 1)[:, None, None] + jnp.einsum('nd,ne->nde', x[None] - E['mu'], x[None] - mu)) / n[:, None, None]
-        Si = jnp.linalg.inv(S + o['reg'] * jnp.eye(o['d']))
+        Si = _inv(S, o)
         z = un(x); Pz = jnp.einsum('nde,e->nd', E['P'], z); gn = Pz / (1 + Pz @ z)[:, None]; er = y[None] - Yl
         T = E['T'] + jnp.einsum('nm,nd->nmd', er, gn); P = E['P'] - jnp.einsum('nd,ne->nde', gn, Pz)
         c = (1 - o['lam']) * E['C'] + o['lam'] * jnp.tanh(o['ksteep'] * Da)

@@ -115,15 +115,18 @@ L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.m
 CSS = open(D + '/menu-style.html').read().rstrip('\n')
 if __name__ == '__main__':
     P = [x[0] for x in PROJET] + [TOUTES[0]] + [g for _, L in THEMES for g, _, _ in L]
+    PLEIN = '<script id="site-plein-script">\n' + open(os.path.join(D, 'plein-ecran.js')).read() + '</script>\n'
+    PLEIN_CSS = '<style id="site-plein-style">\n' + open(os.path.join(D, 'plein-ecran.css')).read() + '</style>'
     for f in P:
         p = 'docs/' + f
         if not os.path.exists(p): print('absente :', f); continue
         s = open(p).read()
         s = re.sub(r'<style id="site-nav-style">.*?</style>\n', '', s, flags=re.S); s = re.sub(r'<nav class="site-nav".*?</nav>\n', '', s, flags=re.S)
         s = re.sub(r'<aside class="som".*?</aside>\n', '', s, flags=re.S); s = re.sub(r'<script id="site-nav-script">.*?</script>\n', '', s, flags=re.S)
+        s = re.sub(r'<style id="site-plein-style">.*?</style>\n', '', s, flags=re.S); s = re.sub(r'<script id="site-plein-script">.*?</script>\n', '', s, flags=re.S)
         assert s.count('<div class="page">') == 1, f
         s, E = sommaire(s); i = s.index('<div class="page">')
         som = '<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p>' + ''.join('<a href="#%s"%s>%s</a>' % (j, ' class="n2"' if n == 2 else '', html.escape(t, quote=False)) for n, j, t in E) + '</nav></aside>'
-        s = s[:i] + CSS + '\n' + nav(f) + '\n' + som + '\n' + s[i:]
-        open(p, 'w').write(s.rstrip('\n') + '\n' + SCRIPT)
+        s = s[:i] + CSS + '\n' + PLEIN_CSS + '\n' + nav(f) + '\n' + som + '\n' + s[i:]
+        open(p, 'w').write(s.rstrip('\n') + '\n' + SCRIPT + PLEIN)
     print('ok', len(P))

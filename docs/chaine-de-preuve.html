@@ -223,6 +223,19 @@ a:focus-visible { outline: 2px solid var(--new); outline-offset: 2px; }
 }
 @media print { .site-nav, .som { display: none; } }
 </style>
+<style id="site-plein-style">
+.pe-zone { position: relative; }
+.pe-b { position: absolute; top: 6px; right: 6px; z-index: 5; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border-radius: 6px; border: 1px solid var(--line, #444); background: var(--bg, #111); color: var(--fg, #eee); opacity: .7; cursor: pointer; }
+.pe-b:hover, .pe-b:focus-visible { opacity: 1; }
+html.pe-bloque, html.pe-bloque body { overflow: hidden; }
+.pe-zone:fullscreen, .pe-zone.pe-plein { display: flex; flex-direction: column; gap: 8px; width: 100vw; height: 100vh; max-width: none; margin: 0; padding: 16px; box-sizing: border-box; background: var(--bg, #111); overflow: auto; }
+.pe-zone.pe-plein { position: fixed; inset: 0; z-index: 1000; }
+.pe-zone:fullscreen canvas, .pe-zone.pe-plein canvas { flex: 1 1 0; min-height: 0; width: 100% !important; height: auto !important; max-height: none !important; }
+.pe-zone:fullscreen > svg, .pe-zone.pe-plein > svg { flex: 1 1 0; min-height: 0; width: 100% !important; height: 100% !important; max-height: none !important; }
+.pe-zone:fullscreen figcaption, .pe-zone.pe-plein figcaption { flex: 0 0 auto; }
+.pe-zone.pe-plein > .defile, .pe-zone:fullscreen > .defile { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; }
+.pe-zone.pe-plein > .defile > svg, .pe-zone:fullscreen > .defile > svg { width: 100% !important; height: 100% !important; max-width: none !important; min-width: 0 !important; }
+</style>
 <nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
 <a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
 <a href="https://nverstaevel.github.io/AAMAS_LEAN/synthese.html">Synthèse</a>
@@ -949,4 +962,46 @@ if (!s) return; b.addEventListener('click', () => b.setAttribute('aria-expanded'
 const L = [...s.querySelectorAll('a')], C = L.map(a => document.getElementById(a.getAttribute('href').slice(1))); let prevu = false, avant = -1;
 const suit = () => { prevu = false; let k = 0; C.forEach((c, i) => { if (c && c.getBoundingClientRect().top <= 120) k = i; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) k = L.length - 1; if (k === avant) return; avant = k; L.forEach((a, i) => { a.classList.toggle('actif', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); const l = s.querySelector('.som-l'), z = l.scrollHeight > l.clientHeight + 4 ? l : s; if (z.scrollHeight > z.clientHeight + 4) { const r = L[k].getBoundingClientRect(), q = z.getBoundingClientRect(); if (r.top < q.top + 40 || r.bottom > q.bottom - 40) z.scrollTop += r.top - q.top - q.height / 2; } };
 L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); C[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); try { history.replaceState(null, '', a.hash); } catch (_) {} })); addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suit); } }, { passive: true }); addEventListener('resize', suit); suit(); })();
+</script>
+<script id="site-plein-script">
+// Plein écran pour toutes les visualisations du site : un bouton sur chaque figure (canevas, graphique SVG, carte).
+// La figure passe en plein écran avec sa légende ; ses canevas prennent la place libre et la page les redessine
+// (on signale un redimensionnement). Là où le navigateur refuse le vrai plein écran (page intégrée), la figure occupe
+// toute la fenêtre. Échap pour sortir.
+(() => {
+  const vus = new Set();
+  const conteneur = el => el.closest('figure, .vue, .chart-panel, .panel, .carte, .sim, .scene, .plateau') || el.parentElement;
+  const cibles = [...document.querySelectorAll('canvas, svg')].filter(el => {
+    if (el.closest('nav, aside, button, .site-nav, .som')) return false;
+    const r = el.getBoundingClientRect(); return el.tagName === 'CANVAS' || (r.width > 220 && r.height > 140);
+  });
+  const vrai = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const actif = () => vrai() || document.querySelector('.pe-plein');
+  const signale = () => {
+    const a = actif();
+    document.querySelectorAll('.pe-b').forEach(b => b.setAttribute('aria-label', b.parentElement === a ? 'Quitter le plein écran' : 'Afficher en plein écran'));
+    document.documentElement.classList.toggle('pe-bloque', !!document.querySelector('.pe-plein'));
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+  };
+  const fenetre = (c, oui) => { c.classList.toggle('pe-plein', oui); signale(); };
+  const ouvre = c => {
+    const f = c.requestFullscreen || c.webkitRequestFullscreen;
+    if (!f || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return fenetre(c, true);
+    try { const p = f.call(c); if (p && p.catch) p.catch(() => fenetre(c, true)); } catch (_) { fenetre(c, true); }
+  };
+  const ferme = () => {
+    if (vrai()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    document.querySelectorAll('.pe-plein').forEach(c => fenetre(c, false));
+  };
+  for (const el of cibles) {
+    const c = conteneur(el); if (!c || vus.has(c) || [...vus].some(v => v.contains(c))) continue; vus.add(c);
+    c.classList.add('pe-zone');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pe-b'; b.title = 'Plein écran (Échap pour sortir)'; b.setAttribute('aria-label', 'Afficher en plein écran');
+    b.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    b.addEventListener('click', () => { if (actif() === c) ferme(); else { ferme(); ouvre(c); } });
+    c.appendChild(b);
+  }
+  document.addEventListener('fullscreenchange', signale); document.addEventListener('webkitfullscreenchange', signale);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.pe-plein')) ferme(); });
+})();
 </script>

@@ -1,0 +1,197 @@
+{
+ "power-plant|voisins": {
+  "reglages": {
+   "k": 5
+  },
+  "rmse_validation": 3.8032988087940263
+ },
+ "kin8nm|voisins": {
+  "reglages": {
+   "k": 10
+  },
+  "rmse_validation": 0.11759249614630225
+ },
+ "concrete|voisins": {
+  "reglages": {
+   "k": 5
+  },
+  "rmse_validation": 9.209247993482167
+ },
+ "energy|voisins": {
+  "reglages": {
+   "k": 3
+  },
+  "rmse_validation": 2.377897401439114
+ },
+ "naval-propulsion-plant|voisins": {
+  "reglages": {
+   "k": 3
+  },
+  "rmse_validation": 0.0015815056924373713
+ },
+ "power-plant|noyau": {
+  "reglages": {
+   "ech": 1.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 3.814928897589806
+ },
+ "kin8nm|noyau": {
+  "reglages": {
+   "ech": 2.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 0.07540852099810007
+ },
+ "concrete|noyau": {
+  "reglages": {
+   "ech": 4.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 5.431904978771114
+ },
+ "energy|noyau": {
+  "reglages": {
+   "ech": 2.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 0.5998357468827974
+ },
+ "naval-propulsion-plant|noyau": {
+  "reglages": {
+   "ech": 0.5,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 0.00015046865894079219
+ },
+ "power-plant|lineaire": {
+  "reglages": {},
+  "rmse_validation": 4.4910295674235154
+ },
+ "kin8nm|lineaire": {
+  "reglages": {},
+  "rmse_validation": 0.20029569028895491
+ },
+ "concrete|lineaire": {
+  "reglages": {},
+  "rmse_validation": 10.539354830733988
+ },
+ "energy|lineaire": {
+  "reglages": {},
+  "rmse_validation": 2.9181536401179495
+ },
+ "naval-propulsion-plant|lineaire": {
+  "reglages": {},
+  "rmse_validation": 0.005822622879929646
+ },
+ "power-plant|agents-lineaire": {
+  "reglages": {
+   "R": 0.25,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 4.215236516939791
+ },
+ "kin8nm|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 0.1361657490020758
+ },
+ "concrete|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "lineaire"
+  },
+  "rmse_validation": 7.4378268521625674
+ },
+ "energy|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 1.8815972453597092
+ },
+ "naval-propulsion-plant|agents-lineaire": {
+  "reglages": {
+   "R": 1.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "lineaire"
+  },
+  "rmse_validation": 0.0016354454911067895
+ },
+ "power-plant|agents-noyau": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 100.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 1.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 3.833384760178622
+ },
+ "kin8nm|agents-noyau": {
+  "reglages": {
+   "R": 0.25,
+   "RIDGE": 1.0,
+   "PASSES": 1,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 2.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 0.07540852099810007
+ },
+ "concrete|agents-noyau": {
+  "reglages": {
+   "R": 1.0,
+   "RIDGE": 100.0,
+   "PASSES": 1,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 4.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 5.424008899061414
+ },
+ "energy|agents-noyau": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 100.0,
+   "PASSES": 1,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 2.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 0.5992631226787064
+ },
+ "naval-propulsion-plant|agents-noyau": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "noyau",
+   "ech": 0.5,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 0.00015046865894079219
+ }
+}

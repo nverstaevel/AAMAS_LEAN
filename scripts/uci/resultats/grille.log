@@ -1,0 +1,26 @@
+concrete                 agents-lineaire  7.4378 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'lineaire'}
+concrete                 agents-noyau     5.4240 {'R': 1.0, 'RIDGE': 100.0, 'PASSES': 1, 'VOIS': 0.25, 'source': 'noyau', 'ech': 4.0, 'ridge_k': 1e-06}
+concrete                 lineaire         10.5394 {}
+concrete                 noyau            5.4319 {'ech': 4.0, 'ridge': 1e-06}
+concrete                 voisins          9.2092 {'k': 5}
+energy                   agents-lineaire  1.8816 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+energy                   agents-noyau     0.5993 {'R': 2.0, 'RIDGE': 100.0, 'PASSES': 1, 'VOIS': 0.25, 'source': 'noyau', 'ech': 2.0, 'ridge_k': 1e-06}
+energy                   lineaire         2.9182 {}
+energy                   noyau            0.5998 {'ech': 2.0, 'ridge': 1e-06}
+energy                   voisins          2.3779 {'k': 3}
+kin8nm                   agents-lineaire  0.1362 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+kin8nm                   agents-noyau     0.0754 {'R': 0.25, 'RIDGE': 1.0, 'PASSES': 1, 'VOIS': 0.25, 'source': 'noyau', 'ech': 2.0, 'ridge_k': 1e-06}
+kin8nm                   lineaire         0.2003 {}
+kin8nm                   noyau            0.0754 {'ech': 2.0, 'ridge': 1e-06}
+kin8nm                   voisins          0.1176 {'k': 10}
+naval-propulsion-plant   agents-lineaire  0.0016 {'R': 1.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'lineaire'}
+naval-propulsion-plant   agents-noyau     0.0002 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'noyau', 'ech': 0.5, 'ridge_k': 1e-06}
+naval-propulsion-plant   lineaire         0.0058 {}
+naval-propulsion-plant   noyau            0.0002 {'ech': 0.5, 'ridge': 1e-06}
+naval-propulsion-plant   voisins          0.0016 {'k': 3}
+power-plant              agents-lineaire  4.2152 {'R': 0.25, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+power-plant              agents-noyau     3.8334 {'R': 2.0, 'RIDGE': 100.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'noyau', 'ech': 1.0, 'ridge_k': 1e-06}
+power-plant              lineaire         4.4910 {}
+power-plant              noyau            3.8149 {'ech': 1.0, 'ridge': 1e-06}
+power-plant              voisins          3.8033 {'k': 5}
+../series/venv/bin/python grille.py  8415.57s user 541.16s system 537% cpu 27:46.62 total

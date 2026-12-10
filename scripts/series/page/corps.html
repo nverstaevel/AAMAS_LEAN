@@ -1,0 +1,167 @@
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application 24 · prévision de séries temporelles en ligne</span>
+    <h1>Prévoir en ligne, et savoir qu'on ne sait pas</h1>
+    <p class="lede">Une série temporelle arrive heure par heure ; il faut prévoir les 24 heures qui viennent, et la vérité n'arrive qu'après. Le monde change en route. Un modèle profond, entraîné sur le début de la série, prévoit ; des agents contexte apprennent en ligne où il se trompe, combien le croire, et quand passer la main. <strong>Des agents qui connaissent leur erreur font-ils mieux que les meilleures méthodes d'adaptation en ligne, et peuvent-ils dire avec quelle marge ils se trompent ?</strong></p>
+    <div class="links">
+      <a href="#s-probleme">Le problème</a><a href="#s-agents">Les agents</a><a href="#s-criticites">Les criticités</a><a href="#ch1-titre">Rejouer</a><a href="#s-resultats">Les résultats</a><a href="#s-panne">Une panne de capteur</a><a href="#s-naif">Un témoin oublié</a><a href="#s-limites">Limites</a><a href="#s-suite">La suite</a>
+      <a href="https://github.com/SJTU-DMTai/OnlineTSF" target="_blank" rel="noopener">Le banc d'origine</a><a href="https://hal.science/hal-05053054v1" target="_blank" rel="noopener">TimeCIEL</a>
+    </div>
+  </header>
+
+  <p class="intro avertissement"><b>Page en construction.</b> Tout ce qui est montré ici est du <b>réglage</b>, sur un seul jeu de données (ETTh2) : ça oriente, ça ne mesure pas. La mesure, faite une seule fois sur des jeux réservés (ETTm1, Weather, ECL, Traffic), n'est pas encore faite.</p>
+
+  <section class="props" aria-labelledby="s-probleme">
+    <h2 id="s-probleme">Le problème</h2>
+    <p><b>La prévision en ligne.</b> On reprend tel quel le banc de PROCEED (Zhao et Shen, KDD 2025), qui réunit les méthodes d'adaptation en ligne de référence : FSNet (ICLR 2023), OneNet (NeurIPS 2023), SOLID (KDD 2024) et PROCEED. Un modèle de prévision est entraîné sur les premiers 20 % de la série, puis il prévoit le reste pas à pas, en continuant d'apprendre. À chaque heure, il voit les 60 dernières heures de toutes les variables et prévoit les 24 suivantes. Ce banc corrige une fuite des travaux antérieurs : la vérité d'une prévision n'est connue que 24 heures plus tard, et personne n'apprend avant.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>Ici</th></tr></thead>
+      <tbody>
+        <tr><td>Les données</td><td>ETTh2 : 7 mesures d'un transformateur électrique (charges et température d'huile), une par heure, sur deux ans. 2 880 heures pour l'entraînement, 720 pour la validation, puis 10 777 prévisions en ligne.</td></tr>
+        <tr><td>Le modèle de base</td><td>Le TCN du banc (réseau convolutif temporel), entraîné par le code du banc, puis figé. Trois graines.</td></tr>
+        <tr><td>La mesure</td><td>L'erreur quadratique moyenne (MSE) et l'erreur absolue (MAE), sur les variables normalisées, comme le banc. En plus, ici : la couverture et la largeur d'un intervalle à 90 %.</td></tr>
+        <tr><td>Reproduit</td><td>Le banc retrouve ses propres chiffres à la dispersion des graines près : TCN figé 3,23 (publié 3,16), descente de gradient en ligne 3,20 (3,22), PROCEED 3,01 (2,91). Une seule correction : le dernier commit du dépôt avait mis en commentaire l'appel d'entraînement ; on l'a rétabli.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="props" aria-labelledby="s-agents">
+    <h2 id="s-agents">Les agents</h2>
+    <p>Le système est un AMAS de trois sortes d'agents. Ils ne s'échangent que des prévisions, des erreurs et des criticités. Les agents contexte viennent de TimeCIEL (Levy et al., PAAMS 2025), qui classe des séries temporelles avec des agents qui pavent l'espace par des hyper-rectangles. Ici, ils ne classent pas : ils prévoient, et chacun annonce son erreur.</p>
+    <figure class="schema">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Les deux agents sources proposent leur prévision ; les agents contexte apprennent localement à les combiner et à corriger ; l'agent prévision suit les agents contexte qui couvrent la situation, ou passe la main à la source sûre.">
+        <defs><marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="20" y="40" width="190" height="70" rx="8"/><rect x="20" y="190" width="190" height="70" rx="8"/>
+          <rect x="285" y="105" width="200" height="90" rx="8"/><rect x="560" y="105" width="180" height="90" rx="8" stroke="var(--series-1)" stroke-width="2"/>
+          <path d="M210 75 C 250 75, 250 130, 283 135" marker-end="url(#fl)"/><path d="M210 225 C 250 225, 250 170, 283 165" marker-end="url(#fl)"/>
+          <path d="M485 150 L 558 150" marker-end="url(#fl)"/>
+          <path d="M210 60 C 400 0, 560 20, 640 103" stroke-dasharray="5 4" marker-end="url(#fl)"/>
+          <path d="M210 245 C 400 300, 560 280, 640 197" stroke-dasharray="5 4" marker-end="url(#fl)"/>
+        </g>
+        <g fill="currentColor" font-size="13" text-anchor="middle">
+          <text x="115" y="68" font-weight="600">Source : le modèle</text><text x="115" y="88">prévision du TCN figé</text>
+          <text x="115" y="218" font-weight="600">Source : dernière valeur</text><text x="115" y="238">la répéter 24 h</text>
+          <text x="385" y="133" font-weight="600">Agents contexte</text><text x="385" y="153">un tube sur la situation,</text><text x="385" y="171">un modèle local, son erreur</text>
+          <text x="650" y="135" font-weight="600">Agent prévision</text><text x="650" y="155">décide, annonce</text><text x="650" y="173">son intervalle</text>
+          <text x="252" y="104" font-size="11">propose</text><text x="252" y="206" font-size="11">propose</text>
+          <text x="522" y="142" font-size="11">avis, erreur</text>
+          <text x="420" y="24" font-size="11">repli : la source sûre, si personne ne couvre</text>
+        </g>
+      </svg>
+      <figcaption>Les deux sources proposent leur prévision. Les agents contexte apprennent, chacun dans sa région de situations, combien croire chacune et ce qui reste à corriger. L'agent prévision suit les agents contexte qui couvrent la situation présente ; s'il n'y en a pas, il passe la main à la source sûre.</figcaption>
+    </figure>
+    <ol class="etapes">
+      <li><b>Les agents sources.</b> Le modèle de base, et la dernière valeur répétée sur 24 heures. Chacun propose sa prévision.</li>
+      <li><b>Les agents contexte.</b> Chacun vaut pour une région de situations, un hyper-rectangle sur cinq descripteurs : l'heure, la dernière valeur, et les erreurs récentes des deux sources (connues, puisque leur vérité est arrivée). Dans sa région, il apprend en ligne, pour chacun des 24 pas, une combinaison des deux sources plus une correction (moindres carrés récursifs, avec oubli). Il annonce son erreur, pas par pas. Ils sont partagés entre les variables : chaque variable de chaque heure est un exemple.</li>
+      <li><b>L'agent prévision.</b> S'il y a des agents contexte mûrs et utiles qui couvrent la situation (ou, à défaut, qui en sont voisins), il suit leur avis, pondéré par l'inverse de leur erreur. Sinon, il passe la main à la source sûre. Il annonce un intervalle : l'erreur annoncée, multipliée par une échelle conforme.</li>
+    </ol>
+  </section>
+
+  <section class="props" aria-labelledby="s-criticites">
+    <h2 id="s-criticites">Les criticités</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Agent</th><th>Sa criticité</th><th>Ce qu'il en fait</th></tr></thead>
+      <tbody>
+        <tr><td>Source</td><td>Son erreur récente, par variable et par pas d'horizon.</td><td>Elle se montre ; elle sert d'étalon aux agents contexte.</td></tr>
+        <tr><td>Contexte</td><td>Son erreur rapportée à celle de la meilleure source, sur les mêmes exemples. Au-dessus de 1, il nuit.</td><td>Personne ne couvre un exemple (incompétence) : un agent naît. Un voisin aurait bien prévu : il s'étend. Un agent couvre et se trompe beaucoup plus qu'il ne l'annonce (inexactitude) : il se rétracte. Il reste nuisible : il disparaît.</td></tr>
+        <tr><td>Prévision</td><td>L'erreur qu'elle annonce, comparée à celle qu'elle constate.</td><td>Une échelle par pas d'horizon : elle monte après un raté (la vérité sort de l'intervalle), descend sinon. Le pas h est vérifié h heures plus tard, dès que sa valeur arrive : l'échelle du pas 1 apprend en une heure, celle du pas 24 en un jour. Sans retard, le taux de ratés reste à une constante près de 10 %, prouvé en Lean sans hypothèse sur les données (AMAS/Conforme.lean) ; avec retard, voir les limites. Elle mesure aussi sa surprise à un pas : l'écart entre la valeur qui arrive et ce qu'elle annonçait une heure plus tôt, en demi-largeurs d'intervalle.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="chapitre" aria-labelledby="ch1-titre">
+    <h2 id="ch1-titre"><span class="num">1</span>Rejouer un trajet</h2>
+    <p class="question">Où les agents corrigent-ils, où passent-ils la main, et quand le modèle déraille-t-il ?</p>
+    <p class="intro">Les 10 777 heures du test, graine 0, rejouées toutes les 6 heures. Choisissez une variable ; déplacez-vous avec le curseur, ou cliquez sur le ruban.</p>
+    <div class="carte barre lecteur">
+      <div class="segs" id="g-var" role="group" aria-label="Variable"></div>
+      <div class="segs"><button id="b-lire">Lire</button></div>
+      <label class="ctl" style="flex:1;min-width:220px;display:flex;gap:8px;align-items:center"><span class="sous" id="t-instant"></span><input type="range" id="r-instant" min="0" value="0" style="flex:1" aria-label="Instant"></label>
+    </div>
+    <div class="ruban-wrap">
+      <canvas id="c-ruban" role="img" aria-label="Chaque jour du test, la part des prévisions faites par des agents actifs, voisins, ou en repli"></canvas>
+      <div class="cles"><span><i style="background:var(--good)"></i>agents actifs</span><span><i style="background:var(--series-1)"></i>agents voisins</span><span><i style="background:var(--warn)"></i>repli sur la source sûre</span></div>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>La prévision</b> Les 72 dernières heures, puis les 24 prévues. En noir épais, ce qui s'est vraiment passé ; en bleu, les agents et leur intervalle à 90 % ; en orange, le modèle ; en pointillés gris, la dernière valeur.</figcaption>
+        <canvas id="c-prev" role="img" aria-label="La série, et les prévisions des agents, du modèle et de la dernière valeur, à l'instant choisi"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>L'erreur, jour par jour</b> Le MSE de chaque jour pour la variable choisie, en échelle logarithmique. Bleu : les agents ; orange : le modèle ; pointillés : la dernière valeur.</figcaption>
+        <canvas id="c-err" role="img" aria-label="Erreur quotidienne des agents, du modèle et de la dernière valeur"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>La criticité des sources</b> L'erreur glissante de chaque source pour la variable choisie : orange, le modèle ; pointillés, la dernière valeur.</figcaption>
+        <canvas id="c-crit" role="img" aria-label="Criticité glissante des deux sources"></canvas>
+      </figure>
+    </div>
+    <p class="etat" id="e-etat" aria-live="polite"></p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Les jours où l'orange s'envole : le modèle déraille, souvent sur la variable LULL, dans des situations qu'il n'a jamais vues (le lecteur s'ouvre en avril 2017, quand un capteur reste bloqué). Le ruban y vire à l'ambre : aucun agent ne connaît la situation, la main passe à la dernière valeur, et le bleu reste près du noir. Ailleurs, le ruban est vert : les agents couvrent, et leur intervalle se resserre.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-resultats">
+    <h2 id="s-resultats">Les résultats, sur le réglage</h2>
+    <p>ETTh2, horizon 24 heures, moyenne de trois graines. Les lignes « banc » viennent du code du banc, relancé ici ; « publié » vient de l'article de PROCEED.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Méthode</th><th>MSE</th><th>MAE</th><th>Couverture à 90 %</th><th>Largeur</th></tr></thead>
+      <tbody>
+        <tr><td>TCN figé (banc)</td><td>3,234</td><td>0,741</td><td>—</td><td>—</td></tr>
+        <tr><td>TCN, descente de gradient en ligne (banc)</td><td>3,204</td><td>0,714</td><td>—</td><td>—</td></tr>
+        <tr><td>TCN + PROCEED (banc)</td><td>3,007</td><td>0,662</td><td>—</td><td>—</td></tr>
+        <tr><td>PatchTST + PROCEED (publié, le meilleur)</td><td>1,735</td><td>0,579</td><td>—</td><td>—</td></tr>
+        <tr><td>La dernière valeur, répétée</td><td>1,818</td><td>0,688</td><td>—</td><td>—</td></tr>
+        <tr><td>Agents, version 1 (corrigent le modèle)</td><td>3,204</td><td>0,733</td><td>0,901</td><td>3,68</td></tr>
+        <tr><td>Agents, version 1, un seul agent global (témoin)</td><td>3,235</td><td>0,741</td><td>0,901</td><td>4,14</td></tr>
+        <tr><td>Agents, version 1, repli sur la dernière valeur</td><td>1,745</td><td>0,643</td><td>0,901</td><td>3,41</td></tr>
+        <tr><td>Agents, version 2, premiers réglages</td><td>1,650</td><td>0,613</td><td>0,901</td><td>3,20</td></tr>
+        <tr><td>Version 2, repli appris (la source la moins critique dans l'inconnu)</td><td>2,03</td><td>0,625</td><td>0,901</td><td>3,29</td></tr>
+        <tr><td>Version 2, chaque pas vérifié dès que sa valeur arrive</td><td>1,650</td><td>0,613</td><td>0,901</td><td>3,18</td></tr>
+        <tr><td><b>Agents, version 2</b> (en plus : rétracter plus tôt un agent qui se trompe, TAU = 1,5)</td><td><b>1,631</b></td><td><b>0,603</b></td><td>0,901</td><td>3,09</td></tr>
+        <tr><td>Version 2, avec l'alarme à un pas (seuil 5, 24 h)</td><td>1,627</td><td>0,602</td><td>0,901</td><td>3,08</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Ce qu'on voit.</b> La version 1 corrigeait le modèle partout et gagnait peu, autant que la descente de gradient. Le diagnostic a montré que 5 % des situations, jamais vues, portaient la moitié de l'erreur : le modèle y déraille (MSE ≈ 31). Passer la main à la dernière valeur dans ces situations-là divise l'erreur par près de deux. La version 2 apprend en plus, dans chaque région, combien croire chaque source. Sur le réglage, elle passe sous le meilleur MSE publié, avec un TCN comme modèle de base ; son MAE reste au-dessus de PatchTST + PROCEED. Ses intervalles couvrent 90,1 % pour 90 % visés. Vérifier chaque pas dès que sa valeur arrive, plutôt qu'au bout de 24 heures, ne change pas la prévision mais resserre un peu les intervalles, à couverture égale. Le balayage des réglages (taille des agents à la naissance, oubli, voisinage, maturité, seuil de rétractation ; dix variantes, trois graines) n'a retenu qu'un changement : rétracter un agent dès que son erreur dépasse 1,5 fois celle qu'il annonce, au lieu de 2. Sans voisins, on perd beaucoup (MSE 1,80) : le deuxième niveau de TimeCIEL compte.</p>
+    <p><b>Ce qui n'a pas marché.</b> Corriger partout le modèle avec un seul agent global ne gagne rien : la localité compte. Laisser l'agent le plus proche corriger une situation inconnue (le troisième niveau de TimeCIEL) fait pire (MSE 19 sur ces situations, contre 31 pour le modèle et 3 pour la dernière valeur). Apprendre quelle source croire dans l'inconnu, d'après les replis passés, fait moins bien que la règle fixe : dans le passé, le modèle y était en moyenne meilleur ; ce sont ses déraillements à venir, imprévisibles, qui comptent. Le choix de la source sûre est donc un réglage, fait sur ETTh2 : la mesure dira s'il tient ailleurs.</p>
+  </section>
+
+  <section class="props" aria-labelledby="s-panne">
+    <h2 id="s-panne">Une panne de capteur</h2>
+    <p>ETTh2 contient des sauts de plus de cinq écarts-types : 26 sur le test, sur six des sept variables, souvent un capteur qui se bloque ou repart. Les agents sont-ils de bons détecteurs d'anomalies ? Sur le trajet rejoué :</p>
+    <ul>
+      <li><b>Personne ne les anticipe.</b> Dans les fenêtres qui contiennent un saut à venir, les intervalles ne couvrent que 66 % des valeurs. Un capteur qui se bloque ne prévient pas.</li>
+      <li><b>Les agents contexte reconnaissent l'inconnu tout de suite.</b> Une heure après un saut, 73 % des prévisions sont en repli, contre 19 % en temps normal : la dernière valeur sort de toutes les régions connues. Mais le repli signale « situation inconnue », pas « panne » : comme alarme, sa précision serait de 5 %.</li>
+      <li><b>La surprise à un pas, elle, détecte.</b> Au-delà de 3 demi-largeurs, elle voit 22 sauts sur 26 dans l'heure, pour 0,5 % de fausses alarmes ; au-delà de 5, 17 sur 26 pour 0,2 %. C'est l'erreur annoncée par les agents qui rend ce test possible.</li>
+      <li><b>L'intervalle réagit en une heure.</b> Comme chaque pas est vérifié dès que sa valeur arrive, la demi-largeur augmente de 12 % une heure après un saut, de 39 % au bout d'un jour.</li>
+      <li><b>Agir sur l'alarme ne gagne presque rien.</b> Passer la main à la dernière valeur pendant 24 h après une surprise fait MSE 1,627 au lieu de 1,631 : le repli faisait déjà ce travail, et pendant qu'un capteur reste bloqué, la dernière valeur est exacte. L'alarme reste donc un signal (affiché dans le lecteur), pas une décision.</li>
+    </ul>
+  </section>
+
+  <section class="props" aria-labelledby="s-naif">
+    <h2 id="s-naif">Un témoin oublié</h2>
+    <p>Répéter la dernière valeur fait, sur ce banc et ce jeu, un MSE de 1,818 : mieux que TCN figé, que la descente de gradient, que FSNet, OneNet, SOLID++ et PROCEED sur TCN, et à peine moins bien que PatchTST + PROCEED. Le chiffre a été recalculé indépendamment, depuis le fichier de données brut, sur les mêmes 10 777 prévisions. Aucun des articles du banc ne donne ce témoin. Ce n'est pas que ces méthodes soient mauvaises : ETTh2 change beaucoup après la période d'entraînement, et il contient des pannes de capteur, gardées telles quelles par le banc. Des valeurs restent figées pendant des heures ; en avril 2017, la variable LULL reste bloquée à −31,46 pendant des jours, soit une cinquantaine d'écarts-types sous sa moyenne d'entraînement. Un modèle appris sur 2 880 heures n'a jamais rien vu de tel, et quelques jours de ce genre pèsent lourd dans le MSE de toutes les méthodes (le MAE y est moins sensible). Le lecteur s'ouvre sur l'un d'eux. Mais c'est la raison d'être des agents ici : savoir reconnaître ces situations, et ne pas y croire le modèle.</p>
+  </section>
+
+  <section class="props notes" aria-labelledby="s-limites">
+    <h2 id="s-limites">Limites</h2>
+    <ul>
+      <li>Tout est du réglage, sur un seul jeu et un seul horizon (ETTh2, 24 heures). Les réglages des agents et le choix de la source sûre ont été faits sur ces chiffres : ils sont optimistes. La mesure sur jeux réservés n'est pas faite.</li>
+      <li>Le modèle de base est figé. Les méthodes du banc, elles, mettent à jour le modèle en ligne ; combiner les agents avec un modèle mis à jour (descente de gradient, PROCEED) n'est pas essayé.</li>
+      <li>Les agents ne lisent la fenêtre qu'à travers cinq descripteurs. C'est ce qui les rend nombreux et bien couverts (moins voir pour mieux couvrir, comme sur le drone), mais ils ne voient ni la forme de la fenêtre ni les autres variables.</li>
+      <li>La borne conforme est prouvée pour une suite de décisions qui voit chaque raté avant la suivante. Ici le raté du pas h arrive h heures plus tard : la borne reste vraie à une constante près (proportionnelle au retard), ce qui n'est pas encore écrit en Lean.</li>
+      <li>Avec le seuil de rétractation à 1,5, les agents atteignent le plafond de 4 096 sur la graine 0 : on remplace alors le plus nuisible. L'effet d'un plafond plus haut n'est pas mesuré.</li>
+      <li>« Saut » veut dire ici plus de cinq écarts-types en une heure ; ce n'est pas un relevé des vraies pannes, que les données ne donnent pas.</li>
+      <li>Le lecteur rejoue la graine 0 toutes les 6 heures ; les chiffres qui font foi viennent du script (agents2.py), sur les trois graines.</li>
+    </ul>
+  </section>
+
+  <section class="props" aria-labelledby="s-suite">
+    <h2 id="s-suite">La suite</h2>
+    <ol class="etapes">
+      <li><b>Mesurer une seule fois</b>, sans rien régler, sur ETTm1, Weather, ECL et Traffic, aux horizons 24, 48 et 96, face aux chiffres du banc.</li>
+      <li><b>Changer de modèle de base</b> : PatchTST et iTransformer, nettement meilleurs que TCN, avec les mêmes agents.</li>
+      <li><b>Écrire en Lean</b> la borne conforme avec retard.</li>
+    </ol>
+  </section>
+</div>

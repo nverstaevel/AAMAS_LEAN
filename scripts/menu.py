@@ -21,7 +21,8 @@ THEMES = [
     ('cache-cache.html', 'Cache-cache', "Un fort prouvé face à des agents appris"),
     ('classifieur.html', 'Classifieur', "Des agents contexte apprennent des classes"),
     ('processus-gaussiens.html', 'Processus gaussiens locaux', "Des zones qui se coupent et fusionnent"),
-    ('contextes-gp.html', 'Agents contexte et GP', "Prédire en connaissant son incertitude")]),
+    ('contextes-gp.html', 'Agents contexte et GP', "Prédire en connaissant son incertitude"),
+    ('series.html', 'Prévoir en ligne', "Des agents qui savent quand ne pas croire le modèle")]),
   ('Robots et essaims', [
     ('stabilisation.html', 'Agir tous ensemble', "Se remettre de tout, sans osciller"),
     ('survie.html', 'Survivre ensemble', "Un abri, des gardes qui se relaient, des monstres"),

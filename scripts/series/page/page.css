@@ -1,0 +1,6 @@
+/* Séries temporelles : le lecteur. */
+#c-ruban { height: 46px; }
+#c-prev { aspect-ratio: 4 / 3; }
+#c-err, #c-crit { aspect-ratio: 2 / 1; }
+.vues.deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.schema svg { color: var(--fg); width: 100%; height: auto; max-width: 760px; }

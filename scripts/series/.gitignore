@@ -1,0 +1,7 @@
+# environnement, dépôts tiers clonés, données et sorties
+venv/
+origine/
+onlinetsf/
+donnees/
+__pycache__/
+page/donnees.js

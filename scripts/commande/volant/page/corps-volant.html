@@ -1,0 +1,56 @@
+
+  <section class="props" aria-labelledby="s-volant">
+    <h2 id="s-volant">Le volant, étape 1 : tenir sa voie</h2>
+    <p>Jusqu'ici, le système ne conseillait que la vitesse et la voie ; la voiture glissait d'une voie à l'autre selon une courbe écrite à l'avance. On lui donne maintenant le volant, en trois étapes, de la plus simple à la plus couplée : tenir sa voie, la vitesse imposée (cette étape) ; puis le volant et l'accélérateur ensemble, qui se partagent l'adhérence du pneu ; puis des changements de voie planifiés au lieu d'être écrits.</p>
+    <ul>
+      <li><strong>Une vérité latérale inconnue des agents.</strong> La voiture est un modèle « bicyclette » dynamique : deux essieux, des pneus dont la force latérale sature (modèle de Fiala, adhérence 1 sur le sec, environ 0,5 sur les plaques mouillées), une direction qui répond avec un retard et une vitesse de braquage bornée. S'y ajoutent un vent de travers en rafales et le dévers de la route. Les agents ne connaissent rien de tout cela : ni l'empattement, ni les pneus, ni l'adhérence, ni le vent.</li>
+      <li><strong>Ce qu'ils apprennent.</strong> Un kCELL apprend, par pas de 0,1 s, comment la voiture répond au volant : de la vitesse, de la vitesse latérale, du lacet, de l'angle des roues et de la consigne, il prédit leurs variations, et annonce son erreur. La géométrie, elle, est donnée, comme la pente l'était pour la vitesse : la courbure de la voie, et comment l'écart à la voie découle du cap et de la vitesse latérale.</li>
+      <li><strong>Des agents contraintes, pris dans le règlement.</strong> Le plan couvre 2,5 s. Chaque contrainte est tenue sur tout l'horizon, avec une marge : les erreurs annoncées, composées pas à pas. Un plan est « garanti » s'il tient tout avec toute la marge ; sinon le système essaie avec la moitié, puis sans marge. S'il ne sait plus (sa consigne du moment sort de ce que ses agents connaissent), il rend la main. Le coût, pesé par les criticités, aide le centrage, le confort et la douceur du volant.</li>
+      <li><strong>Un conducteur imparfait.</strong> Il vise un point à 0,8 s devant, réagit en 0,2 à 0,3 s, compense le sous-virage à sa façon, et a des moments d'inattention : toutes les 15 à 40 s, son volant reste figé 1,5 à 3 s. C'est là qu'il sort de sa voie.</li>
+    </ul>
+    <h3>Les règles, prises dans le règlement</h3>
+    <p>Le règlement ONU n° 79 (équipement de direction) encadre les fonctions de direction automatique. Le maintien de voie y est la catégorie B1.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Agent</th><th>Règle</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Voie</td><td>ne pas franchir le marquage : le centre de la voiture à moins de 0,85 m du centre de la voie (voiture de 1,8 m, voie de 3,5 m)</td><td>R79, essais de l'annexe 8 (« sans franchir le marquage »)</td></tr>
+        <tr><td>Latéral</td><td>accélération latérale au plus 3 m/s²</td><td>R79 § 5.6.2.1.3, plafond de la catégorie B1 (le tableau par tranche de vitesse n'a pas été relu ici)</td></tr>
+        <tr><td>À-coup</td><td>la moyenne sur 0,5 s de l'à-coup latéral au plus 5 m/s³ ; tenue sans marge (une borne de confort, pas un danger)</td><td>R79 § 5.6.4.4 et annexe 8 § 3.5.1.2 (écrits pour le changement de voie ; appliqués ici au maintien)</td></tr>
+        <tr><td>Direction</td><td>angle des roues au plus 0,5 rad, variation au plus 0,09 rad par pas</td><td>une borne du système, pas du règlement</td></tr>
+      </tbody>
+    </table></div>
+    <p>Comptés comme hors sûreté : un pas où une roue touche le marquage, un pas au-delà de 3 m/s² latéraux, une sortie de route (à plus de 2,5 m du centre de la voie, ou en travers ; la voiture est alors remise dans sa voie pour que le trajet reste comparable).</p>
+<!-- MESURE-VOLANT -->
+  </section>
+
+  <section class="chapitre" id="ch3" aria-labelledby="ch3-titre">
+    <h2 id="ch3-titre"><span class="num">3</span>Tenir le volant</h2>
+    <p class="question">Le système tient-il la voie là où le conducteur en sort ?</p>
+    <p class="intro">Un trajet enregistré, sur la route de réglage 4 du volant (jamais une route de mesure), calculé en Python avec les agents de l'apprentissage. Le même trajet, avec le même conducteur et les mêmes rafales : conducteur seul, puis partagé. La vitesse est imposée, la même dans les deux cas.</p>
+    <div class="carte barre">
+      <div class="segs"><button type="button" class="primary" id="b5-lecture">Lecture</button><input type="range" id="curseur5" min="0" value="0" aria-label="Instant du trajet, volant" style="width:min(320px,50vw)"></div>
+      <div class="segs"><span class="sous">Conduite</span><span class="segs" id="g5-mode" role="group"><button type="button" data-v="partage" aria-pressed="true">Partagée</button><button type="button" data-v="conducteur" aria-pressed="false">Conducteur seul</button></span>
+        <span class="sous">Vitesse</span><span class="segs" id="g5-vit" role="group"><button type="button" data-v="1" aria-pressed="false">×1</button><button type="button" data-v="4" aria-pressed="true">×4</button><button type="button" data-v="10" aria-pressed="false">×10</button></span></div>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Vue de dessus, la voiture vers le haut</b> À l'échelle : 14 m derrière, 48 m devant. La voiture : bleue quand le conducteur tient le volant, verte quand c'est le système ; ses roues avant braquées. Tirets orange : la limite de sûreté (une roue sur le marquage). En partage, le plan sur 2,5 s : les positions prévues, et la bande de marge (verte si le plan est garanti, ambre sinon). Chaussée bleutée : mouillée, ce que le système ignore.</figcaption>
+        <canvas id="c5-dessus" role="img" aria-label="La route vue de dessus autour de la voiture, avec le plan du système et sa marge"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Le volant</b> Tourné comme il l'est (démultiplication de 15). À droite, ce que surveillent les agents contraintes, avec leur limite (zones orange) : l'écart à la voie, l'accélération latérale, l'à-coup.</figcaption>
+        <canvas id="c5-volant" role="img" aria-label="Le volant et les jauges d'écart, d'accélération latérale et d'à-coup"></canvas>
+      </figure>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Les criticités</b> Entre 0 et 1, la plus haute en ambre. La sûreté dit combien le plan approche du marquage ; la connaissance, combien les agents ignorent l'endroit où l'on est.</figcaption>
+        <canvas id="c5-crit" role="img" aria-label="Les criticités à cet instant"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Le trajet entier</b> L'écart au centre de la voie, conducteur seul (gris) et partagé (bleu) ; en orange, au-delà de la limite. Fond bleuté : chaussée mouillée. Dessous, qui tient le volant en partage (vert : le système), ses demandes de main (triangles), et les pas hors sûreté (traits rouges ; haut : conducteur seul, bas : partagé). Touchez pour vous placer.</figcaption>
+        <canvas id="c5-trajet" role="img" aria-label="L'écart à la voie sur tout le trajet, pour les deux conduites"></canvas>
+      </figure>
+    </div>
+    <p class="etat" id="e5-etat" aria-live="polite"></p>
+  </section>

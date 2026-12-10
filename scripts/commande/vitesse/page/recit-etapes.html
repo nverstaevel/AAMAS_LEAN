@@ -1,0 +1,70 @@
+
+  <section class="props" aria-labelledby="s-etapes">
+    <h2 id="s-etapes">Les étapes</h2>
+    <p>Le système complet s'est construit en quatre étapes, chacune mesurée une seule fois sur des routes réservées que ni l'apprentissage ni le réglage n'avaient vues. Chaque étape garde ici sa démonstration et sa mesure ; les mesures détaillées sont repliées.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Étape</th><th>Ce qui s'ajoute</th><th>Routes de mesure</th><th>Pas hors sûreté : conducteur seul → partage (dont système)</th></tr></thead>
+      <tbody>
+        <tr><td>Vitesse, une voie (versions 1 à 3)</td><td>conseil de vitesse, bouclier, rendre la main ; puis moins de fausses alertes ; puis carrefours, piétons, deux voitures</td><td>11–25</td><td>version 3 : 104 → 15 (1) en électrique, 107 → 1 (0) en essence</td></tr>
+        <tr><td>Plusieurs voies, tout le trafic (version 4)</td><td>changements de voie, tout le trafic simulé, les contraintes deviennent des agents, valeurs du R157</td><td>26–35</td><td>141 → 34 sur 31–35 (le système : voir la mesure)</td></tr>
+        <tr><td>Le volant seul</td><td>la direction, une voie, vitesse imposée, vent et mouillé, valeurs du R79, le tube</td><td>41–45</td><td>311 → 5 (0)</td></tr>
+        <tr><td>Tout ensemble (version 5)</td><td>les deux plans, leur coopération par criticités</td><td>36–40</td><td>voir <a href="#s-mesure5">la mesure</a></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="props" aria-labelledby="s-etape-vitesse">
+    <h2 id="s-etape-vitesse">Étape 1 : la vitesse, sur une voie</h2>
+    <p>Le système ne conseille que la vitesse, dix secondes d'avance : celle qui coûte le moins d'énergie sans rien céder à la sûreté ni trop au confort. Les contraintes sont écrites à la main : la vitesse permise et celle du virage (3 m/s² latéraux), s'arrêter à la ligne d'un stop ou d'un feu qui sera rouge, céder aux voitures qui croisent et aux piétons, pouvoir s'arrêter derrière le véhicule de devant même s'il freine à fond (une règle de type RSS). Le coût pèse chaque critère par sa criticité : progrès, énergie, confort ; la connaissance (1 − γ) décide de rendre la main. L'énergie compte aussi ce que le plan laisse en fin d'horizon (la vitesse et l'altitude acquises), sans quoi freiner sur 10 s paraît un gain. Avant de rendre la main parce que sa consigne sort de ce que ses agents connaissent, le système la ramène vers la dernière jouée (version 2) : les fausses alertes baissent des trois quarts.</p>
+    <p><b>Ce qu'elle a montré.</b> La sûreté gagne nettement sur le conducteur seul ; l'énergie, presque rien : +0,2 % en électrique, −2,2 % en essence en moyenne, mais de −6,6 % à +4,0 % selon la route, trop dispersé pour le revendiquer. La plupart des demandes de main sont de fausses alertes.</p>
+<!-- CH1 -->
+    <details class="replie"><summary>Les mesures des versions 1 à 3, et le journal d'apprentissage</summary>
+<!-- MESURES-V123 -->
+    <h3>L'apprentissage</h3>
+    <p>Dix trajets de démonstration (le conducteur conduit, avec plus de bruit, les agents regardent), puis vingt trajets partagés. Chaque voiture a son propre apprentissage. Le journal est celui de la voiture choisie au chapitre 2.</p>
+    <div id="journal"></div>
+    </details>
+  </section>
+
+  <section class="props" aria-labelledby="s-etape-v4">
+    <h2 id="s-etape-v4">Étape 2 : plusieurs voies, tout le trafic, les contraintes comme agents</h2>
+    <p>De une à trois voies, qui apparaissent et disparaissent ; tout le trafic simulé ; la voiture change de voie (clignotant 1,5 s, puis 4,2 s de manœuvre). Chaque règle devient un agent qui dit son jeu et sa criticité ; les criticités dures sont des contraintes, les molles des coûts ; si aucun plan ne tient les dures, même sans marge, le système aide la plus critique, puis rend la main. À chaque pas, il compare rester, aller à gauche, aller à droite. Les agents des autres usagers apprennent comment ceux-ci réagissent à notre voiture : c'est par là que notre commande change la criticité d'un autre.</p>
+    <p>Deux choix de méthode gardent la garantie vraie sans tout arrêter. Le pire cas pour le véhicule de devant (il freine à 7 m/s² tout de suite) n'est imposé que sur les deux premiers pas, car depuis un état sûr freiner reste possible au pas suivant (l'argument de la règle RSS) ; et devant une ligne fixe, la marge est l'erreur cumulée sur le temps de freinage, pas sur tout l'horizon. Un plan n'est dit garanti que si le plan joué passe la revérification.</p>
+    <p><b>Les valeurs de sûreté, du règlement ONU n° 157 (amendement 4) et du Code de la route</b></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Règle</th><th>Valeur</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Temps de réaction du système</td><td>0,75 s</td><td>R157, annexe 3, tableau 3</td></tr>
+        <tr><td>Freinage maximal de la voiture ; d'un autre véhicule</td><td>6 m/s² ; 7 m/s²</td><td>R157, annexe 3, tableau 3</td></tr>
+        <tr><td>Distance restante à l'arrêt</td><td>2 m</td><td>R157, annexe 3, tableau 3</td></tr>
+        <tr><td>Distance minimale au véhicule de devant</td><td>de 1,0 s (7,2 km/h) à 1,6 s (60 km/h), jamais moins de 2 m ; 2 s au-delà de 60 km/h ; rattrapée en 3 s après une coupure</td><td>R157 § 5.2.3.3 ; Code de la route, R412-12</td></tr>
+        <tr><td>S'insérer devant quelqu'un</td><td>il ne doit pas freiner à plus de 3 m/s², à partir de 0,4 s après le début de la manœuvre ; l'écart ne descend jamais sous ce que la voiture parcourt en 1 s</td><td>R157 § 5.2.6.7.2.1</td></tr>
+        <tr><td>Accélération latérale d'un changement de voie</td><td>au plus 1 m/s² (d'où 4,2 s pour 3,5 m)</td><td>R157 § 5.2.6.6.1</td></tr>
+        <tr><td>Stop</td><td>arrêt complet à la ligne (à moins de 6 m)</td><td>Code de la route, R415-6</td></tr>
+      </tbody>
+    </table></div>
+    <p>Pas pris du R157 : il interdit de commencer un changement de voie qui finirait à l'arrêt entre deux voies ; en ville, l'insertion à tour de rôle se fait au pas, on l'autorise. Le délai du clignotant est un choix.</p>
+    <p><b>Ce qu'elle a montré.</b> Le partage retire presque tous les pas hors sûreté du conducteur seul. Mais apprendre la réaction des autres usagers n'a pas aidé : sans borne, cela a fait moins bien que l'a priori « il garde sa vitesse » ; bornée (elle peut resserrer une contrainte, jamais la relâcher), autant, pas mieux.</p>
+<!-- CH2 -->
+    <details class="replie"><summary>Les deux mesures de la version 4</summary>
+<!-- MESURE-V4 -->
+    </details>
+  </section>
+
+  <section class="props" aria-labelledby="s-volant">
+    <h2 id="s-volant">Étape 3 : le volant, seul</h2>
+    <p>On donne le volant au système, d'abord seul : une voie, sans trafic, la vitesse imposée. La voiture devient un modèle « bicyclette » dynamique (pneus de Fiala, adhérence 1 sur le sec, environ 0,5 sur les plaques mouillées, direction avec retard), sous un vent de travers en rafales et sur une route en dévers. Un kCELL apprend, par pas de 0,1 s, comment la voiture répond au volant ; la géométrie (la courbure, comment l'écart découle du cap) est donnée, comme la pente l'était pour la vitesse. C'est à cette étape que la marge en boucle ouverte a montré sa limite, et que le tube l'a remplacée : sur la route de réglage, les plans garantis sont passés de 65 % à 91 %.</p>
+    <p><b>Les valeurs de sûreté, du règlement ONU n° 79 (équipement de direction ; le maintien de voie y est la catégorie B1)</b></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Agent</th><th>Règle</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Voie</td><td>ne pas franchir le marquage : le centre de la voiture à moins de 0,85 m du centre de la voie (voiture de 1,8 m, voie de 3,5 m)</td><td>R79, essais de l'annexe 8 (« sans franchir le marquage »)</td></tr>
+        <tr><td>Latéral</td><td>accélération latérale au plus 3 m/s²</td><td>R79 § 5.6.2.1.3, plafond de la catégorie B1 (le tableau par tranche de vitesse n'a pas été relu ici)</td></tr>
+        <tr><td>À-coup</td><td>moyenne sur 0,5 s de l'à-coup latéral au plus 5 m/s³ ; tenue sans marge (une borne de confort)</td><td>R79 § 5.6.4.4 et annexe 8 § 3.5.1.2 (écrits pour le changement de voie ; appliqués au maintien)</td></tr>
+        <tr><td>Direction</td><td>angle des roues au plus 0,5 rad, variation bornée</td><td>une borne du système, pas du règlement</td></tr>
+      </tbody>
+    </table></div>
+    <p>Comptés comme hors sûreté : une roue sur le marquage, plus de 3 m/s² latéraux, une sortie de route (la voiture est alors remise dans sa voie, pour que le trajet reste comparable).</p>
+<!-- CH3 -->
+<!-- MESURE-VOLANT -->
+  </section>

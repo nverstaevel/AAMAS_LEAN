@@ -1,0 +1,32 @@
+  <section class="chapitre" id="ch4" aria-labelledby="ch4-titre">
+    <h2 id="ch4-titre"><span class="num">4</span>Tout ensemble : la vitesse, la voie et le volant</h2>
+    <p class="question">Quand le système tient à la fois les pédales et le volant, dans le trafic, sous le vent et sur le mouillé, ses deux plans savent-ils s'entraider ?</p>
+    <p class="intro">Le monde de la version 4 (voies qui naissent et finissent, carrefours, feux, piétons, tout le trafic), avec la vraie dynamique latérale du volant (vent en rafales, dévers, plaques mouillées que le système ne voit pas). Deux plans : celui de la vitesse et de la voie, toutes les 0,5 s ; celui du volant, toutes les 0,1 s, qui suit la trajectoire du premier dans un couloir. Quand le volant ne peut plus garantir son couloir ou son accélération latérale, sa criticité monte, et l'accélérateur l'aide : il ralentit, ou l'agent « manœuvre » renonce au changement de voie annoncé. Un trajet enregistré sur la route de réglage 4, calculé en Python ; pas de version en direct (un solveur par pas de 0,1 s est trop lourd pour le navigateur).</p>
+    <div class="carte barre">
+      <div class="segs"><button type="button" class="primary" id="b5v-lecture">Lecture</button><input type="range" id="curseur5v" min="0" value="0" aria-label="Instant du trajet, version 5" style="width:min(320px,50vw)"></div>
+      <div class="segs"><span class="sous">Conduite</span><span class="segs" id="g5v-mode" role="group"><button type="button" data-v="partage" aria-pressed="true">Partagée</button><button type="button" data-v="conducteur" aria-pressed="false">Conducteur seul</button></span>
+        <span class="sous">Vitesse</span><span class="segs" id="g5v-vit" role="group"><button type="button" data-v="1" aria-pressed="false">×1</button><button type="button" data-v="4" aria-pressed="true">×4</button><button type="button" data-v="10" aria-pressed="false">×10</button></span></div>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>À la place du conducteur</b> La route devant, les rétroviseurs. La chaussée mouillée est plus sombre et bleutée. Au tableau de bord : la vitesse, le conseil, qui conduit, l'état des deux plans, et le cercle d'adhérence (le point : l'accélération, freinage et virage ensemble ; le cercle intérieur : l'adhérence de la chaussée, que le système ignore).</figcaption>
+        <canvas id="v5-volant" role="img" aria-label="La vue du conducteur, avec le tableau de bord et le cercle d'adhérence"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Vue de dessus</b> 35 m derrière, 145 m devant ; l'échelle latérale est dilatée. Les usagers, les piétons, les feux. Chaussée bleutée : mouillée. En partage, le plan du volant sur 2,5 s et la bande de sa marge (verte si garanti, ambre sinon) ; les points : le plan de vitesse. En haut à droite, le vent latéral.</figcaption>
+        <canvas id="v5-dessus" role="img" aria-label="La route vue de dessus avec le trafic, le mouillé, le vent et le plan du volant"></canvas>
+      </figure>
+    </div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Les agents</b> Leurs criticités, entre 0 et 1, la plus haute en ambre : les agents contraintes de la vitesse (plan lent), ceux du volant (plan rapide), puis les coûts.</figcaption>
+        <canvas id="v5-agents" role="img" aria-label="Les criticités des agents à cet instant"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Le trajet entier</b> La vitesse, conducteur seul (gris) et partagé (bleu), sous la limite ; la voie occupée ; qui conduit (vert : le système) et ses demandes de reprise (triangles) ; les pas hors sûreté (haut : conducteur seul, bas : partagé). Touchez pour vous placer.</figcaption>
+        <canvas id="v5-trajet" role="img" aria-label="La vitesse, la voie et qui conduit, sur tout le trajet"></canvas>
+      </figure>
+    </div>
+    <p class="etat" id="e5v-etat" aria-live="polite"></p>
+    <!-- MESURE-V5 -->
+  </section>

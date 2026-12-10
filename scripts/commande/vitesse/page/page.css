@@ -8,3 +8,6 @@
 #c-agents { aspect-ratio: auto; height: 300px; }
 .direct-seul[hidden] { display: none !important; }
 #c-contraintes { aspect-ratio: auto; height: 430px; cursor: pointer; }
+details.replie { margin: 1.2em 0; border: 1px solid var(--line); border-radius: 8px; padding: .4em 1em; }
+details.replie > summary { cursor: pointer; font-weight: 600; padding: .3em 0; }
+details.replie[open] > summary { margin-bottom: .6em; }

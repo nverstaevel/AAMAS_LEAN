@@ -1,0 +1,11 @@
+.pe-zone { position: relative; }
+.pe-b { position: absolute; top: 6px; right: 6px; z-index: 5; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border-radius: 6px; border: 1px solid var(--line, #444); background: var(--bg, #111); color: var(--fg, #eee); opacity: .7; cursor: pointer; }
+.pe-b:hover, .pe-b:focus-visible { opacity: 1; }
+html.pe-bloque, html.pe-bloque body { overflow: hidden; }
+.pe-zone:fullscreen, .pe-zone.pe-plein { display: flex; flex-direction: column; gap: 8px; width: 100vw; height: 100vh; max-width: none; margin: 0; padding: 16px; box-sizing: border-box; background: var(--bg, #111); overflow: auto; }
+.pe-zone.pe-plein { position: fixed; inset: 0; z-index: 1000; }
+.pe-zone:fullscreen canvas, .pe-zone.pe-plein canvas { flex: 1 1 0; min-height: 0; width: 100% !important; height: auto !important; max-height: none !important; }
+.pe-zone:fullscreen > svg, .pe-zone.pe-plein > svg { flex: 1 1 0; min-height: 0; width: 100% !important; height: 100% !important; max-height: none !important; }
+.pe-zone:fullscreen figcaption, .pe-zone.pe-plein figcaption { flex: 0 0 auto; }
+.pe-zone.pe-plein > .defile, .pe-zone:fullscreen > .defile { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; }
+.pe-zone.pe-plein > .defile > svg, .pe-zone:fullscreen > .defile > svg { width: 100% !important; height: 100% !important; max-width: none !important; min-width: 0 !important; }

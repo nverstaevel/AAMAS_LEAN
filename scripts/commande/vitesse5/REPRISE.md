@@ -1,0 +1,119 @@
+# Reprendre le travail (version 5 et la suite)
+
+Ce fichier dit où en est le travail et comment le relancer si la machine s'est éteinte.
+Toutes les commandes se lancent depuis `scripts/commande`. Mis à jour au fil du travail.
+
+## État (9 décembre 2026)
+
+Fait, non commité :
+- Volant, étape 1 : mesuré sur les routes 41–45 ; tableau et verdict sur la page (`volant/page/`).
+- Plein écran sur toutes les figures du site (`scripts/plein-ecran.js`, `scripts/plein-ecran.css`, insérés par `scripts/menu.py`).
+- Lean : `AMAS/Tube.lean` (tube, garanties croisées, test de la règle d'aide), compile sans `sorry`.
+- Version 5 : `vitesse5/monde.py`, `vitesse5/conseil.py`, page `vitesse5/page/` (trace5.py, page5.js, corps5.html), branchée dans `vitesse/page/assemble.py`.
+
+Corrigé le 9 décembre : l'égo avançait à 1 m/s à l'arrêt (plancher de vitesse dans le pas latéral de `vitesse5/monde.py`).
+L'apprentissage fait avant est rangé dans `donnees/v5-monde-fautif/` ; il a été relancé de zéro.
+Accéléré (résultats identiques à 10⁻⁷ près) : QP du volant et du plan lent compilés une fois (`PARAM=0` pour l'ancienne
+construction), marges du tube vectorisées, Riccati par SciPy.
+
+En cours, dans l'ordre :
+1. Apprentissage v5 (routes 5000–5007 : 2 trajets du conducteur, 6 partagés). Reprend tout seul après le dernier trajet fini.
+2. Réglage sur la route 4 seulement (jamais sur une route de mesure). Points ouverts :
+   - les pas hors sûreté sous le système (14 sur la route 5003 à l'apprentissage) ;
+   - l'aide de l'accélérateur au volant ne respecte le test `aideVerifiee` qu'une fois sur deux à 1 s.
+3. Mesure, une seule fois, sur les routes neuves 36–40. Reprend tout seul : les routes déjà mesurées sont gardées.
+4. Trajet complet de la page (route 4), puis réécriture de toute la page vitesse (récit unique : problème, théorie prouvée, système complet, mesure, historique condensé, limites).
+5. Reprendre le chariot et les drones avec la méthode de la vitesse.
+
+## Commandes
+
+Apprentissage (reprend après le dernier trajet sauvé) :
+
+    nohup venv/bin/python vitesse5/conseil.py apprend > donnees/vitesse5-apprend-0.log 2>&1 &
+
+Suivre : `grep -v Warn donnees/vitesse5-apprend-0.log`
+
+Essai de réglage sur la route 4 (scripts de travail jetables) : `trajet(4, charge_v5(), 'partage', ...)` dans `vitesse5/conseil.py`.
+
+Mesure (reprend sur les routes manquantes) :
+
+    ROUTES=36,37,38,39,40 nohup venv/bin/python vitesse5/conseil.py mesure > donnees/vitesse5-mesure-0.log 2>&1 &
+
+Trajet de la page, puis assemblage et menu :
+
+    venv/bin/python vitesse5/page/trace5.py
+    python3 vitesse/page/assemble.py && cd ../.. && python3 scripts/menu.py
+
+Lean : `lake build AMAS.Tube` depuis la racine.
+
+## Règles
+
+- Mesurer une seule fois sur des routes réservées, ne jamais régler dessus. Routes neuves suivantes pour la vitesse : 36+ (36–40 pour la v5) ; le volant a utilisé 41–45.
+- Ne commiter qu'avec l'accord de l'utilisateur ; jamais `.DS_Store`, `.claude/`, les venv.
+
+## Page réécrite (9 déc.)
+Le récit est dans `vitesse/page/recit-tete.html` (en bref, problème, les AMAS : l'AMAS générique puis les deux AMAS vitesse/volant, criticités, comment il décide), `recit-etapes.html` (étapes 1–3, mesures repliées), `recit-fin.html` (limites). `assemble.py` y insère les chapitres des anciens corps (`chapitre()`), et `mesure5.py` (à écrire : fonctions `bref()` et `section()`) pour la mesure v5.
+
+## Mesure v5 faite (routes 36–40), décevante
+134 → 116 pas hors sûreté, dont 34 du système ; latéral 95 → 96. Diagnostic par rejeu (37, 39 ; script dans le scratchpad, `diag5.py`) : 33/34 pas du système à v < 1,5 m/s, à l'arrêt sur le marquage. Cause : branche `else` de `trajet` (v ≤ 1) déclare le volant « garanti » sans juger le couloir, et le système reprend une voiture déjà hors voie. Correctif à faire, vérifier sur route 4, mesurer sur routes neuves 46–50 (jamais 36–40). Rejeu non reproductible au bit près.
+Correctif appliqué (relais à l'arrêt + reprise seulement avec volant garanti et voiture dans son couloir). Route 4 : partage 22 (6 système) → 16 (0). Mesure lancée sur 46–50 : `ROUTES=46,47,48,49,50 ETIQUETTE=-corrige venv/bin/python vitesse5/conseil.py mesure` → `donnees/vitesse5-mesure-0-corrige.json` (reprend où elle s'est arrêtée).
+Mesure corrigée faite (46–50) : hors 48 (conducteur bloqué), 145 → 90, système 14 (route 50, non reproduit au rejeu). Page à jour (mesure5.py : deux mesures). `chiffres` enregistre maintenant `regles_systeme`. Suite : chariot et drones.
+
+## Prédiction conforme (9 déc.)
+`AMAS/Conforme.lean` (sans sorry, compile) : borne conforme adaptative en entiers (+a après un raté, −b sinon), `borne_telescope`,
+`borne_bornee`, `rates_proches` (|(a+b)·ratés − b·n| ≤ R+a+b sur toute suite), `pas_sur`, `violations_au_plus_rates`,
+`violations_bornees`. Suite : borne conforme par agent dans kCELL (option), essai sur le drone graine 0, après les mesures
+chariot/drone en cours.
+
+## Chariot suspendu (9 déc.)
+final2.sh et ses chariot2.py suspendus par kill -STOP pour les essais conformes ; reprendre : xargs kill -CONT < scripts/commande/donnees/chariot-suspendu-pids.txt (si la machine a redémarré, relancer final2.sh, il est reprenable).
+
+## Nuit du 9 au 10 déc. : borne conforme
+- Lean : AMAS/Conforme.lean, + borneK/ratesK_taux (pas réglé par la criticité). Compile, sans sorry.
+- Drone, réglage graine 0 (départs 500–509, figé) : log + par agent + KCRIT=4 retenu (t-combo : 91 % garantis, ratés ≤ ~5 % après rodage).
+  Mesure : ./nuit-drone.sh (KCRIT_OPT="KCRIT=4"), calib 520–529 puis apprend sur 3000–3009, NOM=final-conf ; fin : donnees/nuit-drone.log.
+  Référence (même agents, sans borne conforme) : drone-apprend-{11..15}-final-0.0.json : 35 violations / 50 vols, 2 sur pas garantis.
+- Vitesse : borne conforme log α=5 % (CONFORME=0.05) réglée route 4 (calib : donnees/vitesse5-conf-calib-r4.json ; α=1 % essayé, moins bon).
+  Mesure : ./nuit-vitesse.sh, routes 51–55, base (-base-51) et conforme (-conf-51). Prochaines routes neuves : 56.
+- Chariot : suspendu (kill -STOP) ; ./nuit-chariot.sh le reprend après le drone (donnees/nuit-chariot.log).
+- Vitesse 56–65 lancée (nuit-vitesse2.sh) ; trajets non finis comptés à part. Prochaines routes neuves : 66.
+
+## Chariot, borne conforme (nuit du 10 décembre)
+- Réglage graine 0, départs 500–519 (calibration 540–559) : référence tube2 306 violations (6 dans les limites), 60 % garantis, ratés 12–15 % ;
+  conforme (log, par agent, KCRIT=4) 253 violations (12 dans les limites), 61 % garantis, ratés 3,0–4,8 %. Aucune violation sur un pas garanti dans les deux cas.
+- Mesure neuve lancée à 03:40 : `nuit3-chariot.sh` (graines 11–15, modèles tube2, calibration 540–559, mesure 3000–3009, NOM=final2-conf),
+  à comparer à `chariot2-bouclier-$g-tube2-final2.json` (seconde mesure). Journal : donnees/nuit3-chariot.log.
+
+## Drone, borne conforme, graines 11–20 (fini 04:27)
+- Référence 88 pas hors limite (37/100 vols), 90,0 % garantis, 5 hors limite sur garantis (sur ~6 600), pire taux de ratés 9,6 %.
+- Conforme 81 (40/100), 89,7 %, 3, pire 3,8 %. Appariés : pire 17, mieux 21, p = 0,63 (11–15 : 12/5 ; 16–20 : 5/16, p = 0,03).
+- Page drone : section #s-mesure ; vitesse : phrase DRONE-CONF remplie. Analyse : venv/bin/python <scratch>/drone_an.py 11,...,20
+
+## Chariot, borne conforme, graines neuves 11–15 (fini 04:22)
+- Comparé à la seconde mesure (mêmes graines, départs 3000–3009) : dans les limites 0,17 → 0,17 ; tous 0,72 → 0,52 ; coût médian 225 → 173 (apparié : écart médian −1, p = 0,48) ;
+  garantis 70,3 → 70,7 % ; sorties sur garantis 1 → 0 ; ratés 3,2–5,1 %. Appariés violations : pire 7, mieux 9, p = 0,80. Page : page/suite.html #s-conforme.
+- Lancé ensuite `nuit4-chariot.sh` : 8 votants (KCELL='{"k":8}', lecture seulement), graines 11–15, 3000–3009, NOM=final2-k8. Journal donnees/nuit4-chariot.log.
+- 8 votants (fini 04:40) : garantis 70,0 % (contre 70,3), dans les limites 0,83 (contre 0,17 ; 15 sur un épisode), tous 0,98 (0,72), coût méd 172 ; appariés pire 10 mieux 9. Gain du réglage non confirmé ; page mise à jour.
+
+## Alerte graduée (10 décembre, matin)
+- Diagnostic sur les données mesurées (`diagnostic/demande.py`) : 94–100 % des sorties sur un pas non garanti, mais demandes utiles 14–17 % (drone),
+  5 % (chariot), avance médiane 0–1 pas. Demander la main sur « non garanti » : trop souvent, trop tard.
+- JEU=1 (drone.py, chariot2.py) enregistre à chaque pas le jeu du plan sur l'horizon et la longueur couverte ; ne change pas le contrôleur.
+- `diagnostic/alerte.py drone|chariot NOM[,NOM2] [graines]` : alerte c = max(θ − min_{h<H} jeu, hc − couv) > 0, front avance / temps en alerte.
+- Réglage graine 0 (NOM=jeu : chariot 500–519, drone 500–509) : H=3, θ=0 annonce à temps (≥ 3 pas) 3/4 (chariot), 3/7 (drone),
+  demandes utiles ~41 %, 2–4 % du temps en alerte ; « non garanti » : 4/4 et 3/7, 15–17 % utiles, 9–21 % du temps. Trop peu de sorties
+  pour choisir : réglage élargi lancé (NOM=jeu2 : chariot 540–559, drone 520–529).
+- Si la machine s'éteint : `./reprise-alerte.sh` (relance ce qui manque, écrit donnees/alerte-reglage.txt).
+- Réglage élargi fini (09:53, donnees/alerte-reglage.txt) : chariot 8 sorties, drone 14. Le gain se réduit. Chariot : « non garanti » annonce à temps 6/8
+  avec 21 % du temps en alerte (16 % utiles) ; H=3 θ=0 couv<1 : 6/8 avec 12 % (22 % utiles). Drone : « non garanti » 4/14, 8 %, 16 % utiles ;
+  H=10 θ=0 : 5/14, 4 %, 24 % ; aucune règle ne dépasse 6/14 à temps. Limite : la plupart des sorties du drone ne sont pas vues 3 pas avant par le plan.
+
+## Secours GP-MPC (10 décembre)
+- chariot2.py : variantes `hybride` (kCELL si garanti, GP-MPC du banc sinon) et `gp_mpc` (GP-MPC seul, même boucle). GP-MPC appris dans le processus (~8–25 min).
+- Réglage graine 0, départs 500–519 : dans les limites, bouclier 0,60 / GP-MPC 0 / hybride 0 sortie par épisode ; tous départs 15,3 / 4,15 / 4,15 ;
+  coût médian 210 / 186 / 182 ; l'hybride laisse 72 % des pas à kCELL.
+- Mesure : `mesure-secours.sh` (graines 16–20, modèles tube2, départs 3000–3009, bouclier gp_mpc hybride ; reprenable). Journal donnees/mesure-secours.log.
+- Mesure secours faite (graines 16, 17, 19, 20 ; GP-MPC ne s'apprend pas sur la 18, deux fois, matrice singulière) : dans les limites bouclier 0,54 /
+  GP-MPC 0 / hybride 0 ; tous 1,93 / 0,10 / 0,12 ; coût méd 189 / 169 / 162 (hybride moins cher que GP-MPC sur 40/40 : arrive au but en 98 pas contre 132) ;
+  GP-MPC joue 45 % des pas. Bouclier seul graine 18 : 0,17 dans les limites. Page chariot : #s-secours, lede.
+- Vitesse : les mesures n'enregistrent que des résumés par trajet, pas les statuts pas à pas : diagnostic à refaire sur la route 4 (réglage) avec trace.

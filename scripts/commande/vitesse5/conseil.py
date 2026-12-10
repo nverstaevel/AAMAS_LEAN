@@ -1,0 +1,507 @@
+"""Version 5 : la vitesse, la voie et le volant, ensemble. Deux groupes d'agents qui coopèrent par leurs criticités.
+
+- Le plan lent (celui de la version 4, toutes les 0,5 s, 10 s d'horizon) : l'agent « voiture » (kCELL de la vitesse et de
+  l'énergie), les agents des autres usagers (kCELL commun), les agents contraintes de l'infrastructure et des usagers, les
+  coûts multi-objectifs (progrès, énergie, confort, gêne causée, bonne voie). Il choisit la consigne d'accélération et la
+  manœuvre (rester, à gauche, à droite).
+- Le plan rapide (celui du volant, toutes les 0,1 s, 2,5 s d'horizon) : l'agent « direction » (kCELL de la réponse au
+  volant), les agents contraintes du règlement n° 79 (rester dans le couloir : sa voie, ou les deux voies pendant un
+  changement annoncé ; 3 m/s² latéraux ; à-coup ≤ 5 m/s³), la marge à tube. Il suit la position latérale que suppose le
+  plan lent (le centre de la voie, ou la courbe du changement), à la vitesse que prévoit le plan lent.
+
+Coopération par criticité (AMAS/Criticite.lean, AideLePlusCritiqueDuVoisinage). Chaque agent porte une criticité entre 0
+et 1. Le voisinage des deux agents de commande : l'accélérateur voit les agents contraintes longitudinaux, les coûts, et
+l'agent « tenue » du volant ; le volant voit les agents latéraux. Quand le volant ne peut pas garantir son couloir (son
+plan n'est pas garanti, et l'agent le plus critique est latéral), sa criticité « tenue » monte ; l'accélérateur l'aide :
+il ajoute à son plan une vitesse plafond sur les 2,5 s qui viennent (10 % sous la vitesse prévue), ce qui fait baisser
+l'accélération latérale ; la hausse qu'il cause (progrès, une criticité molle) reste sous celle qu'il aide. Si c'est un
+changement de voie que le volant ne peut pas tenir, l'agent « manœuvre » y renonce tant qu'il n'a pas commencé.
+L'agent « adhérence » (cercle d'adhérence : √(ax² + ay²) / (μ g), μ supposé sec, le système ne voit pas le mouillé) est
+montré ; il n'agit pas encore.
+
+Le relais avec le conducteur : le système conduit (pédales et volant) tant que les deux plans savent (leur premier pas est
+couvert par leurs agents, et un plan existe) ; sinon il rend tout au conducteur.
+
+usage, depuis scripts/commande :
+  venv/bin/python vitesse5/conseil.py apprend    (DEMOS=2, PARTAGES=6, GRAINE=0)
+  venv/bin/python vitesse5/conseil.py mesure     (ROUTES=36,37,38,39,40)
+"""
+import os, sys, json, time, copy, importlib.util, numpy as np, jax, jax.numpy as jnp, cvxpy as cp
+ici = os.path.dirname(os.path.abspath(__file__)); racine = os.path.dirname(ici)
+sys.path.insert(0, racine)
+import kcell as K
+def _charge(nom, chemin, chemins=()):
+    # chaque version a son « monde » et son « conseil » : on les charge sans que l'un masque l'autre
+    sys.modules.pop('monde', None)
+    for c in chemins: sys.path.insert(0, os.path.join(racine, c))
+    sp = importlib.util.spec_from_file_location(nom, os.path.join(racine, chemin)); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
+    for c in chemins: sys.path.remove(os.path.join(racine, c))
+    return m
+W = _charge('monde5', 'vitesse5/monde.py')
+C4 = _charge('conseil4', 'vitesse4/conseil.py', ('vitesse4',))
+CV = _charge('conseilvolant', 'volant/conseil.py', ('volant',))
+
+DT, DTL, T, TL = W.DT, C4.DT, CV.T, C4.T
+NL = int(round(DTL / DT))                     # pas rapides par pas lent
+LV, DEMI = W.LV, W.DEMI
+ALAT, SECOUSSE, DMAX = CV.ALAT, CV.SECOUSSE, W.DMAX
+C4.TOL['tenue'] = .05; C4.ECHELLE['tenue'] = 3.
+POIDS_V = {**dict(centrage=1., confort=.05, volant=200.), **json.loads(os.environ.get('POIDS_V', '{}'))}
+TOL_V = dict(couloir=.02, lateral=.05)
+DONNEES = C4.DONNEES
+
+
+# ------------------------------------------------------------------ la borne conforme adaptative (AMAS/Conforme.lean)
+# Chaque groupe d'agents (la voiture : Δv et énergie ; les autres usagers : Δv ; la direction : vy, r, angle) garde une
+# échelle q par composante, en logarithme : la marge est l'erreur annoncée × exp(q). Après chaque pas, le score
+# log(|erreur réelle| / erreur annoncée) est comparé à q : raté → q monte de γ(1 − α), sinon baisse de γα (borneC). Le
+# taux de ratés tend vers α sur toute suite d'erreurs (rates_proches). Désactivée si CONFORME est vide.
+CONFORME = os.environ.get('CONFORME', ''); ALPHA_C = float(CONFORME or 0.); GAMMA_C = float(os.environ.get('GAMMA_C', .2))
+
+
+class Conf:
+    def __init__(self, n): self.q = np.zeros(n); self.n = 0; self.r = np.zeros(n)
+    def ech(self): return np.exp(self.q) if CONFORME else np.ones_like(self.q)
+    def maj(self, err, eps):
+        if not CONFORME: return
+        sc = np.log(np.maximum(np.abs(np.asarray(err, float)) / np.maximum(np.asarray(eps, float), 1e-12), 1e-6))
+        rate = sc > self.q; self.q = self.q + GAMMA_C * np.where(rate, 1 - ALPHA_C, -ALPHA_C); self.n += 1; self.r += rate
+
+
+CF = dict(voiture=Conf(2), autres=Conf(1), volant=Conf(3))
+
+
+def cf_etat(): return {k: dict(q=c.q.tolist(), n=c.n, rates=c.r.tolist()) for k, c in CF.items()}
+
+
+def cf_charge():   # le départ des échelles : 0 (log), ou celles d'une calibration (CONF0 : fichier json) ; compteurs à zéro
+    for k, c in CF.items():
+        c.q = np.array(json.load(open(os.environ['CONF0']))[k]['q']) if os.environ.get('CONF0') else np.zeros_like(c.q); c.n = 0; c.r = np.zeros_like(c.q)
+
+
+_lin4, _autres4 = C4.lin, C4.suite_autres
+def _lin_conf(*a):
+    r = list(_lin4(*a)); r[3] = r[3] * jnp.asarray(CF['voiture'].ech()); return tuple(r)
+def _autres_conf(*a):
+    r = list(_autres4(*a)); r[2] = r[2] * float(CF['autres'].ech()[0]); return tuple(r)
+if CONFORME: C4.lin, C4.suite_autres = _lin_conf, _autres_conf
+
+
+# ------------------------------------------------------------------ le plan lent : celui de la version 4
+class Lent(C4.Conseil):
+    """Le plan de la version 4, avec la manœuvre lue sur le monde (self.M.man) et la vitesse plafond que demande le volant."""
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw); self.vcap = None
+
+    def manoeuvres(self):
+        M = self.M; v = float(M.etat[0])
+        if M.man is not None:
+            k0, k1, t0, Tm = M.man; reste = int(np.ceil(max(t0 + Tm - M.t, 0.) / DTL))
+            return [('continue', None, [{k0, k1} if k < reste else {k1} for k in range(TL)])]
+        out = [('reste', None, [{M.k}] * TL)]
+        lo, hi = W.W4.voies(M.R, M.s)
+        if self.interdit is None or M.t > self.interdit:
+            for c, nom in ((M.k + 1, 'gauche'), (M.k - 1, 'droite')):
+                if lo <= c <= hi and W.W4.voie_ok(M.R, c, M.s - W.W3.LONGUEUR, M.s + max(v, 5.) * W.DUREE + 20):
+                    out.append((nom, c, [{M.k, c} if k < C4.NCHG else {c} for k in range(TL)]))
+        return out
+    interdit = None
+
+    def contraintes(self, occ, objs, V, S, Mv, Ms, a, GV, GS):
+        rows = super().contraintes(occ, objs, V, S, Mv, Ms, a, GV, GS)
+        if self.vcap is not None:   # l'agent « tenue » du volant : la vitesse plafond qu'il demande, sur les pas qu'il couvre
+            for k, vc in enumerate(self.vcap):
+                if k < TL and np.isfinite(vc): rows.append((GV[k], vc - V[k] - a * Mv[k], 'tenue', k))
+        return rows
+
+
+# ------------------------------------------------------------------ le plan rapide : le volant, dans le couloir
+def un_pas(E, o, z, v, kap, dc, eps0):
+    """Un pas du volant depuis z = (vy, r, angle, y, cap) : la réponse de la voiture (apprise), puis la géométrie (donnée) :
+    y la position latérale (centre de la voie de droite en 0), d'après la courbure de la route."""
+    vy, r, da, y, ep = z
+    vy2, r2, da2, eps, g = CV.pas(E, o, v, vy, r, da, dc, eps0)
+    ep2 = ep + ((r + r2) / 2 - kap * v) * DT
+    y2 = y + (v * jnp.sin((ep + ep2) / 2) + (vy + vy2) / 2) * DT
+    ay = (vy2 - vy) / DT + v * (r + r2) / 2
+    return jnp.stack([vy2, r2, da2, y2, ep2]), ay, eps, g
+
+
+def plan_v(E, o, z0, Vk, Kk, U, eps0):
+    def f(z, x):
+        dc, v, kap = x
+        z2, ay, eps, g = un_pas(E, o, z, v, kap, dc, eps0)
+        A = jax.jacfwd(lambda z: un_pas(E, o, z, v, kap, dc, eps0)[0])(z); B = jax.jacfwd(lambda u: un_pas(E, o, z, v, kap, u, eps0)[0])(dc)
+        return z2, (z2[3], z2[4], ay, eps, g, A, B)
+    return jax.lax.scan(f, z0, (U, Vk, Kk))[1]
+
+
+def lin_v(E, o, z0, Vk, Kk, U, eps0):
+    y, ep, ay, eps, g, A, B = plan_v(E, o, z0, Vk, Kk, U, eps0)
+    J = jax.jacfwd(lambda U: plan_v(E, o, z0, Vk, Kk, U, eps0)[:3])(U)
+    return y, ep, ay, eps, g, A, B, J[0], J[1], J[2]
+lin_v = jax.jit(lin_v, static_argnums=1)
+
+
+class QPVolant:
+    """Le problème du volant, construit et compilé une seule fois (cvxpy, paramètres DPP) : à chaque pas, seules les valeurs
+    changent. Deux versions : stricte (contraintes dures, pour les fractions de marge 1 et 0,5) et souple (écarts payés,
+    fraction 0). Même problème que la construction pas à pas d'avant (PARAM=0 pour la retrouver)."""
+    def __init__(self):
+        self.p = p = dict(Gy=cp.Parameter((T, T)), Ga=cp.Parameter((T, T)), gp=cp.Parameter(T), y=cp.Parameter(T), ay=cp.Parameter(T), yr=cp.Parameter(T),
+                          ep=cp.Parameter(), U0=cp.Parameter(T), da0=cp.Parameter(1), hist=cp.Parameter(5),
+                          bhi=cp.Parameter(T), blo=cp.Parameter(T), blh=cp.Parameter(T), bll=cp.Parameter(T), umax=cp.Parameter(T))
+        self.pb = {}
+        for souple in (False, True):
+            du = cp.Variable(T); esec = cp.Variable(5, nonneg=True); Un = p['U0'] + du; ayn = p['ay'] + p['Ga'] @ du; yn = p['y'] + p['Gy'] @ du
+            ays = cp.hstack([p['hist'], ayn]); sec = (ays[5:] - ays[:-5]) / .5; dU = cp.diff(cp.hstack([p['da0'], Un]))
+            cout = (POIDS_V['centrage'] * cp.sum_squares(yn - p['yr']) + POIDS_V['confort'] * cp.sum_squares(ayn) + POIDS_V['volant'] * cp.sum_squares(dU)
+                    + 2. * cp.square(p['ep'] + p['gp'] @ du) + 1e2 * cp.sum(esec))
+            e = [cp.Variable(T, nonneg=True) for _ in range(4)] if souple else [0.] * 4
+            cons = [cp.abs(du) <= CV.RAYON, cp.abs(dU) <= W.DRATE * DT * 1.5, cp.abs(sec[5:]) <= SECOUSSE, cp.abs(sec[:5]) <= SECOUSSE + esec,
+                    Un <= p['umax'], Un >= -p['umax'],
+                    p['Gy'] @ du <= p['bhi'] + e[0], -p['Gy'] @ du <= p['blo'] + e[1], p['Ga'] @ du <= p['blh'] + e[2], -p['Ga'] @ du <= p['bll'] + e[3]]
+            if souple: cout = cout + 1e3 * sum(cp.sum(x) for x in e)
+            self.pb[souple] = (cp.Problem(cp.Minimize(cout), cons), du, e)
+
+    def resout(self, a, y, ep, ay, Gy, Gp, Ga, Mey, May, Mu, ylo, yhi, yr, U0, da0, hist):
+        p = self.p; tc, tl = TOL_V['couloir'], TOL_V['lateral']
+        for k, v in (('Gy', Gy), ('Ga', Ga), ('gp', Gp[-1]), ('y', y), ('ay', ay), ('yr', yr), ('ep', float(ep[-1])), ('U0', U0), ('da0', np.array([da0])), ('hist', np.array(hist[1:6])),
+                     ('bhi', yhi - y - a * Mey - tc), ('blo', y - ylo - a * Mey - tc), ('blh', ALAT - ay - a * May - tl), ('bll', ALAT + ay - a * May - tl), ('umax', DMAX - a * Mu)):
+            p[k].value = np.asarray(v, dtype=float)
+        pb, du, e = self.pb[a == 0.]
+        pb.solve(solver=cp.CLARABEL)
+        if pb.status not in ('optimal', 'optimal_inaccurate'): return None, None
+        return du.value, (float(sum(np.sum(x.value) for x in e)) if a == 0. else 0.)
+_QP = None
+def qp_volant():
+    global _QP
+    if _QP is None: _QP = QPVolant()
+    return _QP
+PARAM = os.environ.get('PARAM', '1') == '1'
+
+
+class Volant:
+    """L'agent « direction » et ses agents contraintes : rester dans le couloir, ≤ 3 m/s² latéraux, à-coup ≤ 5 m/s³."""
+    def __init__(self, E, o, M, eps0):
+        self.E, self.o, self.M, self.eps0 = E, o, M, jnp.array(eps0); self.U = jnp.zeros(T)
+
+    def horizon(self, Vl, Sl):
+        """La vitesse et la position prévues par le plan lent, ramenées au pas du volant ; la courbure ; le couloir et la
+        position visée à chaque pas."""
+        M = self.M; tl = DTL * np.arange(0, TL + 1); tk = DT * np.arange(1, T + 1)
+        Vk = np.interp(tk, tl, np.concatenate([[float(M.etat[0])], Vl])); Sk = np.interp(tk, tl, np.concatenate([[M.s], Sl]))
+        Kk = np.array([M.kappa(s) for s in Sk]); ok = M.voies_ok(); lo_b, hi_b = [], []
+        for k, s in enumerate(Sk):
+            lo, hi = W.W4.voies(M.R, s); lo2, hi2 = W.W4.voies(M.R, max(s - 40, 0))   # le biseau d'une voie qui finit
+            a, b = max(min(ok), min(lo, lo2)), min(max(ok), max(hi, hi2))
+            if a > b: a = b = int(np.clip(M.k, min(lo, lo2), max(hi, hi2)))
+            lo_b.append(a * LV - LV / 2 + DEMI); hi_b.append(b * LV + LV / 2 - DEMI)
+        yr = np.array([M.yref(M.t + t) for t in tk])
+        return Vk, Kk, np.array(lo_b), np.array(hi_b), yr
+
+    def __call__(self, Vl, Sl, Mvl=None):
+        M = self.M; E, o = self.E, self.o
+        Vk, Kk, ylo, yhi, yr = self.horizon(Vl, Sl)
+        Mvk = None if Mvl is None else np.interp(DT * np.arange(1, T + 1), DTL * np.arange(0, TL + 1), np.concatenate([[0.], np.asarray(Mvl)]))
+        z0 = jnp.array([M.vy, M.r, M.da, M.y, M.epsi], dtype=jnp.float64)
+        U = jnp.clip(jnp.concatenate([self.U[1:], self.U[-1:]]), -DMAX, DMAX)
+        if abs(float(U[0]) - M.da) > .03: U = jnp.clip(U - float(U[0]) + M.da, -DMAX, DMAX)   # le plan d'avant est loin des roues (le conducteur conduisait) : on part d'elles
+        hist = list(M.ay_hist); statut, ek = 'echec', None
+        args = lambda U: (E, o, z0, jnp.array(Vk), jnp.array(Kk), U, self.eps0)
+        for it in range(CV.N_SQP):
+            y, ep, ay, eps, g, A, B, Gy, Gp, Ga = [np.asarray(x) for x in lin_v(*args(U))]
+            (Mey, May, Mu), quelle = marges_v(eps, Vk, A, B, ay, ep, Mvk)
+            if PARAM:
+                r = None
+                for a in (1.,) + CV.FRACTIONS:
+                    try: d, ecart = qp_volant().resout(a, y, ep, ay, Gy, Gp, Ga, Mey, May, Mu, ylo, yhi, yr, np.asarray(U), float(M.da), hist)
+                    except cp.SolverError: continue
+                    if d is not None: r = (a, d, ecart); break
+                if r is None: statut = 'echec'; break
+                a, d, ecart = r; U = jnp.clip(U + jnp.array(d), -DMAX, DMAX)
+                statut = 'garanti' if a == 1. else f'repli {a}'
+                if a == 0. and ecart > 1e-2: statut = 'intenable'
+                continue
+            du = cp.Variable(T); Un = np.asarray(U) + du; ayn = ay + Ga @ du; yn = y + Gy @ du
+            # l'à-coup sur 0,5 s : les 5 premières fenêtres mêlent le passé mesuré (déjà joué, parfois au-delà) ; elles sont
+            # tenues au mieux (un écart payé), les suivantes strictement
+            ays = cp.hstack([np.array(hist[1:]), ayn]); sec = (ays[5:] - ays[:-5]) / .5; esec = cp.Variable(5, nonneg=True)
+            cout = (POIDS_V['centrage'] * cp.sum_squares(yn - yr) + POIDS_V['confort'] * cp.sum_squares(ayn)
+                    + POIDS_V['volant'] * cp.sum_squares(cp.diff(cp.hstack([np.array([float(M.da)]), Un]))) + 2. * cp.square(ep[-1] + Gp[-1] @ du))
+            cout = cout + 1e2 * cp.sum(esec)
+            base = [cp.abs(du) <= CV.RAYON, cp.abs(cp.diff(cp.hstack([np.array([float(M.da)]), Un]))) <= W.DRATE * DT * 1.5,
+                    cp.abs(sec[5:]) <= SECOUSSE, cp.abs(sec[:5]) <= SECOUSSE + esec]
+            r = None
+            for a in (1.,) + CV.FRACTIONS:
+                rows = self.contraintes(y, ay, Mey, May, a, Gy, Ga, ylo, yhi)
+                ek = cp.Variable(len(rows), nonneg=True) if a == 0. else None
+                cons = base + [Un <= DMAX - a * Mu, Un >= -DMAX + a * Mu] + [gr @ du <= b - TOL_V[nom] + (ek[i] if a == 0. else 0.) for i, (gr, b, nom, _) in enumerate(rows)]
+                pb = cp.Problem(cp.Minimize(cout + (1e3 * cp.sum(ek) if a == 0. else 0.)), cons)
+                try: pb.solve(solver=cp.CLARABEL)
+                except cp.SolverError: continue
+                if pb.status in ('optimal', 'optimal_inaccurate'): r = (a, du.value, rows); break
+            if r is None: statut = 'echec'; break
+            a, d, rows = r; U = jnp.clip(U + jnp.array(d), -DMAX, DMAX)
+            statut = 'garanti' if a == 1. else f'repli {a}'
+            if a == 0. and float(np.sum(ek.value)) > 1e-2: statut = 'intenable'
+        y, ep, ay, eps, g, A, B, Gy, Gp, Ga = [np.asarray(x) for x in lin_v(*args(U))]
+        (Mey, May, Mu), quelle = marges_v(eps, Vk, A, B, ay, ep, Mvk)
+        rows = self.contraintes(y, ay, Mey, May, 1., Gy, Ga, ylo, yhi)
+        jeux = {}
+        for _, b, nom, _ in rows: jeux[nom] = min(jeux.get(nom, 10.), b)
+        if min(jeux.values()) >= -1e-3: statut = 'garanti'
+        elif statut == 'garanti': statut = 'invérifié'
+        self.U = U
+        return np.asarray(U), dict(statut=statut, y=y, ay=ay, g=g, Mey=Mey, May=May, jeux=jeux, marge=quelle, Vk=Vk, ylo=ylo, yhi=yhi, yr=yr)
+
+    def contraintes(self, y, ay, Mey, May, a, Gy, Ga, ylo, yhi):
+        rows = []
+        for k in range(T):
+            rows.append((Gy[k], yhi[k] - y[k] - a * Mey[k], 'couloir', k)); rows.append((-Gy[k], y[k] - ylo[k] - a * Mey[k], 'couloir', k))
+            rows.append((Ga[k], ALAT - ay[k] - a * May[k], 'lateral', k)); rows.append((-Ga[k], ALAT + ay[k] - a * May[k], 'lateral', k))
+        return rows
+
+
+AY_CIBLE, B_AIDE = 2.5, 2.
+def vitesse_plafond(M, info_l):
+    """L'aide de l'accélérateur au volant : une vitesse plafond sur les pas lents, celle qui ramène l'accélération latérale
+    due à la courbure à 2,5 m/s², mais jamais plus vite à atteindre qu'en freinant à 2 m/s² (elle doit rester tenable)."""
+    v0 = float(M.etat[0]); S = np.asarray(info_l['S']); cap = np.full(TL, np.inf)
+    for k in range(TL):
+        kap = max(abs(M.kappa(s)) for s in np.linspace(S[k - 1] if k else M.s, S[k], 4))
+        if kap > 1e-4: cap[k] = max(np.sqrt(AY_CIBLE / kap), v0 - B_AIDE * DTL * (k + 1))
+    return cap
+
+
+def marges_v(eps, Vk, A, B, ay=None, ep=None, Mvk=None):
+    """La marge du volant : celle du tube (l'écart corrigé par le correcteur) ou celle de la boucle ouverte (personne ne
+    corrige), la plus petite en bout d'horizon. Chacune est une borne pour sa propre politique de secours ; on en choisit
+    une par plan (jamais pas par pas), donc la garantie tient. Le tube peut diverger là où le modèle appris, linéarisé,
+    rend le correcteur instable (en ville, à basse vitesse, là où les agents ont peu appris)."""
+    eps = eps * CF['volant'].ech()[None, :]   # la borne conforme de la direction (1 si CONFORME est vide)
+    Mt = CV.marges(eps, Vk, A, B); CV.TUBE = False; Mo = CV.marges(eps, Vk); CV.TUBE = True
+    if np.all(np.isfinite(Mt[0])) and np.all(np.isfinite(Mt[1])) and Mt[0][-1] <= Mo[0][-1]: (Mey, May, Mu), quelle = Mt[:3], 'tube'
+    else: (Mey, May, Mu), quelle = Mo[:3], 'ouverte'
+    if Mvk is not None:
+        # garanties croisées (Tube.lean, garanties_croisees) : le volant ne suppose pas la vitesse prévue, mais toute vitesse
+        # dans la marge Mv que garantit le plan lent. ay ≈ v r : un écart δv change ay de (ay / v) δv ; il change la position
+        # latérale de sin(cap) δv par seconde.
+        May = May + np.abs(ay) / np.maximum(Vk, 1.) * Mvk
+        Mey = Mey + np.cumsum(np.abs(np.sin(ep)) * Mvk * DT)
+    return (Mey, May, Mu), quelle
+
+
+NIVEAUX = 10
+def aide_verifiee(avant, apres, a):
+    """Le test aideVerifiee de Tube.lean, sur les criticités ramenées à des niveaux entiers (0 à 10) : l'agent aidé est
+    strictement moins critique après, et tout agent est au plus aussi critique qu'avant, ou moins critique que l'aidé ne
+    l'était. (Les agents de l'adhérence sont regardés comme les autres.)"""
+    n = lambda c: int(np.floor(NIVEAUX * min(max(c, 0.), 1.) + 1e-9))
+    ca = n(avant[a])
+    return bool(n(apres[a]) < ca and all(n(apres[b]) <= n(avant.get(b, 0.)) or n(apres[b]) < ca for b in apres))
+
+
+def criticite_volant(info):
+    """La criticité « tenue » du volant : 1 − (jeu du couloir ÷ 0,5 m), et celle du latéral : 1 − (jeu ÷ 1 m/s²)."""
+    j = info['jeux']; return dict(couloir=float(np.clip(1 - j.get('couloir', 1.) / .5, 0, 1)), lateral=float(np.clip(1 - j.get('lateral', 1.) / 1., 0, 1)))
+
+
+# ------------------------------------------------------------------ un trajet
+def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tmax=1200.):
+    """mod : les agents (E, o, Ea, oa, Ev, ov, eps0, epsa, epsv, vt). mode : 'conducteur' (le conducteur seul ; les agents
+    regardent) ou 'partage'. Renvoie les agents et le journal, au pas de 0,1 s (le plan lent toutes les 0,5 s)."""
+    E, o, Ea, oa, Ev, ov = mod['E'], mod['o'], mod['Ea'], mod['oa'], mod['Ev'], mod['ov']
+    rng = rng or np.random.default_rng(graine); M = W.Monde(graine, vehicule=C4.VEHICULE); cond = W.Conducteur(M, rng)
+    L = Lent(E, o, Ea, oa, M, mod['eps0'], mod['epsa'], mod['vt']) if mode == 'partage' else None
+    Vo = Volant(Ev, ov, M, mod['epsv']) if mode == 'partage' else None
+    J = dict(graine=graine, mode=mode, t=[], s=[], v=[], y=[], epsi=[], da=[], ay=[], ax=[], adh=[], mu=[], vent=[], k=[], clign=[], man=[], u=[], dc=[], qui=[],
+             statut=[], statut_v=[], jeux_v=[], verif_aide=[], viol=[], crit=[], gamma_v=[], lent=[], sorties=0, changements=0, aides=0)
+    pjv = jax.jit(lambda E, v, vy, r, da, dc: CV.pas(E, ov, v, vy, r, da, dc, jnp.array(mod['epsv'])))
+    pjl = jax.jit(lambda E, v, up, u, pe: C4.C3.pas(E, o, v, up, u, pe, jnp.array(mod['eps0'])))
+    def _pa(Ea, xx):   # la prédiction d'un usager et l'erreur annoncée, comme dans suite_autre (unités de Δv / EYO, puis m/s)
+        y, I = K.predit(Ea, oa, xx); dmin = jnp.min(jnp.where(jnp.isfinite(I['d2']), I['d2'], 1e30))
+        g = jnp.exp(-jnp.maximum(dmin - oa['seuil'], 0.) / oa['seuil']) * C4.APPRIS; sig = 2 * (I['w'][:, None] * jnp.sqrt(Ea['V'][I['I']])).sum(0)[0]
+        return g * y[0], (g * sig + (1 - g) * mod['epsa']) * C4.EYO
+    pja = jax.jit(_pa)
+    qui, rendu, u_l, up, info_l, info_v = 'conducteur', 99, 0., 0., None, None
+    sl_av, vl_av, el, avant, vs = M.s, float(M.etat[0]), 0., None, []
+    crit_l = dict(progres=0., energie=0., confort=0., surete=0., connaissance=1., gene=0.); conso = .94 * C4.C3.CONSO_REF; a_prec = 0.
+    lent_pas = True; viol_slot = []; sys_slot = False; aide = None; n_pas = 0; u_som = 0.; e_tot = 0.
+    while not M.fini and M.t < tmax:
+        v = float(M.etat[0])
+        ud, dd, cd = cond.decide(M); clign_cond = M.clign
+        if lent_pas:   # ---- le pas lent : toutes les 0,5 s
+            avant = (M.autour(), M.s, M.cible, M.k, M.t, v); meneur = M.meneur(M._tous(), M.s, M.ego_voies()); sl_av, vl_av, el = M.s, v, 0.
+            if L is not None:
+                Ul, c_sys, info_l = L(v, up)
+                u_l = float(Ul[0])
+                sait_l = info_l['statut'] not in ('echec', 'intenable') and float(info_l['g'][0]) >= .5
+        # ---- le pas rapide : le volant, toutes les 0,1 s
+        if Vo is not None:
+            if v > 1.:
+                Uv, info_v = Vo(info_l['V'], info_l['S'], info_l['Mv'])
+                sait_v = info_v['statut'] not in ('echec', 'intenable') and float(info_v['g'][0]) >= .5
+                cv = criticite_volant(info_v)
+                # coopération : le volant ne tient pas son couloir (ou son latéral) avec garantie → l'accélérateur l'aide
+                if info_v['statut'] != 'garanti' and max(cv.values()) > max(crit_l.values()):
+                    if M.man is None and L.clign is not None and cv['couloir'] >= cv['lateral']:   # l'agent « manœuvre » renonce au changement annoncé
+                        L.interdit = M.t + 3.; L.clign = None; M.clign = None
+                    if cv['lateral'] >= cv['couloir']: L.vcap = vitesse_plafond(M, info_l); J['aides'] += 1
+                    if aide is None: aide = [max(cv, key=cv.get), None, len(J['t'])]   # qui est aidé ; ses criticités, notées ci-dessous
+                    J.setdefault('aide_i', []).append((len(J['t']), max(cv, key=cv.get)))   # qui est aidé, et les criticités avant
+                elif info_v['statut'] == 'garanti': L.vcap = None
+                if L.interdit is not None and M.t > L.interdit: L.interdit = None
+            else:   # à l'arrêt : le volant reste où il est. Il n'est garanti que si la voiture est dans son couloir : à l'arrêt,
+                # il ne peut pas l'y ramener (correctif après la mesure 36–40, où il se disait garanti sur le marquage)
+                hors = [x for x in M.lateral_viol(M.voies_ok()) if x != 'latéral']
+                Uv, info_v, cv = np.full(T, M.da), dict(statut='intenable' if hors else 'garanti', g=np.ones(T), jeux={}, y=np.full(T, M.y), Mey=np.zeros(T)), dict(couloir=1. if hors else 0., lateral=0.)
+                sait_v = not hors
+            sait = sait_l and sait_v
+            # reprendre la main : seulement avec un volant garanti, sur une voiture dans son couloir (correctif après la mesure 36–40)
+            reprend = (sait and float(np.min(info_v['g'][:5])) >= .5 and rendu >= 20 and info_v['statut'] == 'garanti'
+                       and not [x for x in M.lateral_viol(M.voies_ok()) if x != 'latéral'])
+            if sait and (qui == 'systeme' or reprend):
+                qui, rendu, u, dc = 'systeme', 0, u_l, float(Uv[0])
+                if lent_pas and c_sys is not None: M.change(c_sys); J['changements'] += 1
+                cond.d = dc   # les mains sur le volant : il le sent tourner
+            else:
+                if qui == 'systeme': J.setdefault('demandes', []).append(dict(i=len(J['t']), lent=info_l['statut'], volant=info_v['statut']))
+                qui, rendu, u, dc = 'conducteur', rendu + 1, ud, dd; M.clign = clign_cond if M.man is None else M.man[1]
+                if cd is not None: M.change(cd, W.DUREE * cond.rng.uniform(1., 1.3)); J['changements'] += 1
+        else:
+            u, dc = ud, dd
+            if cd is not None: M.change(cd, W.DUREE * cond.rng.uniform(1., 1.3)); J['changements'] += 1
+        # ---- le monde avance
+        x = (v, M.vy, M.r, M.da)
+        if apprend or Vo is not None: pvy, pr, pda, peps, gv = [np.asarray(z) for z in pjv(Ev, *[jnp.float64(z) for z in x], jnp.float64(dc))]
+        else: gv = 0.
+        e, ax = M.step(u, dc); el += e; e_tot += e; u_som += u; n_pas += 1
+        if Vo is not None and v > 1.: CF['volant'].maj([M.vy - pvy, M.r - pr, M.da - pda], peps)   # la direction tient-elle sa borne ?
+        if apprend and v > 1.:
+            Ev = K.apprend(Ev, ov, CV.entree(*[jnp.float64(z) for z in x], jnp.float64(dc)), jnp.array([M.vy - x[1], M.r - x[2], M.da - x[3]]) / CV.EY)
+            if Vo is not None: Vo.E = Ev
+        vl = M.lateral_viol(M.voies_ok())
+        if M.sortie(): vl = vl + ['sortie']; J['sorties'] += 1
+        viol_slot += vl; sys_slot = sys_slot or (bool(vl) and qui == 'systeme')   # un écart latéral : à qui conduisait à ce pas de 0,1 s
+        lent_pas = n_pas % NL == 0
+        if lent_pas:   # ---- fin du pas lent : apprendre, la sûreté longitudinale de la version 4
+            v2 = float(M.etat[0])
+            if L is not None and CONFORME:   # la voiture et les autres usagers tiennent-ils leur borne ? (avant d'apprendre)
+                pv, pe, peps, _ = [np.asarray(z) for z in pjl(E, jnp.float64(vl_av), jnp.float64(up), jnp.float64(u_som / NL), jnp.float64(M.pente(sl_av)))]
+                CF['voiture'].maj([v2 - pv, el / 1e3 - pe], peps)
+                for xx, yy in C4.observe(M, avant):
+                    pa, ea = [float(z) for z in pja(Ea, jnp.array(xx))]; CF['autres'].maj([(yy - pa) * C4.EYO], [ea])
+            if apprend:
+                E = K.apprend(E, o, C4.entree(jnp.float64(vl_av), jnp.float64(up), jnp.float64(u_som / NL), jnp.float64(M.pente(sl_av))), jnp.array([v2 - vl_av, el / 1e3]) / C4.C3.EY)
+                for xx, yy in C4.observe(M, avant): Ea = K.apprend(Ea, oa, jnp.array(xx), jnp.array([yy]))
+                if L is not None: L.E, L.Ea = E, Ea
+            vlong = C4.violations(M, sl_av, vs[-6:] + [vl_av], meneur, v2); viol = vlong + sorted(set(viol_slot)); vs.append(vl_av)
+            # à qui imputer ce pas de 0,5 s : les règles longitudinales (vérifiées en fin de pas) à qui conduit en fin de pas, les
+            # écarts latéraux à qui conduisait au pas de 0,1 s où ils ont eu lieu
+            J.setdefault('imp_sys', {})[len(J['t'])] = bool((vlong and qui == 'systeme') or sys_slot); viol_slot = []; sys_slot = False
+            conso = .98 * conso + .02 * (el / 3.6 / max(M.s - sl_av, .05)); jerk = (ax - a_prec) / DTL; a_prec = ax
+            crit_l = C4.criticites_v3(dict(v=v2, vdes=C4.at(C4.C3.carte_cache(M)['vdes'], M.s), conso=conso, a=ax, j=jerk, jeu=info_l['jeu'] if info_l else 10., gamma=1.))
+            if info_l: crit_l['gene'] = float(np.clip(info_l['gene'] / 4., 0, 1))
+            if L is not None: L.crit = crit_l
+            up = u_som / NL; u_som = 0.
+        else: viol = None
+        cr = {**crit_l, **(cv if Vo is not None else {}), 'adherence': float(np.clip(M.adherence(), 0, 1))}
+        # la règle d'aide de Criticite.lean, testée comme dans Tube.lean (aideVerifiee). Un pas de coopération dure un pas lent
+        # (0,5 s) : l'aide de l'accélérateur passe par le plan lent suivant. On compare les criticités au moment de l'aide et
+        # 0,5 s plus tard ; une aide demandée pendant ce temps est la même aide.
+        if aide is not None:
+            if aide[1] is None: aide[1] = cr
+            elif len(J['t']) - aide[2] >= NL: J['verif_aide'].append(aide_verifiee(aide[1], cr, aide[0])); aide = None
+        for k_, z in (('t', M.t), ('s', M.s), ('v', float(M.etat[0])), ('y', M.y), ('epsi', M.epsi), ('da', M.da), ('ay', M.ay), ('ax', ax),
+                      ('adh', M.adherence()), ('mu', M.mu()), ('vent', M.vent), ('k', M.k), ('clign', -1 if M.clign is None else int(M.clign)), ('man', list(M.man[:2]) if M.man else None), ('u', u), ('dc', dc),
+                      ('qui', qui), ('statut', info_l['statut'] if (L is not None and info_l) else 'conducteur'),
+                      ('statut_v', info_v['statut'] if (Vo is not None and info_v) else 'conducteur'), ('jeux_v', {k: round(float(x), 2) for k, x in info_v['jeux'].items()} if (Vo is not None and info_v) else {}), ('viol', viol), ('crit', cr), ('gamma_v', float(gv)), ('lent', lent_pas)):
+            J[k_].append(z)
+        if trace:
+            if lent_pas or not J.get('scene'):
+                TY = dict(voiture=0, camion=1, velo=2)
+                J.setdefault('scene', []).append(dict(i=len(J['t']) - 1, u=[[V.id, TY[V.type], round(V.s, 1), round(V.y, 2), round(V.v, 1), -1 if V.clign is None else V.clign, int(V.arret is not None)]
+                                                     for V in M.vehs if -70 < V.s - M.s < 160],
+                                                     p=[[ip, round((M.t - st['t0']) / M.R['passages'][ip]['w'][j], 2)] for (ip, j), st in M.pietons.items()
+                                                        if st['etat'] == 'traverse' and -40 < M.R['passages'][ip]['s'] - M.s < 160],
+                                                     V=np.round(info_l['V'], 2).tolist() if info_l else None, jeux={k: round(float(x), 2) for k, x in info_l['jeux'].items()} if info_l else {}))
+            if info_v is not None: J.setdefault('plan_v', []).append(dict(y=np.round(info_v['y'], 3).tolist(), Mey=np.round(info_v['Mey'], 3).tolist()))
+    J['duree'] = M.t; J['distance'] = M.s; J['energie'] = e_tot / 1e3
+    if CONFORME: J['conforme'] = cf_etat()
+    mod = {**mod, 'E': E, 'Ea': Ea, 'Ev': Ev}
+    return mod, J
+
+
+def chiffres(J):
+    lents = [i for i, l in enumerate(J['lent']) if l]; n = len(J['t'])
+    viol = [J['viol'][i] for i in lents]; qui = [J['qui'][i] for i in lents]
+    par = lambda nom: sum(nom in v for v in viol)
+    lat = ('marquage', 'chaussée', 'latéral', 'sortie')
+    return dict(duree=J['duree'], distance=J['distance'], systeme=sum(q == 'systeme' for q in J['qui']) / n,
+                garantis=sum(J['statut'][i] == 'garanti' for i in lents) / max(len(lents), 1),
+                garantis_v=J['statut_v'].count('garanti') / n,
+                hors_surete=sum(bool(v) for v in viol), hors_surete_systeme=sum(J.get('imp_sys', {}).get(i, False) for i in lents),
+                regles_systeme={r: sum(r in v for v, i in zip(viol, lents) if J.get('imp_sys', {}).get(i, False)) for r in sorted({x for v in viol for x in v})},   # quelles règles, quand le système conduisait
+                longitudinal=sum(any(x not in lat for x in v) for v in viol), lateral_pas=sum(any(x in lat for x in v) for v in viol),
+                marquage=par('marquage'), chaussee=par('chaussée'), lateral=par('latéral'), sorties=J['sorties'],
+                demandes=len(J.get('demandes', [])), changements=J['changements'], aides=J['aides'], aides_conformes=(sum(J['verif_aide']), len(J['verif_aide'])),
+                y_ecart=float(np.mean(np.abs(np.array(J['y']) - LV * np.array(J['k'])))), adh_max=float(np.max(J['adh'])))
+
+
+def resume(J):
+    c = chiffres(J); viol = sorted({x for v in J['viol'] if v for x in v})
+    return (f"{J['mode']:10s} route {J['graine']:3d} | {c['distance']:5.0f} m en {c['duree']:4.0f} s | système {c['systeme']:4.0%} (demandes {c['demandes']}) | "
+            f"garantis lent {c['garantis']:4.0%} volant {c['garantis_v']:4.0%} | pas (0,5 s) hors sûreté {c['hors_surete']} dont système {c['hors_surete_systeme']} "
+            f"(longitudinal {c['longitudinal']}, latéral {c['lateral_pas']} ; {', '.join(viol)}) | sorties {c['sorties']} | changements {c['changements']} | aides au volant {c['aides']} (conformes {c['aides_conformes'][0]}/{c['aides_conformes'][1]}) | adhérence max {c['adh_max']:.2f}")
+
+
+def charge_agents(G=0):
+    """Les agents de départ : ceux de la version 4 (vitesse, autres usagers) et ceux du volant ; ils continuent d'apprendre."""
+    D = DONNEES
+    E, o = C4.nouveau(); z = np.load(f'{D}/vitesse4-modele-{G}.npz'); E = {k: jnp.array(z[k]) if k in z else E[k] for k in E}
+    Ea, oa = C4.nouveau_autres(); z = np.load(f'{D}/vitesse4-autres-{G}.npz'); Ea = {k: jnp.array(z[k]) if k in z else Ea[k] for k in Ea}
+    Ev, ov = CV.nouveau(); z = np.load(f'{D}/volant-modele-{G}.npz'); Ev = {k: jnp.array(z[k]) if k in z else Ev[k] for k in Ev}
+    A4 = json.load(open(f'{D}/vitesse4-apprentissage-{G}.json')); AV = json.load(open(f'{D}/volant-apprentissage-{G}.json'))
+    return dict(E=E, o=o, Ea=Ea, oa=oa, Ev=Ev, ov=ov, eps0=A4['eps_a_priori'], epsa=A4['eps_autres'], epsv=AV['eps_a_priori'], vt=A4['valeur_terminale'])
+
+
+def sauve_agents(mod, G=0):
+    D = DONNEES
+    for nom, cle in (('modele', 'E'), ('autres', 'Ea'), ('volant', 'Ev')): np.savez(f'{D}/vitesse5-{nom}-{G}.npz', **{k: np.asarray(x) for k, x in mod[cle].items()})
+
+
+def charge_v5(G=0):
+    mod = charge_agents(G); D = DONNEES
+    for nom, cle, o in (('modele', 'E', 'o'), ('autres', 'Ea', 'oa'), ('volant', 'Ev', 'ov')):
+        z = np.load(f'{D}/vitesse5-{nom}-{G}.npz'); mod[cle] = {k: jnp.array(z[k]) if k in z else mod[cle][k] for k in mod[cle]}
+    return mod
+
+
+if __name__ == '__main__':
+    quoi = sys.argv[1]; G = int(os.environ.get('GRAINE', 0))
+    if quoi == 'apprend':
+        # reprise : si un apprentissage a déjà commencé, on repart des agents sauvés après le dernier trajet fini
+        fa = f'{DONNEES}/vitesse5-apprentissage-{G}.json'; res = json.load(open(fa))['journaux'] if os.path.exists(fa) and os.path.exists(f'{DONNEES}/vitesse5-volant-{G}.npz') else []
+        mod = charge_v5(G) if res else charge_agents(G); t0 = time.time(); demos = int(os.environ.get('DEMOS', 2))
+        if res: print(f'reprise après {len(res)} trajets', flush=True)
+        for i in range(len(res), demos + int(os.environ.get('PARTAGES', 6))):
+            r = 5000 * (G + 1) + i; mode = 'conducteur' if i < demos else 'partage'
+            mod, J = trajet(r, mod, mode, rng=np.random.default_rng(r)); sauve_agents(mod, G); res.append(resume(J))
+            json.dump(dict(journaux=res), open(f'{DONNEES}/vitesse5-apprentissage-{G}.json', 'w'))
+            print(f'{i:2d}', resume(J), f'{time.time() - t0:.0f}s', flush=True)
+    if quoi == 'mesure':
+        fm = f'{DONNEES}/vitesse5-mesure-{G}{os.environ.get("ETIQUETTE", "")}.json'
+        R = json.load(open(fm)) if os.path.exists(fm) else []   # reprise : les routes déjà mesurées sont gardées, pas refaites
+        for r in [int(x) for x in os.environ['ROUTES'].split(',')]:
+            if any(q['route'] == r for q in R): print(f'route {r} déjà mesurée', flush=True); continue
+            mod = charge_v5(G); cf_charge()
+            _, Jc = trajet(r, mod, 'conducteur', apprend=False, rng=np.random.default_rng(r)); print(resume(Jc), flush=True)
+            _, Jp = trajet(r, mod, 'partage', apprend=True, rng=np.random.default_rng(r)); print(resume(Jp), flush=True)
+            R.append(dict(route=r, conducteur=chiffres(Jc), partage=chiffres(Jp), **({'conforme': Jp['conforme']} if CONFORME else {})))
+            if os.environ.get('JOURNAL'):   # diagnostic : les pas du trajet partagé (statuts, qui conduit, règles enfreintes)
+                json.dump({**{x: Jp[x] for x in ('t', 's', 'v', 'qui', 'statut', 'statut_v', 'viol', 'lent', 'demandes') if x in Jp},
+                           'imp_sys': {str(i): bool(b) for i, b in Jp.get('imp_sys', {}).items()}},
+                          open(f'{DONNEES}/journal-vitesse5{os.environ.get("ETIQUETTE", "")}-{r}.json', 'w'))
+            if CONFORME: json.dump(cf_etat(), open(f'{DONNEES}/vitesse5-conf-{G}{os.environ.get("ETIQUETTE", "")}-{r}.json', 'w'))
+            json.dump(R, open(fm, 'w'), indent=1)

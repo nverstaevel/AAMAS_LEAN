@@ -38,3 +38,12 @@ Réglage sur la seule graine 0 et ses départs 500 à 519. Mesure finale une seu
 (apprentissage de 30 épisodes, sans exploration), départ du banc et départs neufs 2000 à 2009, les mêmes pour
 GP-MPC (`gpmpc.py g banc`, `gpmpc.py g 2000,…,2009`) et pour nous (`chariot2.py evalue g a_priori appris
 bouclier`). Chaque variante voit les mêmes tirages aléatoires.
+
+## Tube appris (déc. 2026)
+
+`TUBE2=1` : le correcteur du tube est un LQR sur le modèle appris (et non l'a priori faux), la marge est Σ_j |Φ(k, j)| ε_j ;
+plan par plan, la plus petite des marges (a priori ou appris). Réglé sur la graine 0 (départs 500–519). Mesure finale
+neuve : `./final2.sh` (graines 11–15, départs 3000–3009 et banc ; reprend où elle s'est arrêtée). Essayé et écarté :
+`REPLI=continu` (la plus grande part de marge tenable, exacte sur la tangente : 28 % de garantis au lieu de 43 %).
+Drone : même `TUBE2=1` dans drone.py (réglage graine 0, départs 500–509, entrée réduite : garantis ~73 % → ~93 %, violations
+21 → 5). Mesure neuve : `./final-drone.sh` (graines 11–15, départs 3000–3009 ; reprend où elle s'est arrêtée).

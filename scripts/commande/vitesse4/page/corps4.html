@@ -1,0 +1,62 @@
+
+  <section class="props" aria-labelledby="s-v4">
+    <h2 id="s-v4">Version 4 : les contraintes deviennent des agents</h2>
+    <p>Jusqu'à la version 3, la sûreté était écrite à la main : une règle pour le véhicule de devant, une pour les feux, une pour céder, et le contrôleur les empilait. Chaque règle supposait le reste du monde fixe : le véhicule de devant pouvait freiner à fond, mais rien ne disait qu'il réagirait à nous. Et la voiture restait sur une seule voie.</p>
+    <p>La version 4 change trois choses.</p>
+    <ul>
+      <li><strong>Un monde plus réaliste.</strong> De une à trois voies, qui apparaissent et disparaissent (une à la fois, à 200 m d'écart) ; des voies réservées au tournant ; tout le trafic de la route simulé, voitures, camions, vélos, livraisons arrêtées en double file, chacun avec son conducteur (qui suit, freine parfois fort, met son clignotant, change de voie quand il y gagne et que c'est sûr, laisse entrer en fermeture éclair) ; des zones fluides, chargées ou saturées. La voiture change de voie elle aussi : clignotant 1,5 s, puis 4,2 s de manœuvre.</li>
+      <li><strong>Chaque contrainte est un agent.</strong> Il dit son <em>jeu</em> (la distance, en mètres ou en m/s, qui le sépare de la violation) et sa <em>criticité</em> (1 quand le jeu est nul). Les agents de l'infrastructure (vitesse permise, feu, stop, céder, fin de voie, voie du tournant) ont un a priori exact : la carte, le cycle du feu, les passages. Les agents des autres usagers (« devant », « distance », « insertion ») doivent savoir ce que fera l'usager ; leur a priori dit qu'il garde sa vitesse, et un kCELL commun apprend l'écart, y compris quand l'usager freine parce que la voiture s'insère devant lui. C'est par là que la commande de la voiture change la criticité d'un autre.</li>
+      <li><strong>La sûreté passe d'abord, sans pondération.</strong> Les criticités dures sont des contraintes ; les molles (progrès, énergie, confort, gêne causée) sont des coûts. Si aucun plan ne tient les dures, même sans marge, le système aide la plus critique, puis rend la main. À chaque pas, il compare rester, aller à gauche, aller à droite, et garde la manœuvre la plus sûre, puis la moins coûteuse.</li>
+    </ul>
+    <h3>Des règles prises dans le règlement, pas inventées</h3>
+    <p>Les valeurs de sûreté sont celles du règlement ONU n° 157 sur les systèmes automatisés de maintien dans la voie (amendement 4), et du Code de la route là où il y renvoie.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Règle</th><th>Valeur</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Temps de réaction du système</td><td>0,75 s</td><td>R157, annexe 3, tableau 3</td></tr>
+        <tr><td>Freinage maximal de la voiture ; d'un autre véhicule</td><td>6 m/s² ; 7 m/s²</td><td>R157, annexe 3, tableau 3</td></tr>
+        <tr><td>Distance restante à l'arrêt</td><td>2 m</td><td>R157, annexe 3, tableau 3</td></tr>
+        <tr><td>Distance minimale au véhicule de devant</td><td>de 1,0 s (7,2 km/h) à 1,6 s (60 km/h), jamais moins de 2 m ; 2 s au-delà de 60 km/h ; rattrapée en 3 s après une coupure</td><td>R157 § 5.2.3.3 ; Code de la route, R412-12</td></tr>
+        <tr><td>S'insérer devant quelqu'un</td><td>il ne doit pas freiner à plus de 3 m/s², à partir de 0,4 s après le début de la manœuvre, et l'écart ne descend jamais sous ce que la voiture parcourt en 1 s</td><td>R157 § 5.2.6.7.2.1</td></tr>
+        <tr><td>Accélération latérale d'un changement de voie</td><td>au plus 1 m/s² (d'où 4,2 s pour 3,5 m)</td><td>R157 § 5.2.6.6.1</td></tr>
+        <tr><td>Stop</td><td>arrêt complet à la ligne (à moins de 6 m)</td><td>Code de la route, R415-6</td></tr>
+      </tbody>
+    </table></div>
+    <p>Deux choix de méthode, faits pour que la garantie reste vraie sans tout arrêter. <strong>La sûreté se propage d'un pas à l'autre.</strong> Pour le véhicule de devant, le pire cas (il freine à 7 m/s² tout de suite) n'est imposé que sur les deux premiers pas ; plus loin, le plan suit la prédiction apprise. Depuis un état sûr, freiner reste toujours possible au pas suivant : c'est l'argument de la règle RSS. Imposer le pire cas sur dix secondes revenait à exiger de s'arrêter dans tout trafic. De même, devant une ligne fixe (stop, feu, fin de voie), la marge est l'erreur du modèle cumulée sur le temps de freinage, pas sur tout l'horizon : avec l'horizon entier, la voiture s'arrêtait à 25 m d'un stop et n'en approchait plus. <strong>Le statut suit la revérification.</strong> Un plan est « garanti » quand le plan joué tient toutes les contraintes, avec toute la marge, sur le modèle appris ; si le dernier plan de l'optimisation échoue et qu'un précédent tenait, on garde le précédent (sur le trajet d'essai, de 29 % à 83 % de pas garantis).</p>
+    <p>Ce qui n'est pas pris du R157 : il interdit de commencer un changement de voie qui finirait à l'arrêt entre deux voies. En ville, l'insertion à tour de rôle se fait au pas ; on l'autorise. Le délai du clignotant (1,5 s) n'est pas fixé par le Code de la route ; c'est un choix.</p>
+  </section>
+
+  <section class="chapitre" id="ch2" aria-labelledby="ch2-titre">
+    <h2 id="ch2-titre"><span class="num">2</span>Plusieurs voies, tout le trafic</h2>
+    <p class="question">Que fait chaque agent contrainte, et quand la voiture change-t-elle de voie ?</p>
+    <p class="intro">Un trajet enregistré, sur la route de réglage 4 (jamais une route de mesure), calculé en Python avec les agents de l'apprentissage de la version 4. Le même trajet, conducteur seul puis partagé. En direct, le navigateur calcule tout : une route tirée au hasard, son trafic, le conducteur seul, puis le trajet partagé pendant la lecture ; les agents partent de zéro (le conducteur conduit d'abord, ils apprennent en le regardant) et gardent ce qu'ils ont appris d'une route à l'autre, séparément pour chaque voiture. Le direct cherche le plan par échantillonnage (une centaine de plans par manœuvre, chacun vérifié exactement contre tous les agents, avec sa marge) au lieu du QP linéarisé de Python ; ses routes ne sont pas celles de Python.</p>
+    <div class="carte barre">
+      <div class="segs"><span class="sous">Trajet</span><span class="segs" id="g4-source" role="group"><button type="button" data-v="enregistre" aria-pressed="true">Enregistré</button><button type="button" data-v="direct" aria-pressed="false">En direct</button></span>
+        <span class="sous">Voiture</span><span class="segs" id="g4-veh" role="group"><button type="button" data-v="ve" aria-pressed="true">Électrique</button><button type="button" data-v="essence" aria-pressed="false">À essence</button></span></div>
+      <div class="segs direct4-seul" hidden><button type="button" id="b4-route">Nouvelle route</button><label class="sous">km <input type="number" id="n4-km" min="1" max="30" value="3" style="width:4em"></label><button type="button" id="b4-oublie">Oublier ce qui est appris</button></div>
+    </div>
+    <div class="carte barre">
+      <div class="segs"><button type="button" class="primary" id="b4-lecture">Lecture</button><input type="range" id="curseur4" min="0" value="0" aria-label="Instant du trajet, version 4" style="width:min(320px,50vw)"></div>
+      <div class="segs"><span class="sous">Conduite</span><span class="segs" id="g4-mode" role="group"><button type="button" data-v="partage" aria-pressed="true">Partagée</button><button type="button" data-v="conducteur" aria-pressed="false">Conducteur seul</button></span>
+        <span class="sous">Vitesse</span><span class="segs" id="g4-vit" role="group"><button type="button" data-v="1" aria-pressed="false">×1</button><button type="button" data-v="4" aria-pressed="true">×4</button><button type="button" data-v="10" aria-pressed="false">×10</button></span></div>
+    </div>
+    <figure class="vue">
+      <figcaption><b>La vue du conducteur</b> Depuis sa place, dans la voie qu'il occupe, avec ses trois rétroviseurs (intérieur en haut, gauche et droit en bas ; image inversée, comme un miroir ; un triangle ambre signale quelqu'un dans l'angle mort). Au tableau de bord : la vitesse, la limite et la voie ; en partage, le conseil du système (vert quand c'est lui qui conduit) ; les voyants des clignotants, qui battent, et le changement de voie en cours ; « Reprenez la main » quand il rend la main.</figcaption>
+      <canvas id="c4-volant" role="img" aria-label="La route vue depuis la place du conducteur, avec le conseil du système"></canvas>
+    </figure>
+    <figure class="vue">
+      <figcaption><b>La route vue de dessus</b> De 35 m derrière à 145 m devant ; la voie de droite en bas. La voiture : bleue quand le conducteur conduit, verte quand c'est le système ; ses points, ses positions prévues sur l'horizon (verts si le plan est garanti). Gris clair : voitures ; gris foncé : camions ; mauve : vélos ; ambre cerclé : livraisons arrêtées. Points jaunes : clignotants. Orange : piétons qui traversent. Aux intersections, la ligne d'arrêt (couleur du feu, rouge pour un stop, blanche pour céder), les voitures qui croisent, et la flèche de la voie réservée au tournant.</figcaption>
+      <canvas id="c4-dessus" role="img" aria-label="La route vue de dessus autour de la voiture, avec ses voies et les autres usagers"></canvas>
+    </figure>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Les agents contraintes</b> La criticité de chaque agent dur à cet instant (1 − jeu ÷ échelle), en ambre le plus critique ; « absent » quand rien ne l'oblige ici. Dessous, les criticités molles, qui ne pèsent que sur le coût.</figcaption>
+        <canvas id="c4-agents" role="img" aria-label="La criticité de chaque agent contrainte à cet instant"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Le trajet entier</b> La vitesse, conducteur seul (gris) et partagé (bleu), sous la vitesse permise (rosé au-dessus). Dessous, la voie occupée en partage, qui conduit (vert : le système), ses demandes de main (triangles), et les pas hors sûreté (traits rouges ; haut : conducteur seul, bas : partagé). Touchez pour vous placer.</figcaption>
+        <canvas id="c4-trajet" role="img" aria-label="La vitesse et la voie sur tout le trajet, pour les deux conduites"></canvas>
+      </figure>
+    </div>
+    <p class="etat" id="e4-etat" aria-live="polite"></p>
+  </section>

@@ -2,7 +2,7 @@
 # puis les générateurs de scripts/ (menu.py en dernier)
 import os, re
 S = os.path.join(os.path.dirname(os.path.abspath(__file__)), ''); D = os.path.join(S, '../../../docs/')
-ref = open(D + 'cuisine.html').read(); css = ref[:ref.index('<style id="site-nav-style">')]
+ref = open(D + 'cuisine.html').read().removeprefix('<meta charset="utf-8">\n'); css = ref[:ref.index('<style id="site-nav-style">')]
 css = re.sub(r'<title>.*?</title>', '<title>Voler dans un monde qui change</title>', css)
 css = re.sub(r'/\* Layout :.*?\*/', "/* Layout : le cas, le modèle faux, le bouclier ; quatre chapitres (le dernier en 3D), chacun avec son lecteur ; les mesures et les limites. */", css, flags=re.S)
 css = css[:css.index('/* Cuisine : le plateau')].rstrip() + '\n' + open(S + '../page/page.css').read() + open(S + 'page.css').read() + '</style>\n'

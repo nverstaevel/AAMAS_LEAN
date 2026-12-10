@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Le tube, sur un exemple</title>
+<style>
+:root{--fg:#1f1f1f;--mu:#666;--bg:#fff;--fond:#f3f2ee;--ok:#2f7d32;--ko:#b3261e}
+@media (prefers-color-scheme:dark){:root{--fg:#eee;--mu:#aaa;--bg:#1b1b1b;--fond:#2a2a2a;--ok:#7bc67e;--ko:#f28b82}}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:760px;margin:24px auto;padding:0 16px;line-height:1.6}
+button{font:inherit;font-size:13px;background:none;color:var(--fg);border:1px solid #8886;border-radius:8px;padding:4px 10px;cursor:pointer}
+.barre{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:8px 0;font-size:13px;color:var(--mu)}
+svg text{fill:var(--mu);font-size:12px}
+.cartes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.carte{background:var(--fond);border-radius:8px;padding:10px 14px}.carte b{font-size:22px;font-weight:500}
+</style></head><body>
+<h2 style="font-weight:500">Boucle ouverte ou tube : une voiture qui garde sa voie pendant 2,5 s</h2>
+<p style="color:var(--mu);font-size:14px">Le plan est la ligne pointillée. Chaque 0,1 s, la vraie voiture s'en écarte d'au plus l'erreur annoncée (le curseur). Orange : personne ne corrige pendant l'horizon. Vert : un correcteur ramène la voiture vers le plan. Les bandes sont les marges ; les fines lignes, de vraies trajectoires tirées au hasard.</p>
+<div class="barre"><span>Montrer</span><button id="b-deux" onclick="mode('deux')">Les deux</button><button id="b-ouv" onclick="mode('ouv')">Boucle ouverte</button><button id="b-tube" onclick="mode('tube')">Tube</button><button onclick="tire()">Nouvelles trajectoires</button></div>
+<div class="barre"><span style="min-width:170px">Erreur annoncée par pas</span><input type="range" id="eps" min="0.01" max="0.08" step="0.005" value="0.04" style="flex:1" oninput="dessine()"><span id="eps-l" style="min-width:70px;text-align:right;color:var(--fg)"></span></div>
+<svg width="100%" viewBox="0 0 680 400" role="img" aria-label="La marge en boucle ouverte s'élargit avec le temps et franchit le marquage ; celle du tube reste étroite.">
+<rect x="60" y="30" width="580" height="280" fill="var(--fond)" rx="4"/>
+<g id="bandes"></g>
+<line x1="60" y1="30" x2="640" y2="30" stroke="var(--mu)" stroke-width="2"/><line x1="60" y1="310" x2="640" y2="310" stroke="var(--mu)" stroke-width="2"/>
+<line x1="60" y1="170" x2="640" y2="170" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="8 5"/>
+<line id="lh" x1="60" x2="640" stroke="#E24B4A" stroke-dasharray="3 3"/><line id="lb" x1="60" x2="640" stroke="#E24B4A" stroke-dasharray="3 3"/>
+<g id="traj"></g>
+<text x="54" y="174" text-anchor="end">plan</text><text x="54" y="34" text-anchor="end">bord</text><text x="54" y="314" text-anchor="end">bord</text>
+<text id="tlim" x="636" y="0" text-anchor="end" style="fill:#E24B4A">marquage (0,85 m)</text>
+<text x="60" y="330">0 s</text><text x="640" y="330" text-anchor="end">2,5 s (fin de l'horizon)</text>
+<rect x="60" y="350" width="14" height="10" fill="#D85A30" fill-opacity=".25" stroke="#D85A30"/><text x="80" y="359">marge en boucle ouverte</text>
+<rect x="250" y="350" width="14" height="10" fill="#1D9E75" fill-opacity=".3" stroke="#1D9E75"/><text x="270" y="359">marge du tube</text>
+<line x1="60" y1="382" x2="80" y2="382" stroke="#D85A30"/><text x="86" y="386">vraie trajectoire, personne ne corrige</text>
+<line x1="320" y1="382" x2="340" y2="382" stroke="#1D9E75"/><text x="346" y="386">vraie trajectoire, corrigée</text>
+</svg>
+<div class="cartes"><div class="carte"><div style="font-size:13px;color:var(--mu)">Boucle ouverte : marge à 2,5 s</div><b id="m-ouv"></b><div id="v-ouv" style="font-size:13px"></div></div>
+<div class="carte"><div style="font-size:13px;color:var(--mu)">Tube : marge à 2,5 s</div><b id="m-tube"></b><div id="v-tube" style="font-size:13px"></div></div></div>
+<script>
+const DT=0.1,N=25,K1=4,K2=4,LIM=0.85,X0=60,X1=640,YC=170,S=80;let M='deux',W=[];
+const X=k=>X0+(X1-X0)*k/N,Y=y=>YC-y*S;
+const mul=(a,b)=>[[a[0][0]*b[0][0]+a[0][1]*b[1][0],a[0][0]*b[0][1]+a[0][1]*b[1][1]],[a[1][0]*b[0][0]+a[1][1]*b[1][0],a[1][0]*b[0][1]+a[1][1]*b[1][1]]];
+const AO=[[1,DT],[0,1]],AT=[[1,DT],[-K1*DT,1-K2*DT]];
+function marge(A,e){const m=[0];let P=[];for(let k=0;k<N;k++){P=P.map(p=>mul(A,p));P.push([[1,0],[0,1]]);m.push(P.reduce((s,p)=>s+Math.abs(p[0][1])*e,0));}return m;}
+function simule(A,w){let y=0,v=0;const o=[0];for(let k=0;k<N;k++){const y2=A[0][0]*y+A[0][1]*v,v2=A[1][0]*y+A[1][1]*v+w[k];y=y2;v=v2;o.push(y);}return o;}
+function tire(){W=[];for(let i=0;i<7;i++){const s=i%2?1:-1;W.push(Array.from({length:N},(_,k)=>Math.max(-1,Math.min(1,(Math.random()*2-1)*.6+s*.4*Math.sin(k/6+i)))));}dessine();}
+function bande(m,c,o){let d='M'+X(0)+' '+Y(m[0]);for(let k=1;k<=N;k++)d+=' L'+X(k)+' '+Y(Math.min(m[k],2.1));for(let k=N;k>=0;k--)d+=' L'+X(k)+' '+Y(-Math.min(m[k],2.1));return '<path d="'+d+' Z" fill="'+c+'" fill-opacity="'+o+'" stroke="'+c+'" stroke-width=".8"/>';}
+const ligne=(ys,c)=>'<polyline fill="none" stroke="'+c+'" stroke-opacity=".85" points="'+ys.map((y,k)=>X(k)+','+Y(Math.max(-2.1,Math.min(2.1,y)))).join(' ')+'"/>';
+const f=x=>x.toFixed(2).replace('.',',')+' m';
+function dessine(){const e=+document.getElementById('eps').value;document.getElementById('eps-l').textContent=e.toFixed(3).replace('.',',')+' m/s';
+const mo=marge(AO,e),mt=marge(AT,e);let b='',t='';
+if(M!=='tube'){b+=bande(mo,'#D85A30',.18);W.forEach(w=>t+=ligne(simule(AO,w.map(x=>x*e)),'#D85A30'));}
+if(M!=='ouv'){b+=bande(mt,'#1D9E75',.3);W.forEach(w=>t+=ligne(simule(AT,w.map(x=>x*e)),'#1D9E75'));}
+document.getElementById('bandes').innerHTML=b;document.getElementById('traj').innerHTML=t;
+[['lh',LIM],['lb',-LIM]].forEach(([id,v])=>{const l=document.getElementById(id);l.setAttribute('y1',Y(v));l.setAttribute('y2',Y(v));});
+document.getElementById('tlim').setAttribute('y',Y(LIM)-6);
+const ok=(x,id)=>{const el=document.getElementById(id);el.textContent=x<=LIM?'Tient sous 0,85 m : plan garanti':'Dépasse 0,85 m : pas de garantie, on rend la main';el.style.color=x<=LIM?'var(--ok)':'var(--ko)';};
+document.getElementById('m-ouv').textContent=f(mo[N]);document.getElementById('m-tube').textContent=f(mt[N]);ok(mo[N],'v-ouv');ok(mt[N],'v-tube');
+['deux','ouv','tube'].forEach(k=>document.getElementById('b-'+k).style.borderColor=k===M?'var(--fg)':'');}
+function mode(m){M=m;dessine();}
+tire();
+</script></body></html>

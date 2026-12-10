@@ -574,5 +574,6 @@ const Direct = (() => {
   }
 
   return { nouvelle, avance, chiffres, oublie: () => { KS[VEH] = neuf(); K = KS[VEH]; },
-           agents: () => K.agents, trajets: () => K.trajets, etat: () => L, fini: () => !L || L.M.fini || L.M.t >= tmax(L.R), ECH, ey: () => EY, PCI, vehicule: () => VEH };
+           agents: () => K.agents, trajets: () => K.trajets, etat: () => L, fini: () => !L || L.M.fini || L.M.t >= tmax(L.R), ECH, ey: () => EY, PCI, vehicule: () => VEH,
+           outils: { Rng, route, carte, voiture, KCell, inverse, feu, cherche, ent, at, fen, interp, VE } };   // pour la version 4 (vitesse4/page/direct4.js)
 })();

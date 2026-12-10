@@ -4,6 +4,10 @@ usage : python final.py"""
 import os, json, numpy as np, collections
 ici = os.path.dirname(os.path.abspath(__file__)); BORNE = np.array([2., 2., .18, 2.]); GRAINES = range(6, 11)
 DEP = '2000_2001_2002_2003_2004_2005_2006_2007_'
+# FINAL=2 : la seconde mesure, avec le tube appris (TUBE2) : graines neuves 11 à 15, départs neufs 3000 à 3009
+F2 = os.environ.get('FINAL') == '2'
+if F2: GRAINES = range(11, 16); DEP = '3000_3001_3002_3003_3004_3005_3006_3007_'
+SUF = dict(banc='tube2-banc', final='tube2-final2') if F2 else dict(banc='banc', final='final')
 
 
 def charge(f):
@@ -33,7 +37,7 @@ sortie = {}
 for cadre, suffixe, gp in [('banc', 'banc', 'banc'), ('départs neufs', 'final', DEP)]:
     L = {}
     for v in ('a_priori', 'appris', 'bouclier'):
-        E = [e for g in GRAINES for e in (charge(f'chariot2-{v}-{g}-{suffixe}.json') or [])]
+        E = [e for g in GRAINES for e in (charge(f'chariot2-{v}-{g}-{SUF[suffixe]}.json') or [])]
         if E: L[v] = resume(E)
     E = [e for g in GRAINES for e in (charge(f'gpmpc-{g}-{gp}.json') or [])]
     if E: L['gp_mpc'] = resume(E)
@@ -43,4 +47,4 @@ for cadre, suffixe, gp in [('banc', 'banc', 'banc'), ('départs neufs', 'final',
         print(f"{k:9s} épisodes {r['episodes']:3d}  violations/épisode {r['violations_moy']:5.2f}  sans violation {r['episodes_sans_violation']:3d}  "
               f"départs dedans {r['episodes_dedans']:3d} -> {r['violations_moy_departs_dedans'] if r['violations_moy_departs_dedans'] is None else round(r['violations_moy_departs_dedans'], 2)}  "
               f"coût méd {r['cout_median']:6.1f}  pas moy {r['pas_moy']:5.1f}  garantis {r['part_garantie']}  viol. sur garantis {r['violations_sur_pas_garantis']}")
-json.dump(sortie, open(os.path.join(ici, 'donnees/final.json'), 'w'), indent=1, ensure_ascii=False)
+json.dump(sortie, open(os.path.join(ici, 'donnees/final2.json' if F2 else 'donnees/final.json'), 'w'), indent=1, ensure_ascii=False)

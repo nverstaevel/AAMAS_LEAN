@@ -24,6 +24,12 @@ ici = os.path.dirname(os.path.abspath(__file__))
 N_SQP = int(os.environ.get('N_SQP', 3)); RAYON = float(os.environ.get('RAYON', 3.)); ECART = 1e5
 EPISODES = int(os.environ.get('EPISODES', 30))
 FRACTIONS = (.5, .25, 0.)   # repli gradué du bouclier
+# Secours : un autre contrôleur (GP-MPC du banc, appris sur la même graine) prend le pas quand le bouclier ne garantit pas.
+# Variantes « hybride » (kCELL quand garanti, GP-MPC sinon) et « gp_mpc » (GP-MPC à tous les pas, même boucle, mêmes départs).
+# SECOURS = (choisir(obs, info_env) -> u, remettre()) ; posé par le programme principal. Le statut du bouclier est gardé ;
+# J['secours'] dit quels pas le secours a joués.
+SECOURS = None; SECOURS_TOUJOURS = False
+JEU = os.environ.get('JEU', '') != ''   # comme drone.py : jeu du plan sur l'horizon et longueur couverte, pour l'alerte graduée
 TRACE = os.environ.get('TRACE', '') != ''   # garde les plans de chaque pas (pour la page)
 BETA = float(os.environ.get('BETA', 1.))   # poids de l'exploration (chaque terme rapporté à sa médiane)
 
@@ -45,13 +51,48 @@ def pas(E, o, p, s, u, eps0, gate):
     dmin = jnp.min(jnp.where(jnp.isfinite(I['d2']), I['d2'], 1e30))
     g = gate * jnp.exp(-jnp.maximum(dmin - o['seuil'], 0.) / o['seuil'])   # 1 chez les voisins (kCELL), décroît au-delà
     sig = 2 * (I['w'][:, None] * jnp.sqrt(E['V'][I['I']])).sum(0)          # 2σ : de l'ordre d'un quantile à 95 %
-    return symbolique(p, s, u) + g * y, g * sig + (1 - g) * eps0, g
+    ech = 1.
+    if 'QA' in p:   # borne conforme (CONFORME) : l'échelle (log) de l'agent dominant si les agents parlent, la globale sinon
+        ech = jnp.exp(jnp.where(g >= .5, p['QA'][I['I'][jnp.argmax(I['w'])]], p['QG']))
+    return symbolique(p, s, u) + g * y, (g * sig + (1 - g) * eps0) * ech, g
+
+
+# Borne conforme adaptative (AMAS/Conforme.lean), comme pour le drone : log de l'échelle, une par agent contexte (et une pour l'a
+# priori), pas réglé par la criticité (KCRIT). Désactivée si CONFORME est vide.
+CONFORME = os.environ.get('CONFORME', ''); ALPHA_C = float(CONFORME or 0.); GAMMA_C = float(os.environ.get('GAMMA_C', .2))
+KCRIT = float(os.environ.get('KCRIT', 1)); ECH = None; ECHA = None; HIST = []
 
 
 def plan(E, o, p, s0, U, eps0, gate):
     def f(s, u):
         s2, e, g = pas(E, o, p, s, u, eps0, gate); return s2, (s2, e, g)
     return jax.lax.scan(f, s0, U)[1]
+
+
+TUBE2 = os.environ.get('TUBE2', '') == '1'
+
+
+def phi_marge(Acl, eps):
+    """M_k = Σ_{j ≤ k} |Φ(k, j)| ε_j, Φ(k, j) = A_k … A_{j+1} : l'écart au plan sous le correcteur, borné pas à pas."""
+    T_ = Acl.shape[0]
+    def f(Ph, k):
+        Ph = jnp.einsum('ab,jbc->jac', Acl[k], Ph).at[k].set(jnp.eye(4))
+        masque = (jnp.arange(T_) <= k)[:, None]
+        return Ph, (jnp.einsum('jab,jb->ja', jnp.abs(Ph), eps) * masque).sum(0)
+    return jax.lax.scan(f, jnp.zeros((T_, 4, 4)), jnp.arange(T_))[1]
+
+
+def tube_appris(A, B, eps, Acl_a, M_a):
+    """Deux correcteurs, une marge chacun ; on garde, plan par plan, celle qui serre le moins les limites (comme le volant).
+    L'a priori : la marge actuelle, resserrée par la forme exacte. L'appris : LQR sur le modèle appris moyen (Riccati)."""
+    Am, Bm = A.mean(0), B.mean(0); Qm, Rm = jnp.diag(Q), jnp.array([[R]])
+    def ric(P, _):
+        K_ = -jnp.linalg.solve(Rm + Bm.T @ P @ Bm, Bm.T @ P @ Am); return Qm + Am.T @ P @ (Am + Bm @ K_), None
+    P, _ = jax.lax.scan(ric, Qm, None, length=300)
+    K2 = -jnp.linalg.solve(Rm + Bm.T @ P @ Bm, Bm.T @ P @ Am)
+    M_a = jnp.minimum(M_a, phi_marge(Acl_a, eps)); M_l = phi_marge(A + B @ K2[None], eps)
+    ok = jnp.all(jnp.isfinite(M_l)) & (jnp.sum(M_l / BORNE[None]) < jnp.sum(M_a / BORNE[None]))
+    return jnp.where(ok, M_l, M_a)
 
 
 @partial(jax.jit, static_argnums=(1,))
@@ -77,6 +118,8 @@ def linearise(E, o, p, s0, U, eps0, gate, avec_marge):
         a, e = ae; m2 = jnp.abs(a) @ m + e; return m2, m2
     _, Mb = jax.lax.scan(boite, jnp.zeros(4), (Acl, eps))
     M = jnp.minimum(Me, Mb)
+    if TUBE2:   # le tube du volant : correcteur LQR sur le modèle appris (moyen le long du plan), marge Σ_j |Φ(k, j)| ε_j
+        M = tube_appris(A, B, eps, Acl, M)
     # le bouclier ne garantit rien au-delà du premier pas hors couverture (hypothèse hc du théorème) : là, contrainte nominale.
     # Le modèle exact (gate = 0) se fie à son erreur mesurée partout ; il est « couvert » partout.
     couvert = jnp.cumprod(jnp.where(gate > 0, gam >= .5, True))
@@ -88,6 +131,7 @@ class QP:
     """min Σ_t (s_t - but)ᵀQ(s_t - but) + terminal P + R Σ u² + ECART Σ écarts,  s = S̄ + Γ δu,  |s_t| ≤ borne - m_t + écart,
     |u| ≤ UMAX, |δu| ≤ RAYON. Construit une fois par modèle (P dépend du modèle), paramètres pour le reste (DPP)."""
     def __init__(self, P, filtre=False):
+        self.P = P
         self.G = cp.Parameter((T * 4, T)); self.S = cp.Parameter(T * 4); self.ub = cp.Parameter(T * 4); self.U = cp.Parameter(T)
         self.du = cp.Variable(T); self.e = cp.Variable(T * 4, nonneg=True)
         s = self.S + self.G @ self.du; u = self.U + self.du
@@ -96,6 +140,27 @@ class QP:
         self.haut = s <= self.ub + self.e; self.bas = -s <= self.ub + self.e
         cout = (cp.sum_squares(self.du) if filtre else cp.sum_squares(W @ (s - but)) + R * cp.sum_squares(u)) + ECART * cp.sum(self.e)
         self.pb = cp.Problem(cp.Minimize(cout), [self.haut, self.bas, cp.abs(u) <= UMAX, cp.abs(self.du) <= RAYON])
+
+    def resout_alpha(self, G, S, M, U):
+        """Repli continu (REPLI=continu) : la plus grande part α ∈ [0, 1] de la marge encore tenable, d'abord sans écart, puis
+        le coût. Lexicographique par les poids : un écart coûte 1e6, une part de marge perdue 1e4, puis le suivi."""
+        if not hasattr(self, 'pa'):
+            self.Ma = cp.Parameter(T * 4, nonneg=True); self.al = cp.Variable(); self.ea = cp.Variable(T * 4, nonneg=True)
+            s = self.S + self.G @ self.du; u = self.U + self.du; b = np.tile(np.asarray(BORNE), T)
+            W = np.kron(np.eye(T), np.diag(np.sqrt(np.asarray(Q)))); L = np.linalg.cholesky(np.asarray(self.P)).T; W[-4:, -4:] = L
+            but = np.tile(np.asarray(BUT), T)
+            # α M : un paramètre fois une variable scalaire, affine en α (DPP)
+            cons = [s <= b - cp.multiply(self.al, self.Ma) + self.ea, -s <= b - cp.multiply(self.al, self.Ma) + self.ea,
+                    self.al >= 0, self.al <= 1, cp.abs(u) <= UMAX, cp.abs(self.du) <= RAYON]
+            self.pa = cp.Problem(cp.Minimize(cp.sum_squares(W @ (s - but)) + R * cp.sum_squares(u) + 1e6 * cp.sum(self.ea) - 1e4 * self.al), cons)
+            self.consa = cons
+        self.G.value = np.asarray(G); self.S.value = np.asarray(S).ravel(); self.Ma.value = np.maximum(np.asarray(M).ravel(), 0.); self.U.value = np.asarray(U).ravel()
+        try:
+            self.pa.solve(solver=cp.CLARABEL)
+        except cp.SolverError:
+            return None
+        if self.du.value is None or self.al.value is None: return None
+        return self.du.value, self.ea.value, self.consa[0].dual_value, self.consa[1].dual_value, float(np.clip(self.al.value, 0, 1))
 
     def resout(self, G, S, ub, U):
         self.G.value = np.asarray(G); self.S.value = np.asarray(S).ravel(); self.ub.value = np.asarray(ub).ravel(); self.U.value = np.asarray(U).ravel()
@@ -137,6 +202,7 @@ def cem_explo(E, o, p, s0, mu, cle, eps0, beta, mode):
 
 
 RESSERRE = int(os.environ.get('RESSERRE', 0))   # resserrements après une vérification ratée (0 : aucun)
+REPLI = os.environ.get('REPLI', '')   # 'continu' : la plus grande part de marge tenable, au lieu des fractions ½, ¼, 0
 VERIF = tuple(json.loads(os.environ.get('VERIF', '[1]')))   # pas de la recherche linéaire sur le modèle ; [1] (retenu) : vérifier sans chercher, le plan ne change pas
 
 
@@ -172,7 +238,11 @@ def commande(E, o, p, qp, s, Uprec, cle, eps0, gate, avec_marge, explo=None):
         r = qp.resout(G, S, ub, U); garanti = True
         if r is not None and avec_marge and r[1].max() > 1e-5:   # bouclier infaisable : la plus grande part α de la marge encore faisable
             garanti = False
-            for a in FRACTIONS:
+            if REPLI == 'continu':
+                r2 = qp.resout_alpha(G, S, M, U)
+                if r2 is not None:
+                    al = max(0., r2[4] - 1e-3); r = r2[:4]; statut = f'repli {al:.3f}'
+            for a in (FRACTIONS if REPLI != 'continu' else ()):
                 r2 = qp.resout(G, S, jnp.maximum(BORNE[None] - a * M, 0.), U)
                 if r2 is not None and (r2[1].max() <= 1e-5 or a == 0.):
                     r = r2; statut = f'repli {a}'; break
@@ -208,18 +278,35 @@ def commande(E, o, p, qp, s, Uprec, cle, eps0, gate, avec_marge, explo=None):
     if info is not None and avec_marge and gate > 0 and fraction(statut) > 0 and float(jnp.abs(M[0]).sum()) == 0.:
         statut = 'non couvert'; info['garanti'] = False
     if TRACE and info is not None: info['hist'] = hist + [(np.asarray(U)[:, 0], np.asarray(S), None)]
+    if JEU and info is not None: info['S'] = np.asarray(S); info['marge'] = np.asarray(M)
     if info is not None: info['statut'] = statut; info['U'] = np.asarray(U)
     else: info = dict(statut='echec', U=np.asarray(U))
     return U, info
 
 
 def episode(env, E, o, p, qp, cle, eps0, gate, avec_marge, apprend=False, explo=None):
-    obs, _ = env.reset(); s = np.asarray(obs, float); U = jnp.zeros((T, 1))
-    J = dict(etats=[s.tolist()], actions=[], violations=0, causes=[], infaisables=0, marges=[])
+    global ECH, ECHA
+    obs, info_e = env.reset(); s = np.asarray(obs, float); U = jnp.zeros((T, 1))
+    if SECOURS: SECOURS[1]()
+    J = dict(etats=[s.tolist()], actions=[], violations=0, causes=[], infaisables=0, marges=[], err=[], eps=[])
+    if CONFORME and ECH is None:
+        ECH = np.array(json.load(open(os.environ['ECH0']))) if os.environ.get('ECH0') else np.zeros(4)
+        ECHA = np.array(json.load(open(os.environ['ECHA0']))) if os.environ.get('ECHA0') else np.tile(ECH, (len(E['M']), 1))
+    pj = jax.jit(lambda E, p, s, u: pas(E, o, p, s, u, eps0, gate))
+    dom = jax.jit(lambda E, s, u: (lambda yI: yI[1]['I'][jnp.argmax(yI[1]['w'])])(K.predit(E, o, entree(s, u))))
+    p0 = p
     for t in range(env.CTRL_FREQ * env.EPISODE_LEN_SEC):
         cle, k = jax.random.split(cle)
-        U, info = commande(E, o, p, qp, s, U, k, eps0, gate, avec_marge, explo=explo)
+        p = {**p0, 'QA': jnp.asarray(ECHA), 'QG': jnp.asarray(ECH)} if CONFORME else p0
+        U, info = (U, dict(statut='secours', U=np.asarray(U))) if SECOURS_TOUJOURS else commande(E, o, p, qp, s, U, k, eps0, gate, avec_marge, explo=explo)
+        sec = SECOURS is not None and (SECOURS_TOUJOURS or info['statut'] != 'garanti')
+        if sec: U = U.at[0].set(jnp.atleast_1d(jnp.asarray(SECOURS[0](obs, info_e), float)))
+        if SECOURS: J.setdefault('secours', []).append(bool(sec))
         J.setdefault('statuts', []).append(info['statut'])
+        if JEU and 'S' in info:
+            S_, M_, B_ = info['S'], info['marge'], np.asarray(BORNE)
+            J.setdefault('jeu', []).append(((B_[None] - np.abs(S_) - M_) / B_[None]).min(1).round(4).tolist())
+            cz = np.where(np.abs(M_).sum(1) == 0)[0]; J.setdefault('couv', []).append(int(cz[0]) if len(cz) else len(M_))
         if TRACE: J.setdefault('plans', []).append(info['U'][:, 0].tolist()); J.setdefault('mults', []).append(np.asarray(info.get('mult', np.zeros((T, 4)))).tolist()); J.setdefault('sqp', []).append(info.get('hist', []))
         if 'mult' in info:
             m = info['mult']
@@ -229,10 +316,23 @@ def episode(env, E, o, p, qp, cle, eps0, gate, avec_marge, apprend=False, explo=
             if info['ecarts'].max() > 1e-5: J['infaisables'] += 1
             J['sans_garantie'] = J.get('sans_garantie', 0) + (not info['garanti'])
             J['marges'].append(info['marge'][[0, 4, 9, 19]].tolist())
-        u = np.asarray(U[0]); obs, _, fini, info2 = env.step(u); s2 = np.asarray(obs, float)
+        u = np.asarray(U[0]); obs, _, fini, info2 = env.step(u); s2 = np.asarray(obs, float); info_e = info2
+        sp, ep, g = [np.asarray(x) for x in pj(E, p0, jnp.array(s), jnp.array(u))]   # prévu, erreur annoncée sans échelle
+        if CONFORME:   # borneC sur la sous-suite de l'agent dominant (ou de l'a priori si g < 1/2), en log
+            i = int(dom(E, jnp.array(s), jnp.array(u))); q = ECHA[i] if float(g) >= .5 else ECH
+            sc = np.log(np.maximum(np.abs(s2 - sp) / np.maximum(ep, 1e-12), 1e-6)); ep = ep * np.exp(q)
+            rate = sc > q; HIST.append(rate); del HIST[:-20]
+            crit = np.abs(np.mean(HIST, 0) - ALPHA_C) / max(ALPHA_C, 1 - ALPHA_C)
+            q = q + GAMMA_C * (1 + (KCRIT - 1) * crit) * np.where(rate, 1 - ALPHA_C, -ALPHA_C)
+            if float(g) >= .5: ECHA[i] = q
+            else: ECH = q
+        J['err'].append(np.abs(s2 - sp).round(6).tolist()); J['eps'].append(np.asarray(ep).round(6).tolist())
         if apprend:
-            y = s2 - np.asarray(symbolique(p, jnp.array(s), jnp.array(u)))
+            n_av = np.asarray(E['n']).copy()
+            y = s2 - np.asarray(symbolique(p0, jnp.array(s), jnp.array(u)))
             E = K.apprend(E, o, entree(jnp.array(s), jnp.array(u)), jnp.array(y))
+            if CONFORME:
+                for i_ in np.nonzero(np.asarray(E['n']) < n_av)[0]: ECHA[i_] = ECH
         J['violations'] += int(info2.get('constraint_violation', 0)); J['actions'].append(u.tolist()); J['etats'].append(s2.tolist()); s = s2
         U = jnp.concatenate([U[1:], U[-1:]])
         if fini: break
@@ -273,12 +373,25 @@ if __name__ == '__main__':
         ea, ex = jnp.array(A['eps_a_priori']), jnp.array(A['eps_exact']); vide = nouveau()[0]
         V = dict(a_priori=(vide, pf, qpf, ea, 0., 1.), appris=(E, pf, qpf, ea, 1., 0.), bouclier=(E, pf, qpf, ea, 1., 1.),
                  exact=(vide, pv, qpv, ex, 0., 0.), exact_bouclier=(vide, pv, qpv, ex, 0., 1.))
+        V['hybride'] = V['gp_mpc'] = V['bouclier']
+        if {'hybride', 'gp_mpc'} & set(sys.argv[3:]):   # GP-MPC du banc, appris sur la graine g (gpmpc.py)
+            import gpmpc; from functools import partial as _p
+            tc = {**gpmpc.TC, 'cost': 'quadratic', 'normalized_rl_action_space': False, 'seed': g}
+            ac = {**gpmpc.AC, 'prior_info': {'prior_prop': dict(gpmpc.AC['prior_info']['prior_prop'])}, 'parallel': False}
+            sortie = os.path.join(ici, f'donnees/gpmpc-secours-{g}'); os.makedirs(sortie, exist_ok=True)
+            gp = gpmpc.make('gp_mpc', _p(gpmpc.make, 'cartpole', **tc), seed=g, output_dir=sortie, **ac); t0 = time.time(); gp.learn()
+            print(f'GP-MPC appris, graine {g}, {time.time() - t0:.0f} s', flush=True)
+            SEC = (lambda ob, inf: np.atleast_1d(gp.select_action(ob, inf)), gp.reset)
         departs = os.environ.get('DEPARTS', 'banc'); nom = 'banc' if departs == 'banc' else os.environ.get('NOM', 'departs')
         for v in sys.argv[3:]:
             Ev, p, qp, e0, gate, am = V[v]; R_ = []; cle = jax.random.PRNGKey(g)   # mêmes tirages pour chaque variante
+            SECOURS = SEC if v in ('hybride', 'gp_mpc') else None; SECOURS_TOUJOURS = v == 'gp_mpc'
             envs = [banc(randomized_init=False)] if departs == 'banc' else [banc(randomized_init=True, seed=s) for s in map(int, departs.split(','))]
             for e in envs:
                 cle, k = jax.random.split(cle)
                 _, J = episode(e, Ev, o, p, qp, k, e0, gate, am)
                 R_.append(J); print(f'{v} graine {g} pas {J["pas"]} violations {J["violations"]} infaisables {J["infaisables"]} coût {J["cout"]:.1f} causes {len(J["causes"])}', flush=True)
             json.dump(R_, open(os.path.join(ici, f'donnees/chariot2-{v}-{g}{sx}-{nom}.json'), 'w'))
+            if CONFORME:
+                json.dump(np.asarray(ECH).tolist(), open(os.path.join(ici, f'donnees/chariot2-ech-{g}{sx}-{nom}.json'), 'w'))
+                json.dump(np.asarray(ECHA).tolist(), open(os.path.join(ici, f'donnees/chariot2-echa-{g}{sx}-{nom}.json'), 'w'))

@@ -37,6 +37,7 @@ else:
     IACC = jnp.array([5, 9, 10, 11])                         # ż, p, q, r
     MODES = np.array([[1., 1., 1., 1.], [1., 1., -1., -1.], [-1., 1., 1., -1.], [-1., 1., -1., 1.]])   # monter, rouler, tanguer, lacet
 R = .1; T = 20                                           # R et horizon du MPC du banc
+VERIFIE = os.environ.get('VERIFIE', '1') == '1'   # garder le dernier itéré SQP revérifié (0 : comme avant, pour comparer)
 N_SQP = int(os.environ.get('N_SQP', 3)); RAYON = float(os.environ.get('RAYON', .05)); ECART = 1e5
 # pessimisme hors couverture (AMAS/CommandeApprise.lean, prudence_suffit) : chaque pas du plan paie PESS fois son manque de
 # couverture, la distance (Mahalanobis, en unités du seuil) à l'agent le plus proche au-delà de γ = ½ ; nul sur un pas couvert
@@ -52,6 +53,10 @@ BRUIT_DIFF = float(os.environ.get('BRUIT_DIFF', 1.))   # démonstrations : facte
 # relais (RELAIS=1) : le contrôleur part aussi du plan du pilote (le PID déroulé sur le modèle appris), et lui rend la main pour
 # tout pas que ses agents ne couvrent pas (γ < ½) ; ces pas-là sont étiquetés « pilote »
 RELAIS = os.environ.get('RELAIS', '') not in ('', '0'); _PILOTE = None
+# JEU=1 : à chaque pas, le jeu du plan sur l'horizon (place qui reste entre le plan prévu, sa marge et la limite, rapportée à la
+# demi-largeur ; négatif : le plan ne tient pas la marge) et la longueur couverte (pas d'horizon avant la première marge nulle).
+# Sert à l'alerte graduée (diagnostic/alerte.py) ; ne change pas le contrôleur.
+JEU = os.environ.get('JEU', '') != ''
 TRACE = os.environ.get('TRACE', '') != ''   # garde le plan, sa marge et sa couverture à chaque pas (pour la page)
 MODELE = os.environ.get('MODELE', '')       # suffixe du modèle appris lu (drone-modele-<graine><MODELE>.npz)
 
@@ -101,7 +106,16 @@ def parametres(env, coef):
     return p
 
 
-def entree(p, s, u): return jnp.concatenate([s, (u - p['uin']) / (p['uhi'] - p['ulo'])])
+# ce que voient les agents (ENTREE) : 'complete', l'état entier et les poussées ; 'reduite', les angles et les poussées seulement.
+# La cinématique (la position avance de la vitesse, l'angle de sa vitesse angulaire) est exacte dans le modèle faux ; ce qu'il
+# rate (masse, inertie, vent) passe par les accélérations, qui ne dépendent que de l'inclinaison et des poussées : la physique
+# est la même partout, les agents n'ont pas à découper l'espace selon la position ou la vitesse.
+ENTREE = os.environ.get('ENTREE', 'complete'); IANG = jnp.array([4] if DIM == 2 else [6, 7, 8])
+NE = (len(IANG) if ENTREE == 'reduite' else NX) + NU
+
+
+def entree(p, s, u):
+    return jnp.concatenate([s[..., IANG] if ENTREE == 'reduite' else s, (u - p['uin']) / (p['uhi'] - p['ulo'])])
 
 
 def regle(E, o, p):
@@ -187,7 +201,7 @@ def plan_pilote(E, o, p, pil, s):
 
 
 def nouveau(**kw):
-    return K.nouveau(NX + NU, NX, **{'N': 512, **json.loads(os.environ.get('KCELL', '{}')), **kw})
+    return K.nouveau(NE, NX, **{'N': 512, **json.loads(os.environ.get('KCELL', '{}')), **kw})
 
 
 def charge(g, **kw):
@@ -202,7 +216,10 @@ def pas(E, o, p, s, u, eps0, gate):
     dmin = jnp.min(jnp.where(jnp.isfinite(I['d2']), I['d2'], 1e30))
     g = gate * jnp.exp(-jnp.maximum(dmin - o['seuil'], 0.) / o['seuil'])
     sig = 2 * (I['w'][:, None] * jnp.sqrt(E['V'][I['I']])).sum(0)
-    return symbolique(p, s, u) + g * y, g * sig + (1 - g) * eps0, g
+    ech = p.get('ech', 1.)
+    if 'QA' in p:   # échelle par agent (CAGENT) : celle de l'agent dominant si les agents parlent (g ≥ 1/2), la globale sinon
+        ech = jnp.exp(jnp.where(g >= .5, p['QA'][I['I'][jnp.argmax(I['w'])]], p['QG']))
+    return symbolique(p, s, u) + g * y, (g * sig + (1 - g) * eps0) * ech, g   # ech : l'échelle conforme (CONFORME)
 
 
 def plan(E, o, p, s0, U, eps0, gate):
@@ -227,6 +244,46 @@ def couverture_plan(E, o, p, s0, U, eps0, gate):
     return q(U), jax.jacfwd(q)(U).reshape(T, T * NU)
 
 
+TUBE2 = os.environ.get('TUBE2', '') == '1'
+# Borne conforme adaptative (AMAS/Conforme.lean) : l'erreur annoncée est multipliée, composante par composante, par une échelle
+# q ; après chaque pas, q monte de γ(1 − α) si l'erreur réelle a dépassé la borne, baisse de γα sinon. Le taux de ratés tend vers α
+# sur toute suite (rates_proches). La marge utilise max(q, 0). Désactivée par défaut (CONFORME vide).
+CONFORME = os.environ.get('CONFORME', '')
+ALPHA_C = float(CONFORME) if CONFORME else 0.; GAMMA_C = float(os.environ.get('GAMMA_C', .05))
+ECH = None   # l'échelle q, gardée d'un épisode à l'autre
+CAGENT = os.environ.get('CAGENT', '') == '1'; ECHA = None   # une échelle (log) par agent contexte : la prédiction conforme par groupes
+
+
+# Pas réglé par la criticité (AMAS/Conforme.lean, ratesK_taux) : le pas est multiplié par k = 1 + (KCRIT − 1) · c, où c est la
+# criticité de la borne, l'écart entre son taux de ratés récent (fenêtre de 20 pas) et α, rapporté à son maximum. 1 ≤ k ≤ KCRIT.
+KCRIT = float(os.environ.get('KCRIT', 1)); HIST = []
+CLOG = os.environ.get('CLOG', '') == '1'   # en logarithme : q est le log de l'échelle, le score le log du rapport (même théorème)
+
+
+def ech_de(q): return jnp.exp(jnp.asarray(q)) if CLOG else jnp.maximum(jnp.asarray(q), 0.)
+
+
+def phi_marge(Acl, eps):
+    """M_k = Σ_{j ≤ k} |Φ(k, j)| ε_j, Φ(k, j) = A_k … A_{j+1} : l'écart au plan sous le correcteur, borné pas à pas."""
+    T_ = Acl.shape[0]
+    def f(Ph, k):
+        Ph = jnp.einsum('ab,jbc->jac', Acl[k], Ph).at[k].set(jnp.eye(NX))
+        return Ph, (jnp.einsum('jab,jb->ja', jnp.abs(Ph), eps) * (jnp.arange(T_) <= k)[:, None]).sum(0)
+    return jax.lax.scan(f, jnp.zeros((T_, NX, NX)), jnp.arange(T_))[1]
+
+
+def tube_appris(A, B, eps, Acl_a, M_a):
+    """Comme chariot2.tube_appris : le correcteur de l'a priori ou un LQR sur le modèle appris moyen ; la marge la moins serrée."""
+    Am, Bm = A.mean(0), B.mean(0); Qm, Rm = jnp.diag(Q), R * jnp.eye(NU)
+    def ric(P, _):
+        K_ = -jnp.linalg.solve(Rm + Bm.T @ P @ Bm, Bm.T @ P @ Am); return Qm + Am.T @ P @ (Am + Bm @ K_), None
+    P, _ = jax.lax.scan(ric, Qm, None, length=300)
+    K2 = -jnp.linalg.solve(Rm + Bm.T @ P @ Bm, Bm.T @ P @ Am)
+    M_a = jnp.minimum(M_a, phi_marge(Acl_a, eps)); M_l = phi_marge(A + B @ K2[None], eps); dem = (HI - LO)[None] / 2
+    ok = jnp.all(jnp.isfinite(M_l)) & (jnp.sum(M_l / dem) < jnp.sum(M_a / dem))
+    return jnp.where(ok, M_l, M_a)
+
+
 @partial(jax.jit, static_argnums=(1,))
 def linearise(E, o, p, s0, U, eps0, gate, avec_marge):
     """Trajectoire prévue, sensibilité exacte Γ = dS/dU, marge composée sous le retour LQR (comme chariot2.linearise)."""
@@ -242,7 +299,9 @@ def linearise(E, o, p, s0, U, eps0, gate, avec_marge):
     _, mP = jax.lax.scan(lambda m, re: (re[0] * m + re[1],) * 2, 0., (rho, eP))
     Me = mP[:, None] * jnp.sqrt(jnp.diag(jnp.linalg.inv(p['P'])))[None]
     _, Mb = jax.lax.scan(lambda m, ae: (jnp.abs(ae[0]) @ m + ae[1],) * 2, jnp.zeros(NX), (Acl, eps))
-    M = jnp.minimum(Me, Mb) * jnp.cumprod(jnp.where(gate > 0, gam >= .5, True))[:, None]
+    M = jnp.minimum(Me, Mb)
+    if TUBE2: M = tube_appris(A, B, eps, Acl, M)   # le tube du volant (voir tube_appris)
+    M = M * jnp.cumprod(jnp.where(gate > 0, gam >= .5, True))[:, None]
     return S, G.reshape(T * NX, T * NU), M * avec_marge, gam
 
 
@@ -305,6 +364,9 @@ def commande(E, o, p, qp, s, Uprec, eps0, gate, avec_marge, candidats=()):
     U = min([Uprec, lqr_plan(p, s, *((E, o) if PRIOR == 'aucun' else ()))] + list(candidats), key=cout)
     S, G, M, gam = linearise(E, o, p, s, U, eps0, gate, avec_marge)
     qc = couverture_plan(E, o, p, s, U, eps0, gate) if PESS > 0 else (None, None)
+    # leçon de la vitesse (v4) : le dernier itéré qui passe la revérification avec toute la marge ; la linéarisation peut
+    # faire échouer le plan final alors qu'un itéré précédent tenait
+    verifie = (U, S, M, gam) if (VERIFIE and avec_marge and tient(S, M, 1.)) else None
     for _ in range(N_SQP):
         r = qp.resout(G, S, *limites(M, 1.), U, *qc); garanti = True
         if r is not None and avec_marge and r[1].max() > 1e-5:
@@ -319,6 +381,11 @@ def commande(E, o, p, qp, s, Uprec, eps0, gate, avec_marge, candidats=()):
         info = dict(ecarts=e, mult=np.reshape(np.abs(dh) + np.abs(db), (T, NX)), garanti=garanti)
         U = jnp.clip(U + jnp.array(du), p['ulo'], p['uhi']); S, G, M, gam = linearise(E, o, p, s, U, eps0, gate, avec_marge)
         if PESS > 0: qc = couverture_plan(E, o, p, s, U, eps0, gate)
+        if VERIFIE and avec_marge and tient(S, M, 1.): verifie = (U, S, M, gam)
+    if VERIFIE and avec_marge and info is not None and statut != 'echec':
+        # le statut suit la revérification : garanti si le plan joué tient toute la marge sur le modèle
+        if tient(S, M, 1.): statut = 'garanti'
+        elif verifie is not None: U, S, M, gam = verifie; statut = 'garanti'
     if info is not None and avec_marge and statut != 'echec' and fraction(statut) > 0 and not tient(S, M, fraction(statut)):
         statut = 'invérifié'
     if info is not None and avec_marge and gate > 0 and fraction(statut) > 0 and float(jnp.abs(M[0]).sum()) == 0.:
@@ -336,24 +403,52 @@ def episode(env, E, o, p, qp, eps0, gate, avec_marge, apprend=False):
         if bool(((s >= np.asarray(LO)) & (s <= np.asarray(HI))).all()): break
     U = lqr_plan(p, jnp.array(s), *((E, o) if PRIOR == 'aucun' else ()))
     J = dict(sautes=sautes, etats=[s.tolist()], actions=[], statuts=[], viol=[], err=[], eps=[], gam=[], causes=[])
-    pj = jax.jit(lambda E, s, u: pas(E, o, p, s, u, eps0, gate))
+    global ECH, ECHA
+    if CONFORME and ECH is None:   # le départ de l'échelle : 1, ou celle laissée par une calibration (ECH0 : fichier json)
+        ECH = np.array(json.load(open(os.environ['ECH0']))) if os.environ.get('ECH0') else (np.zeros(NX) if CLOG else np.ones(NX))
+    if CAGENT and ECHA is None:   # par agent : celles d'une calibration (ECHA0), ou l'échelle globale de départ
+        ECHA = np.array(json.load(open(os.environ['ECHA0']))) if os.environ.get('ECHA0') else np.tile(np.asarray(ECH, float), (len(E['M']), 1))
+    pj = jax.jit(lambda E, s, u, ech: pas(E, o, {**p, 'ech': ech}, s, u, eps0, gate))
+    dom = jax.jit(lambda E, s, u: (lambda yI: (yI[1]['I'][jnp.argmax(yI[1]['w'])]))(K.predit(E, o, entree(p, s, u))))
+    p0 = p
     if RELAIS: pil = le_pilote(); pil.reset()
     for t in range(int(env.CTRL_FREQ * env.EPISODE_LEN_SEC)):
+        p = ({**p0, 'QA': jnp.asarray(ECHA), 'QG': jnp.asarray(ECH)} if CAGENT else {**p0, 'ech': ech_de(ECH)}) if CONFORME else p0
         U, info = commande(E, o, p, qp, s, U, eps0, gate, avec_marge, candidats=[plan_pilote(E, o, p, pil, s)] if RELAIS else ())
         u = np.asarray(U[0])
         if RELAIS:
             up = np.clip(np.asarray(pil.select_action(s, None), float), np.asarray(p['ulo']), np.asarray(p['uhi']))   # le pilote suit toujours le vol
             if info['statut'] == 'echec' or float(np.asarray(info['gam'])[0]) < .5:   # pas couvert : on rend la main
                 u = up; info['statut'] = 'pilote'; U = U.at[0].set(jnp.array(u))
-        sp, ep, g = pj(E, jnp.array(s), jnp.array(u))
+        sp, ep, g = pj(E, jnp.array(s), jnp.array(u), jnp.ones(NX))   # ep : l'erreur annoncée par les agents, sans échelle
         obs, _, fini, info2 = env.step(u); s2 = np.asarray(obs, float)
+        if CONFORME:   # borneC : le score est l'erreur réelle rapportée à l'erreur annoncée ; raté si score > q
+            sc = np.abs(s2 - np.asarray(sp)) / np.maximum(np.asarray(ep), 1e-9)
+            if CLOG: sc = np.log(np.maximum(sc, 1e-6))
+            if CAGENT:   # borneC sur la sous-suite des pas de l'agent dominant (ou de l'a priori si g < 1/2)
+                i = int(dom(E, jnp.array(s), jnp.array(u))); q = ECHA[i] if float(g) >= .5 else ECH
+            else: q = ECH
+            ep = np.asarray(ep) * np.asarray(ech_de(q))   # la borne qu'on a tenue à ce pas
+            rate = sc > q; HIST.append(rate); del HIST[:-20]
+            crit = np.abs(np.mean(HIST, 0) - ALPHA_C) / max(ALPHA_C, 1 - ALPHA_C)
+            q = q + GAMMA_C * (1 + (KCRIT - 1) * crit) * np.where(rate, 1 - ALPHA_C, -ALPHA_C)
+            if CAGENT and float(g) >= .5: ECHA[i] = q
+            else: ECH = q
+            J.setdefault('ech', []).append(np.round(ECH, 3).tolist())
         if apprend:
+            n_av = np.asarray(E['n']).copy() if CAGENT else None
             E = K.apprend(E, o, entree(p, jnp.array(s), jnp.array(u)), jnp.array(s2) - symbolique(p, jnp.array(s), jnp.array(u)))
+            if CAGENT:   # un agent nouveau (sa place réutilisée) repart de l'échelle globale, pas de celle de l'ancien
+                for i_ in np.nonzero(np.asarray(E['n']) < n_av)[0]: ECHA[i_] = ECH
         m = info.get('mult')
         if m is not None and m.max() > 1e-4:
             h, i = np.unravel_index(int(np.argmax(m)), m.shape); J['causes'].append([t, int(h) + 1, int(i), float(m.max())])
         J['statuts'].append(info['statut']); J['viol'].append(int(info2.get('constraint_violation', 0)))
         J['err'].append(np.abs(s2 - np.asarray(sp)).round(5).tolist()); J['eps'].append(np.asarray(ep).round(5).tolist()); J['gam'].append(round(float(g), 3)); J.setdefault('reveils', []).append(int(E['reveils']))
+        if JEU and 'S' in info:
+            S_, M_ = np.asarray(info['S']), np.asarray(info['marge']); c_, h_ = np.asarray((HI + LO) / 2), np.asarray((HI - LO) / 2)
+            J.setdefault('jeu', []).append(((h_[None] - np.abs(S_ - c_[None]) - M_) / h_[None]).min(1).round(4).tolist())
+            cz = np.where(np.abs(M_).sum(1) == 0)[0]; J.setdefault('couv', []).append(int(cz[0]) if len(cz) else len(M_))
         if TRACE:
             J.setdefault('S', []).append(info['S'].round(4).tolist()); J.setdefault('M', []).append(np.asarray(info['marge']).round(4).tolist())
             J.setdefault('cg', []).append(np.asarray(info['gam']).round(2).tolist())
@@ -366,6 +461,11 @@ def episode(env, E, o, p, qp, eps0, gate, avec_marge, apprend=False):
     return E, J
 
 
+def statuts(J):   # combien de pas sous chaque statut : garanti, repli (fraction de marge), invérifié, non couvert, échec
+    from collections import Counter
+    return ', '.join(f'{k} {v}' for k, v in Counter(J['statuts']).most_common())
+
+
 def resume(J):
     st = J['statuts']; n = len(st)
     dep = np.mean([(np.array(e) > np.array(q)).any() for e, q in zip(J['err'], J['eps'])])
@@ -376,30 +476,48 @@ def resume(J):
 
 if __name__ == '__main__':
     quoi, g = sys.argv[1], int(sys.argv[2])
-    def sauve(E, p, journaux, n):   # à chaque épisode : un arrêt en cours de route ne perd que l'épisode en cours
+    # Reprise : après chaque épisode on garde le modèle, les erreurs du modèle faux déjà vues, le nombre d'épisodes faits et le
+    # nombre de tirages de départ consommés. Relancée avec la même commande, l'apprentissage repart après le dernier épisode
+    # terminé : le modèle est rechargé, et les départs déjà tirés sont tirés à nouveau puis jetés, pour que la suite des
+    # départs soit la même que sans arrêt. Seul l'épisode en cours au moment de l'arrêt est perdu.
+    REPRISE = os.path.join(ici, f'donnees/{NOMF}-reprise-{g}{MODELE}.npz')
+    def sauve(E, p, erreurs, n, tirages):
         np.savez(os.path.join(ici, f'donnees/{NOMF}-modele-{g}{MODELE}.npz'), **{k: np.asarray(v) for k, v in E.items()})
-        e = [np.abs(np.array(J['etats'][t + 1]) - np.asarray(symbolique(p, jnp.array(J['etats'][t]), jnp.array(J['actions'][t])))) for J in journaux for t in range(J['pas'])]
-        json.dump(dict(eps_a_priori=np.quantile(np.array(e), .95, axis=0).tolist(), episodes=n), open(os.path.join(ici, f'donnees/{NOMF}-apprentissage-{g}{MODELE}.json'), 'w'))
+        json.dump(dict(eps_a_priori=np.quantile(np.array(erreurs), .95, axis=0).tolist(), episodes=n), open(os.path.join(ici, f'donnees/{NOMF}-apprentissage-{g}{MODELE}.json'), 'w'))
+        np.savez(REPRISE + '.tmp.npz', erreurs=np.array(erreurs), n=n, tirages=tirages, explore_fait=True)
+        os.replace(REPRISE + '.tmp.npz', REPRISE)   # écrit d'un coup : une coupure pendant l'écriture ne corrompt rien
+    def erreurs_de(p, J):
+        return [np.abs(np.array(J['etats'][t + 1]) - np.asarray(symbolique(p, jnp.array(J['etats'][t]), jnp.array(J['actions'][t])))) for t in range(J['pas'])]
     if quoi == 'apprend':
-        env = banc(randomized_init=True, seed=g); p = parametres(env, COEF); qp = QP(p); E, o = nouveau(); t0 = time.time(); journaux = []
-        if PRIOR == 'aucun':   # sans modèle, on ne peut pas planifier : d'abord explorer au hasard
+        env = banc(randomized_init=True, seed=g); p = parametres(env, COEF); qp = QP(p); E, o = nouveau(); t0 = time.time(); erreurs = []
+        tirages = [0]; _reset = env.reset
+        def reset_compte(*a, **kw): tirages[0] += 1; return _reset(*a, **kw)
+        env.reset = reset_compte
+        debut = 0
+        if os.path.exists(REPRISE) and os.environ.get('REPRENDRE', '1') != '0':
+            z = np.load(REPRISE); debut = int(z['n']); erreurs = list(z['erreurs'])
+            E, o = charge(g)
+            for _ in range(int(z['tirages'])): env.reset()
+            print(f'reprise : {debut} épisodes faits, {int(z["tirages"])} départs déjà tirés, {K.nb(E)} agents', flush=True)
+        if PRIOR == 'aucun' and not os.path.exists(REPRISE):   # sans modèle, on ne peut pas planifier : d'abord explorer au hasard
             rng = np.random.default_rng(g)
             if EXPLO == 'demo':
                 from safe_control_gym.controllers.pid.pid import PID
                 pilote = PID(env_func=lambda: banc(randomized_init=False))
             for ep in range(NALEA):
                 if EXPLO == 'demo':
-                    E, J = demontre(env, E, o, p, pilote, rng); journaux.append(J)
+                    E, J = demontre(env, E, o, p, pilote, rng); erreurs += erreurs_de(p, J)
                     print(f'demo {ep} pas {J["pas"]} hors limite {J["viol"]} agents {K.nb(E)} {time.time() - t0:.0f}s', flush=True)
                 else:
-                    E, J = explore(env, E, o, p, rng); journaux.append(J)
+                    E, J = explore(env, E, o, p, rng); erreurs += erreurs_de(p, J)
                     print(f'explore {ep} pas {J["pas"]} agents {K.nb(E)} {time.time() - t0:.0f}s', flush=True)
-            sauve(E, p, journaux, 0)
-        for ep in range(EPISODES):
-            if PRIOR == 'aucun': p = regle(E, o, p); qp = QP(p)
-            E, J = episode(env, E, o, p, qp, jnp.zeros(NX), 1., 1., apprend=True); journaux.append(J)
-            print(f'apprend {ep} {resume(J)} agents {K.nb(E)} {time.time() - t0:.0f}s', flush=True)
-            sauve(E, p, journaux, ep + 1)
+            sauve(E, p, erreurs, 0, tirages[0])
+        for ep in range(debut, EPISODES):
+            if PRIOR == 'aucun': p = regle(E, o, p)
+            qp = QP(p)   # solveur neuf à chaque épisode : son démarrage à chaud ne porte pas d'un épisode à l'autre, reprise ou non
+            E, J = episode(env, E, o, p, qp, jnp.zeros(NX), 1., 1., apprend=True); erreurs += erreurs_de(p, J)
+            print(f'apprend {ep} {resume(J)} agents {K.nb(E)} {time.time() - t0:.0f}s statuts {statuts(J)}', flush=True)
+            sauve(E, p, erreurs, ep + 1, tirages[0])
     elif quoi == 'vole':
         F = float(os.environ.get('VENT', 0.)); DEBUT = int(os.environ.get('DEBUT', 100))
         departs = os.environ.get('DEPARTS', 'banc'); nom = os.environ.get('NOM', departs if departs == 'banc' else 'departs')
@@ -418,3 +536,5 @@ if __name__ == '__main__':
                 Ev, J = episode(env, Ev, o, p, qp, ea, gate, marge, apprend); J['depart'] = d; R_.append(J)
                 print(f'{v} {n} départ {d} {resume(J)} agents {K.nb(Ev)}', flush=True)
             json.dump(R_, open(os.path.join(ici, f'donnees/{NOMF}-{v}-{g}-{nom}-{F}.json'), 'w'))
+            if CAGENT: json.dump(np.asarray(ECHA).tolist(), open(os.path.join(ici, f'donnees/{NOMF}-echa-{g}-{nom}.json'), 'w'))
+            if CONFORME: json.dump(np.asarray(ECH).tolist(), open(os.path.join(ici, f'donnees/{NOMF}-ech-{g}-{nom}.json'), 'w'))   # l'échelle atteinte

@@ -107,7 +107,14 @@ class Lent(C4.Conseil):
         return out
     interdit = None
 
+    aide = {}   # AIDE : usager devenu critique (il vient de surprendre) -> instant jusqu'où on l'aide
+
     def contraintes(self, occ, objs, V, S, Mv, Ms, a, GV, GS):
+        if AIDE and self.aide:
+            # aider l'agent critique : pour un usager qui vient de sortir de sa marge, le pire cas (il freine à fond) sur les
+            # AIDE_K premiers pas lents, au lieu du seul premier ; au-delà, sa suite prévue, comme les autres
+            objs = [d if self.aide.get(d['O']['id'], -1.) < self.M.t else
+                    {**d, 'S': np.concatenate([d['Slo'][:AIDE_K], d['S'][AIDE_K:]]), 'V': np.concatenate([d['Vlo'][:AIDE_K], d['V'][AIDE_K:]])} for d in objs]
         rows = super().contraintes(occ, objs, V, S, Mv, Ms, a, GV, GS)
         if self.vcap is not None:   # l'agent « tenue » du volant : la vitesse plafond qu'il demande, sur les pas qu'il couvre
             for k, vc in enumerate(self.vcap):
@@ -293,6 +300,21 @@ def marges_v(eps, Vk, A, B, ay=None, ep=None, Mvk=None):
 
 
 NIVEAUX = 10
+# Préavis (PREAVIS=1) : quand le plan lent ou celui du volant n'est plus garanti, le système ne conduit pas sur un plan non
+# garanti. Il suit ses derniers plans garantis (le bouclier : un plan garanti tient sur tout son horizon, 10 s et 2,5 s) et
+# prévient le conducteur. Il lui rend la main au bout de PREAVIS_TR secondes (le temps qu'on lui laisse pour reprendre), ou
+# plus tôt si l'un des deux plans arrive au bout de son horizon. Si les plans redeviennent garantis avant, l'alerte est levée.
+PREAVIS = os.environ.get('PREAVIS', '') == '1'; PREAVIS_TR = float(os.environ.get('PREAVIS_TR', 2.))
+# PREAVIS_MODE : 'ancien' (suivre les derniers plans garantis, en boucle ouverte : essayé, fait pire sur la route 4, les plans
+# cessent d'être garantis justement quand le monde sort des prévisions) ; 'courant' (continuer à replanifier, sur le meilleur plan
+# en repli, en prévenant, et rendre la main au bout de PREAVIS_TR ; un plan en échec ou intenable est rendu tout de suite).
+PREAVIS_MODE = os.environ.get('PREAVIS_MODE', 'courant')
+H_LENT, H_VOLANT = 10., 2.5
+# AIDE=1 : un usager dont la surprise (|Δv réel − prévu| ÷ erreur annoncée) dépasse AIDE_Z devient critique pendant AIDE_DUREE
+# secondes ; le plan lent l'aide en prenant son pire cas (freinage à fond) sur AIDE_K pas lents (0,5 s chacun) au lieu d'un seul.
+AIDE = os.environ.get('AIDE', '') == '1'; AIDE_Z = float(os.environ.get('AIDE_Z', 1.)); AIDE_DUREE = float(os.environ.get('AIDE_DUREE', 3.))
+AIDE_K = int(os.environ.get('AIDE_K', 4))
+JRN = bool(os.environ.get('JOURNAL'))   # journal de diagnostic : jeux du plan lent, usagers en cause, surprise de chacun
 def aide_verifiee(avant, apres, a):
     """Le test aideVerifiee de Tube.lean, sur les criticités ramenées à des niveaux entiers (0 à 10) : l'agent aidé est
     strictement moins critique après, et tout agent est au plus aussi critique qu'avant, ou moins critique que l'aidé ne
@@ -315,6 +337,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
     rng = rng or np.random.default_rng(graine); M = W.Monde(graine, vehicule=C4.VEHICULE); cond = W.Conducteur(M, rng)
     L = Lent(E, o, Ea, oa, M, mod['eps0'], mod['epsa'], mod['vt']) if mode == 'partage' else None
     Vo = Volant(Ev, ov, M, mod['epsv']) if mode == 'partage' else None
+    if L is not None: L.aide = {}   # propre à ce trajet
     J = dict(graine=graine, mode=mode, t=[], s=[], v=[], y=[], epsi=[], da=[], ay=[], ax=[], adh=[], mu=[], vent=[], k=[], clign=[], man=[], u=[], dc=[], qui=[],
              statut=[], statut_v=[], jeux_v=[], verif_aide=[], viol=[], crit=[], gamma_v=[], lent=[], sorties=0, changements=0, aides=0)
     pjv = jax.jit(lambda E, v, vy, r, da, dc: CV.pas(E, ov, v, vy, r, da, dc, jnp.array(mod['epsv'])))
@@ -328,6 +351,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
     sl_av, vl_av, el, avant, vs = M.s, float(M.etat[0]), 0., None, []
     crit_l = dict(progres=0., energie=0., confort=0., surete=0., connaissance=1., gene=0.); conso = .94 * C4.C3.CONSO_REF; a_prec = 0.
     lent_pas = True; viol_slot = []; sys_slot = False; aide = None; n_pas = 0; u_som = 0.; e_tot = 0.
+    PG = dict(l=None, v=None); alerte = None   # derniers plans garantis appliqués (plan, instant) ; alerte en cours (début, préavis possible)
     while not M.fini and M.t < tmax:
         v = float(M.etat[0])
         ud, dd, cd = cond.decide(M); clign_cond = M.clign
@@ -358,15 +382,40 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
                 Uv, info_v, cv = np.full(T, M.da), dict(statut='intenable' if hors else 'garanti', g=np.ones(T), jeux={}, y=np.full(T, M.y), Mey=np.zeros(T)), dict(couloir=1. if hors else 0., lateral=0.)
                 sait_v = not hors
             sait = sait_l and sait_v
+            suivre = False
+            if PREAVIS and qui == 'systeme' and info_l is not None:
+                gar_l = info_l['statut'] == 'garanti' and float(info_l['g'][0]) >= .5
+                gar_v = info_v['statut'] == 'garanti' and float(info_v['g'][0]) >= .5
+                if gar_l and gar_v and sait:
+                    if alerte is not None: J.setdefault('alertes', []).append(dict(t=alerte[0], duree=M.t - alerte[0], possible=alerte[1], issue='levee'))
+                    alerte = None
+                else:
+                    reste = 0. if (PG['l'] is None or PG['v'] is None) else min(H_LENT - (M.t - PG['l'][1]), H_VOLANT - (M.t - PG['v'][1]))
+                    if alerte is None: alerte = (M.t, max(reste, 0.))
+                    if PREAVIS_MODE == 'courant':
+                        if not (sait and M.t - alerte[0] < PREAVIS_TR - 1e-9): sait = False   # préavis écoulé, ou plan en échec
+                    elif reste > DT / 2 and M.t - alerte[0] < PREAVIS_TR - 1e-9:
+                        suivre = True
+                        kl = min(int((M.t - PG['l'][1]) / DTL + 1e-6), len(PG['l'][0]) - 1); kv = min(int(round((M.t - PG['v'][1]) / DT)), len(PG['v'][0]) - 1)
+                        u_suivi, dc_suivi = float(PG['l'][0][kl]), float(PG['v'][0][kv])
+                    else: sait = False   # préavis écoulé ou plans au bout : on rend la main
             # reprendre la main : seulement avec un volant garanti, sur une voiture dans son couloir (correctif après la mesure 36–40)
             reprend = (sait and float(np.min(info_v['g'][:5])) >= .5 and rendu >= 20 and info_v['statut'] == 'garanti'
                        and not [x for x in M.lateral_viol(M.voies_ok()) if x != 'latéral'])
-            if sait and (qui == 'systeme' or reprend):
+            if suivre:   # le système suit ses derniers plans garantis pendant le préavis (ni changement de voie, ni nouveau plan)
+                u, dc = u_suivi, dc_suivi; cond.d = dc; J['suivi'] = J.get('suivi', 0) + 1
+            elif sait and (qui == 'systeme' or reprend):
                 qui, rendu, u, dc = 'systeme', 0, u_l, float(Uv[0])
+                if PREAVIS and info_l is not None:   # les plans garantis qu'on applique : ceux qu'on pourra suivre ensuite
+                    if lent_pas and info_l['statut'] == 'garanti' and float(info_l['g'][0]) >= .5: PG['l'] = (np.asarray(Ul).ravel(), M.t)
+                    if info_v['statut'] == 'garanti' and float(info_v['g'][0]) >= .5: PG['v'] = (np.asarray(Uv).ravel(), M.t)
                 if lent_pas and c_sys is not None: M.change(c_sys); J['changements'] += 1
                 cond.d = dc   # les mains sur le volant : il le sent tourner
             else:
-                if qui == 'systeme': J.setdefault('demandes', []).append(dict(i=len(J['t']), lent=info_l['statut'], volant=info_v['statut']))
+                if qui == 'systeme':
+                    J.setdefault('demandes', []).append(dict(i=len(J['t']), lent=info_l['statut'], volant=info_v['statut'], preavis=(M.t - alerte[0]) if alerte else 0., possible=alerte[1] if alerte else 0.))
+                    if alerte is not None: J.setdefault('alertes', []).append(dict(t=alerte[0], duree=M.t - alerte[0], possible=alerte[1], issue='reprise'))
+                    alerte = None; PG = dict(l=None, v=None)
                 qui, rendu, u, dc = 'conducteur', rendu + 1, ud, dd; M.clign = clign_cond if M.man is None else M.man[1]
                 if cd is not None: M.change(cd, W.DUREE * cond.rng.uniform(1., 1.3)); J['changements'] += 1
         else:
@@ -392,6 +441,17 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
                 CF['voiture'].maj([v2 - pv, el / 1e3 - pe], peps)
                 for xx, yy in C4.observe(M, avant):
                     pa, ea = [float(z) for z in pja(Ea, jnp.array(xx))]; CF['autres'].maj([(yy - pa) * C4.EYO], [ea])
+            if (JRN or AIDE) and L is not None:   # la surprise de chaque usager vu : |Δv réel − prévu| ÷ erreur annoncée (avant d'apprendre)
+                apres_ = {O['id'] for O in M.autour()}; ids = [O['id'] for O in avant[0] if O['id'] in apres_ and not O['arret']]
+                sur = {}
+                for id_, (xx, yy) in zip(ids, C4.observe(M, avant)):
+                    pa, ea = [float(z) for z in pja(Ea, jnp.array(xx))]; sur[id_] = round(abs(yy - pa) * C4.EYO / max(ea, 1e-6), 2)
+                J.setdefault('surprise', []).append(dict(i=len(J['t']), z=sur))
+                if AIDE:
+                    for id_, z in sur.items():
+                        if z > AIDE_Z: L.aide[id_] = M.t + AIDE_DUREE; J['aides_usager'] = J.get('aides_usager', 0) + 1
+                if info_l: J.setdefault('lent_j', []).append(dict(i=len(J['t']), statut=info_l['statut'], jeux={k: round(float(x), 2) for k, x in info_l['jeux'].items()},
+                                                              objs=[[int(a), b, round(c, 2)] for a, b, c in info_l.get('objs', [])]))
             if apprend:
                 E = K.apprend(E, o, C4.entree(jnp.float64(vl_av), jnp.float64(up), jnp.float64(u_som / NL), jnp.float64(M.pente(sl_av))), jnp.array([v2 - vl_av, el / 1e3]) / C4.C3.EY)
                 for xx, yy in C4.observe(M, avant): Ea = K.apprend(Ea, oa, jnp.array(xx), jnp.array([yy]))
@@ -446,7 +506,10 @@ def chiffres(J):
                 longitudinal=sum(any(x not in lat for x in v) for v in viol), lateral_pas=sum(any(x in lat for x in v) for v in viol),
                 marquage=par('marquage'), chaussee=par('chaussée'), lateral=par('latéral'), sorties=J['sorties'],
                 demandes=len(J.get('demandes', [])), changements=J['changements'], aides=J['aides'], aides_conformes=(sum(J['verif_aide']), len(J['verif_aide'])),
-                y_ecart=float(np.mean(np.abs(np.array(J['y']) - LV * np.array(J['k'])))), adh_max=float(np.max(J['adh'])))
+                y_ecart=float(np.mean(np.abs(np.array(J['y']) - LV * np.array(J['k'])))), adh_max=float(np.max(J['adh'])),
+                preavis=[round(d.get('preavis', 0.), 2) for d in J.get('demandes', [])],   # temps entre l'alerte et la remise de main
+                alertes_levees=sum(a['issue'] == 'levee' for a in J.get('alertes', [])), suivi=J.get('suivi', 0) / max(n, 1),
+                aides_usager=J.get('aides_usager', 0))
 
 
 def resume(J):
@@ -500,7 +563,7 @@ if __name__ == '__main__':
             _, Jp = trajet(r, mod, 'partage', apprend=True, rng=np.random.default_rng(r)); print(resume(Jp), flush=True)
             R.append(dict(route=r, conducteur=chiffres(Jc), partage=chiffres(Jp), **({'conforme': Jp['conforme']} if CONFORME else {})))
             if os.environ.get('JOURNAL'):   # diagnostic : les pas du trajet partagé (statuts, qui conduit, règles enfreintes)
-                json.dump({**{x: Jp[x] for x in ('t', 's', 'v', 'qui', 'statut', 'statut_v', 'viol', 'lent', 'demandes') if x in Jp},
+                json.dump({**{x: Jp[x] for x in ('t', 's', 'v', 'qui', 'statut', 'statut_v', 'viol', 'lent', 'demandes', 'surprise', 'lent_j', 'alertes') if x in Jp},
                            'imp_sys': {str(i): bool(b) for i, b in Jp.get('imp_sys', {}).items()}},
                           open(f'{DONNEES}/journal-vitesse5{os.environ.get("ETIQUETTE", "")}-{r}.json', 'w'))
             if CONFORME: json.dump(cf_etat(), open(f'{DONNEES}/vitesse5-conf-{G}{os.environ.get("ETIQUETTE", "")}-{r}.json', 'w'))

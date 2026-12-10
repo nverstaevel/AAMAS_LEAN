@@ -34,6 +34,8 @@ mes123 = entre(c1, '    <h3>Version 3 : trafic dense, deux voitures</h3>', '\n  
 bref5, sec5 = (m5m.bref(), m5m.section()) if os.path.exists(V5 + 'mesure5.py') and hasattr(m5m, 'section') else ('', '')
 _sp = importlib.util.spec_from_file_location('conforme5', V5 + 'conforme5.py'); mc = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(mc)
 bref5, sec5 = bref5 + mc.bref(), sec5 + mc.section()
+_sp = importlib.util.spec_from_file_location('bilan5', V5 + 'bilan5.py'); mb = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(mb)
+bref5, sec5 = bref5 + mb.bref(), sec5 + mb.section()
 tete = r('recit-tete.html').replace('<!-- BREF-V5 -->', bref5)
 etapes = (r('recit-etapes.html').replace('<!-- CH1 -->', chapitre(c1, 'ch1', 2).replace('</span>Au volant</h2>', '</span>Le conseil de vitesse</h2>')).replace('<!-- MESURES-V123 -->', mes123)
           .replace('<!-- CH2 -->', chapitre(c4, 'ch2', 3)).replace('<!-- MESURE-V4 -->', m4.html())

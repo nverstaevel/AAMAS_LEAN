@@ -137,6 +137,22 @@
     <p class="note">L'ordre est retrouvé, les niveaux sont plus bas : les réglages de kCELL ne sont pas dans la thèse, ceux d'ici sont devinés.</p>
   </section>
 
+  <section class="props" aria-labelledby="s-bilan">
+    <h2 id="s-bilan">Bilan du cycle</h2>
+    <p>Ce cycle a commencé par une question : <strong>peut-on garantir une contrainte avec un modèle qu'on est en train d'apprendre ?</strong> Quatre mesures sur des graines neuves, chacune faite une seule fois, y répondent.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>Ce qu'on a établi</th></tr></thead>
+      <tbody>
+        <tr><td>Prouvé</td><td>Le bouclier : une trajectoire prévue, couverte et tenue avec la marge composée des erreurs des agents, tient la contrainte ; hors couverture, rien ne tient. La marge du tube sous un correcteur. La borne conforme : sur n pas, les ratés restent à une constante près de α·n, sans hypothèse sur les erreurs. 33 théorèmes Lean (AMAS/CommandeApprise.lean, Tube.lean, Conforme.lean), sans <code>sorry</code> ni axiome ajouté.</td></tr>
+        <tr><td>Mesuré, et tenu</td><td>Le mot « garanti » est fiable : une sortie au plus, par mesure, sur quelque 3 000 pas garantis. Le contrôleur dit à chaque pas s'il garantit, et sinon pourquoi (quel agent, quelle contrainte, à quel pas).</td></tr>
+        <tr><td>Mesuré, et gagné</td><td>Le tube appris divise les sorties par cinq (3,8 → 0,72 par épisode sur les départs neufs) et porte la part garantie de 58 à 70 %. Passer la main à GP-MPC sur les seuls pas non garantis donne un système aussi sûr que GP-MPC, qui arrive plus vite au but et garde la main 55 % du temps.</td></tr>
+        <tr><td>Réfuté</td><td>Explorer là où c'est critique (sur le réglage) : plus d'agents près des murs, presque plus de garantie. Plus de votants : le gain du réglage ne se retrouve pas. La borne conforme rend « garanti » honnête (5 % de ratés) mais ne réduit pas les sorties. Une alerte tirée du plan n'annonce pas les sorties à temps : elles ne figurent pas dans le plan quelques pas avant.</td></tr>
+        <tr><td>Ouvert</td><td>La marge vient d'une erreur estimée : le taux de ratés est maintenant connu, il n'est pas nul. La sûreté du contrôleur de secours n'est pas prouvée, elle est mesurée. Le contrôleur replanifie à chaque pas, ce que les théorèmes ne couvrent pas.</td></tr>
+      </tbody>
+    </table></div>
+    <p><strong>Ce qu'on en retient pour les AMAS.</strong> Seul, le contrôleur kCELL ne bat pas GP-MPC sur ce banc. Ce qui fait sa valeur, c'est qu'un agent sait quand il garantit et le dit : cette connaissance de soi suffit à coopérer, à passer la main au bon moment, et le système qui en résulte fait mieux que chacun des deux. Les essais qui cherchaient à rendre l'agent meilleur seul (explorer, voter plus, élargir sa marge) n'ont pas payé ; celui qui l'a fait coopérer, si. Toutes les sorties qui restent tombent sur des pas non garantis : le système sait où il est faible. Le cycle s'arrête là ; le suivant porte les agents contexte sur la prédiction de séries temporelles.</p>
+  </section>
+
   <section class="props notes" aria-labelledby="s-limites">
     <h2 id="s-limites">Limites</h2>
     <ul>

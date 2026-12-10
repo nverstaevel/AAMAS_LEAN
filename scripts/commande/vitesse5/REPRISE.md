@@ -117,3 +117,38 @@ final2.sh et ses chariot2.py suspendus par kill -STOP pour les essais conformes 
   GP-MPC 0 / hybride 0 ; tous 1,93 / 0,10 / 0,12 ; coût méd 189 / 169 / 162 (hybride moins cher que GP-MPC sur 40/40 : arrive au but en 98 pas contre 132) ;
   GP-MPC joue 45 % des pas. Bouclier seul graine 18 : 0,17 dans les limites. Page chariot : #s-secours, lede.
 - Vitesse : les mesures n'enregistrent que des résumés par trajet, pas les statuts pas à pas : diagnostic à refaire sur la route 4 (réglage) avec trace.
+
+## Vitesse : diagnostic des pas du système et préavis (10 décembre, après-midi)
+- Rejeu fidèle des mesures sans borne conforme (JOURNAL=1, ETIQUETTE=-diag-51 : 51–55, -diag-56 : 56–63) : 13 résumés identiques à la mesure.
+  Journaux : donnees/journal-vitesse5-diag-*-<route>.json (copiés en diag-vitesse-<route>-rejeu.json).
+- 21 pas hors sûreté imputés au système : 18 sur un plan lent non garanti (12 invérifié, 6 repli), 2 sur garanti/garanti (piéton), sur 9 355 pas
+  garanti/garanti. 19 viennent d'une seule situation, route 53, de 51 à 73 s (« devant »), plan non garanti pendant des secondes avant.
+- Préavis possible en suivant le dernier plan garanti (diagnostic/vitesse_preavis.py) : 246 demandes ; médiane 2,3 s ; ≥ 2 s pour 70 % ;
+  ~0 s pour ~17 %. Le volant (2,5 s d'horizon) borne tout ; le plan lent seul laisserait ~9,9 s.
+
+## Préavis (PREAVIS=1), réglage route 4
+- Mode « ancien » (suivre les derniers plans garantis en boucle ouverte) : 47 hors sûreté (11 système) contre 16 (0) : écarté. Un plan cesse
+  d'être garanti quand le monde sort des prévisions ; l'ancien plan reposait sur elles. Et le volant garantit souvent avec un correcteur (tube).
+- Mode « courant » (replanifier, prévenir, rendre la main au bout de PREAVIS_TR ; échec/intenable rendu tout de suite) : TR=2 s 16 (1),
+  22 demandes, préavis médian 0,6 s, ≥ 1 s pour 41 % ; TR=3 s 15 (0), 24 demandes. Sûreté inchangée sur la route 4 (qui n'a pas de longue
+  conduite sur plan non garanti, contrairement à la route 53).
+
+## Pourquoi la garantie tombe (vitesse v5), réglage : route 4 + routes d'apprentissage 5000–5007 (JOURNAL=1, ETIQUETTE=-crit-1..3)
+- `diagnostic/vitesse_pertes.py -crit-1,-crit-2,-crit-3` : 148 pertes de garantie du plan lent (système au volant) sur 6 473 pas lents garantis.
+  Contrainte qui lâche : devant 111, cède 16, vitesse 10, stop 6, feu 5. Devant : usager nouveau 11, déjà là et sorti de sa marge 41, dans sa marge 59.
+- Signaux (allumé à un pas garanti 1,5–5 s avant une perte « devant ») : surprise du meneur > 1 : allumé 9,7 % du temps, précision 28 %
+  (taux de base ~10 %), annonce 62 % (hasard ~51 %). Jeu « devant » < 3 : allumé 30 %, précision 19 %, annonce 75 % (hasard ~92 %).
+  Baisse du jeu > 1 en 1 s : allumé 4,5 %, annonce 32 % (hasard ~28 %). Jeu min toutes contraintes : allumé 86–98 % du temps, inutile.
+- Conclusion provisoire : la surprise du meneur est un signal réel mais faible (précision ×2,8 sur le hasard) ; aucun signal ne donne un préavis fiable.
+
+## Aider l'usager critique (AIDE=1), réglage mêmes 9 routes (ETIQUETTE=-aide-1..3)
+- Surprise > 1 → usager critique 3 s ; pire cas (freinage à fond) sur 4 pas lents au lieu d'un. Résultat, total des 9 trajets :
+  hors sûreté 105 → 211, dont système 10 → 10 ; demandes 223 → 204 ; pertes de garantie 148 → 191 (devant 111 → 138) ; durée +5 %.
+  Écarté (réglage seulement, rien mesuré sur routes neuves). Les trajets divergent vite (trafic), les écarts par route sont bruités,
+  mais rien ne va dans le bon sens.
+
+## Préavis courant, mesuré une fois, routes neuves 66–75 (ETIQUETTE=-ref-66/-71 et -pv-66/-71, mesure-preavis.sh)
+- Total hors sûreté 529 (système 59) sans → 185 (23) avec ; mais route 71 sans préavis : voiture arrêtée sur le marquage, conducteur au volant,
+  316 pas (trajet divergent, pas l'effet du préavis). Sans la 71 : 205 → 172. Route par route : pire sur 7, mieux sur 3 (p = 0,34).
+  Demandes 242 → 366. Système : 59 → 23, surtout route 74 (53 → 16, situation de la route 53). Préavis médian 1,0 s ; ≥ 2 s 44 %.
+- Écrit sur la page (vitesse5/page/bilan5.py, VERDICT). Routes neuves suivantes : à partir de 76.

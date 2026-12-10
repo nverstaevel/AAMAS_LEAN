@@ -1,0 +1,40 @@
+{
+ "generalisation": {
+  "linéaire": {
+   "nmse": 0.24747068031351213,
+   "mse": 7.985804982443363,
+   "secondes": 0.0
+  },
+  "voisins": {
+   "nmse": 0.3459068227157167,
+   "mse": 19.74696293720126,
+   "secondes": 8.9
+  },
+  "noyau": {
+   "nmse": 0.11598332691133285,
+   "mse": 3.880337639654001,
+   "secondes": 4.5
+  }
+ },
+ "en_ligne": {
+  "linéaire": {
+   "nmse": 0.11326982604747036,
+   "mse": 11.393308727043726
+  },
+  "voisins": {
+   "nmse": 0.08397304508998503,
+   "mse": 13.562375095866527
+  },
+  "noyau (réajusté par trajectoire)": {
+   "nmse": 0.06302575348795979,
+   "mse": 6.6172823641080765
+  }
+ },
+ "reglages": {
+  "K": 20,
+  "ECH": 8.0,
+  "RIDGE": 1e-06,
+  "M": 2000
+ }
+}
+../series/venv/bin/python references.py reglage  208.91s user 18.68s system 93% cpu 4:03.55 total

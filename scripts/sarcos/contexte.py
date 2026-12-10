@@ -12,7 +12,10 @@ import os, sys, json, time, numpy as np
 from donnees import charge, lignes, nmse, REGLAGE_APP, REGLAGE_VAL, RESERVE, L, NT
 E = lambda k, v: type(v)(os.environ.get(k, v))
 P = dict(R=E('R', 1.0), VOIS=E('VOIS', 0.25), LAM=E('LAM', 0.999), EMA=E('EMA', 0.05), TAU=E('TAU', 2.0), NMIN=E('NMIN', 10),
-         CAP=E('CAP', 4096), DETR=E('DETR', 1.0), RIDGE=E('RIDGE', 1.0), PASSES=E('PASSES', 1))
+         CAP=E('CAP', 4096), DETR=E('DETR', 1.0), RIDGE=E('RIDGE', 1.0), PASSES=E('PASSES', 1), SOURCE=E('SOURCE', 'lineaire'))
+# SOURCE='noyau' (généralisation) : la source est le noyau gaussien de references.py ; les agents apprennent son résidu
+# (cible = couple − noyau, modèle local né à zéro, repli = le noyau). Sur les trajectoires d'apprentissage, le noyau est
+# prédit en validation croisée par trajectoires (5 plis) pour que les résidus ressemblent à ceux de trajectoires nouvelles.
 STATUTS = ('actif', 'voisin', 'repli')
 
 
@@ -100,6 +103,7 @@ def generalisation(app, ev, graine):
     ia, ie = lignes(app), lignes(ev); fx, fy, inv = normaliseurs(X[ia], Y[ia])
     Za, Ta, Ze = fx(X[ia]), fy(Y[ia]), fx(X[ie]); Aa, Ae = np.c_[Za, np.ones(len(Za))], np.c_[Ze, np.ones(len(Ze))]
     c = Collectif(21, 7, P['CAP'])
+    if P['SOURCE'] == 'noyau': return residus_noyau(c, Za, Ta, Ze, Ae, inv, Y[ie], len(app))
     # la source : moindres carrés sur le passé, refigés à chaque trajectoire ; la 1re trajectoire sert d'amorce
     for p in range(P['PASSES']):
         for t in range(0, len(Za), L):
@@ -114,6 +118,24 @@ def generalisation(app, ev, graine):
     for i, s in enumerate(STATUTS):
         m = st == i; res[f'part_{s}'] = float(m.mean())
         if m.any(): res[f'nmse_{s}'] = nmse(Pr[m], Y[ie][m])[0] if m.sum() > 1 else None
+    return res
+
+
+def residus_noyau(c, Za, Ta, Ze, Ae, inv, Ye, nt):
+    from references import noyau
+    plis = np.arange(nt) % 5; Ka = np.zeros_like(Ta); Aa = np.c_[Za, np.ones(len(Za))]
+    for f in range(5):
+        te = np.concatenate([np.arange(t * L, (t + 1) * L) for t in range(nt) if plis[t] == f]); tr = np.setdiff1d(np.arange(len(Za)), te)
+        Ka[te] = noyau(Za[tr], Ta[tr], Za[te])
+    Ke = noyau(Za, Ta, Ze); Ra = Ta - Ka                               # les résidus du noyau, appris par les agents
+    for p in range(P['PASSES']):
+        for k in range(len(Za)): c.apprendre(Za[k], Aa[k], Ra[k])
+    out = [c.predire(Ze[k], Ae[k]) for k in range(len(Ze))]; Pr = inv(Ke + np.array([o[0] for o in out])); st = np.array([o[1] for o in out])
+    res = dict(zip(('nmse', 'mse'), nmse(Pr, Ye)), agents=int(c.vivant.sum()), nes=c.nes, morts=c.morts, nmse_source=nmse(inv(Ke), Ye)[0],
+               nmse_source_validation_croisee=nmse(inv(Ka), inv(Ta))[0])
+    for i, s in enumerate(STATUTS):
+        m = st == i; res[f'part_{s}'] = float(m.mean())
+        if m.sum() > 1: res[f'nmse_{s}'] = nmse(Pr[m], Ye[m])[0]; res[f'nmse_source_{s}'] = nmse(inv(Ke[m]), Ye[m])[0]
     return res
 
 

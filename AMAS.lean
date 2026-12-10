@@ -40,6 +40,8 @@ import AMAS.Roles
 import AMAS.Couplage
 import AMAS.CriticiteApprise
 import AMAS.CommandeApprise
+import AMAS.Tube
+import AMAS.Conforme
 import AMAS.Altisen
 import AMAS.Causale
 import AMAS.AutoStabilisation

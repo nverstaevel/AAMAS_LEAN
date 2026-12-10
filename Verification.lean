@@ -316,3 +316,6 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.CommandeApprise.borne_croissante
 #print axioms AMAS.CommandeApprise.apprendre_desserre
 #print axioms AMAS.CommandeApprise.bouclier_strict
+#print axioms AMAS.Conforme.rates_proches
+#print axioms AMAS.Conforme.violations_bornees
+#print axioms AMAS.Conforme.ratesK_taux

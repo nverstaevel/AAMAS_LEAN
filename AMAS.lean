@@ -23,6 +23,9 @@ import AMAS.Tarification
 import AMAS.ExpertsLocaux
 import AMAS.Classifieur
 import AMAS.ContextesGP
+import AMAS.ContextesDynamiques
+import AMAS.Complementarite
+import AMAS.NoyauLocal
 import AMAS.Entrepot
 import AMAS.Fourmis
 import AMAS.FourmisAmas

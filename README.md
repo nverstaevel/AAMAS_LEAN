@@ -185,6 +185,7 @@ secondes.
 | `AMAS/Roles.lean` | Coopérer entre rôles différents : effets annoncés, compétence mixte (`docs/brasier.html`) |
 | `AMAS/Couplage.lean` | Le couplage à ε près : ce que coûte une criticité locale qui n'approche que la perte |
 | `AMAS/CriticiteApprise.lean` | Apprendre une criticité : l'ordre et le zéro suffisent ; ce qu'aucun apprentissage ne corrige |
+| `AMAS/Fondement.lean` | Pourquoi aider le plus critique : sans échelle commune, pas de compromis ; la version anonyme de la règle est la plus grande qui termine (le leximin) |
 | `AMAS/CommandeApprise.lean` | Commander avec un modèle appris : erreur composée, bouclier, prudence hors couverture, explication par les contraintes (`docs/commande.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
@@ -934,6 +935,32 @@ n'a pas augmenté la part de pas garantis.
 
 Application : commander ce qu'on apprend (`docs/commande.html`).
 
+### 32. Pourquoi aider le plus critique (`Fondement`)
+
+La règle d'aide est vue comme une règle sur les profils de criticités, et l'on demande ce qu'elle doit savoir pour
+garantir la terminaison. Note : [`notes/fondement-axiomatique.md`](notes/fondement-axiomatique.md).
+
+* `sans_comparaison_pas_de_compromis` : si chaque agent a sa propre échelle (la règle ne lit que le sens de variation
+  de chacun), une règle anonyme qui permet une seule fois d'aider un agent aux dépens d'un autre ne termine pas. Cas
+  prouvé : un agent baisse, un seul monte.
+* `aide_anonyme`, `aide_oc`, `aide_hammond`, `aide_pas_onc` : la règle des AMAS est anonyme, ordinale (une échelle
+  commune suffit), contient les pas de Hammond, mais compare les agents entre eux.
+* `faible_tourne`, `duale_pas_hammond` : avec `≤` au lieu de `<`, elle tourne en rond ; « aider le moins critique »
+  ne contient pas les pas de Hammond.
+* `strict_pas_bien_fondee` : un pas où un agent monte au-dessus de l'ancien niveau de tous ceux qui baissent suffit à
+  rendre possible une exécution infinie.
+* `aide_pas_la_plus_grande` : la règle des AMAS, agent par agent, n'est pas la plus grande ; `(5, 5, 1) → (1, 4, 5)`
+  est sûr à un renommage près.
+* `caracterisation`, `anonyme_plus_grande`, `aideAnonyme_termine` : pour des agents interchangeables, la règle
+  « le multi-ensemble des criticités baisse » (`AideAnonyme`, le leximin) est ordinale, anonyme, contient Hammond,
+  termine, et contient toute règle qui a ces quatre propriétés.
+
+**Précédent.** C'est la traduction en dynamique du théorème 4.3 de Gravel, Magdalou et Moyes (2017) : un profil
+meilleur pour le leximin s'atteint par permutations, transferts de Hammond et réparations ; et, en choix social,
+le leximin est la seule relation anonyme qui respecte Pareto et l'équité de Hammond (Hammond, 1976 et 1979).
+Ce qui est propre ici : la terminaison garantie comme critère, la règle agent par agent strictement plus petite que
+le leximin, et la vérification en Lean.
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -1052,6 +1079,11 @@ Application : commander ce qu'on apprend (`docs/commande.html`).
   la criticité, est équivalent à notre règle (`aideCritique_ssi_altisen`). Harks,
   Klimm, Möhring, 2009 ([arXiv](https://arxiv.org/abs/0909.0347)) étudient une
   propriété voisine en théorie des jeux.
+
+* **Fondement de la règle** : Hammond, *Equity, Arrow's Conditions, and Rawls' Difference Principle*,
+  Econometrica, 1976 ; Gravel, Magdalou, Moyes, *Hammond's Equity Principle and the Measurement of Ordinal
+  Inequalities*, AMSE WP 2017-03. La règle des AMAS est le leximin ; `Fondement.caracterisation` en est la
+  traduction en dynamique.
 
 Le détail, avec un avis sur la nouveauté de chaque idée, est dans
 [`notes/etat-de-l-art.md`](notes/etat-de-l-art.md).

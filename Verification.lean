@@ -390,3 +390,12 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Emergence.cooperatif_ssi
 #print axioms AMAS.Emergence.adequat_ssi_cooperatif
 #print axioms AMAS.Emergence.couplage_reparti_ssi
+#print axioms AMAS.Moniteur.ecart_borne
+#print axioms AMAS.Moniteur.alarme_sure
+#print axioms AMAS.Moniteur.ecart_minore_epsilon
+#print axioms AMAS.Moniteur.pas_locaux_finis_trace
+#print axioms AMAS.Moniteur.silence_ne_prouve_rien
+#print axioms AMAS.Moniteur.hausses_au_plus_rates
+#print axioms AMAS.Moniteur.hausses_bornees
+#print axioms AMAS.Moniteur.marge_plafonnee
+#print axioms AMAS.Moniteur.marge_haute_alarme

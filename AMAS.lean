@@ -45,6 +45,7 @@ import AMAS.CriticiteApprise
 import AMAS.Fondement
 import AMAS.Raffinement
 import AMAS.Emergence
+import AMAS.Moniteur
 import AMAS.CommandeApprise
 import AMAS.Tube
 import AMAS.Conforme

@@ -1,0 +1,11 @@
+N=20 T=4000 t0=2000 w=30 gamma=20 e0=10 a=19 b=1; graines 100-129
+fixe      pas  3134.2  hausses obs  438.2  vraies  500.9  ratés    0.0  perte moy  3690.9  fausses alarmes 0  délai M1 1.0  délai M5 - (0/30)
+          avant t0 : perte moy   133.8 ; après t0 : perte moy  7247.9, pas 1571.5, hausses vraies  500.9
+conforme  pas  1946.0  hausses obs   94.8  vraies  108.4  ratés  200.9  perte moy  4390.7  fausses alarmes 0  délai M1 1.0  délai M5 14.0 (30/30)
+          avant t0 : perte moy   158.7 ; après t0 : perte moy  8622.7, pas  407.7, hausses vraies  108.4
+          vérif. hausses_au_plus_rates : 0 violation(s) sur 30
+escalade  pas  1942.4  hausses obs   24.1  vraies    2.2  ratés  201.0  perte moy  3448.6  fausses alarmes 0  délai M1 1.0  délai M5 14.0 (30/30)
+          avant t0 : perte moy   158.7 ; après t0 : perte moy  6738.5, pas  404.1, hausses vraies    2.2
+          vérif. hausses_au_plus_rates : 0 violation(s) sur 30
+vue1      pas  1962.9  hausses obs   22.5  vraies    0.0  ratés    0.0  perte moy  3431.7  fausses alarmes 0  délai M1 -  délai M5 - (0/30)
+          avant t0 : perte moy   133.8 ; après t0 : perte moy  6729.6, pas  400.2, hausses vraies    0.0

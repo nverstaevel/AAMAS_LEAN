@@ -190,6 +190,7 @@ secondes.
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Raffinement.lean` | Agents qui se coupent et fusionnent : adéquation, prix de la localité, un nombre partagé suffit |
 | `AMAS/Emergence.lean` | Fonction calculée à partir des agents : quelles spécifications des criticités locales garantissent ; le couplage devient un théorème |
+| `AMAS/Moniteur.lean` | Surveiller le couplage à l'exécution : alarme sûre, marge conforme, niveau de marge comme criticité du couplage |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
 | `AMAS/Progres.lean` | **Compétence locale** ⇒ progrès ; résultat négatif |
@@ -1026,6 +1027,36 @@ l'énoncé dans le vocabulaire des AMAS (criticité, coopération, adéquation),
 couplage comme réparti. C'est une passerelle, pas une avancée mathématique ; les preuves sont
 courtes.
 
+### 35. Surveiller le couplage (`Moniteur`)
+
+L'hypothèse de `Couplage` (criticité locale proche de la perte à `ε` près) devient ce qu'un
+système observe : à chaque pas, la baisse prévue par la criticité locale comparée à la baisse
+observée de la perte. Note : [`notes/moniteur-couplage.md`](notes/moniteur-couplage.md) ;
+essai : [`scripts/moniteur/`](scripts/moniteur/).
+
+* `ecart_borne`, `alarme_sure` : sous `Proches ε`, l'écart d'un pas reste sous `2ε` ; un écart
+  plus grand réfute l'hypothèse, et l'alarme n'est jamais fausse.
+* `pas_locaux_finis_trace` : les garanties de `Couplage` n'ont besoin de la proximité que sur
+  les options visitées.
+* `silence_ne_prouve_rien`, `ecart_minore_epsilon` : une trace sans alarme ne prouve rien sur
+  les options non visitées ; on n'estime `ε` que par en dessous.
+* `hausses_au_plus_rates`, `hausses_bornees` : avec une marge conforme (`Conforme`), les pas
+  où la vraie perte ne baisse pas sont au plus les ratés de la marge, sur toute suite et sans
+  connaître `ε`.
+* `marge_plafonnee`, `marge_haute_alarme` : le niveau de la marge, pas son taux de ratés, dit
+  si le couplage s'est dégradé.
+
+**Mesuré** (synthétique, 20 agents, rupture du couplage à mi-parcours, 30 graines neuves) :
+aucune fausse alarme ; alarme 1 tour après la rupture (écart) et 14 tours (marge). La marge
+conforme seule divise par cinq les pas nuisibles mais fait pire que la marge fixe sur la perte
+(8 623 contre 7 248), et coûte 19 % en régime normal. Élargir la vue à l'alarme rejoint la
+référence (6 739 contre 6 730) : la bonne réaction est de voir plus loin, pas d'être plus
+prudent.
+
+**Précédent.** Surveiller à l'exécution l'hypothèse d'un contrat hypothèse-garantie :
+Sokolsky, Zhang, Lee et McDougall (2016). Borne adaptative : Gibbs et Candès (2021). C'est une
+passerelle, pas une avancée mathématique.
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -1040,7 +1071,8 @@ courtes.
 * La fonction du système est un champ libre dans le cadre général. `Emergence` la calcule à
   partir des agents (émergence au sens faible) ; l'émergence au sens fort n'est pas modélisée.
 * Le couplage reste une hypothèse dans le cadre général. `Emergence` le déduit pour les
-  spécifications localement vérifiables, et montre qu'il est impossible pour une somme. `Couplage` en donne une version chiffrée, mais pour
+  spécifications localement vérifiables, et montre qu'il est impossible pour une somme.
+  `Moniteur` le surveille à l'exécution, mais suppose la perte observée après chaque pas. `Couplage` en donne une version chiffrée, mais pour
   une décision à la fois, et sans dire comment connaître `ε`.
 * L'ensemble des agents est fixe dans `Dynamique` ; `Evolution` traite la
   terminaison quand des agents sont créés ou supprimés. `Raffinement` traite l'adéquation, pour
@@ -1069,7 +1101,8 @@ courtes.
    aucune taille fixe ne suffit.
 3. **Émergence et couplage** : `Emergence` caractérise les spécifications accessibles. Reste
    à relier un couplage approché (`Couplage`, écart `ε`) à une spécification presque
-   vérifiable localement, et à tester le couplage à l'exécution.
+   vérifiable localement. `Moniteur` teste le couplage à l'exécution ; reste un retour
+   retardé ou agrégé, plusieurs décideurs à la fois, et un essai sur une application.
 4. **Auto-stabilisation** : démontrée dans le cadre général (`AutoStabilisation`) ; reste le
    cas d'agents durablement en panne ou hostiles, et une borne en nombre de tours.
 5. Passage à **Mathlib** (`Finset`, `Multiset`) pour remplacer `Outils` et

@@ -261,7 +261,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
 </div></div></details>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
-<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#bref-title">En bref</a><a href="#garanti-title">Ce que la théorie garantit</a><a href="#pas-garanti-title">Ce qu'elle ne garantit pas</a><a href="#quand-title">Quand choisir un AMAS</a><a href="#emploi-title">Comment s'y prendre</a><a href="#solide-title">Jusqu'où croire ces résultats</a><a href="#ouvert-title">Cinq questions ouvertes</a></nav></aside>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#bref-title">En bref</a><a href="#garanti-title">Ce que la théorie garantit</a><a href="#pas-garanti-title">Ce qu'elle ne garantit pas</a><a href="#apport-title">Ce que le projet apporte</a><a href="#quand-title">Quand choisir un AMAS</a><a href="#emploi-title">Comment s'y prendre</a><a href="#inge-title">Ce qu'en tire l'ingénierie</a><a href="#solide-title">Jusqu'où croire ces résultats</a><a href="#ouvert-title">Cinq questions ouvertes</a></nav></aside>
 <div class="page">
   <header id="haut">
     <span class="eyebrow">Théorie des AMAS · synthèse de vingt-trois applications</span>
@@ -297,6 +297,9 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
         <tr><td><strong>Un groupe peut décider sans voir les autres</strong> : s'il fait baisser ses propres criticités, la criticité globale baisse</td><td>Ses actes ne changent pas la criticité des absents</td><td><span class="lean">Abri.locale_globale</span></td></tr>
         <tr><td><strong>Des agents de rôles différents peuvent coopérer sans se connaître</strong> : chaque décision baisse la criticité globale prévue</td><td>Chacun annonce l'effet de ses actes, dans une unité commune, et tous prévoient la même chose</td><td><span class="lean">decision_baisse, effet_vaut_role</span></td></tr>
         <tr><td><strong>S'il existe une bonne situation, une entente y mène</strong>, même quand personne ne peut rien seul</td><td>Tous peuvent s'entendre. Avec des ententes limitées aux voisins, c'est parfois faux</td><td><span class="lean">collective_ssi</span></td></tr>
+        <tr><td><strong>La règle est la plus permissive possible</strong> : pour des agents interchangeables, faire baisser l'ensemble des criticités (le <em>leximin</em> du choix social) est la plus grande règle locale qui garantit l'arrêt</td><td>Elle ne lit que l'ordre des criticités, et contient les transferts d'aide de Hammond</td><td><span class="lean">Fondement.caracterisation</span></td></tr>
+        <tr><td><strong>Une criticité n'a pas besoin d'être calibrée</strong> : seuls comptent l'ordre et le zéro</td><td>Deux criticités qui rangent de même et s'annulent aux mêmes endroits donnent les mêmes décisions</td><td><span class="lean">aide_meme_ordre, apprise_suffit</span></td></tr>
+        <tr><td><strong>Des agents qui se coupent et fusionnent atteignent la plus petite organisation adéquate</strong>, quel que soit l'ordre</td><td>Découper ne fait jamais monter l'erreur. Si c'est l'erreur totale qui compte, chacun connaît en plus le nombre d'agents, et l'organisation reste à un facteur constant de la meilleure</td><td><span class="lean">stable_optimale, equi_niveaux</span></td></tr>
         <tr><td><strong>L'impossible est signalé</strong> au lieu d'être cherché sans fin</td><td>S'il n'existe aucun état où chacun coopère, aucune criticité ne suffit. Plusieurs applications en tirent un test calculable</td><td><span class="lean">sans_etat_cooperatif</span></td></tr>
       </tbody></table></div>
     <p>Ces résultats valent par leurs conditions. Vérifier qu'un système les remplit est le vrai travail, et c'est souvent là que la simulation a trouvé l'erreur.</p>
@@ -307,10 +310,25 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
     <div class="notes"><ul>
       <li><strong>La performance.</strong> Une criticité fausse n'oublie personne et peut quand même coûter très cher. Aucun théorème ne dit que l'AMAS bat une autre méthode.</li>
       <li><strong>Que coopérer suffise toujours.</strong> Sans couplage avec l'environnement, des agents peuvent coopérer pour rien (<span class="lean">reciproque_naive_fausse</span>). Agir tous en même temps peut osciller sans fin (<span class="lean">sync_sans_potentiel</span>), sauf à <a href="https://nverstaevel.github.io/AAMAS_LEAN/stabilisation.html">laisser passer le mieux classé</a>. Certains blocages demandent d'agir à plusieurs (<span class="lean">convergence_collective</span>).</li>
+      <li><strong>La somme.</strong> Aider le plus critique ne laisse jamais monter la pire criticité, mais la criticité totale peut monter autant qu'on veut (<span class="lean">aide_critique_hausse_somme</span>). Si l'objectif est un total, une décision purement locale ne peut pas être optimale (<span class="lean">localite_impossible</span>).</li>
+      <li><strong>De coopérer sans échelle commune.</strong> Si chaque agent mesure sa difficulté à sa façon, aucune aide aux dépens d'un autre n'est sûre (<span class="lean">sans_comparaison_pas_de_compromis</span>).</li>
       <li><strong>Que la criticité désigne la cause.</strong> Elle montre où l'on souffre. Réparer toujours celui qui souffre peut ne jamais rien changer (<span class="lean">symptome_trompeur</span>). Pour corriger ses habitudes, une équipe n'a rien gagné à viser la plus critique plutôt qu'une au hasard.</li>
       <li><strong>Des bornes serrées.</strong> Certaines sont presque atteintes (colonie : 1 354 tours observés pour 1 510 démontrés). D'autres sont six à sept fois trop larges, ou bien davantage.</li>
       <li><strong>Que l'erreur annoncée soit juste.</strong> Le bouclier la suppose. Quand le vent se lève sur le <a href="https://nverstaevel.github.io/AAMAS_LEAN/drone.html">drone</a>, les agents se trompent plus qu'ils ne le croient, jusqu'à ce qu'ils réapprennent. Hors de la région des agents, rien n'est garanti, et l'optimiseur y va volontiers.</li>
       <li><strong>Le programme.</strong> Lean vérifie les énoncés, pas le code des simulations.</li>
+    </ul></div>
+  </section>
+
+  <section class="props" aria-labelledby="apport-title">
+    <h2 id="apport-title">Ce que le projet apporte à la théorie</h2>
+    <p>Avant ce projet, la théorie des AMAS était un principe de conception, défendu par des arguments informels. Elle est devenue un ensemble de garanties vérifiées, avec leurs hypothèses exactes, et un contre-exemple chaque fois qu'on en retire une.</p>
+    <div class="notes"><ul>
+      <li><strong>Le théorème fondateur, remis à sa place.</strong> L'adéquation fonctionnelle est vraie mais presque vide : un système à un seul agent suffit. Sa réciproque naïve est fausse ; elle devient vraie sous couplage. Le contenu réel de la théorie n'est pas « coopérer suffit », mais couplage plus dynamique de réparation.</li>
+      <li><strong>La règle d'aide, comprise.</strong> Elle termine par l'ordre des multi-ensembles ; la décision locale suffit à la garantir ; aider <em>le plus</em> critique n'est pas nécessaire. C'est le leximin, qui protège le plus mal loti, et c'est la plus grande règle locale qui termine. Elle ne lit que l'ordre des criticités, demande une échelle commune, et ne garantit rien sur la somme.</li>
+      <li><strong>Une carte de ce qui converge.</strong> Compétence individuelle, puis compétence collective, puis existence d'un état coopératif ; au-delà, seule l'évolution aide. Agir ensemble est sûr sur des zones disjointes ; le synchrone peut osciller ; le système se remet de toute perturbation passagère.</li>
+      <li><strong>Une criticité imparfaite, chiffrée.</strong> Une erreur de ε coûte au plus 2ε. Il faut tenir l'inconnu pour critique, apprendre le gain d'une aide plutôt que le danger, et ne croire un modèle appris que là où il est couvert.</li>
+      <li><strong>Un nombre d'agents qui change.</strong> Créer et supprimer des agents termine, et l'organisation stable est la plus petite adéquate si l'erreur ne remonte pas en découpant. Quand l'objectif est global, la localité coûte un seul nombre partagé.</li>
+      <li><strong>Ce qui n'est pas apporté.</strong> Presque chaque résultat rejoint des mathématiques connues : ordre multi-ensemble, leximin du choix social, jeux de gobelets et files d'attente, auto-stabilisation, raffinement adaptatif. L'apport est de les réunir sous une seule règle, de les vérifier, et de dire où elles cessent de tenir. L'émergence n'est pas modélisée, et le couplage reste une hypothèse.</li>
     </ul></div>
   </section>
 
@@ -356,13 +374,27 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
     </ol>
   </section>
 
+  <section class="props" aria-labelledby="inge-title">
+    <h2 id="inge-title">Ce qu'en tire l'ingénierie des systèmes</h2>
+    <div class="notes"><ul>
+      <li><strong>Quatre livrables par type d'agent.</strong> Une criticité ; des actions de réparation qui respectent la règle (l'aidé baisse, personne ne monte jusqu'à son ancien niveau) ; un argument de couplage ; une condition de compétence. Avec eux, l'arrêt et la convergence découlent des preuves existantes, sans preuve nouvelle.</li>
+      <li><strong>Des moniteurs tirés des preuves.</strong> La règle se vérifie localement, à chaque décision. Embarquée, elle ne prouve pas que le système marche, mais elle signale quand une hypothèse cesse de tenir. Dans le <a href="https://nverstaevel.github.io/AAMAS_LEAN/vitesse.html">conseil de vitesse</a>, elle échouait une fois sur deux : le virage poussait la criticité plus vite que l'aide ne la baissait.</li>
+      <li><strong>Des contrats d'interface.</strong> Les criticités de composants différents doivent être comparables : c'est à fixer entre équipes, surtout dans un système de systèmes. Elles n'ont pas à être calibrées : un rang ou un score appris suffit s'il range juste. Un agent peut décider sur les effets annoncés par un autre, sans connaître son rôle.</li>
+      <li><strong>Des règles de concurrence.</strong> Paralléliser sur des zones disjointes ; en cas de croisement, faire passer le mieux classé ; éviter le synchrone sans arbitrage. Quand l'issue ne dépend pas de l'ordre des décisions, les tests et les rejeux sont reproductibles.</li>
+      <li><strong>Un critère d'architecture.</strong> Si l'objectif porte sur le pire cas ou l'équité, la règle locale le sert nativement. S'il porte sur un total, un débit ou une moyenne, il faut un canal d'agrégation peu coûteux (un consensus sur un nombre), ou une autre méthode.</li>
+      <li><strong>Le dimensionnement reste à faire.</strong> Si la demande dépasse la capacité, aucune criticité ne sauve le système. Les preuves donnent en revanche la taille des réserves à prévoir.</li>
+      <li><strong>Un processus vérifié.</strong> Le LLM propose, Lean vérifie, la simulation réfute, le chercheur juge. Les preuves servent de tests de non-régression, l'audit des axiomes tourne à chaque modification, et chaque affirmation est dite prouvée ou mesurée.</li>
+    </ul></div>
+    <p><strong>En une phrase</strong> : un AMAS n'est pas une méthode d'optimisation, mais une manière d'obtenir, par des décisions locales, une organisation qui s'arrête, se répare, protège le plus mal loti et se surveille à l'exécution, pourvu que la criticité soit comparable entre agents et bien couplée.</p>
+  </section>
+
   <section class="props" aria-labelledby="solide-title">
     <h2 id="solide-title">Jusqu'où croire ces résultats</h2>
     <div class="notes"><ul>
       <li><strong>Les preuves</strong> sont vérifiées par Lean, sans raccourci, et revérifiées à chaque modification. Elles portent sur des modèles simplifiés.</li>
       <li><strong>Les mesures</strong> viennent presque toutes de simulations sur des données synthétiques. Aucun essai n'a été fait avec de vrais partenaires humains ni de vrais robots.</li>
       <li><strong>Les références</strong> sont réécrites par mes soins d'après les articles. Une meilleure version pourrait changer un verdict. Les six premières applications ne séparent pas encore les tirages de réglage et de test.</li>
-      <li><strong>Tout n'est pas nouveau.</strong> Le critère de terminaison est équivalent à celui d'un cadre Coq de 2017 sur l'auto-stabilisation, et borner l'attente malgré un apprentissage existe aussi en ordonnancement. La <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html#l-title">présentation</a> détaille ces travaux.</li>
+      <li><strong>Tout n'est pas nouveau.</strong> Le critère de terminaison est équivalent à celui d'un cadre Coq de 2017 sur l'auto-stabilisation, et borner l'attente malgré un apprentissage existe aussi en ordonnancement. La règle d'aide est le leximin du choix social (Hammond, 1976 ; Gravel, Magdalou et Moyes, 2017), et la borne du raffinement local reprend un comptage de Binev, Dahmen et DeVore : ce sont des passerelles, pas des avancées mathématiques. La <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html#l-title">présentation</a> détaille ces travaux.</li>
       <li><strong>Trois idées de départ se sont révélées fausses</strong> : qu'un chef s'essoufflerait avec le nombre d'agents, que viser la perte la plus critique ferait apprendre plus vite, et qu'il fallait sortir chercher les absents malgré les monstres (la survie tombait de 66 à 31 %).</li>
     </ul></div>
   </section>
@@ -374,7 +406,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <li><strong>Réunir les garanties.</strong> Peut-on n'oublier personne et ne rien laisser se vider, avec une seule criticité ?</li>
       <li><strong>Supporter des agents en panne pour de bon, ou qui mentent.</strong> Nos garanties de retour ne valent que pour des perturbations passagères.</li>
       <li><strong>Garantir pendant que le monde change.</strong> La marge du bouclier vient d'une erreur que les agents estiment, pas d'une borne. Quand le monde change, elle est fausse un temps : combien de temps, et peut-on le borner ? En trois dimensions, le drone ne tient encore rien.</li>
-      <li><strong>Payer le local.</strong> Que perd-on, en général, quand chacun ne voit que ses voisins ? La brigade dit « très peu », la <a href="https://nverstaevel.github.io/AAMAS_LEAN/survie.html">survie</a> dit « beaucoup » : 28 points de survie de moins avec une voix à trois cases. On sait seulement qu'un groupe peut décider sans voir les autres (<span class="lean">Abri.locale_globale</span>).</li>
+      <li><strong>Payer le local.</strong> Que perd-on, en général, quand chacun ne voit que ses voisins ? La brigade dit « très peu », la <a href="https://nverstaevel.github.io/AAMAS_LEAN/survie.html">survie</a> dit « beaucoup » : 28 points de survie de moins avec une voix à trois cases. On sait qu'un groupe peut décider sans voir les autres (<span class="lean">Abri.locale_globale</span>), et que, pour des agents qui se coupent et fusionnent, un objectif global coûte un seul nombre partagé (<span class="lean">equi_niveaux</span>). Une réponse générale manque.</li>
     </ul></div>
     <p>Pour aller plus loin : la <a href="https://nverstaevel.github.io/AAMAS_LEAN/presentation.html">présentation</a> de la théorie et de la démarche, la <a href="https://nverstaevel.github.io/AAMAS_LEAN/">chaîne de preuve</a>, et les <a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">vingt-trois applications</a> avec leurs leçons et tous les points ouverts.</p>
   </section>

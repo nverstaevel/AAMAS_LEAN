@@ -1,0 +1,5 @@
+# sorties volumineuses, régénérables
+cartes/
+*.npy
+*-serie.json
+__pycache__/

@@ -43,6 +43,7 @@ import AMAS.Roles
 import AMAS.Couplage
 import AMAS.CriticiteApprise
 import AMAS.Fondement
+import AMAS.Raffinement
 import AMAS.CommandeApprise
 import AMAS.Tube
 import AMAS.Conforme

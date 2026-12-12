@@ -188,6 +188,7 @@ secondes.
 | `AMAS/Fondement.lean` | Pourquoi aider le plus critique : sans échelle commune, pas de compromis ; la version anonyme de la règle est la plus grande qui termine (le leximin) |
 | `AMAS/CommandeApprise.lean` | Commander avec un modèle appris : erreur composée, bouclier, prudence hors couverture, explication par les contraintes (`docs/commande.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
+| `AMAS/Raffinement.lean` | Agents qui se coupent et fusionnent : adéquation, prix de la localité, un nombre partagé suffit |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
 | `AMAS/Progres.lean` | **Compétence locale** ⇒ progrès ; résultat négatif |
@@ -961,6 +962,36 @@ le leximin est la seule relation anonyme qui respecte Pareto et l'équité de Ha
 Ce qui est propre ici : la terminaison garantie comme critère, la règle agent par agent strictement plus petite que
 le leximin, et la vérification en Lean.
 
+### 33. Raffiner localement (`Raffinement`)
+
+Les agents se coupent quand leur erreur dépasse un seuil et fusionnent quand ils sont inutiles,
+chacun sans voir les autres. Note : [`notes/raffinement-local.md`](notes/raffinement-local.md) ;
+essai 1D : [`scripts/raffinement/`](scripts/raffinement/).
+
+* `evolution_termine` : coupes et fusions terminent dans n'importe quel ordre.
+* `stable_ssi_local`, `stable_optimale`, `stable_unique` : si l'erreur ne remonte pas quand on
+  découpe, l'organisation stable est la plus petite où chaque agent est sous le seuil, et elle est
+  unique. Sans cette hypothèse, elle peut être trop grande (`stable_pas_optimale`).
+* `localite_impossible`, `prix_de_la_localite` : si c'est l'erreur **totale** qui doit rester
+  sous `ε`, aucune décision locale n'est optimale ; au seuil `ε`, la règle locale emploie moins
+  d'agents que l'optimum, mais son erreur peut atteindre `N × ε`.
+* `equi_adequat`, `equi_niveaux` : avec **un seul nombre partagé**, le nombre d'agents `N`, la
+  règle « se couper si `N × e > ε` » garde l'erreur totale sous `ε`. Elle emploie au plus
+  `2^(kL+1)` fois les agents de l'optimum, si découper ne fait pas monter l'erreur et si elle
+  décroît d'une fraction fixe tous les `L` niveaux. Cas : 4 fois (`equi_quart`), 8 fois
+  (`equi_moitie`), 16 fois (`equi_trois_niveaux`).
+
+**Mesuré** (1D, constantes par morceaux, optimum exact) : la règle à un nombre partagé reste à
+1,1–1,8 fois l'optimum sur cinq fonctions, saut compris. La règle purement locale (`e > ε h`)
+coûte 1,45 fois l'optimum sur une fonction lisse, de plus en plus sur un pic, et ne termine pas
+sur un saut. Les bornes prouvées valent 4 à 16 sur quatre fonctions, mais restent inutilisables
+sur le pic étroit, où l'erreur décroît mal tant que les cellules sont plus larges que le pic.
+
+**Précédent.** Raffinement adaptatif : Cascón, Kreuzer, Nochetto, Siebert (2008) ; Carstensen et
+al., *Axioms of Adaptivity* (2014) ; Binev et DeVore (2004). Leurs garanties supposent un marquage
+global ; l'équirépartition est un principe ancien (de Boor). Je n'ai pas vérifié si
+`equi_niveaux` y figure déjà sous une autre forme.
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -977,7 +1008,9 @@ le leximin, et la vérification en Lean.
 * Le couplage reste une hypothèse globale. `Couplage` en donne une version chiffrée, mais pour
   une décision à la fois, et sans dire comment connaître `ε`.
 * L'ensemble des agents est fixe dans `Dynamique` ; `Evolution` traite la
-  terminaison quand des agents sont créés ou supprimés, pas l'adéquation.
+  terminaison quand des agents sont créés ou supprimés. `Raffinement` traite l'adéquation, pour
+  des agents qui se coupent et fusionnent sur un arbre binaire de cellules ; les constantes
+  prouvées restent loin de celles observées.
 * La criticité est entière. Avec des réels, il faudrait une décroissance
   d'au moins un seuil `ε > 0`.
 * L'auto-stabilisation (`AutoStabilisation`) suppose des perturbations passagères. Des agents
@@ -994,7 +1027,9 @@ le leximin, et la vérification en Lean.
 
 1. **Évolution** : la terminaison avec agents créés et supprimés est démontrée
    (`Evolution`) ; avec des liens variables aussi, prouver qu'une évolution
-   résout le conflit irréductible.
+   résout le conflit irréductible. `Raffinement` donne l'adéquation pour des coupes et des
+   fusions ; reste le cas où la décroissance n'est bonne qu'à partir d'une certaine finesse
+   (le pic étroit), et un nombre partagé seulement approché.
 2. **Taille des ententes** : la relier à la structure du problème, et montrer des systèmes où
    aucune taille fixe ne suffit.
 3. **Émergence et couplage** : fonction calculée à partir des agents,

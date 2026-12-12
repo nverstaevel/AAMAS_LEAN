@@ -1,0 +1,206 @@
+{
+ "lea|lineaire": {
+  "reglages": {
+   "LAM": 1.0
+  },
+  "rmse": 3.2515827997262496
+ },
+ "lea|voisins": {
+  "reglages": {
+   "k": 10,
+   "W": 10000
+  },
+  "rmse": 2.7353906775894776
+ },
+ "lea|noyau-fenetre": {
+  "reglages": {
+   "W": 5000,
+   "ech": 1.5,
+   "ridge": 1e-06
+  },
+  "rmse": 1.8963640123155
+ },
+ "lea|arbre": {
+  "reglages": {
+   "grace_period": 200
+  },
+  "rmse": 2.6878407792145405
+ },
+ "lea|arbre-adaptatif": {
+  "reglages": {
+   "grace_period": 200
+  },
+  "rmse": 2.823290644025084
+ },
+ "lea|amrules": {
+  "reglages": {
+   "n_min": 200
+  },
+  "rmse": 3.098139687901168
+ },
+ "lea|agents": {
+  "reglages": {
+   "ECH": 1.0,
+   "R": 1.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier"
+  },
+  "rmse": 2.116804776224784
+ },
+ "gra|lineaire": {
+  "reglages": {
+   "LAM": 1.0
+  },
+  "rmse": 3.1460130705375304
+ },
+ "gra|voisins": {
+  "reglages": {
+   "k": 10,
+   "W": 3000
+  },
+  "rmse": 2.591504237951777
+ },
+ "gra|noyau-fenetre": {
+  "reglages": {
+   "W": 1000,
+   "ech": 1.5,
+   "ridge": 1e-06
+  },
+  "rmse": 1.6789911618641278
+ },
+ "gra|arbre": {
+  "reglages": {
+   "grace_period": 200
+  },
+  "rmse": 2.665824856900448
+ },
+ "gra|arbre-adaptatif": {
+  "reglages": {
+   "grace_period": 200
+  },
+  "rmse": 2.5590791687749768
+ },
+ "gra|amrules": {
+  "reglages": {
+   "n_min": 200
+  },
+  "rmse": 2.9084784656427862
+ },
+ "gra|agents": {
+  "reglages": {
+   "ECH": 1.0,
+   "R": 2.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier"
+  },
+  "rmse": 1.5204745029227469
+ },
+ "gsg|lineaire": {
+  "reglages": {
+   "LAM": 1.0
+  },
+  "rmse": 3.3155268842868773
+ },
+ "gsg|voisins": {
+  "reglages": {
+   "k": 10,
+   "W": 3000
+  },
+  "rmse": 2.592157046660046
+ },
+ "gsg|noyau-fenetre": {
+  "reglages": {
+   "W": 2000,
+   "ech": 1.5,
+   "ridge": 1e-06
+  },
+  "rmse": 1.7419839300497988
+ },
+ "gsg|arbre": {
+  "reglages": {
+   "grace_period": 200
+  },
+  "rmse": 2.654502613726642
+ },
+ "gsg|arbre-adaptatif": {
+  "reglages": {
+   "grace_period": 200
+  },
+  "rmse": 2.6592174501676675
+ },
+ "gsg|amrules": {
+  "reglages": {
+   "n_min": 200
+  },
+  "rmse": 2.8743421726812337
+ },
+ "gsg|agents": {
+  "reglages": {
+   "ECH": 1.5,
+   "R": 1.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier"
+  },
+  "rmse": 1.7691782277070633
+ },
+ "lea|agents-noyau": {
+  "reglages": {
+   "ECH": 1.0,
+   "R": 1.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier",
+   "S_W": 5000,
+   "S_ech": 1.5,
+   "S_ridge": 1e-06
+  },
+  "rmse": 2.2709545923345873
+ },
+ "gra|agents-noyau": {
+  "reglages": {
+   "ECH": 1.0,
+   "R": 2.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier",
+   "S_W": 1000,
+   "S_ech": 1.5,
+   "S_ridge": 1e-06
+  },
+  "rmse": 1.5970617871228416
+ },
+ "gsg|agents-noyau": {
+  "reglages": {
+   "ECH": 1.0,
+   "R": 2.0,
+   "TAU": 3.0,
+   "MPTS": 300,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier",
+   "S_W": 2000,
+   "S_ech": 1.5,
+   "S_ridge": 1e-06
+  },
+  "rmse": 1.7317682564520758
+ }
+}

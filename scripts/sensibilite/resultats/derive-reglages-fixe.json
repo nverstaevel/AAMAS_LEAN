@@ -1,0 +1,32 @@
+{
+ "lea|ctx-sens-fixe": {
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 2.117871350575784
+ },
+ "gra|ctx-sens-fixe": {
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.3,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 1.7291450230338796
+ },
+ "gsg|ctx-sens-fixe": {
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.3,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 1.9787745775360377
+ }
+}

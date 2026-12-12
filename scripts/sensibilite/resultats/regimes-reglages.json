@@ -1,0 +1,122 @@
+{
+ "blocks|ctx": {
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.001,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.23342696778778996
+ },
+ "blocks|ctx-sens": {
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.001,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.2129116381542306
+ },
+ "bumps|ctx": {
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.001,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.42138998770677605
+ },
+ "bumps|ctx-sens": {
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.271219166512061
+ },
+ "heavisine|ctx": {
+  "reglages": {
+   "length_scale": 0.1,
+   "noise": 0.001,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.14588869908444663
+ },
+ "heavisine|ctx-sens": {
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.14497994821686017
+ },
+ "doppler|ctx": {
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.001,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.18058456673304712
+ },
+ "doppler|ctx-sens": {
+  "reglages": {
+   "length_scale": 0.1,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.1486563922154439
+ },
+ "regimes-4d|ctx": {
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.3355289263770557
+ },
+ "regimes-4d|ctx-sens": {
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.32820132677860575
+ },
+ "regimes-8d|ctx": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 2.0,
+   "memory": 300
+  },
+  "rmse": 0.4902432997496997
+ },
+ "regimes-8d|ctx-sens": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.4852024224636416
+ }
+}

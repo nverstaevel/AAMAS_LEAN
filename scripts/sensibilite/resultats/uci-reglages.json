@@ -1,0 +1,182 @@
+{
+ "protein-tertiary-structure|ctx": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 4.01353522427483
+ },
+ "protein-tertiary-structure|ctx-sens": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 3.898008065643176
+ },
+ "bostonHousing|ctx": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 3.0,
+   "memory": 300
+  },
+  "rmse": 3.931090025551401
+ },
+ "bostonHousing|ctx-sens": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 4.509961213810515
+ },
+ "concrete|ctx": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 6.015331465199523
+ },
+ "concrete|ctx-sens": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 3.0,
+   "memory": 500
+  },
+  "rmse": 6.4864726153766314
+ },
+ "energy|ctx": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.5571171210134361
+ },
+ "energy|ctx-sens": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.601015462442402
+ },
+ "kin8nm|ctx": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.01,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.08600517014394435
+ },
+ "kin8nm|ctx-sens": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.01,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.08676024988724777
+ },
+ "naval-propulsion-plant|ctx": {
+  "reglages": {
+   "length_scale": 0.5,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.00026542209569581506
+ },
+ "naval-propulsion-plant|ctx-sens": {
+  "reglages": {
+   "length_scale": 0.5,
+   "noise": 0.001,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.00012452632939322525
+ },
+ "power-plant|ctx": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 3.793746213836882
+ },
+ "power-plant|ctx-sens": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 4.316852707308891
+ },
+ "wine-quality-red|ctx": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 3.0,
+   "memory": 500
+  },
+  "rmse": 0.6564942360799481
+ },
+ "wine-quality-red|ctx-sens": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 3.0,
+   "memory": 300
+  },
+  "rmse": 0.6668181349066711
+ },
+ "yacht|ctx": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 1.348825549742825
+ },
+ "yacht|ctx-sens": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.48248675909928396
+ }
+}

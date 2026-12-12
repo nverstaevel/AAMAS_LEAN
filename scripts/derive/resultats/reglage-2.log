@@ -1,0 +1,103 @@
+lea voisins {'k': 10, 'W': 6000} 2.7756 3.0232 {'secondes': 134.8}
+lea voisins {'k': 10, 'W': 10000} 2.7354 2.9689 {'secondes': 223.3}
+lea voisins {'k': 20, 'W': 6000} 2.8244 3.0713 {'secondes': 139.4}
+lea voisins {'k': 20, 'W': 10000} 2.7761 2.9937 {'secondes': 225.8}
+lea noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-06} 2.2276 2.4009 {'secondes': 8.1}
+lea noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-05} 2.0974 2.2891 {'secondes': 8.5}
+lea noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-06} 2.0681 2.2592 {'secondes': 8.4}
+lea noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-05} 2.1116 2.304 {'secondes': 8.5}
+lea noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-06} 2.1736 2.3603 {'secondes': 8.4}
+lea noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-05} 2.4323 2.605 {'secondes': 8.4}
+lea noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-06} 2.0141 2.2925 {'secondes': 12.4}
+lea noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-05} 1.961 2.2438 {'secondes': 11.7}
+lea noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-06} 1.9253 2.2111 {'secondes': 12.0}
+lea noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-05} 2.0229 2.2951 {'secondes': 12.0}
+lea noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-06} 2.0902 2.351 {'secondes': 11.6}
+lea noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-05} 2.3939 2.6074 {'secondes': 11.8}
+lea noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-06} 1.9429 2.3036 {'secondes': 21.4}
+lea noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-05} 1.9298 2.2941 {'secondes': 21.7}
+lea noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-06} 1.8964 2.2659 {'secondes': 21.7}
+lea noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-05} 2.0148 2.3553 {'secondes': 21.3}
+lea noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-06} 2.0813 2.4047 {'secondes': 21.5}
+lea noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-05} 2.399 2.6564 {'secondes': 21.5}
+lea agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.3869 2.6861 {'secondes': 199.4, 'agents': 727, 'nes': 19, 'morts': 0, 'divisions': 708, 'renouvellements': 0}
+lea agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.2675 2.6103 {'secondes': 326.3, 'agents': 28, 'nes': 28, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+lea agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.1168 2.4929 {'secondes': 919.9, 'agents': 29, 'nes': 29, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+lea agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.3124 2.631 {'secondes': 226.7, 'agents': 773, 'nes': 14, 'morts': 0, 'divisions': 759, 'renouvellements': 0}
+lea agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.4083 2.6543 {'secondes': 270.6, 'agents': 46, 'nes': 46, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+lea agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.2656 2.5815 {'secondes': 670.1, 'agents': 28, 'nes': 28, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+lea agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.4022 2.705 {'secondes': 238.9, 'agents': 762, 'nes': 20, 'morts': 0, 'divisions': 742, 'renouvellements': 0}
+lea agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.2518 2.6503 {'secondes': 338.5, 'agents': 34, 'nes': 34, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+lea agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.1663 2.5057 {'secondes': 788.8, 'agents': 33, 'nes': 33, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+lea agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.3306 2.6422 {'secondes': 212.7, 'agents': 759, 'nes': 24, 'morts': 0, 'divisions': 735, 'renouvellements': 0}
+lea agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.4022 2.7125 {'secondes': 197.2, 'agents': 50, 'nes': 50, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+lea agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.2819 2.5831 {'secondes': 522.7, 'agents': 36, 'nes': 36, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra voisins {'k': 10, 'W': 6000} 2.6646 4.2064 {'secondes': 130.2}
+gra voisins {'k': 10, 'W': 10000} 2.8673 4.4283 {'secondes': 212.4}
+gra voisins {'k': 20, 'W': 6000} 2.6746 4.1104 {'secondes': 122.5}
+gra voisins {'k': 20, 'W': 10000} 2.8474 4.3197 {'secondes': 186.1}
+gra noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-06} 1.7957 3.3485 {'secondes': 6.5}
+gra noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-05} 1.709 3.1986 {'secondes': 6.8}
+gra noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-06} 1.679 3.2155 {'secondes': 6.4}
+gra noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-05} 1.7248 3.1182 {'secondes': 6.9}
+gra noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-06} 1.7741 3.1243 {'secondes': 6.8}
+gra noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-05} 1.9622 3.113 {'secondes': 6.5}
+gra noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-06} 1.8089 3.913 {'secondes': 9.4}
+gra noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-05} 1.7683 3.8247 {'secondes': 9.2}
+gra noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-06} 1.7425 3.8413 {'secondes': 9.1}
+gra noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-05} 1.7987 3.7504 {'secondes': 9.3}
+gra noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-06} 1.8448 3.7493 {'secondes': 10.0}
+gra noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-05} 2.0383 3.6966 {'secondes': 10.3}
+gra noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-06} 2.1133 4.6725 {'secondes': 20.0}
+gra noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-05} 2.0903 4.6273 {'secondes': 20.5}
+gra noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-06} 2.0753 4.6494 {'secondes': 21.0}
+gra noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-05} 2.1124 4.5604 {'secondes': 19.8}
+gra noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-06} 2.1473 4.5592 {'secondes': 19.9}
+gra noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-05} 2.3004 4.4502 {'secondes': 18.3}
+gra agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.5773 4.8429 {'secondes': 199.7, 'agents': 820, 'nes': 5, 'morts': 0, 'divisions': 815, 'renouvellements': 0}
+gra agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.7088 2.582 {'secondes': 301.9, 'agents': 16, 'nes': 16, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.5882 2.7926 {'secondes': 791.1, 'agents': 19, 'nes': 19, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.1825 4.1273 {'secondes': 156.3, 'agents': 617, 'nes': 5, 'morts': 0, 'divisions': 612, 'renouvellements': 0}
+gra agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.6539 2.178 {'secondes': 193.4, 'agents': 14, 'nes': 14, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.5205 2.2163 {'secondes': 566.3, 'agents': 13, 'nes': 13, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.4131 4.6771 {'secondes': 162.9, 'agents': 801, 'nes': 8, 'morts': 0, 'divisions': 793, 'renouvellements': 0}
+gra agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.6769 2.5033 {'secondes': 245.5, 'agents': 18, 'nes': 18, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.6 2.7735 {'secondes': 688.0, 'agents': 17, 'nes': 17, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.1272 4.122 {'secondes': 142.1, 'agents': 693, 'nes': 5, 'morts': 0, 'divisions': 688, 'renouvellements': 0}
+gra agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.6705 2.1613 {'secondes': 181.2, 'agents': 15, 'nes': 15, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gra agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.5478 2.1042 {'secondes': 490.7, 'agents': 16, 'nes': 16, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg voisins {'k': 10, 'W': 6000} 2.6284 3.4079 {'secondes': 109.5}
+gsg voisins {'k': 10, 'W': 10000} 2.7857 3.4169 {'secondes': 179.2}
+gsg voisins {'k': 20, 'W': 6000} 2.6368 3.3504 {'secondes': 100.2}
+gsg voisins {'k': 20, 'W': 10000} 2.7743 3.3641 {'secondes': 168.5}
+gsg noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-06} 1.9363 3.586 {'secondes': 5.3}
+gsg noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-05} 1.8178 3.3589 {'secondes': 5.0}
+gsg noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-06} 1.7954 3.3908 {'secondes': 5.6}
+gsg noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-05} 1.8017 3.2103 {'secondes': 5.3}
+gsg noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-06} 1.8422 3.2029 {'secondes': 5.8}
+gsg noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-05} 2.0114 3.1729 {'secondes': 5.3}
+gsg noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-06} 1.8183 3.3636 {'secondes': 8.2}
+gsg noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-05} 1.7681 3.2906 {'secondes': 8.3}
+gsg noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-06} 1.742 3.2995 {'secondes': 7.9}
+gsg noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-05} 1.7908 3.2411 {'secondes': 7.8}
+gsg noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-06} 1.8346 3.2503 {'secondes': 8.0}
+gsg noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-05} 2.0277 3.2462 {'secondes': 8.1}
+gsg noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-06} 2.0427 3.483 {'secondes': 15.8}
+gsg noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-05} 2.02 3.4535 {'secondes': 15.8}
+gsg noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-06} 2.0038 3.4625 {'secondes': 15.5}
+gsg noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-05} 2.0433 3.422 {'secondes': 14.8}
+gsg noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-06} 2.079 3.4346 {'secondes': 15.4}
+gsg noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-05} 2.2399 3.4183 {'secondes': 15.6}
+gsg agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.7211 3.5687 {'secondes': 136.8, 'agents': 818, 'nes': 9, 'morts': 0, 'divisions': 809, 'renouvellements': 0}
+gsg agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.8876 3.4158 {'secondes': 210.6, 'agents': 17, 'nes': 17, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.7899 3.4194 {'secondes': 648.4, 'agents': 21, 'nes': 21, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.6752 3.5918 {'secondes': 126.7, 'agents': 713, 'nes': 4, 'morts': 0, 'divisions': 709, 'renouvellements': 0}
+gsg agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.9017 3.4545 {'secondes': 166.6, 'agents': 11, 'nes': 11, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.7823 3.4243 {'secondes': 464.6, 'agents': 13, 'nes': 13, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.7106 3.5682 {'secondes': 145.5, 'agents': 844, 'nes': 5, 'morts': 0, 'divisions': 839, 'renouvellements': 0}
+gsg agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.8244 3.2829 {'secondes': 217.2, 'agents': 16, 'nes': 16, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.7692 3.3552 {'secondes': 569.1, 'agents': 21, 'nes': 21, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.4903 3.5489 {'secondes': 124.3, 'agents': 692, 'nes': 4, 'morts': 0, 'divisions': 688, 'renouvellements': 0}
+gsg agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.9152 3.3312 {'secondes': 161.6, 'agents': 22, 'nes': 22, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+gsg agents {'ECH': 1.5, 'R': 2.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.8012 3.3091 {'secondes': 364.9, 'agents': 15, 'nes': 15, 'morts': 0, 'divisions': 0, 'renouvellements': 0}
+PASSE=2 TACHES=6 caffeinate -i ../series/venv/bin/python derive.py reglage     24789.56s user 183.67s system 500% cpu 1:23:10.49 total

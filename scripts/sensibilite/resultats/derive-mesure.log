@@ -1,0 +1,15 @@
+mesure lea|ctx {'radius': 1.0, 'length_scale': 0.6, 'memory': 600, 'tau': 3.0, 'noise': 0.01} 2.2686 2.6787095997518837 615 s
+mesure lea|ctx-sens {'radius': 2.0, 'length_scale': 0.6, 'memory': 600, 'tau': 3.0, 'noise': 0.01} 2.0106 2.3526863690128303 9969 s
+mesure gra|ctx {'radius': 1.0, 'length_scale': 0.6, 'memory': 600, 'tau': 3.0, 'noise': 0.01} 1.8212 2.738488185766645 616 s
+mesure gra|ctx-sens {'radius': 2.0, 'length_scale': 0.3, 'memory': 600, 'tau': 3.0, 'noise': 0.01} 1.8067 2.814855235623014 9457 s
+mesure gsg|ctx {'radius': 1.0, 'length_scale': 0.6, 'memory': 600, 'tau': 3.0, 'noise': 0.01} 2.0045 3.5302957555038916 622 s
+mesure gsg|ctx-sens {'radius': 2.0, 'length_scale': 0.3, 'memory': 600, 'tau': 3.0, 'noise': 0.01} 1.984 3.460739013751992 9480 s
+mesure lea|lineaire {'LAM': 1.0} 3.259 3.4691388025891348 5 s
+mesure lea|noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-06} 1.894 2.2929577460396464 60 s
+mesure lea|agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.123 2.582285826783544 2007 s
+mesure gra|lineaire {'LAM': 1.0} 3.1466 3.791116055995901 5 s
+mesure gra|noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-06} 1.673 3.216038615168375 23 s
+mesure gra|agents {'ECH': 1.0, 'R': 2.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.508 2.214770179521922 1727 s
+mesure gsg|lineaire {'LAM': 1.0} 3.3124 3.512229488591001 5 s
+mesure gsg|noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-06} 1.7351 3.287376853075609 37 s
+mesure gsg|agents {'ECH': 1.5, 'R': 1.0, 'TAU': 3.0, 'MPTS': 600, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 1.7747 3.3280535814820005 2149 s

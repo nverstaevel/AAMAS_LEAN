@@ -1,0 +1,62 @@
+{
+ "blocks|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 0.1,
+   "noise": 0.01,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.19974101174870754
+ },
+ "bumps|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 0.1,
+   "noise": 0.01,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.24940424833581498
+ },
+ "heavisine|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.14497712962543347
+ },
+ "doppler|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 0.1,
+   "noise": 0.01,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.14794544588336334
+ },
+ "regimes-4d|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.2971056521703409
+ },
+ "regimes-8d|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.48802441791189166
+ }
+}

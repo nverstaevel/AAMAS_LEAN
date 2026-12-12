@@ -1,0 +1,42 @@
+mesure blocks|ctx {'length_scale': 0.03, 'noise': 0.001, 'radius': 2.0, 'tau': 5.0, 'memory': 300} 0.1764  2 s
+mesure blocks|ctx-sens {'length_scale': 0.3, 'noise': 0.001, 'radius': 2.0, 'tau': 5.0, 'memory': 300} 0.169  12 s
+mesure bumps|ctx {'length_scale': 0.03, 'noise': 0.001, 'radius': 0.5, 'tau': 5.0, 'memory': 300} 0.7766  1 s
+mesure bumps|ctx-sens {'length_scale': 0.03, 'noise': 0.01, 'radius': 2.0, 'tau': 5.0, 'memory': 300} 0.2614  16 s
+mesure heavisine|ctx {'length_scale': 0.1, 'noise': 0.001, 'radius': 0.5, 'tau': 5.0, 'memory': 300} 0.0441  1 s
+mesure heavisine|ctx-sens {'length_scale': 0.3, 'noise': 0.01, 'radius': 0.5, 'tau': 5.0, 'memory': 300} 0.049  13 s
+mesure doppler|ctx {'length_scale': 0.03, 'noise': 0.001, 'radius': 0.5, 'tau': 5.0, 'memory': 300} 0.1154  2 s
+mesure doppler|ctx-sens {'length_scale': 0.1, 'noise': 0.01, 'radius': 2.0, 'tau': 5.0, 'memory': 300} 0.0493  25 s
+mesure regimes-4d|ctx {'length_scale': 0.3, 'noise': 0.01, 'radius': 2.0, 'tau': 5.0, 'memory': 300} 0.3206  4 s
+mesure regimes-4d|ctx-sens {'length_scale': 0.3, 'noise': 0.01, 'radius': 2.0, 'tau': 5.0, 'memory': 300} 0.3011  134 s
+mesure regimes-8d|ctx {'length_scale': 1.0, 'noise': 0.01, 'radius': 2.0, 'tau': 2.0, 'memory': 300} 0.4887  8 s
+mesure regimes-8d|ctx-sens {'length_scale': 1.0, 'noise': 0.01, 'radius': 2.0, 'tau': 5.0, 'memory': 300} 0.4842  131 s
+mesure blocks|voisins {'k': 2} 0.1308  0 s
+mesure blocks|noyau {'ech': 0.01, 'ridge': 1e-06} 0.1287  2 s
+mesure blocks|gp_locaux {'nc': 16, 'ech': 0.01, 'sig2': 0.01} 0.1301  4 s
+mesure blocks|agents_noyau {'ECH': 0.01, 'SIG2': 0.01, 'R': 0.1, 'TAU': 5.0, 'MPTS': 300, 'DETR': 100} 0.1618  8 s
+mesure bumps|voisins {'k': 2} 0.1795  0 s
+mesure bumps|noyau {'ech': 0.005, 'ridge': 0.0001} 0.1427  2 s
+mesure bumps|gp_locaux {'nc': 4, 'ech': 0.01, 'sig2': 0.001} 0.1549  2 s
+mesure bumps|agents_noyau {'ECH': 0.01, 'SIG2': 0.01, 'R': 2.0, 'TAU': 5.0, 'MPTS': 300, 'DETR': 100} 0.2465  14 s
+mesure heavisine|voisins {'k': 30} 0.0462  0 s
+mesure heavisine|noyau {'ech': 0.05, 'ridge': 0.0001} 0.0426  2 s
+mesure heavisine|gp_locaux {'nc': 16, 'ech': 0.1, 'sig2': 0.01} 0.0456  0 s
+mesure heavisine|agents_noyau {'ECH': 0.1, 'SIG2': 0.001, 'R': 0.5, 'TAU': 5.0, 'MPTS': 300, 'DETR': 100} 0.0432  10 s
+mesure doppler|voisins {'k': 5} 0.0869  0 s
+mesure doppler|noyau {'ech': 0.01, 'ridge': 0.0001} 0.0793  1 s
+mesure doppler|gp_locaux {'nc': 16, 'ech': 0.01, 'sig2': 0.01} 0.0862  3 s
+mesure doppler|agents_noyau {'ECH': 0.01, 'SIG2': 0.01, 'R': 0.5, 'TAU': 5.0, 'MPTS': 300, 'DETR': 100} 0.0797  12 s
+mesure regimes-4d|voisins {'k': 5} 0.3631  4 s
+mesure regimes-4d|noyau {'ech': 0.3, 'ridge': 1e-06} 0.3881  5 s
+mesure regimes-4d|gp_locaux {'nc': 16, 'ech': 0.3, 'sig2': 0.01} 0.3245  2 s
+mesure regimes-4d|agents_noyau {'ECH': 0.3, 'SIG2': 0.01, 'R': 2.0, 'TAU': 5.0, 'MPTS': 300, 'DETR': 100} 0.3127  53 s
+mesure regimes-8d|voisins {'k': 10} 0.5197  16 s
+mesure regimes-8d|noyau {'ech': 3.0, 'ridge': 1e-06} 0.4893  10 s
+mesure regimes-8d|gp_locaux {'nc': 4, 'ech': 1.0, 'sig2': 0.01} 0.5841  14 s
+mesure regimes-8d|agents_noyau {'ECH': 1.0, 'SIG2': 0.01, 'R': 2.0, 'TAU': 2.0, 'MPTS': 300, 'DETR': 100} 0.5213  53 s
+mesure blocks|lineaire {} 0.9994  0 s
+mesure bumps|lineaire {} 0.9949  0 s
+mesure heavisine|lineaire {} 0.9286  0 s
+mesure doppler|lineaire {} 0.9715  0 s
+mesure regimes-4d|lineaire {} 0.6149  0 s
+mesure regimes-8d|lineaire {} 0.6461  0 s

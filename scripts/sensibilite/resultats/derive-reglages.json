@@ -1,0 +1,62 @@
+{
+ "lea|ctx": {
+  "reglages": {
+   "radius": 1.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 2.2694421881393696
+ },
+ "lea|ctx-sens": {
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 1.9979644341908611
+ },
+ "gra|ctx": {
+  "reglages": {
+   "radius": 1.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 1.821258420792249
+ },
+ "gra|ctx-sens": {
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.3,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 1.8201886552847553
+ },
+ "gsg|ctx": {
+  "reglages": {
+   "radius": 1.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 1.9882655595913246
+ },
+ "gsg|ctx-sens": {
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.3,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  },
+  "rmse": 2.006699848764602
+ }
+}

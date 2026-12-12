@@ -1,0 +1,92 @@
+{
+ "protein-tertiary-structure|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 3.8085883783643064
+ },
+ "bostonHousing|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 3.9762100774148954
+ },
+ "concrete|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.01,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 5.972208199063084
+ },
+ "energy|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.547255454368885
+ },
+ "kin8nm|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.01,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.08435538665842204
+ },
+ "naval-propulsion-plant|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 0.5,
+   "noise": 0.001,
+   "radius": 4.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 0.00012248438542599748
+ },
+ "power-plant|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 500
+  },
+  "rmse": 3.86759698577855
+ },
+ "wine-quality-red|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 4.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 3.0,
+   "memory": 500
+  },
+  "rmse": 0.67636616221226
+ },
+ "yacht|ctx-sens-fixe": {
+  "reglages": {
+   "length_scale": 2.0,
+   "noise": 0.001,
+   "radius": 8.0,
+   "tau": 5.0,
+   "memory": 300
+  },
+  "rmse": 0.44189639920931345
+ }
+}

@@ -1,0 +1,24 @@
+lea voisins {'k': 10, 'W': 6000} 2.7756 3.0232 {'secondes': 71.6}
+lea voisins {'k': 10, 'W': 10000} 2.7354 2.9689 {'secondes': 117.4}
+lea voisins {'k': 20, 'W': 6000} 2.8244 3.0713 {'secondes': 71.8}
+lea voisins {'k': 20, 'W': 10000} 2.7761 2.9937 {'secondes': 117.2}
+lea noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-06} 2.2276 2.4009 {'secondes': 2.5}
+lea noyau-fenetre {'W': 1000, 'ech': 1.0, 'ridge': 1e-05} 2.0974 2.2891 {'secondes': 2.5}
+lea noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-06} 2.0681 2.2592 {'secondes': 3.9}
+lea noyau-fenetre {'W': 1000, 'ech': 1.5, 'ridge': 1e-05} 2.1116 2.304 {'secondes': 3.9}
+lea noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-06} 2.1736 2.3603 {'secondes': 3.8}
+lea noyau-fenetre {'W': 1000, 'ech': 2.5, 'ridge': 1e-05} 2.4323 2.605 {'secondes': 3.7}
+lea noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-06} 2.0141 2.2925 {'secondes': 5.6}
+lea noyau-fenetre {'W': 2000, 'ech': 1.0, 'ridge': 1e-05} 1.961 2.2438 {'secondes': 5.6}
+lea noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-06} 1.9253 2.2111 {'secondes': 5.7}
+lea noyau-fenetre {'W': 2000, 'ech': 1.5, 'ridge': 1e-05} 2.0229 2.2951 {'secondes': 5.7}
+lea noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-06} 2.0902 2.351 {'secondes': 5.9}
+lea noyau-fenetre {'W': 2000, 'ech': 2.5, 'ridge': 1e-05} 2.3939 2.6074 {'secondes': 5.9}
+lea noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-06} 1.9429 2.3036 {'secondes': 11.2}
+lea noyau-fenetre {'W': 5000, 'ech': 1.0, 'ridge': 1e-05} 1.9298 2.2941 {'secondes': 11.2}
+lea noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-06} 1.8964 2.2659 {'secondes': 11.0}
+lea noyau-fenetre {'W': 5000, 'ech': 1.5, 'ridge': 1e-05} 2.0148 2.3553 {'secondes': 11.0}
+lea noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-06} 2.0813 2.4047 {'secondes': 10.9}
+lea noyau-fenetre {'W': 5000, 'ech': 2.5, 'ridge': 1e-05} 2.399 2.6564 {'secondes': 10.8}
+lea agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'diviser'} 2.3869 2.6861 {'secondes': 526.8, 'agents': 727, 'nes': 19, 'morts': 0, 'divisions': 708, 'renouvellements': 0}
+lea agents {'ECH': 1.0, 'R': 1.0, 'TAU': 3.0, 'MPTS': 300, 'DETR': 100, 'SIG2': 0.01, 'OUBLI': 0, 'PLEIN': 'oublier'} 2.2675 2.6103 {'secondes': 991.5, 'agents': 28, 'nes': 28, 'morts': 0, 'divisions': 0, 'renouvellements': 0}

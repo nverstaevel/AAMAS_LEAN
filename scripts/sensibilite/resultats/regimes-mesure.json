@@ -1,0 +1,422 @@
+{
+ "blocks|ctx": {
+  "rmse": 0.17640197232352336,
+  "et": 0.010226195736313797,
+  "secondes": 2,
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.001,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "blocks|ctx-sens": {
+  "rmse": 0.16904725510606913,
+  "et": 0.014765064557206622,
+  "secondes": 12,
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.001,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "bumps|ctx": {
+  "rmse": 0.7765645745132699,
+  "et": 0.297470741475162,
+  "secondes": 1,
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.001,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "bumps|ctx-sens": {
+  "rmse": 0.2614275947476455,
+  "et": 0.03104588375556383,
+  "secondes": 16,
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "heavisine|ctx": {
+  "rmse": 0.04409841917731379,
+  "et": 0.001766777149019219,
+  "secondes": 1,
+  "reglages": {
+   "length_scale": 0.1,
+   "noise": 0.001,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "heavisine|ctx-sens": {
+  "rmse": 0.04898430724042067,
+  "et": 0.0042347756383432685,
+  "secondes": 13,
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "doppler|ctx": {
+  "rmse": 0.11535771886261377,
+  "et": 0.00626491520718371,
+  "secondes": 2,
+  "reglages": {
+   "length_scale": 0.03,
+   "noise": 0.001,
+   "radius": 0.5,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "doppler|ctx-sens": {
+  "rmse": 0.049305152905392315,
+  "et": 0.001998470892999377,
+  "secondes": 25,
+  "reglages": {
+   "length_scale": 0.1,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "regimes-4d|ctx": {
+  "rmse": 0.320555710764847,
+  "et": 0.008873416001378205,
+  "secondes": 4,
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "regimes-4d|ctx-sens": {
+  "rmse": 0.30112587321265677,
+  "et": 0.005854718932855737,
+  "secondes": 134,
+  "reglages": {
+   "length_scale": 0.3,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "regimes-8d|ctx": {
+  "rmse": 0.48865292609585875,
+  "et": 0.0062012918665437155,
+  "secondes": 8,
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 2.0,
+   "memory": 300
+  }
+ },
+ "regimes-8d|ctx-sens": {
+  "rmse": 0.4841678891094256,
+  "et": 0.010038773689614809,
+  "secondes": 131,
+  "reglages": {
+   "length_scale": 1.0,
+   "noise": 0.01,
+   "radius": 2.0,
+   "tau": 5.0,
+   "memory": 300
+  }
+ },
+ "blocks|voisins": {
+  "rmse": 0.13082892437909138,
+  "et": 0.005247311586785503,
+  "secondes": 0,
+  "reglages": {
+   "k": 2
+  }
+ },
+ "blocks|noyau": {
+  "rmse": 0.12872585193301367,
+  "et": 0.005740343142283225,
+  "secondes": 2,
+  "reglages": {
+   "ech": 0.01,
+   "ridge": 1e-06
+  }
+ },
+ "blocks|gp_locaux": {
+  "rmse": 0.13006250078626586,
+  "et": 0.005274184853235618,
+  "secondes": 4,
+  "reglages": {
+   "nc": 16,
+   "ech": 0.01,
+   "sig2": 0.01
+  }
+ },
+ "blocks|agents_noyau": {
+  "rmse": 0.16184338218950187,
+  "et": 0.010414591872057998,
+  "secondes": 8,
+  "reglages": {
+   "ECH": 0.01,
+   "SIG2": 0.01,
+   "R": 0.1,
+   "TAU": 5.0,
+   "MPTS": 300,
+   "DETR": 100
+  }
+ },
+ "bumps|voisins": {
+  "rmse": 0.17948081292207357,
+  "et": 0.010239579368342657,
+  "secondes": 0,
+  "reglages": {
+   "k": 2
+  }
+ },
+ "bumps|noyau": {
+  "rmse": 0.1427344262101564,
+  "et": 0.01286062279849909,
+  "secondes": 2,
+  "reglages": {
+   "ech": 0.005,
+   "ridge": 0.0001
+  }
+ },
+ "bumps|gp_locaux": {
+  "rmse": 0.1548900856712285,
+  "et": 0.009478833718236582,
+  "secondes": 2,
+  "reglages": {
+   "nc": 4,
+   "ech": 0.01,
+   "sig2": 0.001
+  }
+ },
+ "bumps|agents_noyau": {
+  "rmse": 0.24651926305808852,
+  "et": 0.026672524406933254,
+  "secondes": 14,
+  "reglages": {
+   "ECH": 0.01,
+   "SIG2": 0.01,
+   "R": 2.0,
+   "TAU": 5.0,
+   "MPTS": 300,
+   "DETR": 100
+  }
+ },
+ "heavisine|voisins": {
+  "rmse": 0.04616004883914131,
+  "et": 0.0012599491621445497,
+  "secondes": 0,
+  "reglages": {
+   "k": 30
+  }
+ },
+ "heavisine|noyau": {
+  "rmse": 0.04256511899074235,
+  "et": 0.0012580908532977579,
+  "secondes": 2,
+  "reglages": {
+   "ech": 0.05,
+   "ridge": 0.0001
+  }
+ },
+ "heavisine|gp_locaux": {
+  "rmse": 0.045634524614804696,
+  "et": 0.0015590451170015758,
+  "secondes": 0,
+  "reglages": {
+   "nc": 16,
+   "ech": 0.1,
+   "sig2": 0.01
+  }
+ },
+ "heavisine|agents_noyau": {
+  "rmse": 0.043224057728304344,
+  "et": 0.00231624751387833,
+  "secondes": 10,
+  "reglages": {
+   "ECH": 0.1,
+   "SIG2": 0.001,
+   "R": 0.5,
+   "TAU": 5.0,
+   "MPTS": 300,
+   "DETR": 100
+  }
+ },
+ "doppler|voisins": {
+  "rmse": 0.08693171786379363,
+  "et": 0.002834634445923918,
+  "secondes": 0,
+  "reglages": {
+   "k": 5
+  }
+ },
+ "doppler|noyau": {
+  "rmse": 0.0792919723969514,
+  "et": 0.0018256121730132419,
+  "secondes": 1,
+  "reglages": {
+   "ech": 0.01,
+   "ridge": 0.0001
+  }
+ },
+ "doppler|gp_locaux": {
+  "rmse": 0.0861880270890599,
+  "et": 0.004132512916789527,
+  "secondes": 3,
+  "reglages": {
+   "nc": 16,
+   "ech": 0.01,
+   "sig2": 0.01
+  }
+ },
+ "doppler|agents_noyau": {
+  "rmse": 0.07970015851872464,
+  "et": 0.0014643746254000096,
+  "secondes": 12,
+  "reglages": {
+   "ECH": 0.01,
+   "SIG2": 0.01,
+   "R": 0.5,
+   "TAU": 5.0,
+   "MPTS": 300,
+   "DETR": 100
+  }
+ },
+ "regimes-4d|voisins": {
+  "rmse": 0.3630847587278806,
+  "et": 0.002163537941815669,
+  "secondes": 4,
+  "reglages": {
+   "k": 5
+  }
+ },
+ "regimes-4d|noyau": {
+  "rmse": 0.3880501450022144,
+  "et": 0.004560454178267146,
+  "secondes": 5,
+  "reglages": {
+   "ech": 0.3,
+   "ridge": 1e-06
+  }
+ },
+ "regimes-4d|gp_locaux": {
+  "rmse": 0.3245282146309306,
+  "et": 0.004362484905543944,
+  "secondes": 2,
+  "reglages": {
+   "nc": 16,
+   "ech": 0.3,
+   "sig2": 0.01
+  }
+ },
+ "regimes-4d|agents_noyau": {
+  "rmse": 0.3126559989035526,
+  "et": 0.008880365810017716,
+  "secondes": 53,
+  "reglages": {
+   "ECH": 0.3,
+   "SIG2": 0.01,
+   "R": 2.0,
+   "TAU": 5.0,
+   "MPTS": 300,
+   "DETR": 100
+  }
+ },
+ "regimes-8d|voisins": {
+  "rmse": 0.5197220182250397,
+  "et": 0.0032038579307360274,
+  "secondes": 16,
+  "reglages": {
+   "k": 10
+  }
+ },
+ "regimes-8d|noyau": {
+  "rmse": 0.4892793528527763,
+  "et": 0.0015625686689022579,
+  "secondes": 10,
+  "reglages": {
+   "ech": 3.0,
+   "ridge": 1e-06
+  }
+ },
+ "regimes-8d|gp_locaux": {
+  "rmse": 0.5841012604975333,
+  "et": 0.005305455181019221,
+  "secondes": 14,
+  "reglages": {
+   "nc": 4,
+   "ech": 1.0,
+   "sig2": 0.01
+  }
+ },
+ "regimes-8d|agents_noyau": {
+  "rmse": 0.5213223809331919,
+  "et": 0.005156047373205106,
+  "secondes": 53,
+  "reglages": {
+   "ECH": 1.0,
+   "SIG2": 0.01,
+   "R": 2.0,
+   "TAU": 2.0,
+   "MPTS": 300,
+   "DETR": 100
+  }
+ },
+ "blocks|lineaire": {
+  "rmse": 0.9993750135077588,
+  "et": 0.0003282990899354297,
+  "secondes": 0,
+  "reglages": {}
+ },
+ "bumps|lineaire": {
+  "rmse": 0.9948578754353999,
+  "et": 0.0006847290238755353,
+  "secondes": 0,
+  "reglages": {}
+ },
+ "heavisine|lineaire": {
+  "rmse": 0.9286190205812815,
+  "et": 0.003444868202492721,
+  "secondes": 0,
+  "reglages": {}
+ },
+ "doppler|lineaire": {
+  "rmse": 0.9714559674751765,
+  "et": 0.0011985218897397137,
+  "secondes": 0,
+  "reglages": {}
+ },
+ "regimes-4d|lineaire": {
+  "rmse": 0.6148558280108871,
+  "et": 0.0008390980693038546,
+  "secondes": 0,
+  "reglages": {}
+ },
+ "regimes-8d|lineaire": {
+  "rmse": 0.6461033448644923,
+  "et": 0.00119685880178358,
+  "secondes": 0,
+  "reglages": {}
+ }
+}

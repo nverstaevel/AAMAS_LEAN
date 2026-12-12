@@ -1,0 +1,9 @@
+mesure protein-tertiary-structure|ctx-sens-fixe {'length_scale': 1.0, 'noise': 0.01, 'radius': 8.0, 'tau': 5.0, 'memory': 500} 3.7365  3055 s
+mesure bostonHousing|ctx-sens-fixe {'length_scale': 4.0, 'noise': 0.01, 'radius': 8.0, 'tau': 5.0, 'memory': 300} 3.6108  12 s
+mesure concrete|ctx-sens-fixe {'length_scale': 4.0, 'noise': 0.01, 'radius': 4.0, 'tau': 5.0, 'memory': 300} 5.4465  32 s
+mesure energy|ctx-sens-fixe {'length_scale': 2.0, 'noise': 0.001, 'radius': 8.0, 'tau': 5.0, 'memory': 500} 0.5377  76 s
+mesure kin8nm|ctx-sens-fixe {'length_scale': 2.0, 'noise': 0.01, 'radius': 4.0, 'tau': 5.0, 'memory': 500} 0.0837  2590 s
+mesure naval-propulsion-plant|ctx-sens-fixe {'length_scale': 0.5, 'noise': 0.001, 'radius': 4.0, 'tau': 5.0, 'memory': 500} 0.0002  1866 s
+mesure power-plant|ctx-sens-fixe {'length_scale': 1.0, 'noise': 0.01, 'radius': 8.0, 'tau': 5.0, 'memory': 500} 3.8089  1534 s
+mesure wine-quality-red|ctx-sens-fixe {'length_scale': 4.0, 'noise': 0.001, 'radius': 8.0, 'tau': 3.0, 'memory': 500} 0.6792  153 s
+mesure yacht|ctx-sens-fixe {'length_scale': 2.0, 'noise': 0.001, 'radius': 8.0, 'tau': 5.0, 'memory': 300} 0.9705  3 s

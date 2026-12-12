@@ -1,0 +1,287 @@
+{
+ "lea|ctx": {
+  "rmse": 2.268578658208108,
+  "et": 0.0059918876279995105,
+  "recuperation": 2.6787095997518837,
+  "et_rec": 0.024271918658216245,
+  "detail": {
+   "agents": 17,
+   "created": 17,
+   "destroyed": 0,
+   "splits": 0,
+   "secondes": 117.5
+  },
+  "secondes": 615,
+  "reglages": {
+   "radius": 1.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  }
+ },
+ "lea|ctx-sens": {
+  "rmse": 2.0106485887204544,
+  "et": 0.007793203659956269,
+  "recuperation": 2.3526863690128303,
+  "et_rec": 0.029302993990304352,
+  "detail": {
+   "agents": 21,
+   "created": 21,
+   "destroyed": 0,
+   "splits": 0,
+   "secondes": 2884.2
+  },
+  "secondes": 9969,
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  }
+ },
+ "gra|ctx": {
+  "rmse": 1.8212329156661007,
+  "et": 0.010417612252002864,
+  "recuperation": 2.738488185766645,
+  "et_rec": 0.023694168232962325,
+  "detail": {
+   "agents": 10,
+   "created": 10,
+   "destroyed": 0,
+   "splits": 0,
+   "secondes": 118.0
+  },
+  "secondes": 616,
+  "reglages": {
+   "radius": 1.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  }
+ },
+ "gra|ctx-sens": {
+  "rmse": 1.8067427081442875,
+  "et": 0.015299331881619376,
+  "recuperation": 2.814855235623014,
+  "et_rec": 0.09046107362458083,
+  "detail": {
+   "agents": 15,
+   "created": 15,
+   "destroyed": 0,
+   "splits": 0,
+   "secondes": 2600.2
+  },
+  "secondes": 9457,
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.3,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  }
+ },
+ "gsg|ctx": {
+  "rmse": 2.00449065190103,
+  "et": 0.008649860039752896,
+  "recuperation": 3.5302957555038916,
+  "et_rec": 0.023581768510497744,
+  "detail": {
+   "agents": 8,
+   "created": 8,
+   "destroyed": 0,
+   "splits": 0,
+   "secondes": 112.4
+  },
+  "secondes": 622,
+  "reglages": {
+   "radius": 1.0,
+   "length_scale": 0.6,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  }
+ },
+ "gsg|ctx-sens": {
+  "rmse": 1.9840054794377155,
+  "et": 0.003498121931263194,
+  "recuperation": 3.460739013751992,
+  "et_rec": 0.028194383152560055,
+  "detail": {
+   "agents": 14,
+   "created": 14,
+   "destroyed": 0,
+   "splits": 0,
+   "secondes": 2530.5
+  },
+  "secondes": 9480,
+  "reglages": {
+   "radius": 2.0,
+   "length_scale": 0.3,
+   "memory": 600,
+   "tau": 3.0,
+   "noise": 0.01
+  }
+ },
+ "lea|lineaire": {
+  "rmse": 3.258964550172338,
+  "et": 0.007475809805363234,
+  "recuperation": 3.4691388025891348,
+  "et_rec": 0.022614584065945572,
+  "detail": {
+   "secondes": 0.7
+  },
+  "secondes": 5,
+  "reglages": {
+   "LAM": 1.0
+  }
+ },
+ "lea|noyau-fenetre": {
+  "rmse": 1.8940204513243522,
+  "et": 0.009592484644693491,
+  "recuperation": 2.2929577460396464,
+  "et_rec": 0.02591538656053918,
+  "detail": {
+   "secondes": 11.2
+  },
+  "secondes": 60,
+  "reglages": {
+   "W": 5000,
+   "ech": 1.5,
+   "ridge": 1e-06
+  }
+ },
+ "lea|agents": {
+  "rmse": 2.1230309005014014,
+  "et": 0.016957845106269114,
+  "recuperation": 2.582285826783544,
+  "et_rec": 0.029077930533796953,
+  "detail": {
+   "secondes": 407.8,
+   "agents": 34,
+   "nes": 34,
+   "morts": 0,
+   "divisions": 0,
+   "renouvellements": 0
+  },
+  "secondes": 2007,
+  "reglages": {
+   "ECH": 1.0,
+   "R": 1.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier"
+  }
+ },
+ "gra|lineaire": {
+  "rmse": 3.1465667711705243,
+  "et": 0.00639622925434264,
+  "recuperation": 3.791116055995901,
+  "et_rec": 0.03639695698869327,
+  "detail": {
+   "secondes": 0.8
+  },
+  "secondes": 5,
+  "reglages": {
+   "LAM": 1.0
+  }
+ },
+ "gra|noyau-fenetre": {
+  "rmse": 1.673016390834095,
+  "et": 0.004412790046904044,
+  "recuperation": 3.216038615168375,
+  "et_rec": 0.018935505700640974,
+  "detail": {
+   "secondes": 4.4
+  },
+  "secondes": 23,
+  "reglages": {
+   "W": 1000,
+   "ech": 1.5,
+   "ridge": 1e-06
+  }
+ },
+ "gra|agents": {
+  "rmse": 1.507960838975497,
+  "et": 0.014832074655916992,
+  "recuperation": 2.214770179521922,
+  "et_rec": 0.12323168315431479,
+  "detail": {
+   "secondes": 309.7,
+   "agents": 9,
+   "nes": 9,
+   "morts": 0,
+   "divisions": 0,
+   "renouvellements": 0
+  },
+  "secondes": 1727,
+  "reglages": {
+   "ECH": 1.0,
+   "R": 2.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier"
+  }
+ },
+ "gsg|lineaire": {
+  "rmse": 3.3123746686721973,
+  "et": 0.003918501422312455,
+  "recuperation": 3.512229488591001,
+  "et_rec": 0.015403987112665243,
+  "detail": {
+   "secondes": 0.8
+  },
+  "secondes": 5,
+  "reglages": {
+   "LAM": 1.0
+  }
+ },
+ "gsg|noyau-fenetre": {
+  "rmse": 1.7350755227392898,
+  "et": 0.0032751080103503023,
+  "recuperation": 3.287376853075609,
+  "et_rec": 0.017524267200066997,
+  "detail": {
+   "secondes": 7.1
+  },
+  "secondes": 37,
+  "reglages": {
+   "W": 2000,
+   "ech": 1.5,
+   "ridge": 1e-06
+  }
+ },
+ "gsg|agents": {
+  "rmse": 1.7746687928786222,
+  "et": 0.005092538488944219,
+  "recuperation": 3.3280535814820005,
+  "et_rec": 0.0172371258025159,
+  "detail": {
+   "secondes": 521.8,
+   "agents": 21,
+   "nes": 21,
+   "morts": 0,
+   "divisions": 0,
+   "renouvellements": 0
+  },
+  "secondes": 2149,
+  "reglages": {
+   "ECH": 1.5,
+   "R": 1.0,
+   "TAU": 3.0,
+   "MPTS": 600,
+   "DETR": 100,
+   "SIG2": 0.01,
+   "OUBLI": 0,
+   "PLEIN": "oublier"
+  }
+ }
+}

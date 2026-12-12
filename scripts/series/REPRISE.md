@@ -58,3 +58,18 @@ venv/bin/python page/trace.py && python3 page/assemble.py ; puis python3 scripts
 - Alarme (ALARME=seuil, DUREE) : agir ne gagne presque rien (TAU 1,5 : 1,631 → 1,627 au seuil 5) ; défaut ALARME=0, surprise mesurée.
 - Défauts actuels : 3 graines MSE 1,6306, MAE 0,6029, couverture 0,901, largeur 3,087 ; graine 0 : plafond 4 096 atteint.
 - La validation du banc a 24 trous (chargeur mélangé, drop_last) ; le test est continu. L'alarme ne compare que des heures consécutives.
+
+## MESURE sur jeux réservés (lancée le 2026-12-10) — REPRENDRE APRÈS UN ARRÊT
+Depuis scripts/series :  ./mesure.sh   (sous caffeinate ; refait seulement ce qui manque).
+- Étape 1, exports : TCN du banc entraîné puis prévisions exportées (donnees/base-<jeu>-TCN-<H>-<g>.npz, écrits d'un coup).
+  Une graine sans export voit son point de contrôle effacé (peut-être partiel) et repart de zéro. Taux d'apprentissage repris
+  des scripts du banc (ETTm1 0,0001 ; Weather 0,001 ; ECL et Traffic 0,003).
+- Étape 2, agents : agents2.py avec MESURE=1, une graine à la fois (donnees/mesure/v2-<jeu>-TCN-<H>-<g>.json, écrits d'un coup ;
+  réglages inclus). Sautée tant que les 3 exports du cas ne sont pas là.
+- Perte maximale lors d'un arrêt : la graine en cours de chaque tâche. Avancement : donnees/logs/etat.txt ; journaux donnees/logs/.
+- Réglages : ceux de la v2 fixés sur ETTh2 (TAU 1,5, RETARD par pas, ALARME 0, repli naïf, CAP 4096). NE RIEN RÉGLER sur ces jeux.
+- Avant la mesure, sans changer aucun résultat sur ETTh2 (vérifié champ par champ, graine 0) : criticité des agents en cache ;
+  rien de taille (N, 2, H, C) en mémoire, prévisions en tampon circulaire, mesures cumulées ; export de la seule dernière valeur de x.
+  Corrigé pour les données à la minute (ETTm1, Weather) : ordre de la validation trié aussi par minute ; « consécutif » = un pas
+  de temps du jeu.
+- Chiffres publiés du banc (arXiv 2412.08435v5, tableaux 3 et 4) : publies.py.

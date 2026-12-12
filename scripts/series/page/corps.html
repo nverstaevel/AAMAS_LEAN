@@ -72,33 +72,39 @@
 
   <section class="chapitre" aria-labelledby="ch1-titre">
     <h2 id="ch1-titre"><span class="num">1</span>Rejouer un trajet</h2>
-    <p class="question">Où les agents corrigent-ils, où passent-ils la main, et quand le modèle déraille-t-il ?</p>
-    <p class="intro">Les 10 777 heures du test, graine 0, rejouées toutes les 6 heures. Choisissez une variable ; déplacez-vous avec le curseur, ou cliquez sur le ruban.</p>
+    <p class="question">Que prévoit le collectif, avec quelle erreur, et quand est-il surpris ?</p>
+    <p class="intro">Les 10 777 heures du test (graine 0), rejouées toutes les 6 heures. D'abord la série entière, pour voir où le collectif gagne et où il perd ; puis un instant, rejoué en détail. Choisissez une variable ; déplacez-vous avec le curseur, en cliquant sur la série entière, ou sautez à la prochaine surprise ; « Lire » fait défiler, à la vitesse choisie. Survolez les graphiques pour lire les valeurs.</p>
+    <figure class="vue large">
+      <figcaption><b>La série entière</b> En haut, la variable choisie sur les 10 777 heures du test. Dessous, la bande dit qui a prévu, jour par jour : <span style="color:var(--good);font-weight:600">agents contexte actifs</span>, <span style="color:var(--series-1);font-weight:600">agents voisins</span>, <span style="color:var(--warn);font-weight:600">repli sur la dernière valeur</span> ; un trait rouge au-dessus marque un jour avec une surprise. Puis, jour par jour, le collectif face à la référence choisie : <span style="color:var(--good);font-weight:600">vert</span> s'il a fait mieux ce jour-là, <span style="color:var(--contra);font-weight:600">rouge</span> sinon, d'autant plus foncé que l'écart est grand. En bas, l'erreur qu'il a évitée, cumulée depuis le début : la courbe monte quand il gagne, descend quand il perd. Cliquez pour rejouer un jour.</figcaption>
+      <div class="segs" id="g-ref" role="group" aria-label="Référence"><span class="sous">face à</span><button data-v="modele" aria-pressed="true">au modèle</button><button data-v="naif" aria-pressed="false">à la dernière valeur</button></div>
+      <canvas id="c-tout" role="img" aria-label="La série entière, qui a prévu chaque jour, et l'erreur évitée par le collectif, cumulée"></canvas>
+      <p class="etat" id="e-tout" aria-live="polite"></p>
+    </figure>
     <div class="carte barre lecteur">
       <div class="segs" id="g-var" role="group" aria-label="Variable"></div>
-      <div class="segs"><button id="b-lire">Lire</button></div>
+      <div class="segs"><button id="b-lire">Lire</button><label class="sous">vitesse <select id="s-vitesse" aria-label="Vitesse de lecture"></select></label><button id="b-surprise">Prochaine surprise</button></div>
       <label class="ctl" style="flex:1;min-width:220px;display:flex;gap:8px;align-items:center"><span class="sous" id="t-instant"></span><input type="range" id="r-instant" min="0" value="0" style="flex:1" aria-label="Instant"></label>
     </div>
-    <div class="ruban-wrap">
-      <canvas id="c-ruban" role="img" aria-label="Chaque jour du test, la part des prévisions faites par des agents actifs, voisins, ou en repli"></canvas>
-      <div class="cles"><span><i style="background:var(--good)"></i>agents actifs</span><span><i style="background:var(--series-1)"></i>agents voisins</span><span><i style="background:var(--warn)"></i>repli sur la source sûre</span></div>
-    </div>
+    <figure class="vue large">
+      <figcaption><b>Ce que prévoit le collectif</b> À gauche, les trois derniers jours. À droite, sur fond grisé, les 24 heures que l'agent prévision annonce maintenant. <span style="color:var(--series-1);font-weight:600">En bleu épais, la prévision du collectif</span> et, en bleu clair, son intervalle à 90 % : l'erreur annoncée par les agents contexte, calibrée par l'échelle conforme. En orange, le modèle seul ; en tirets gris, la dernière valeur répétée ; en pointillés noirs, ce qui arrivera vraiment (que personne ne connaît encore). À « maintenant », la barre bleue est ce que le collectif annonçait il y a une heure pour cet instant, le point noir la valeur arrivée : point rouge et cerclé, c'est une surprise.</figcaption>
+      <canvas id="c-prev" role="img" aria-label="La série, la prévision du collectif et son intervalle, celles du modèle et de la dernière valeur, à l'instant choisi"></canvas>
+    </figure>
+    <p class="etat" id="e-etat" aria-live="polite"></p>
     <div class="vues deux">
       <figure class="vue">
-        <figcaption><b>La prévision</b> Les 72 dernières heures, puis les 24 prévues. En noir épais, ce qui s'est vraiment passé ; en bleu, les agents et leur intervalle à 90 % ; en orange, le modèle ; en pointillés gris, la dernière valeur.</figcaption>
-        <canvas id="c-prev" role="img" aria-label="La série, et les prévisions des agents, du modèle et de la dernière valeur, à l'instant choisi"></canvas>
+        <figcaption><b>L'erreur, annoncée et constatée</b> Pour chacun des 24 pas de la prévision ci-dessus : la barre est l'écart entre le collectif et ce qui est arrivé ; le trait bleu, la demi-largeur annoncée. <span style="color:var(--good);font-weight:600">Verte</span>, la vérité tombe dans l'intervalle ; <span style="color:var(--contra);font-weight:600">rouge</span>, c'est un raté. À la longue, il en faut environ un sur dix. <span id="t-pas"></span></figcaption>
+        <canvas id="c-pas" role="img" aria-label="Erreur constatée et demi-largeur annoncée, pas par pas"></canvas>
       </figure>
       <figure class="vue">
-        <figcaption><b>L'erreur, jour par jour</b> Le MSE de chaque jour pour la variable choisie, en échelle logarithmique. Bleu : les agents ; orange : le modèle ; pointillés : la dernière valeur.</figcaption>
-        <canvas id="c-err" role="img" aria-label="Erreur quotidienne des agents, du modèle et de la dernière valeur"></canvas>
-      </figure>
-      <figure class="vue">
-        <figcaption><b>La criticité des sources</b> L'erreur glissante de chaque source pour la variable choisie : orange, le modèle ; pointillés, la dernière valeur.</figcaption>
-        <canvas id="c-crit" role="img" aria-label="Criticité glissante des deux sources"></canvas>
+        <figcaption><b>La surprise à un pas</b> Chaque heure, une seule valeur nouvelle arrive. On la compare à ce que le collectif annonçait une heure plus tôt : surprise = |valeur arrivée − prévision| ÷ demi-largeur annoncée. Sur les 7 derniers jours ; au-delà du seuil (tirets), en rouge. Les triangles noirs marquent un saut de plus de 5 écarts-types dans la série.</figcaption>
+        <canvas id="c-sur" role="img" aria-label="Surprise à un pas, heure par heure, sur les sept derniers jours, avec le seuil"></canvas>
       </figure>
     </div>
-    <p class="etat" id="e-etat" aria-live="polite"></p>
-    <p class="regarder"><b>Ce qu'il faut regarder.</b> Les jours où l'orange s'envole : le modèle déraille, souvent sur la variable LULL, dans des situations qu'il n'a jamais vues (le lecteur s'ouvre en avril 2017, quand un capteur reste bloqué). Le ruban y vire à l'ambre : aucun agent ne connaît la situation, la main passe à la dernière valeur, et le bleu reste près du noir. Ailleurs, le ruban est vert : les agents couvrent, et leur intervalle se resserre.</p>
+    <figure class="vue large">
+      <figcaption><b>L'erreur au fil du test</b> Le MSE moyen depuis le début du test, jour après jour, pour la variable choisie. Le trait noir : l'instant rejoué.</figcaption>
+      <canvas id="c-cum" role="img" aria-label="Erreur moyenne cumulée du collectif, du modèle et de la dernière valeur"></canvas>
+    </figure>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Le lecteur s'ouvre sur la température d'huile (OT), à un instant où des agents actifs connaissent la situation et où le collectif bat nettement le modèle et la dernière valeur : le bleu épais suit les pointillés de ce qui arrivera, et la plupart des barres d'erreur restent sous le trait annoncé. Passez sur LULL et cliquez sur « Prochaine surprise » : au moment d'un saut, le point noir tombe loin de la barre bleue et la surprise dépasse le seuil ; les heures suivantes, la bande « qui prévoit » vire à l'ambre, le collectif passe en repli et reprend la dernière valeur. En avril 2017, un capteur de LULL reste bloqué plusieurs jours : la dernière valeur est alors exacte, le modèle part loin, et la courbe cumulée du modèle s'envole.</p>
   </section>
 
   <section class="props" aria-labelledby="s-resultats">

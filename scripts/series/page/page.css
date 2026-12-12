@@ -1,6 +1,12 @@
 /* Séries temporelles : le lecteur. */
-#c-ruban { height: 46px; }
-#c-prev { aspect-ratio: 4 / 3; }
-#c-err, #c-crit { aspect-ratio: 2 / 1; }
-.vues.deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+#c-tout { aspect-ratio: 2.6 / 1; cursor: pointer; }
+#g-ref { margin-bottom: 4px; }
+.lecteur select { min-height: 36px; margin-left: 4px; }
+.vue.large { margin-top: 14px; }
+.vue.large #c-prev { aspect-ratio: 2.3 / 1; }
+.vue.large #c-cum { aspect-ratio: 3.6 / 1; }
+#c-pas, #c-sur { aspect-ratio: 1.9 / 1; }
+.vues.deux { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); margin-top: 14px; }
+.lecteur .segs button { min-height: 36px; }
 .schema svg { color: var(--fg); width: 100%; height: auto; max-width: 760px; }
+.etat { margin-top: 10px; }

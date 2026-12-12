@@ -378,3 +378,15 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Raffinement.equi_niveaux
 #print axioms AMAS.Raffinement.profondeur_existe_facteur
 #print axioms AMAS.Raffinement.equi_trois_niveaux
+#print axioms AMAS.Emergence.emergence_garantie
+#print axioms AMAS.Emergence.couplage_ssi_verifiable
+#print axioms AMAS.Emergence.verifiable_monotone
+#print axioms AMAS.Emergence.verifiable_vue_totale
+#print axioms AMAS.Emergence.max_verifiable
+#print axioms AMAS.Emergence.somme_non_verifiable
+#print axioms AMAS.Emergence.somme_sans_criticite
+#print axioms AMAS.Emergence.certificat_somme
+#print axioms AMAS.Emergence.certificat_pas_exact
+#print axioms AMAS.Emergence.cooperatif_ssi
+#print axioms AMAS.Emergence.adequat_ssi_cooperatif
+#print axioms AMAS.Emergence.couplage_reparti_ssi

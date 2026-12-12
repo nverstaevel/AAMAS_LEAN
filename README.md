@@ -189,6 +189,7 @@ secondes.
 | `AMAS/CommandeApprise.lean` | Commander avec un modèle appris : erreur composée, bouclier, prudence hors couverture, explication par les contraintes (`docs/commande.html`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Raffinement.lean` | Agents qui se coupent et fusionnent : adéquation, prix de la localité, un nombre partagé suffit |
+| `AMAS/Emergence.lean` | Fonction calculée à partir des agents : quelles spécifications des criticités locales garantissent ; le couplage devient un théorème |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
 | `AMAS/Progres.lean` | **Compétence locale** ⇒ progrès ; résultat négatif |
@@ -996,6 +997,35 @@ DeVore, 2004 ; Diening, Kreuzer, Stevenson, 2016). Ce qui reste propre ici : un 
 s'ajuste au nombre d'agents, et une hypothèse de décroissance au lieu d'une régularité. C'est une
 passerelle, pas une avancée mathématique.
 
+### 34. Émergence et couplage réparti (`Emergence`)
+
+La fonction du système n'est plus un champ libre : c'est l'état global que produisent les
+agents, et chaque agent ne voit qu'un voisinage. Note : [`notes/emergence.md`](notes/emergence.md).
+
+* `emergence_garantie` : si les criticités sont nulles exactement quand la spécification tient,
+  une dynamique à potentiel qui répare tant qu'une criticité reste non nulle atteint la
+  spécification depuis tout état.
+* `couplage_ssi_verifiable` : des criticités qui ne lisent que la vue de chaque agent peuvent
+  être exactement couplées à une spécification **si et seulement si** elle se vérifie
+  localement (conjonction de tests locaux). Voir plus loin ne fait rien perdre
+  (`verifiable_monotone`) ; si chacun voit tout, toute spécification est accessible
+  (`verifiable_vue_totale`).
+* `max_verifiable`, `somme_non_verifiable`, `somme_sans_criticite` : « chaque coût sous `τ` »
+  se vérifie localement ; « la somme sous `τ` » non, même pour deux agents indépendants.
+* `certificat_somme`, `certificat_pas_exact` : connaître le nombre d'agents `N` et tester
+  `N × coût ≤ τ` garantit la somme, mais refuse des états qui la satisfont.
+* `adequat_ssi_cooperatif`, `couplage_reparti_ssi` : avec des criticités exactement couplées,
+  adéquat équivaut à coopératif, sans l'hypothèse `Couple` de la réciproque. Ce couplage
+  réparti existe exactement pour les spécifications localement vérifiables.
+
+**Précédent.** Problèmes localement vérifiables : Naor et Stockmeyer, *What can be computed
+locally?* (1995). La séparation entre pire cas et somme y est connue : Boudier, Kuhn, Modanese,
+Stimpert et Suomela (2026) traitent les objectifs min-max et max-min « par des techniques
+connues » et consacrent leur apport aux objectifs de somme. Ce qui reste propre ici :
+l'énoncé dans le vocabulaire des AMAS (criticité, coopération, adéquation), et la lecture du
+couplage comme réparti. C'est une passerelle, pas une avancée mathématique ; les preuves sont
+courtes.
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -1007,9 +1037,10 @@ passerelle, pas une avancée mathématique.
 
 ## Limites du modèle
 
-* La fonction du système est un champ libre : elle n'est pas calculée à
-  partir du comportement des agents (pas d'émergence).
-* Le couplage reste une hypothèse globale. `Couplage` en donne une version chiffrée, mais pour
+* La fonction du système est un champ libre dans le cadre général. `Emergence` la calcule à
+  partir des agents (émergence au sens faible) ; l'émergence au sens fort n'est pas modélisée.
+* Le couplage reste une hypothèse dans le cadre général. `Emergence` le déduit pour les
+  spécifications localement vérifiables, et montre qu'il est impossible pour une somme. `Couplage` en donne une version chiffrée, mais pour
   une décision à la fois, et sans dire comment connaître `ε`.
 * L'ensemble des agents est fixe dans `Dynamique` ; `Evolution` traite la
   terminaison quand des agents sont créés ou supprimés. `Raffinement` traite l'adéquation, pour
@@ -1036,8 +1067,9 @@ passerelle, pas une avancée mathématique.
    (le pic étroit), et un nombre partagé seulement approché.
 2. **Taille des ententes** : la relier à la structure du problème, et montrer des systèmes où
    aucune taille fixe ne suffit.
-3. **Émergence et couplage** : fonction calculée à partir des agents,
-   couplage déduit des agents d'interface.
+3. **Émergence et couplage** : `Emergence` caractérise les spécifications accessibles. Reste
+   à relier un couplage approché (`Couplage`, écart `ε`) à une spécification presque
+   vérifiable localement, et à tester le couplage à l'exécution.
 4. **Auto-stabilisation** : démontrée dans le cadre général (`AutoStabilisation`) ; reste le
    cas d'agents durablement en panne ou hostiles, et une borne en nombre de tours.
 5. Passage à **Mathlib** (`Finset`, `Multiset`) pour remplacer `Outils` et

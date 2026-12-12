@@ -1,0 +1,4 @@
+/Users/nverstae/Documents/PreuveAAMAS/scripts/vielongue/sonde.py:41: RuntimeWarning: overflow encountered in scalar subtract
+  dz = int(o.get('dormancies', np.zeros(1)).sum() - prec.get('dormancies', np.zeros(1)).sum()) if 'dormancies' in o else 0
+/Users/nverstae/Documents/PreuveAAMAS/scripts/vielongue/sonde.py:41: RuntimeWarning: overflow encountered in scalar subtract
+  dz = int(o.get('dormancies', np.zeros(1)).sum() - prec.get('dormancies', np.zeros(1)).sum()) if 'dormancies' in o else 0

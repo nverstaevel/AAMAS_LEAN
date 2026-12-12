@@ -1,0 +1,19 @@
+ctx True {'reglage': {'recul': 10, 'rapport': 2.0, 'naissances': 5, 'sommeils': None}, 'fa_1e5': 0.713, 'detection': 0.911, 'delai_median': 427.5}
+ctx-meca True {'reglage': {'recul': 5, 'rapport': 2.0, 'naissances': 5, 'sommeils': 3}, 'fa_1e5': 0.38, 'detection': 0.456, 'delai_median': 450.0}
+bocpd False {'reglage': {'LAMBDA': 100000, 'COURT': 10, 'LONG': 500}, 'fa_1e5': 28.471, 'detection': 0.922, 'delai_median': 1169.0}
+
+ctx : 5 meilleurs réglages sous 2 fausses alarmes (détection, délai médian, fa/1e5)
+   {'recul': 10, 'rapport': 2.0, 'naissances': 2, 'sommeils': None} 0.944 439.0 1.07
+   {'recul': 10, 'rapport': 2.0, 'naissances': 3, 'sommeils': None} 0.933 433.5 0.713
+   {'recul': 20, 'rapport': 2.0, 'naissances': 2, 'sommeils': None} 0.933 455.5 1.617
+   {'recul': 5, 'rapport': 2.0, 'naissances': 2, 'sommeils': None} 0.922 450.0 0.832
+   {'recul': 10, 'rapport': 2.0, 'naissances': 5, 'sommeils': None} 0.911 427.5 0.713
+
+ctx-meca : 5 meilleurs réglages sous 2 fausses alarmes (détection, délai médian, fa/1e5)
+   {'recul': 10, 'rapport': 1.5, 'naissances': 5, 'sommeils': 3} 0.5 459.0 1.593
+   {'recul': 20, 'rapport': 1.5, 'naissances': 5, 'sommeils': 3} 0.5 459.0 0.999
+   {'recul': 5, 'rapport': 1.5, 'naissances': 5, 'sommeils': 3} 0.489 456.5 1.522
+   {'recul': 20, 'rapport': 2.0, 'naissances': 3, 'sommeils': 3} 0.478 454.0 1.95
+   {'recul': 20, 'rapport': 2.0, 'naissances': 5, 'sommeils': 3} 0.478 454.0 0.285
+
+bocpd : 5 meilleurs réglages sous 2 fausses alarmes (détection, délai médian, fa/1e5)

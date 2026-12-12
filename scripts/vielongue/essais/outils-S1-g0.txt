@@ -1,0 +1,57 @@
+t 0
+t 50000
+t 100000
+t 150000
+t 200000
+t 250000
+phase finale A | agents utiles 36 | familles 3
+  famille 0: 15 agents, entrées dominantes [1, 5, 2], régimes vrais au centre {2: 2, 4: 9, 6: 4}
+  famille 1: 11 agents, entrées dominantes [3, 1, 2], régimes vrais au centre {0: 4, 2: 7}
+  famille 2: 10 agents, entrées dominantes [0, 1, 3], régimes vrais au centre {0: 5, 2: 2, 4: 2, 6: 1}
+vérité : entrées par régime {0: (1, 2), 1: (4, 5), 2: (2, 5), 3: (1, 4), 4: (1, 2), 5: (2, 3), 6: (1, 3), 7: (2, 3)}
+
+LIVRET (10 agents les plus actifs)
+[3] if x0 < 0.50 and x1 < 0.81 and x2 >= 0.13 and x5 < 0.51: y depends on x3 (l=0.18), x1 (l=0.33); error 0.20 (source 0.62); born t=3, learned 66276
+[2] if x0 >= 0.50 and 0.44 <= x1 < 1.00 and x2 >= 0.16 and x3 < 0.79 and x4 >= 0.23 and x5 >= 0.32: y depends on x4 (l=0.20), x5 (l=0.21), x1 (l=0.23), x2 (l=0.28), x3 (l=0.47); error 0.44 (source 0.90); born t=2, learned 64782
+[13] if 0.07 <= x0 < 0.86 and 0.03 <= x1 < 0.76 and x2 < 0.97 and 0.26 <= x4 < 0.95 and x5 >= 0.44: y depends on x0 (l=0.18), x3 (l=0.23), x1 (l=0.28); error 0.55 (source 0.74); born t=4290, learned 61819
+[4] if 0.11 <= x0 < 0.50 and x1 < 0.84 and 0.30 <= x2 < 1.00 and x4 >= 0.13 and x5 >= 0.18: y depends on x3 (l=0.15), x1 (l=0.35); error 0.17 (source 0.73); born t=5, learned 58713
+[10] if x0 < 0.39 and x1 < 0.55 and 0.13 <= x2 < 0.91 and 0.39 <= x4 < 0.94 and x5 < 0.96: y depends on x3 (l=0.21), x1 (l=0.31); error 0.15 (source 0.60); born t=19, learned 55561
+[8] if 0.03 <= x0 < 0.43 and 0.03 <= x1 < 0.82 and 0.33 <= x2 < 0.89 and 0.00 <= x3 < 0.97 and 0.01 <= x4 < 0.96 and x5 < 0.88: y depends on x3 (l=0.13), x1 (l=0.34); error 0.14 (source 0.66); born t=15, learned 54109
+[12] if x0 < 0.38 and 0.08 <= x1 < 0.57 and 0.14 <= x2 < 0.78 and x3 >= 0.09 and 0.31 <= x4 < 0.92 and x5 < 0.84: y depends on x3 (l=0.19), x1 (l=0.32); error 0.17 (source 0.48); born t=26, learned 53994
+[11] if 0.04 <= x0 < 0.80 and 0.16 <= x1 < 0.82 and 0.45 <= x2 < 0.97 and x3 < 0.97 and 0.04 <= x4 < 0.92 and x5 >= 0.46: y depends on x0 (l=0.14), x3 (l=0.18), x1 (l=0.28), x4 (l=0.42), x5 (l=0.44); error 0.52 (source 0.78); born t=20, learned 53174
+[1] if x0 < 0.50 and x1 >= 0.36 and 0.13 <= x2 < 0.93 and 0.11 <= x3 < 0.46 and x4 >= 0.02 and 0.06 <= x5 < 0.86: y depends on x0 (l=0.21), x1 (l=0.30), x2 (l=0.53); error 0.12 (source 0.78); born t=1, learned 52187
+[6] if 0.04 <= x0 < 0.44 and x1 < 0.98 and x2 < 0.82 and x3 >= 0.00 and 0.05 <= x4 < 0.94 and x5 < 0.88: y depends on x3 (l=0.16), x1 (l=0.35); error 0.19 (source 0.71); born t=10, learned 51128
+phase ('B', 88050)
+phase ('A', 159007)
+phase ('C', 219898)
+phase ('A', 261481)
+
+FICHE régime 0 
+  [4] if 0.11 <= x0 < 0.50 and x1 < 0.84 and 0.30 <= x2 < 1.00 and x4 >= 0.13 and x5 >= 0.18: y depends on x3 (l=0.15), x1 (l=0.35); error 0.17 (source 0.73); born t=5, learned 58713
+  [7] if x1 < 0.65 and 0.77 <= x2 < 0.98 and 0.07 <= x3 < 0.61 and x4 < 0.99: y depends on x0 (l=0.11), x2 (l=0.20), x1 (l=0.23), x3 (l=0.29); error 0.46 (source 0.75); born t=11, learned 43165
+  [11] if 0.04 <= x0 < 0.80 and 0.16 <= x1 < 0.82 and 0.45 <= x2 < 0.97 and x3 < 0.97 and 0.04 <= x4 < 0.92 and x5 >= 0.46: y depends on x0 (l=0.14), x3 (l=0.18), x1 (l=0.28), x4 (l=0.42), x5 (l=0.44); error 0.52 (source 0.78); born t=20, learned 53174
+
+FICHE régime 2 
+  [3] if x0 < 0.50 and x1 < 0.81 and x2 >= 0.13 and x5 < 0.51: y depends on x3 (l=0.18), x1 (l=0.33); error 0.20 (source 0.62); born t=3, learned 66276
+  [4] if 0.11 <= x0 < 0.50 and x1 < 0.84 and 0.30 <= x2 < 1.00 and x4 >= 0.13 and x5 >= 0.18: y depends on x3 (l=0.15), x1 (l=0.35); error 0.17 (source 0.73); born t=5, learned 58713
+  [5] if 0.04 <= x0 < 0.44 and x1 < 0.72 and 0.06 <= x2 < 0.87 and x4 < 0.96 and 0.20 <= x5 < 1.00: y depends on x3 (l=0.16), x1 (l=0.35); error 0.16 (source 0.55); born t=6, learned 49139
+  [6] if 0.04 <= x0 < 0.44 and x1 < 0.98 and x2 < 0.82 and x3 >= 0.00 and 0.05 <= x4 < 0.94 and x5 < 0.88: y depends on x3 (l=0.16), x1 (l=0.35); error 0.19 (source 0.71); born t=10, learned 51128
+  [8] if 0.03 <= x0 < 0.43 and 0.03 <= x1 < 0.82 and 0.33 <= x2 < 0.89 and 0.00 <= x3 < 0.97 and 0.01 <= x4 < 0.96 and x5 < 0.88: y depends on x3 (l=0.13), x1 (l=0.34); error 0.14 (source 0.66); born t=15, learned 54109
+  [10] if x0 < 0.39 and x1 < 0.55 and 0.13 <= x2 < 0.91 and 0.39 <= x4 < 0.94 and x5 < 0.96: y depends on x3 (l=0.21), x1 (l=0.31); error 0.15 (source 0.60); born t=19, learned 55561
+  [12] if x0 < 0.38 and 0.08 <= x1 < 0.57 and 0.14 <= x2 < 0.78 and x3 >= 0.09 and 0.31 <= x4 < 0.92 and x5 < 0.84: y depends on x3 (l=0.19), x1 (l=0.32); error 0.17 (source 0.48); born t=26, learned 53994
+  [14] if 0.04 <= x0 < 0.37 and 0.05 <= x1 < 0.96 and x2 >= 0.06 and x3 >= 0.06 and x4 >= 0.17 and x5 < 0.88: y depends on x3 (l=0.14), x1 (l=0.36); error 0.18 (source 0.62); born t=23027, learned 39177
+  [17] if x0 < 0.49 and 0.13 <= x1 < 0.49 and x2 < 0.94 and x5 < 0.93: y depends on x3 (l=0.25), x1 (l=0.26); error 0.15 (source 0.73); born t=55920, learned 38355
+  [21] if x0 < 0.97 and x1 < 0.64 and x2 < 0.75 and x4 >= 0.13 and 0.17 <= x5 < 0.80: y depends on x0 (l=0.20), x1 (l=0.26), x4 (l=0.35), x5 (l=0.35), x3 (l=0.41), x2 (l=0.45); error 0.64 (source 0.80); born t=150079, learned 13081
+  [23] if x0 < 0.51 and x1 < 0.45 and x2 >= 0.00 and x4 >= 0.42 and 0.39 <= x5 < 0.99: y depends on x3 (l=0.20), x1 (l=0.30); error 0.15 (source 0.57); born t=171695, learned 17490
+  [33] if x0 < 0.50 and x1 >= 0.28 and x2 >= 0.02 and x3 >= 0.50 and x5 >= 0.14: y depends on x3 (l=0.64), x5 (l=0.88), x2 (l=1.24), x1 (l=1.64); error 0.18 (source 0.53); born t=246419, learned 1659
+
+FICHE régime 4 
+  [21] if x0 < 0.97 and x1 < 0.64 and x2 < 0.75 and x4 >= 0.13 and 0.17 <= x5 < 0.80: y depends on x0 (l=0.20), x1 (l=0.26), x4 (l=0.35), x5 (l=0.35), x3 (l=0.41), x2 (l=0.45); error 0.64 (source 0.80); born t=150079, learned 13081
+  [30] if 0.52 <= x0 < 0.99 and x1 >= 0.07 and x2 < 0.97 and x4 < 0.64 and x5 < 0.51: y depends on x2 (l=0.12), x1 (l=0.20); error 0.53 (source 0.89); born t=228153, learned 9461
+
+FICHE régime 6 
+  [2] if x0 >= 0.50 and 0.44 <= x1 < 1.00 and x2 >= 0.16 and x3 < 0.79 and x4 >= 0.23 and x5 >= 0.32: y depends on x4 (l=0.20), x5 (l=0.21), x1 (l=0.23), x2 (l=0.28), x3 (l=0.47); error 0.44 (source 0.90); born t=2, learned 64782
+  [9] if 0.50 <= x0 < 0.98 and x4 >= 0.33 and x5 >= 0.51: y depends on x3 (l=0.38), x1 (l=0.40), x4 (l=0.52), x5 (l=0.56); error 0.33 (source 0.70); born t=16, learned 43411
+  [11] if 0.04 <= x0 < 0.80 and 0.16 <= x1 < 0.82 and 0.45 <= x2 < 0.97 and x3 < 0.97 and 0.04 <= x4 < 0.92 and x5 >= 0.46: y depends on x0 (l=0.14), x3 (l=0.18), x1 (l=0.28), x4 (l=0.42), x5 (l=0.44); error 0.52 (source 0.78); born t=20, learned 53174
+  [13] if 0.07 <= x0 < 0.86 and 0.03 <= x1 < 0.76 and x2 < 0.97 and 0.26 <= x4 < 0.95 and x5 >= 0.44: y depends on x0 (l=0.18), x3 (l=0.23), x1 (l=0.28); error 0.55 (source 0.74); born t=4290, learned 61819
+généalogie (découpes) : 0 parents

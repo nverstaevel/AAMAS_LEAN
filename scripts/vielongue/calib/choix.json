@@ -1,0 +1,11119 @@
+{
+ "ctx": {
+  "choisi": {
+   "reglage": {
+    "recul": 10,
+    "rapport": 2.0,
+    "naissances": 5,
+    "sommeils": null
+   },
+   "fa_1e5": 0.713,
+   "detection": 0.911,
+   "delai_median": 427.5,
+   "par_passage": [
+    {
+     "det": 0.94,
+     "fa": 9
+    },
+    {
+     "det": 0.94,
+     "fa": 2
+    },
+    {
+     "det": 0.88,
+     "fa": 2
+    },
+    {
+     "det": 0.95,
+     "fa": 0
+    },
+    {
+     "det": 1.0,
+     "fa": 15
+    },
+    {
+     "det": 0.5,
+     "fa": 0
+    },
+    {
+     "det": 0.5,
+     "fa": 0
+    },
+    {
+     "det": 1.0,
+     "fa": 1
+    },
+    {
+     "det": 0.5,
+     "fa": 0
+    },
+    {
+     "det": 1.0,
+     "fa": 1
+    }
+   ]
+  },
+  "sous_2_fa": true,
+  "grille": [
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 16.788,
+    "detection": 1.0,
+    "delai_median": 395.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 117
+     },
+     {
+      "det": 1.0,
+      "fa": 104
+     },
+     {
+      "det": 1.0,
+      "fa": 96
+     },
+     {
+      "det": 1.0,
+      "fa": 119
+     },
+     {
+      "det": 1.0,
+      "fa": 153
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 25
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     },
+     {
+      "det": 1.0,
+      "fa": 27
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 7.99,
+    "detection": 0.989,
+    "delai_median": 393.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 55
+     },
+     {
+      "det": 1.0,
+      "fa": 32
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 46
+     },
+     {
+      "det": 1.0,
+      "fa": 92
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 7.657,
+    "detection": 0.989,
+    "delai_median": 393.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 28
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 86
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 7.657,
+    "detection": 0.978,
+    "delai_median": 392.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 28
+     },
+     {
+      "det": 0.94,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 86
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 10.248,
+    "detection": 0.978,
+    "delai_median": 452.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 71
+     },
+     {
+      "det": 1.0,
+      "fa": 79
+     },
+     {
+      "det": 1.0,
+      "fa": 68
+     },
+     {
+      "det": 0.89,
+      "fa": 82
+     },
+     {
+      "det": 1.0,
+      "fa": 75
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 0.832,
+    "detection": 0.922,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 5
+     },
+     {
+      "det": 0.94,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.84,
+      "fa": 3
+     },
+     {
+      "det": 0.92,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 0.476,
+    "detection": 0.9,
+    "delai_median": 446.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 3
+     },
+     {
+      "det": 0.94,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.84,
+      "fa": 1
+     },
+     {
+      "det": 0.92,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.476,
+    "detection": 0.878,
+    "delai_median": 439.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 3
+     },
+     {
+      "det": 0.94,
+      "fa": 2
+     },
+     {
+      "det": 0.94,
+      "fa": 4
+     },
+     {
+      "det": 0.84,
+      "fa": 1
+     },
+     {
+      "det": 0.92,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 9.82,
+    "detection": 0.911,
+    "delai_median": 665.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 68
+     },
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 0.81,
+      "fa": 64
+     },
+     {
+      "det": 0.79,
+      "fa": 82
+     },
+     {
+      "det": 0.92,
+      "fa": 71
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 0.357,
+    "detection": 0.678,
+    "delai_median": 523.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 2
+     },
+     {
+      "det": 0.62,
+      "fa": 4
+     },
+     {
+      "det": 0.75,
+      "fa": 0
+     },
+     {
+      "det": 0.58,
+      "fa": 2
+     },
+     {
+      "det": 0.85,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 0.0,
+    "detection": 0.656,
+    "delai_median": 519.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 0
+     },
+     {
+      "det": 0.62,
+      "fa": 0
+     },
+     {
+      "det": 0.75,
+      "fa": 0
+     },
+     {
+      "det": 0.58,
+      "fa": 0
+     },
+     {
+      "det": 0.85,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.0,
+    "detection": 0.622,
+    "delai_median": 521.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 0
+     },
+     {
+      "det": 0.62,
+      "fa": 0
+     },
+     {
+      "det": 0.69,
+      "fa": 0
+     },
+     {
+      "det": 0.58,
+      "fa": 0
+     },
+     {
+      "det": 0.85,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.0,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 17.929,
+    "detection": 1.0,
+    "delai_median": 392.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 120
+     },
+     {
+      "det": 1.0,
+      "fa": 111
+     },
+     {
+      "det": 1.0,
+      "fa": 113
+     },
+     {
+      "det": 1.0,
+      "fa": 116
+     },
+     {
+      "det": 1.0,
+      "fa": 169
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     },
+     {
+      "det": 1.0,
+      "fa": 29
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 9.083,
+    "detection": 1.0,
+    "delai_median": 392.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 59
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 50
+     },
+     {
+      "det": 1.0,
+      "fa": 46
+     },
+     {
+      "det": 1.0,
+      "fa": 106
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     },
+     {
+      "det": 1.0,
+      "fa": 16
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 8.75,
+    "detection": 1.0,
+    "delai_median": 392.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 57
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 50
+     },
+     {
+      "det": 1.0,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 100
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 8.75,
+    "detection": 0.989,
+    "delai_median": 391.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 57
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 0.94,
+      "fa": 50
+     },
+     {
+      "det": 1.0,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 100
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 10.51,
+    "detection": 0.989,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 1.0,
+      "fa": 79
+     },
+     {
+      "det": 0.94,
+      "fa": 66
+     },
+     {
+      "det": 1.0,
+      "fa": 82
+     },
+     {
+      "det": 1.0,
+      "fa": 86
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 1.07,
+    "detection": 0.944,
+    "delai_median": 439.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 11
+     },
+     {
+      "det": 0.94,
+      "fa": 6
+     },
+     {
+      "det": 0.94,
+      "fa": 2
+     },
+     {
+      "det": 0.95,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 21
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 0.713,
+    "detection": 0.933,
+    "delai_median": 433.5,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 9
+     },
+     {
+      "det": 0.94,
+      "fa": 2
+     },
+     {
+      "det": 0.94,
+      "fa": 2
+     },
+     {
+      "det": 0.95,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.713,
+    "detection": 0.911,
+    "delai_median": 427.5,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 9
+     },
+     {
+      "det": 0.94,
+      "fa": 2
+     },
+     {
+      "det": 0.88,
+      "fa": 2
+     },
+     {
+      "det": 0.95,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 9.82,
+    "detection": 0.933,
+    "delai_median": 806.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 68
+     },
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 0.75,
+      "fa": 64
+     },
+     {
+      "det": 0.89,
+      "fa": 82
+     },
+     {
+      "det": 1.0,
+      "fa": 71
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 0.357,
+    "detection": 0.767,
+    "delai_median": 737.0,
+    "par_passage": [
+     {
+      "det": 0.62,
+      "fa": 2
+     },
+     {
+      "det": 0.88,
+      "fa": 4
+     },
+     {
+      "det": 0.69,
+      "fa": 0
+     },
+     {
+      "det": 0.74,
+      "fa": 2
+     },
+     {
+      "det": 0.92,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 0.0,
+    "detection": 0.733,
+    "delai_median": 729.5,
+    "par_passage": [
+     {
+      "det": 0.62,
+      "fa": 0
+     },
+     {
+      "det": 0.88,
+      "fa": 0
+     },
+     {
+      "det": 0.69,
+      "fa": 0
+     },
+     {
+      "det": 0.68,
+      "fa": 0
+     },
+     {
+      "det": 0.92,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.0,
+    "detection": 0.7,
+    "delai_median": 726.0,
+    "par_passage": [
+     {
+      "det": 0.62,
+      "fa": 0
+     },
+     {
+      "det": 0.88,
+      "fa": 0
+     },
+     {
+      "det": 0.62,
+      "fa": 0
+     },
+     {
+      "det": 0.68,
+      "fa": 0
+     },
+     {
+      "det": 0.92,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.0,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 19.689,
+    "detection": 1.0,
+    "delai_median": 422.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 143
+     },
+     {
+      "det": 1.0,
+      "fa": 126
+     },
+     {
+      "det": 1.0,
+      "fa": 121
+     },
+     {
+      "det": 1.0,
+      "fa": 131
+     },
+     {
+      "det": 1.0,
+      "fa": 209
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 16
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     },
+     {
+      "det": 1.0,
+      "fa": 21
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 10.724,
+    "detection": 1.0,
+    "delai_median": 422.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 79
+     },
+     {
+      "det": 1.0,
+      "fa": 57
+     },
+     {
+      "det": 1.0,
+      "fa": 57
+     },
+     {
+      "det": 1.0,
+      "fa": 62
+     },
+     {
+      "det": 1.0,
+      "fa": 147
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 10.367,
+    "detection": 1.0,
+    "delai_median": 422.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 57
+     },
+     {
+      "det": 1.0,
+      "fa": 60
+     },
+     {
+      "det": 1.0,
+      "fa": 141
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 10.367,
+    "detection": 0.989,
+    "delai_median": 418.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 0.94,
+      "fa": 57
+     },
+     {
+      "det": 1.0,
+      "fa": 60
+     },
+     {
+      "det": 1.0,
+      "fa": 141
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 11.009,
+    "detection": 0.978,
+    "delai_median": 455.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 79
+     },
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 0.94,
+      "fa": 78
+     },
+     {
+      "det": 0.95,
+      "fa": 87
+     },
+     {
+      "det": 1.0,
+      "fa": 87
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 19
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 1.617,
+    "detection": 0.933,
+    "delai_median": 455.5,
+    "par_passage": [
+     {
+      "det": 0.88,
+      "fa": 15
+     },
+     {
+      "det": 0.94,
+      "fa": 4
+     },
+     {
+      "det": 0.94,
+      "fa": 14
+     },
+     {
+      "det": 0.95,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 1.26,
+    "detection": 0.911,
+    "delai_median": 452.0,
+    "par_passage": [
+     {
+      "det": 0.88,
+      "fa": 13
+     },
+     {
+      "det": 0.94,
+      "fa": 0
+     },
+     {
+      "det": 0.94,
+      "fa": 14
+     },
+     {
+      "det": 0.89,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 1.26,
+    "detection": 0.9,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.88,
+      "fa": 13
+     },
+     {
+      "det": 0.94,
+      "fa": 0
+     },
+     {
+      "det": 0.88,
+      "fa": 14
+     },
+     {
+      "det": 0.89,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 9.844,
+    "detection": 0.922,
+    "delai_median": 645.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 68
+     },
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 0.81,
+      "fa": 64
+     },
+     {
+      "det": 0.84,
+      "fa": 82
+     },
+     {
+      "det": 0.92,
+      "fa": 72
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 0.38,
+    "detection": 0.756,
+    "delai_median": 598.5,
+    "par_passage": [
+     {
+      "det": 0.62,
+      "fa": 2
+     },
+     {
+      "det": 0.88,
+      "fa": 4
+     },
+     {
+      "det": 0.75,
+      "fa": 0
+     },
+     {
+      "det": 0.68,
+      "fa": 2
+     },
+     {
+      "det": 0.85,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 0.024,
+    "detection": 0.722,
+    "delai_median": 579.0,
+    "par_passage": [
+     {
+      "det": 0.62,
+      "fa": 0
+     },
+     {
+      "det": 0.88,
+      "fa": 0
+     },
+     {
+      "det": 0.75,
+      "fa": 0
+     },
+     {
+      "det": 0.63,
+      "fa": 0
+     },
+     {
+      "det": 0.85,
+      "fa": 1
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.024,
+    "detection": 0.689,
+    "delai_median": 585.0,
+    "par_passage": [
+     {
+      "det": 0.62,
+      "fa": 0
+     },
+     {
+      "det": 0.88,
+      "fa": 0
+     },
+     {
+      "det": 0.69,
+      "fa": 0
+     },
+     {
+      "det": 0.63,
+      "fa": 0
+     },
+     {
+      "det": 0.85,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.0,
+      "fa": 0
+     }
+    ]
+   }
+  ]
+ },
+ "ctx-meca": {
+  "choisi": {
+   "reglage": {
+    "recul": 5,
+    "rapport": 2.0,
+    "naissances": 5,
+    "sommeils": 3
+   },
+   "fa_1e5": 0.38,
+   "detection": 0.456,
+   "delai_median": 450.0,
+   "par_passage": [
+    {
+     "det": 0.44,
+     "fa": 2
+    },
+    {
+     "det": 0.38,
+     "fa": 2
+    },
+    {
+     "det": 0.44,
+     "fa": 2
+    },
+    {
+     "det": 0.53,
+     "fa": 4
+    },
+    {
+     "det": 0.38,
+     "fa": 0
+    },
+    {
+     "det": 0.5,
+     "fa": 0
+    },
+    {
+     "det": 0.5,
+     "fa": 3
+    },
+    {
+     "det": 1.0,
+     "fa": 2
+    },
+    {
+     "det": 0.5,
+     "fa": 0
+    },
+    {
+     "det": 0.5,
+     "fa": 1
+    }
+   ]
+  },
+  "sous_2_fa": true,
+  "grille": [
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 69.932,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 43
+     },
+     {
+      "det": 1.0,
+      "fa": 55
+     },
+     {
+      "det": 1.0,
+      "fa": 48
+     },
+     {
+      "det": 1.0,
+      "fa": 28
+     },
+     {
+      "det": 1.0,
+      "fa": 35
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 29.485,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 27.321,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 27.274,
+    "detection": 0.878,
+    "delai_median": 597.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 55.332,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 507
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 21
+     },
+     {
+      "det": 1.0,
+      "fa": 21
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 9.773,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 67
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 7.11,
+    "detection": 0.511,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 7.062,
+    "detection": 0.311,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.26,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 52.336,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 495
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 483
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 19
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 5.873,
+    "detection": 0.667,
+    "delai_median": 446.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 47
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 3.186,
+    "detection": 0.489,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 14
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 3.139,
+    "detection": 0.211,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 14
+     },
+     {
+      "det": 0.16,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 50.957,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 489
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 472
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 19
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.256,
+    "detection": 0.667,
+    "delai_median": 446.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 39
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 23
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 1.522,
+    "detection": 0.489,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 4
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 1.474,
+    "detection": 0.167,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 0
+     },
+     {
+      "det": 0.12,
+      "fa": 4
+     },
+     {
+      "det": 0.05,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 68.981,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 28.534,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 26.37,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 26.323,
+    "detection": 0.878,
+    "delai_median": 785.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 54.286,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 507
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 8.703,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 67
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 6.04,
+    "detection": 0.511,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 5.992,
+    "detection": 0.3,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.21,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.242,
+    "detection": 0.967,
+    "delai_median": 493.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 483
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.732,
+    "detection": 0.633,
+    "delai_median": 439.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 36
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 2.045,
+    "detection": 0.456,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 1.997,
+    "detection": 0.167,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.11,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 49.863,
+    "detection": 0.967,
+    "delai_median": 493.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 472
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 3.115,
+    "detection": 0.633,
+    "delai_median": 439.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 23
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 0.38,
+    "detection": 0.456,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.333,
+    "detection": 0.111,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 0
+     },
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.0,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 68.838,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 25
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 28.391,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 26.228,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 26.18,
+    "detection": 0.878,
+    "delai_median": 785.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 54.143,
+    "detection": 0.989,
+    "delai_median": 494.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 507
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 0.5,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 8.56,
+    "detection": 0.667,
+    "delai_median": 446.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 67
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 5.897,
+    "detection": 0.5,
+    "delai_median": 454.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 5.849,
+    "detection": 0.289,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.21,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.1,
+    "detection": 0.956,
+    "delai_median": 476.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 483
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 2
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.589,
+    "detection": 0.622,
+    "delai_median": 433.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 36
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 1.902,
+    "detection": 0.444,
+    "delai_median": 444.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 1.855,
+    "detection": 0.156,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.11,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 49.721,
+    "detection": 0.956,
+    "delai_median": 476.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 472
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 2
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 2.972,
+    "detection": 0.622,
+    "delai_median": 433.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 23
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 0.238,
+    "detection": 0.444,
+    "delai_median": 444.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 5,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.19,
+    "detection": 0.1,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 0
+     },
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.0,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 69.932,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 55
+     },
+     {
+      "det": 1.0,
+      "fa": 47
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     },
+     {
+      "det": 1.0,
+      "fa": 40
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 29.485,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 43
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 27.321,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 43
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 27.274,
+    "detection": 0.878,
+    "delai_median": 597.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 43
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 55.451,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 511
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 21
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 9.916,
+    "detection": 0.689,
+    "delai_median": 452.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 73
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 7.252,
+    "detection": 0.522,
+    "delai_median": 459.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 50
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 7.205,
+    "detection": 0.333,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.25,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.26,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 50
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 52.408,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 19
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 5.945,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 3.258,
+    "detection": 0.5,
+    "delai_median": 459.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 19
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 3.21,
+    "detection": 0.233,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.19,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.16,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 19
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.028,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 476
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 19
+     },
+     {
+      "det": 1.0,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.328,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 29
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 1.593,
+    "detection": 0.5,
+    "delai_median": 459.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 1.546,
+    "detection": 0.2,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.12,
+      "fa": 0
+     },
+     {
+      "det": 0.12,
+      "fa": 2
+     },
+     {
+      "det": 0.11,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 15
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 68.862,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 28.415,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 26.251,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 26.204,
+    "detection": 0.878,
+    "delai_median": 785.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 54.191,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 508
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 8.608,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 68
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 5.945,
+    "detection": 0.511,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 5.897,
+    "detection": 0.311,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.26,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.147,
+    "detection": 0.978,
+    "delai_median": 493.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 484
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.637,
+    "detection": 0.644,
+    "delai_median": 440.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 37
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 1.95,
+    "detection": 0.467,
+    "delai_median": 452.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 1.902,
+    "detection": 0.189,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.16,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 49.768,
+    "detection": 0.978,
+    "delai_median": 493.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 473
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 3.02,
+    "detection": 0.644,
+    "delai_median": 440.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 24
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 0.285,
+    "detection": 0.467,
+    "delai_median": 452.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.238,
+    "detection": 0.156,
+    "delai_median": 975.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 0
+     },
+     {
+      "det": 0.12,
+      "fa": 2
+     },
+     {
+      "det": 0.11,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 68.838,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 25
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 28.391,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 26.228,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 26.18,
+    "detection": 0.878,
+    "delai_median": 785.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 54.167,
+    "detection": 0.989,
+    "delai_median": 494.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 508
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 0.5,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 8.584,
+    "detection": 0.667,
+    "delai_median": 446.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 68
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 5.921,
+    "detection": 0.5,
+    "delai_median": 454.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 5.873,
+    "detection": 0.289,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.21,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.124,
+    "detection": 0.956,
+    "delai_median": 476.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 484
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 2
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.613,
+    "detection": 0.622,
+    "delai_median": 433.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 37
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 1.926,
+    "detection": 0.444,
+    "delai_median": 444.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 1.878,
+    "detection": 0.156,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.11,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 14
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 49.744,
+    "detection": 0.956,
+    "delai_median": 476.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 473
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 2
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 2.996,
+    "detection": 0.622,
+    "delai_median": 433.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 24
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 0.262,
+    "detection": 0.444,
+    "delai_median": 444.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 10,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.214,
+    "detection": 0.1,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 0
+     },
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.0,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 1
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 69.457,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 621
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 48
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     },
+     {
+      "det": 1.0,
+      "fa": 31
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 29.033,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 228
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 46
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     },
+     {
+      "det": 1.0,
+      "fa": 29
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 26.87,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 207
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 46
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     },
+     {
+      "det": 1.0,
+      "fa": 29
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 26.822,
+    "detection": 0.878,
+    "delai_median": 785.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 207
+     },
+     {
+      "det": 1.0,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 46
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 22
+     },
+     {
+      "det": 1.0,
+      "fa": 29
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 54.881,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 440
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 511
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 14
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 13
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 9.321,
+    "detection": 0.689,
+    "delai_median": 452.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 73
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 71
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 6.658,
+    "detection": 0.522,
+    "delai_median": 459.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 49
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 48
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 6.61,
+    "detection": 0.322,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 47
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.26,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 48
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.837,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 415
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 5.35,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 41
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 2.663,
+    "detection": 0.5,
+    "delai_median": 459.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 17
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 2.616,
+    "detection": 0.222,
+    "delai_median": 532.5,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 15
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.16,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 17
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 50.458,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 404
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 476
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 12
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 9
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 3.733,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 27
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 27
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 0.999,
+    "detection": 0.5,
+    "delai_median": 459.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 3
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 1.5,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.951,
+    "detection": 0.189,
+    "delai_median": 579.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 1
+     },
+     {
+      "det": 0.12,
+      "fa": 2
+     },
+     {
+      "det": 0.11,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     },
+     {
+      "det": 1.0,
+      "fa": 8
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 68.862,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 26
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 28.415,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 26.251,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 26.204,
+    "detection": 0.878,
+    "delai_median": 785.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 24
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 54.191,
+    "detection": 1.0,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 508
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 7
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 8.608,
+    "detection": 0.678,
+    "delai_median": 450.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 68
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 5.945,
+    "detection": 0.511,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 5.897,
+    "detection": 0.311,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.26,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 45
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 5
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.147,
+    "detection": 0.989,
+    "delai_median": 494.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 484
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.637,
+    "detection": 0.656,
+    "delai_median": 442.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 1.95,
+    "detection": 0.478,
+    "delai_median": 454.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 14
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 1.902,
+    "detection": 0.2,
+    "delai_median": 532.5,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.16,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 14
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 49.768,
+    "detection": 0.989,
+    "delai_median": 494.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 473
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 1.0,
+      "fa": 3
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 3.02,
+    "detection": 0.656,
+    "delai_median": 442.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 24
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 0.285,
+    "detection": 0.478,
+    "delai_median": 454.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 1
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 2.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.238,
+    "detection": 0.156,
+    "delai_median": 612.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 0
+     },
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.11,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 1
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 1.0,
+      "fa": 1
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 1
+    },
+    "fa_1e5": 68.838,
+    "detection": 1.0,
+    "delai_median": 456.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 474
+     },
+     {
+      "det": 1.0,
+      "fa": 529
+     },
+     {
+      "det": 1.0,
+      "fa": 629
+     },
+     {
+      "det": 1.0,
+      "fa": 481
+     },
+     {
+      "det": 1.0,
+      "fa": 619
+     },
+     {
+      "det": 1.0,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 20
+     },
+     {
+      "det": 1.0,
+      "fa": 25
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 2
+    },
+    "fa_1e5": 28.391,
+    "detection": 0.911,
+    "delai_median": 496.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 191
+     },
+     {
+      "det": 0.88,
+      "fa": 220
+     },
+     {
+      "det": 0.81,
+      "fa": 237
+     },
+     {
+      "det": 0.89,
+      "fa": 171
+     },
+     {
+      "det": 0.92,
+      "fa": 226
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": 3
+    },
+    "fa_1e5": 26.228,
+    "detection": 0.911,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 200
+     },
+     {
+      "det": 0.81,
+      "fa": 212
+     },
+     {
+      "det": 0.89,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 1,
+     "sommeils": null
+    },
+    "fa_1e5": 26.18,
+    "detection": 0.878,
+    "delai_median": 785.0,
+    "par_passage": [
+     {
+      "det": 0.94,
+      "fa": 170
+     },
+     {
+      "det": 0.88,
+      "fa": 198
+     },
+     {
+      "det": 0.75,
+      "fa": 212
+     },
+     {
+      "det": 0.84,
+      "fa": 167
+     },
+     {
+      "det": 0.92,
+      "fa": 205
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 18
+     },
+     {
+      "det": 1.0,
+      "fa": 23
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 1
+    },
+    "fa_1e5": 54.143,
+    "detection": 0.989,
+    "delai_median": 494.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 393
+     },
+     {
+      "det": 1.0,
+      "fa": 439
+     },
+     {
+      "det": 1.0,
+      "fa": 518
+     },
+     {
+      "det": 1.0,
+      "fa": 385
+     },
+     {
+      "det": 1.0,
+      "fa": 507
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 0.5,
+      "fa": 11
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     },
+     {
+      "det": 1.0,
+      "fa": 6
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 2
+    },
+    "fa_1e5": 8.56,
+    "detection": 0.667,
+    "delai_median": 446.0,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 78
+     },
+     {
+      "det": 0.75,
+      "fa": 72
+     },
+     {
+      "det": 0.56,
+      "fa": 85
+     },
+     {
+      "det": 0.79,
+      "fa": 43
+     },
+     {
+      "det": 0.54,
+      "fa": 67
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": 3
+    },
+    "fa_1e5": 5.897,
+    "detection": 0.5,
+    "delai_median": 454.0,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 53
+     },
+     {
+      "det": 0.44,
+      "fa": 48
+     },
+     {
+      "det": 0.5,
+      "fa": 53
+     },
+     {
+      "det": 0.53,
+      "fa": 35
+     },
+     {
+      "det": 0.38,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 2,
+     "sommeils": null
+    },
+    "fa_1e5": 5.849,
+    "detection": 0.289,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.19,
+      "fa": 53
+     },
+     {
+      "det": 0.19,
+      "fa": 46
+     },
+     {
+      "det": 0.38,
+      "fa": 53
+     },
+     {
+      "det": 0.21,
+      "fa": 35
+     },
+     {
+      "det": 0.15,
+      "fa": 44
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 1.0,
+      "fa": 2
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 3
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 1
+    },
+    "fa_1e5": 51.1,
+    "detection": 0.956,
+    "delai_median": 476.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 371
+     },
+     {
+      "det": 1.0,
+      "fa": 414
+     },
+     {
+      "det": 1.0,
+      "fa": 493
+     },
+     {
+      "det": 1.0,
+      "fa": 364
+     },
+     {
+      "det": 1.0,
+      "fa": 483
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 2
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 2
+    },
+    "fa_1e5": 4.589,
+    "detection": 0.622,
+    "delai_median": 433.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 50
+     },
+     {
+      "det": 0.75,
+      "fa": 40
+     },
+     {
+      "det": 0.5,
+      "fa": 45
+     },
+     {
+      "det": 0.79,
+      "fa": 22
+     },
+     {
+      "det": 0.54,
+      "fa": 36
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": 3
+    },
+    "fa_1e5": 1.902,
+    "detection": 0.444,
+    "delai_median": 444.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 25
+     },
+     {
+      "det": 0.38,
+      "fa": 16
+     },
+     {
+      "det": 0.44,
+      "fa": 12
+     },
+     {
+      "det": 0.53,
+      "fa": 14
+     },
+     {
+      "det": 0.38,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 3,
+     "sommeils": null
+    },
+    "fa_1e5": 1.855,
+    "detection": 0.156,
+    "delai_median": 500.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 25
+     },
+     {
+      "det": 0.12,
+      "fa": 14
+     },
+     {
+      "det": 0.19,
+      "fa": 12
+     },
+     {
+      "det": 0.11,
+      "fa": 14
+     },
+     {
+      "det": 0.08,
+      "fa": 13
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 1
+    },
+    "fa_1e5": 49.721,
+    "detection": 0.956,
+    "delai_median": 476.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 349
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 472
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 10
+     },
+     {
+      "det": 1.0,
+      "fa": 4
+     },
+     {
+      "det": 0.5,
+      "fa": 2
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 2
+    },
+    "fa_1e5": 2.972,
+    "detection": 0.622,
+    "delai_median": 433.5,
+    "par_passage": [
+     {
+      "det": 0.56,
+      "fa": 27
+     },
+     {
+      "det": 0.75,
+      "fa": 26
+     },
+     {
+      "det": 0.5,
+      "fa": 37
+     },
+     {
+      "det": 0.79,
+      "fa": 12
+     },
+     {
+      "det": 0.54,
+      "fa": 23
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": 3
+    },
+    "fa_1e5": 0.238,
+    "detection": 0.444,
+    "delai_median": 444.5,
+    "par_passage": [
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.38,
+      "fa": 2
+     },
+     {
+      "det": 0.44,
+      "fa": 2
+     },
+     {
+      "det": 0.53,
+      "fa": 4
+     },
+     {
+      "det": 0.38,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "recul": 20,
+     "rapport": 3.0,
+     "naissances": 5,
+     "sommeils": null
+    },
+    "fa_1e5": 0.19,
+    "detection": 0.111,
+    "delai_median": 725.0,
+    "par_passage": [
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.06,
+      "fa": 0
+     },
+     {
+      "det": 0.06,
+      "fa": 2
+     },
+     {
+      "det": 0.05,
+      "fa": 4
+     },
+     {
+      "det": 0.08,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     },
+     {
+      "det": 0.5,
+      "fa": 0
+     }
+    ]
+   }
+  ]
+ },
+ "bocpd": {
+  "choisi": {
+   "reglage": {
+    "LAMBDA": 100000,
+    "COURT": 10,
+    "LONG": 500
+   },
+   "fa_1e5": 28.471,
+   "detection": 0.922,
+   "delai_median": 1169.0,
+   "par_passage": [
+    {
+     "det": 0.88,
+     "fa": 32
+    },
+    {
+     "det": 0.94,
+     "fa": 54
+    },
+    {
+     "det": 0.81,
+     "fa": 37
+    },
+    {
+     "det": 1.0,
+     "fa": 27
+    },
+    {
+     "det": 0.92,
+     "fa": 53
+    },
+    {
+     "det": 1.0,
+     "fa": 197
+    },
+    {
+     "det": 1.0,
+     "fa": 206
+    },
+    {
+     "det": 1.0,
+     "fa": 203
+    },
+    {
+     "det": 1.0,
+     "fa": 203
+    },
+    {
+     "det": 1.0,
+     "fa": 187
+    }
+   ]
+  },
+  "sous_2_fa": false,
+  "grille": [
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 10,
+     "LONG": 100
+    },
+    "fa_1e5": 89.663,
+    "detection": 1.0,
+    "delai_median": 146.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 321
+     },
+     {
+      "det": 1.0,
+      "fa": 327
+     },
+     {
+      "det": 1.0,
+      "fa": 277
+     },
+     {
+      "det": 1.0,
+      "fa": 258
+     },
+     {
+      "det": 1.0,
+      "fa": 310
+     },
+     {
+      "det": 1.0,
+      "fa": 456
+     },
+     {
+      "det": 1.0,
+      "fa": 456
+     },
+     {
+      "det": 1.0,
+      "fa": 476
+     },
+     {
+      "det": 1.0,
+      "fa": 443
+     },
+     {
+      "det": 1.0,
+      "fa": 452
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 10,
+     "LONG": 200
+    },
+    "fa_1e5": 89.592,
+    "detection": 1.0,
+    "delai_median": 146.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 321
+     },
+     {
+      "det": 1.0,
+      "fa": 325
+     },
+     {
+      "det": 1.0,
+      "fa": 277
+     },
+     {
+      "det": 1.0,
+      "fa": 257
+     },
+     {
+      "det": 1.0,
+      "fa": 310
+     },
+     {
+      "det": 1.0,
+      "fa": 456
+     },
+     {
+      "det": 1.0,
+      "fa": 456
+     },
+     {
+      "det": 1.0,
+      "fa": 476
+     },
+     {
+      "det": 1.0,
+      "fa": 443
+     },
+     {
+      "det": 1.0,
+      "fa": 452
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 10,
+     "LONG": 500
+    },
+    "fa_1e5": 87.763,
+    "detection": 1.0,
+    "delai_median": 146.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 307
+     },
+     {
+      "det": 1.0,
+      "fa": 313
+     },
+     {
+      "det": 1.0,
+      "fa": 267
+     },
+     {
+      "det": 1.0,
+      "fa": 244
+     },
+     {
+      "det": 1.0,
+      "fa": 301
+     },
+     {
+      "det": 1.0,
+      "fa": 452
+     },
+     {
+      "det": 1.0,
+      "fa": 449
+     },
+     {
+      "det": 1.0,
+      "fa": 472
+     },
+     {
+      "det": 1.0,
+      "fa": 441
+     },
+     {
+      "det": 1.0,
+      "fa": 450
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 20,
+     "LONG": 100
+    },
+    "fa_1e5": 97.927,
+    "detection": 1.0,
+    "delai_median": 33.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 357
+     },
+     {
+      "det": 1.0,
+      "fa": 369
+     },
+     {
+      "det": 1.0,
+      "fa": 303
+     },
+     {
+      "det": 1.0,
+      "fa": 272
+     },
+     {
+      "det": 1.0,
+      "fa": 352
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 490
+     },
+     {
+      "det": 1.0,
+      "fa": 519
+     },
+     {
+      "det": 1.0,
+      "fa": 473
+     },
+     {
+      "det": 1.0,
+      "fa": 502
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 20,
+     "LONG": 200
+    },
+    "fa_1e5": 97.808,
+    "detection": 1.0,
+    "delai_median": 33.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 367
+     },
+     {
+      "det": 1.0,
+      "fa": 303
+     },
+     {
+      "det": 1.0,
+      "fa": 271
+     },
+     {
+      "det": 1.0,
+      "fa": 352
+     },
+     {
+      "det": 1.0,
+      "fa": 487
+     },
+     {
+      "det": 1.0,
+      "fa": 490
+     },
+     {
+      "det": 1.0,
+      "fa": 519
+     },
+     {
+      "det": 1.0,
+      "fa": 473
+     },
+     {
+      "det": 1.0,
+      "fa": 501
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 20,
+     "LONG": 500
+    },
+    "fa_1e5": 95.362,
+    "detection": 1.0,
+    "delai_median": 33.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 333
+     },
+     {
+      "det": 1.0,
+      "fa": 352
+     },
+     {
+      "det": 1.0,
+      "fa": 290
+     },
+     {
+      "det": 1.0,
+      "fa": 257
+     },
+     {
+      "det": 1.0,
+      "fa": 341
+     },
+     {
+      "det": 1.0,
+      "fa": 480
+     },
+     {
+      "det": 1.0,
+      "fa": 483
+     },
+     {
+      "det": 1.0,
+      "fa": 512
+     },
+     {
+      "det": 1.0,
+      "fa": 471
+     },
+     {
+      "det": 1.0,
+      "fa": 497
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 50,
+     "LONG": 100
+    },
+    "fa_1e5": 104.694,
+    "detection": 1.0,
+    "delai_median": 27.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 383
+     },
+     {
+      "det": 1.0,
+      "fa": 390
+     },
+     {
+      "det": 1.0,
+      "fa": 325
+     },
+     {
+      "det": 1.0,
+      "fa": 281
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 523
+     },
+     {
+      "det": 1.0,
+      "fa": 523
+     },
+     {
+      "det": 1.0,
+      "fa": 544
+     },
+     {
+      "det": 1.0,
+      "fa": 506
+     },
+     {
+      "det": 1.0,
+      "fa": 531
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 50,
+     "LONG": 200
+    },
+    "fa_1e5": 104.575,
+    "detection": 1.0,
+    "delai_median": 27.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 382
+     },
+     {
+      "det": 1.0,
+      "fa": 388
+     },
+     {
+      "det": 1.0,
+      "fa": 325
+     },
+     {
+      "det": 1.0,
+      "fa": 280
+     },
+     {
+      "det": 1.0,
+      "fa": 403
+     },
+     {
+      "det": 1.0,
+      "fa": 523
+     },
+     {
+      "det": 1.0,
+      "fa": 523
+     },
+     {
+      "det": 1.0,
+      "fa": 544
+     },
+     {
+      "det": 1.0,
+      "fa": 506
+     },
+     {
+      "det": 1.0,
+      "fa": 530
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 5000,
+     "COURT": 50,
+     "LONG": 500
+    },
+    "fa_1e5": 101.488,
+    "detection": 1.0,
+    "delai_median": 27.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 356
+     },
+     {
+      "det": 1.0,
+      "fa": 372
+     },
+     {
+      "det": 1.0,
+      "fa": 308
+     },
+     {
+      "det": 1.0,
+      "fa": 263
+     },
+     {
+      "det": 1.0,
+      "fa": 390
+     },
+     {
+      "det": 1.0,
+      "fa": 513
+     },
+     {
+      "det": 1.0,
+      "fa": 512
+     },
+     {
+      "det": 1.0,
+      "fa": 536
+     },
+     {
+      "det": 1.0,
+      "fa": 499
+     },
+     {
+      "det": 1.0,
+      "fa": 525
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 10,
+     "LONG": 100
+    },
+    "fa_1e5": 51.219,
+    "detection": 1.0,
+    "delai_median": 656.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 129
+     },
+     {
+      "det": 1.0,
+      "fa": 141
+     },
+     {
+      "det": 1.0,
+      "fa": 98
+     },
+     {
+      "det": 1.0,
+      "fa": 92
+     },
+     {
+      "det": 1.0,
+      "fa": 138
+     },
+     {
+      "det": 1.0,
+      "fa": 315
+     },
+     {
+      "det": 1.0,
+      "fa": 305
+     },
+     {
+      "det": 1.0,
+      "fa": 318
+     },
+     {
+      "det": 1.0,
+      "fa": 320
+     },
+     {
+      "det": 1.0,
+      "fa": 301
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 10,
+     "LONG": 200
+    },
+    "fa_1e5": 51.219,
+    "detection": 1.0,
+    "delai_median": 656.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 129
+     },
+     {
+      "det": 1.0,
+      "fa": 141
+     },
+     {
+      "det": 1.0,
+      "fa": 98
+     },
+     {
+      "det": 1.0,
+      "fa": 92
+     },
+     {
+      "det": 1.0,
+      "fa": 138
+     },
+     {
+      "det": 1.0,
+      "fa": 315
+     },
+     {
+      "det": 1.0,
+      "fa": 305
+     },
+     {
+      "det": 1.0,
+      "fa": 318
+     },
+     {
+      "det": 1.0,
+      "fa": 320
+     },
+     {
+      "det": 1.0,
+      "fa": 301
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 10,
+     "LONG": 500
+    },
+    "fa_1e5": 50.649,
+    "detection": 1.0,
+    "delai_median": 656.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 126
+     },
+     {
+      "det": 1.0,
+      "fa": 136
+     },
+     {
+      "det": 1.0,
+      "fa": 95
+     },
+     {
+      "det": 1.0,
+      "fa": 85
+     },
+     {
+      "det": 1.0,
+      "fa": 135
+     },
+     {
+      "det": 1.0,
+      "fa": 315
+     },
+     {
+      "det": 1.0,
+      "fa": 304
+     },
+     {
+      "det": 1.0,
+      "fa": 318
+     },
+     {
+      "det": 1.0,
+      "fa": 318
+     },
+     {
+      "det": 1.0,
+      "fa": 301
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 20,
+     "LONG": 100
+    },
+    "fa_1e5": 56.562,
+    "detection": 1.0,
+    "delai_median": 73.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 144
+     },
+     {
+      "det": 1.0,
+      "fa": 157
+     },
+     {
+      "det": 1.0,
+      "fa": 104
+     },
+     {
+      "det": 1.0,
+      "fa": 102
+     },
+     {
+      "det": 1.0,
+      "fa": 159
+     },
+     {
+      "det": 1.0,
+      "fa": 343
+     },
+     {
+      "det": 1.0,
+      "fa": 334
+     },
+     {
+      "det": 1.0,
+      "fa": 352
+     },
+     {
+      "det": 1.0,
+      "fa": 346
+     },
+     {
+      "det": 1.0,
+      "fa": 341
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 20,
+     "LONG": 200
+    },
+    "fa_1e5": 56.538,
+    "detection": 1.0,
+    "delai_median": 73.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 143
+     },
+     {
+      "det": 1.0,
+      "fa": 157
+     },
+     {
+      "det": 1.0,
+      "fa": 104
+     },
+     {
+      "det": 1.0,
+      "fa": 102
+     },
+     {
+      "det": 1.0,
+      "fa": 159
+     },
+     {
+      "det": 1.0,
+      "fa": 343
+     },
+     {
+      "det": 1.0,
+      "fa": 334
+     },
+     {
+      "det": 1.0,
+      "fa": 352
+     },
+     {
+      "det": 1.0,
+      "fa": 346
+     },
+     {
+      "det": 1.0,
+      "fa": 341
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 20,
+     "LONG": 500
+    },
+    "fa_1e5": 55.826,
+    "detection": 1.0,
+    "delai_median": 73.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 138
+     },
+     {
+      "det": 1.0,
+      "fa": 152
+     },
+     {
+      "det": 1.0,
+      "fa": 101
+     },
+     {
+      "det": 1.0,
+      "fa": 95
+     },
+     {
+      "det": 1.0,
+      "fa": 155
+     },
+     {
+      "det": 1.0,
+      "fa": 340
+     },
+     {
+      "det": 1.0,
+      "fa": 333
+     },
+     {
+      "det": 1.0,
+      "fa": 352
+     },
+     {
+      "det": 1.0,
+      "fa": 344
+     },
+     {
+      "det": 1.0,
+      "fa": 341
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 50,
+     "LONG": 100
+    },
+    "fa_1e5": 61.145,
+    "detection": 1.0,
+    "delai_median": 30.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 157
+     },
+     {
+      "det": 1.0,
+      "fa": 166
+     },
+     {
+      "det": 1.0,
+      "fa": 114
+     },
+     {
+      "det": 1.0,
+      "fa": 109
+     },
+     {
+      "det": 1.0,
+      "fa": 180
+     },
+     {
+      "det": 1.0,
+      "fa": 374
+     },
+     {
+      "det": 1.0,
+      "fa": 355
+     },
+     {
+      "det": 1.0,
+      "fa": 379
+     },
+     {
+      "det": 1.0,
+      "fa": 380
+     },
+     {
+      "det": 1.0,
+      "fa": 361
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 50,
+     "LONG": 200
+    },
+    "fa_1e5": 61.121,
+    "detection": 1.0,
+    "delai_median": 30.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 156
+     },
+     {
+      "det": 1.0,
+      "fa": 166
+     },
+     {
+      "det": 1.0,
+      "fa": 114
+     },
+     {
+      "det": 1.0,
+      "fa": 109
+     },
+     {
+      "det": 1.0,
+      "fa": 180
+     },
+     {
+      "det": 1.0,
+      "fa": 374
+     },
+     {
+      "det": 1.0,
+      "fa": 355
+     },
+     {
+      "det": 1.0,
+      "fa": 379
+     },
+     {
+      "det": 1.0,
+      "fa": 380
+     },
+     {
+      "det": 1.0,
+      "fa": 361
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 20000,
+     "COURT": 50,
+     "LONG": 500
+    },
+    "fa_1e5": 60.124,
+    "detection": 1.0,
+    "delai_median": 30.5,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 149
+     },
+     {
+      "det": 1.0,
+      "fa": 161
+     },
+     {
+      "det": 1.0,
+      "fa": 111
+     },
+     {
+      "det": 1.0,
+      "fa": 101
+     },
+     {
+      "det": 1.0,
+      "fa": 175
+     },
+     {
+      "det": 1.0,
+      "fa": 369
+     },
+     {
+      "det": 1.0,
+      "fa": 352
+     },
+     {
+      "det": 1.0,
+      "fa": 378
+     },
+     {
+      "det": 1.0,
+      "fa": 375
+     },
+     {
+      "det": 1.0,
+      "fa": 361
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 10,
+     "LONG": 100
+    },
+    "fa_1e5": 28.613,
+    "detection": 0.922,
+    "delai_median": 1169.0,
+    "par_passage": [
+     {
+      "det": 0.88,
+      "fa": 32
+     },
+     {
+      "det": 0.94,
+      "fa": 56
+     },
+     {
+      "det": 0.81,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 29
+     },
+     {
+      "det": 0.92,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 197
+     },
+     {
+      "det": 1.0,
+      "fa": 206
+     },
+     {
+      "det": 1.0,
+      "fa": 203
+     },
+     {
+      "det": 1.0,
+      "fa": 204
+     },
+     {
+      "det": 1.0,
+      "fa": 187
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 10,
+     "LONG": 200
+    },
+    "fa_1e5": 28.613,
+    "detection": 0.922,
+    "delai_median": 1169.0,
+    "par_passage": [
+     {
+      "det": 0.88,
+      "fa": 32
+     },
+     {
+      "det": 0.94,
+      "fa": 56
+     },
+     {
+      "det": 0.81,
+      "fa": 38
+     },
+     {
+      "det": 1.0,
+      "fa": 29
+     },
+     {
+      "det": 0.92,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 197
+     },
+     {
+      "det": 1.0,
+      "fa": 206
+     },
+     {
+      "det": 1.0,
+      "fa": 203
+     },
+     {
+      "det": 1.0,
+      "fa": 204
+     },
+     {
+      "det": 1.0,
+      "fa": 187
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 10,
+     "LONG": 500
+    },
+    "fa_1e5": 28.471,
+    "detection": 0.922,
+    "delai_median": 1169.0,
+    "par_passage": [
+     {
+      "det": 0.88,
+      "fa": 32
+     },
+     {
+      "det": 0.94,
+      "fa": 54
+     },
+     {
+      "det": 0.81,
+      "fa": 37
+     },
+     {
+      "det": 1.0,
+      "fa": 27
+     },
+     {
+      "det": 0.92,
+      "fa": 53
+     },
+     {
+      "det": 1.0,
+      "fa": 197
+     },
+     {
+      "det": 1.0,
+      "fa": 206
+     },
+     {
+      "det": 1.0,
+      "fa": 203
+     },
+     {
+      "det": 1.0,
+      "fa": 203
+     },
+     {
+      "det": 1.0,
+      "fa": 187
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 20,
+     "LONG": 100
+    },
+    "fa_1e5": 32.413,
+    "detection": 0.978,
+    "delai_median": 631.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 62
+     },
+     {
+      "det": 0.94,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 34
+     },
+     {
+      "det": 0.92,
+      "fa": 70
+     },
+     {
+      "det": 1.0,
+      "fa": 223
+     },
+     {
+      "det": 1.0,
+      "fa": 227
+     },
+     {
+      "det": 1.0,
+      "fa": 232
+     },
+     {
+      "det": 1.0,
+      "fa": 222
+     },
+     {
+      "det": 1.0,
+      "fa": 214
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 20,
+     "LONG": 200
+    },
+    "fa_1e5": 32.413,
+    "detection": 0.978,
+    "delai_median": 631.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 62
+     },
+     {
+      "det": 0.94,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 34
+     },
+     {
+      "det": 0.92,
+      "fa": 70
+     },
+     {
+      "det": 1.0,
+      "fa": 223
+     },
+     {
+      "det": 1.0,
+      "fa": 227
+     },
+     {
+      "det": 1.0,
+      "fa": 232
+     },
+     {
+      "det": 1.0,
+      "fa": 222
+     },
+     {
+      "det": 1.0,
+      "fa": 214
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 20,
+     "LONG": 500
+    },
+    "fa_1e5": 32.104,
+    "detection": 0.978,
+    "delai_median": 631.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 40
+     },
+     {
+      "det": 1.0,
+      "fa": 60
+     },
+     {
+      "det": 0.94,
+      "fa": 39
+     },
+     {
+      "det": 1.0,
+      "fa": 31
+     },
+     {
+      "det": 0.92,
+      "fa": 68
+     },
+     {
+      "det": 1.0,
+      "fa": 220
+     },
+     {
+      "det": 1.0,
+      "fa": 227
+     },
+     {
+      "det": 1.0,
+      "fa": 232
+     },
+     {
+      "det": 1.0,
+      "fa": 221
+     },
+     {
+      "det": 1.0,
+      "fa": 214
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 50,
+     "LONG": 100
+    },
+    "fa_1e5": 35.856,
+    "detection": 1.0,
+    "delai_median": 43.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 50
+     },
+     {
+      "det": 1.0,
+      "fa": 65
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 1.0,
+      "fa": 255
+     },
+     {
+      "det": 1.0,
+      "fa": 243
+     },
+     {
+      "det": 1.0,
+      "fa": 252
+     },
+     {
+      "det": 1.0,
+      "fa": 256
+     },
+     {
+      "det": 1.0,
+      "fa": 234
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 50,
+     "LONG": 200
+    },
+    "fa_1e5": 35.856,
+    "detection": 1.0,
+    "delai_median": 43.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 50
+     },
+     {
+      "det": 1.0,
+      "fa": 65
+     },
+     {
+      "det": 1.0,
+      "fa": 42
+     },
+     {
+      "det": 1.0,
+      "fa": 36
+     },
+     {
+      "det": 1.0,
+      "fa": 77
+     },
+     {
+      "det": 1.0,
+      "fa": 255
+     },
+     {
+      "det": 1.0,
+      "fa": 243
+     },
+     {
+      "det": 1.0,
+      "fa": 252
+     },
+     {
+      "det": 1.0,
+      "fa": 256
+     },
+     {
+      "det": 1.0,
+      "fa": 234
+     }
+    ]
+   },
+   {
+    "reglage": {
+     "LAMBDA": 100000,
+     "COURT": 50,
+     "LONG": 500
+    },
+    "fa_1e5": 35.428,
+    "detection": 1.0,
+    "delai_median": 43.0,
+    "par_passage": [
+     {
+      "det": 1.0,
+      "fa": 48
+     },
+     {
+      "det": 1.0,
+      "fa": 63
+     },
+     {
+      "det": 1.0,
+      "fa": 41
+     },
+     {
+      "det": 1.0,
+      "fa": 33
+     },
+     {
+      "det": 1.0,
+      "fa": 75
+     },
+     {
+      "det": 1.0,
+      "fa": 251
+     },
+     {
+      "det": 1.0,
+      "fa": 243
+     },
+     {
+      "det": 1.0,
+      "fa": 252
+     },
+     {
+      "det": 1.0,
+      "fa": 252
+     },
+     {
+      "det": 1.0,
+      "fa": 234
+     }
+    ]
+   }
+  ]
+ }
+}

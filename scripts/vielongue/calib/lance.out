@@ -1,0 +1,22 @@
+S2 gp-fenetre 0 fini 10:23
+S2 ctx 1 fini 10:30
+S2 gp-fenetre 1 fini 10:30
+S2 ctx 0 fini 10:31
+S2 gp-fenetre 2 fini 10:31
+S2 ctx-meca 0 fini 10:31
+S2 gp-fenetre 3 fini 10:31
+S2 ctx 2 fini 10:36
+S2 gp-fenetre 4 fini 10:36
+S2 ctx 4 fini 10:37
+S1 gp-fenetre 0 fini 10:37
+S2 ctx 3 fini 10:38
+S1 gp-fenetre 1 fini 10:38
+S1 ctx 0 fini 11:14
+S1 gp-fenetre 2 fini 11:14
+S1 ctx 2 fini 11:16
+S1 gp-fenetre 3 fini 11:16
+S1 ctx 1 fini 11:17
+S1 gp-fenetre 4 fini 11:28
+S1 ctx 3 fini 11:50
+S1 ctx 4 fini 11:50
+calibrage fini 11:50

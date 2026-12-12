@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/Users/nverstae/Documents/PreuveAAMAS/scripts/vielongue/sonde.py", line 20, in <module>
+    k, v = a.split('=')
+    ^^^^
+ValueError: too many values to unpack (expected 2)

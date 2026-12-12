@@ -191,6 +191,7 @@ secondes.
 | `AMAS/Raffinement.lean` | Agents qui se coupent et fusionnent : adéquation, prix de la localité, un nombre partagé suffit |
 | `AMAS/Emergence.lean` | Fonction calculée à partir des agents : quelles spécifications des criticités locales garantissent ; le couplage devient un théorème |
 | `AMAS/Moniteur.lean` | Surveiller le couplage à l'exécution : alarme sûre, marge conforme, niveau de marge comme criticité du couplage |
+| `AMAS/Certificat.lean` | Certificat a posteriori : minorant de l'optimum calculé sur l'organisation réelle, sans hypothèse sur l'erreur |
 | `AMAS/Instances.lean` | Le lien de chaque application avec le cadre |
 | `AMAS/Parallele.lean` | Réparations parallèles à **zones d'influence disjointes** |
 | `AMAS/Progres.lean` | **Compétence locale** ⇒ progrès ; résultat négatif |
@@ -1057,6 +1058,28 @@ prudent.
 Sokolsky, Zhang, Lee et McDougall (2016). Borne adaptative : Gibbs et Candès (2021). C'est une
 passerelle, pas une avancée mathématique.
 
+### 36. Certifier après coup (`Certificat`)
+
+Une borne calculée par le système sur l'organisation qu'il a construite, au lieu d'une borne
+a priori valable pour toute fonction. Note : [`notes/certificat.md`](notes/certificat.md) ;
+essai : [`scripts/raffinement/certificat.py`](scripts/raffinement/certificat.py).
+
+* `opt_le_somme` : un élagage optimal sur les cellules explorées, erreur supposée nulle
+  au-dessous, minore l'erreur totale de toute organisation de même taille. Aucune hypothèse
+  sur l'erreur.
+* `certificat`, `certificat_equi` : d'où un minorant `K` de l'optimum ; la règle à un nombre
+  partagé est à au plus `N / K` de l'optimum, pour cette instance.
+* `opt_mono`, `certificat_mono` : explorer davantage ne peut que relever le minorant.
+* `minorant`, `minorant_correct` : le calcul est exécutable et prouvé correct.
+
+**Mesuré** (essai 1D) : `K = N*` dans les 22 cas où l'optimum exact est calculable, donc le
+rapport certifié est le vrai rapport (1,1 à 1,8), là où la borne a priori valait 4 à 16, et
+8,6·10⁹ sur le pic étroit. Au-delà de la limite du calcul exact, le certificat garantit encore
+1,41 et 1,67. Le calcul est global : il sert à auditer, pas à décider.
+
+**Précédent.** Élagage optimal par programmation dynamique : Chou, Lookabaugh et Gray (1989).
+Passerelle, pas avancée mathématique.
+
 ## Axiomes
 
 * Sans axiome : `adequation_fonctionnelle`, `reciproque_naive_fausse`,
@@ -1077,7 +1100,8 @@ passerelle, pas une avancée mathématique.
 * L'ensemble des agents est fixe dans `Dynamique` ; `Evolution` traite la
   terminaison quand des agents sont créés ou supprimés. `Raffinement` traite l'adéquation, pour
   des agents qui se coupent et fusionnent sur un arbre binaire de cellules ; les constantes
-  prouvées restent loin de celles observées.
+  prouvées a priori restent loin de celles observées, mais `Certificat` calcule après coup
+  une borne exacte sur l'essai 1D. Les autres bornes (délai, bouclier) restent a priori.
 * La criticité est entière. Avec des réels, il faudrait une décroissance
   d'au moins un seuil `ε > 0`.
 * L'auto-stabilisation (`AutoStabilisation`) suppose des perturbations passagères. Des agents
@@ -1096,7 +1120,8 @@ passerelle, pas une avancée mathématique.
    (`Evolution`) ; avec des liens variables aussi, prouver qu'une évolution
    résout le conflit irréductible. `Raffinement` donne l'adéquation pour des coupes et des
    fusions ; reste le cas où la décroissance n'est bonne qu'à partir d'une certaine finesse
-   (le pic étroit), et un nombre partagé seulement approché.
+   (le pic étroit), et un nombre partagé seulement approché. `Certificat` borne l'instance
+   après coup ; reste à l'étendre aux autres bornes du projet et à d'autres problèmes.
 2. **Taille des ententes** : la relier à la structure du problème, et montrer des systèmes où
    aucune taille fixe ne suffit.
 3. **Émergence et couplage** : `Emergence` caractérise les spécifications accessibles. Reste

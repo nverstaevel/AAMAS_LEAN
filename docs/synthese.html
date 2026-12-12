@@ -314,7 +314,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <li><strong>La somme.</strong> Aider le plus critique ne laisse jamais monter la pire criticité, mais la criticité totale peut monter autant qu'on veut (<span class="lean">aide_critique_hausse_somme</span>). Si l'objectif est un total, une décision purement locale ne peut pas être optimale (<span class="lean">localite_impossible</span>).</li>
       <li><strong>De coopérer sans échelle commune.</strong> Si chaque agent mesure sa difficulté à sa façon, aucune aide aux dépens d'un autre n'est sûre (<span class="lean">sans_comparaison_pas_de_compromis</span>).</li>
       <li><strong>Que la criticité désigne la cause.</strong> Elle montre où l'on souffre. Réparer toujours celui qui souffre peut ne jamais rien changer (<span class="lean">symptome_trompeur</span>). Pour corriger ses habitudes, une équipe n'a rien gagné à viser la plus critique plutôt qu'une au hasard.</li>
-      <li><strong>Des bornes serrées.</strong> Certaines sont presque atteintes (colonie : 1 354 tours observés pour 1 510 démontrés). D'autres sont six à sept fois trop larges, ou bien davantage.</li>
+      <li><strong>Des bornes serrées.</strong> Certaines sont presque atteintes (colonie : 1 354 tours observés pour 1 510 démontrés). D'autres sont six à sept fois trop larges, ou bien davantage. Une borne a priori vaut pour toute instance admise et ne peut donc pas être serrée pour une instance donnée. Le système peut en revanche calculer après coup une borne sur la sienne, sans hypothèse (<span class="lean">certificat_equi</span>) : sur l'essai de raffinement, elle tombe exactement sur l'optimum, là où la borne a priori valait 4 à 16.</li>
       <li><strong>Que l'erreur annoncée soit juste.</strong> Le bouclier la suppose. Quand le vent se lève sur le <a href="https://nverstaevel.github.io/AAMAS_LEAN/drone.html">drone</a>, les agents se trompent plus qu'ils ne le croient, jusqu'à ce qu'ils réapprennent. Hors de la région des agents, rien n'est garanti, et l'optimiseur y va volontiers.</li>
       <li><strong>Le programme.</strong> Lean vérifie les énoncés, pas le code des simulations.</li>
     </ul></div>
@@ -372,6 +372,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <li><strong>Surveiller le couplage.</strong> Comparer, à chaque décision, la baisse que prévoit la criticité locale à celle que l'on observe. Un écart trop grand prouve que la criticité ne suit plus l'objectif : élargir alors ce que voient les agents, ou partager une information.</li>
       <li><strong>Laisser chaque agent juger sa surprise.</strong> Un agent qui se trompe durablement plus qu'il ne l'annonce oublie son modèle, mais garde son erreur haute tant qu'il n'a pas réappris. Personne n'a à dire que le monde a changé.</li>
       <li><strong>Calculer le certificat d'impossibilité.</strong> Il dit quand ajouter des moyens plutôt que chercher encore.</li>
+      <li><strong>Certifier après coup.</strong> Plutôt que de croire une borne prouvée pour le pire cas, calculer sur l'organisation obtenue un minorant de l'optimum : le rapport dit, pour cette instance, ce que la localité a coûté.</li>
       <li><strong>Simuler contre une vraie référence.</strong> C'est ce qui a corrigé le plus de règles ici, même après une preuve.</li>
     </ol>
   </section>

@@ -399,3 +399,10 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Moniteur.hausses_bornees
 #print axioms AMAS.Moniteur.marge_plafonnee
 #print axioms AMAS.Moniteur.marge_haute_alarme
+#print axioms AMAS.Certificat.opt_le_somme
+#print axioms AMAS.Certificat.certificat
+#print axioms AMAS.Certificat.certificat_equi
+#print axioms AMAS.Certificat.opt_mono
+#print axioms AMAS.Certificat.certificat_mono
+#print axioms AMAS.Certificat.minorant_certifie
+#print axioms AMAS.Certificat.minorant_correct

@@ -245,6 +245,8 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
 .pe-zone:fullscreen figcaption, .pe-zone.pe-plein figcaption { flex: 0 0 auto; }
 .pe-zone.pe-plein > .defile, .pe-zone:fullscreen > .defile { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; }
 .pe-zone.pe-plein > .defile > svg, .pe-zone:fullscreen > .defile > svg { width: 100% !important; height: 100% !important; max-width: none !important; min-width: 0 !important; }
+.pe-b svg { display: block; flex: none !important; width: 14px !important; height: 14px !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; }
+.pe-zone:fullscreen > * canvas, .pe-zone.pe-plein > * canvas { width: auto !important; height: auto !important; max-width: 100% !important; max-height: calc(100vh - 140px) !important; margin: 0 auto; }
 </style>
 <nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
 <a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
@@ -261,7 +263,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
 </div></div></details>
 <a class="ext" href="https://github.com/nverstaevel/AAMAS_LEAN" target="_blank" rel="noopener">Code Lean ↗</a>
 </div></nav>
-<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#bref-title">En bref</a><a href="#garanti-title">Ce que la théorie garantit</a><a href="#pas-garanti-title">Ce qu'elle ne garantit pas</a><a href="#apport-title">Ce que le projet apporte</a><a href="#quand-title">Quand choisir un AMAS</a><a href="#emploi-title">Comment s'y prendre</a><a href="#inge-title">Ce qu'en tire l'ingénierie</a><a href="#solide-title">Jusqu'où croire ces résultats</a><a href="#ouvert-title">Cinq questions ouvertes</a></nav></aside>
+<aside class="som" id="som" aria-label="Sommaire de la page"><button type="button" class="som-b" aria-expanded="false">Sommaire</button><nav class="som-l" aria-label="Sur cette page"><p class="som-titre">Sur cette page</p><a href="#haut">Introduction</a><a href="#bref-title">En bref</a><a href="#garanti-title">Ce que la théorie garantit</a><a href="#pas-garanti-title">Ce qu'elle ne garantit pas</a><a href="#apport-title">Ce que le projet apporte à la théorie</a><a href="#quand-title">Quand choisir un AMAS</a><a href="#emploi-title">Comment s'y prendre</a><a href="#inge-title">Ce qu'en tire l'ingénierie des systèmes</a><a href="#solide-title">Jusqu'où croire ces résultats</a><a href="#ouvert-title">Cinq questions ouvertes</a></nav></aside>
 <div class="page">
   <header id="haut">
     <span class="eyebrow">Théorie des AMAS · synthèse de vingt-trois applications</span>
@@ -433,7 +435,10 @@ L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.m
   const conteneur = el => el.closest('figure, .vue, .chart-panel, .panel, .carte, .sim, .scene, .plateau') || el.parentElement;
   const cibles = [...document.querySelectorAll('canvas, svg')].filter(el => {
     if (el.closest('nav, aside, button, .site-nav, .som')) return false;
-    const r = el.getBoundingClientRect(); return el.tagName === 'CANVAS' || (r.width > 220 && r.height > 140);
+    const r = el.getBoundingClientRect();
+    // un canevas caché au chargement (onglet, détails) garde son bouton ; une bande (frise d'un lecteur) n'en a pas
+    if (el.tagName === 'CANVAS') return (r.width === 0 && r.height === 0) || r.height >= 100;
+    return r.width > 220 && r.height > 140;
   });
   const vrai = () => document.fullscreenElement || document.webkitFullscreenElement;
   const actif = () => vrai() || document.querySelector('.pe-plein');

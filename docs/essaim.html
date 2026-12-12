@@ -267,6 +267,8 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
 .pe-zone:fullscreen figcaption, .pe-zone.pe-plein figcaption { flex: 0 0 auto; }
 .pe-zone.pe-plein > .defile, .pe-zone:fullscreen > .defile { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; }
 .pe-zone.pe-plein > .defile > svg, .pe-zone:fullscreen > .defile > svg { width: 100% !important; height: 100% !important; max-width: none !important; min-width: 0 !important; }
+.pe-b svg { display: block; flex: none !important; width: 14px !important; height: 14px !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; }
+.pe-zone:fullscreen > * canvas, .pe-zone.pe-plein > * canvas { width: auto !important; height: auto !important; max-width: 100% !important; max-height: calc(100vh - 140px) !important; margin: 0 auto; }
 </style>
 <nav class="site-nav" aria-label="Navigation du site"><div class="site-nav-in">
 <a class="brand" href="https://nverstaevel.github.io/AAMAS_LEAN/">AMAS en Lean</a>
@@ -751,7 +753,10 @@ L.forEach((a, i) => a.addEventListener('click', e => { ferme(); if (!C[i] || e.m
   const conteneur = el => el.closest('figure, .vue, .chart-panel, .panel, .carte, .sim, .scene, .plateau') || el.parentElement;
   const cibles = [...document.querySelectorAll('canvas, svg')].filter(el => {
     if (el.closest('nav, aside, button, .site-nav, .som')) return false;
-    const r = el.getBoundingClientRect(); return el.tagName === 'CANVAS' || (r.width > 220 && r.height > 140);
+    const r = el.getBoundingClientRect();
+    // un canevas caché au chargement (onglet, détails) garde son bouton ; une bande (frise d'un lecteur) n'en a pas
+    if (el.tagName === 'CANVAS') return (r.width === 0 && r.height === 0) || r.height >= 100;
+    return r.width > 220 && r.height > 140;
   });
   const vrai = () => document.fullscreenElement || document.webkitFullscreenElement;
   const actif = () => vrai() || document.querySelector('.pe-plein');

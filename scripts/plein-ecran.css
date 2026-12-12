@@ -9,3 +9,5 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
 .pe-zone:fullscreen figcaption, .pe-zone.pe-plein figcaption { flex: 0 0 auto; }
 .pe-zone.pe-plein > .defile, .pe-zone:fullscreen > .defile { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; }
 .pe-zone.pe-plein > .defile > svg, .pe-zone:fullscreen > .defile > svg { width: 100% !important; height: 100% !important; max-width: none !important; min-width: 0 !important; }
+.pe-b svg { display: block; flex: none !important; width: 14px !important; height: 14px !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; }
+.pe-zone:fullscreen > * canvas, .pe-zone.pe-plein > * canvas { width: auto !important; height: auto !important; max-width: 100% !important; max-height: calc(100vh - 140px) !important; margin: 0 auto; }

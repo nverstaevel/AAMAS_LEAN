@@ -7,7 +7,10 @@
   const conteneur = el => el.closest('figure, .vue, .chart-panel, .panel, .carte, .sim, .scene, .plateau') || el.parentElement;
   const cibles = [...document.querySelectorAll('canvas, svg')].filter(el => {
     if (el.closest('nav, aside, button, .site-nav, .som')) return false;
-    const r = el.getBoundingClientRect(); return el.tagName === 'CANVAS' || (r.width > 220 && r.height > 140);
+    const r = el.getBoundingClientRect();
+    // un canevas caché au chargement (onglet, détails) garde son bouton ; une bande (frise d'un lecteur) n'en a pas
+    if (el.tagName === 'CANVAS') return (r.width === 0 && r.height === 0) || r.height >= 100;
+    return r.width > 220 && r.height > 140;
   });
   const vrai = () => document.fullscreenElement || document.webkitFullscreenElement;
   const actif = () => vrai() || document.querySelector('.pe-plein');

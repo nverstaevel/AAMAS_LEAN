@@ -988,9 +988,13 @@ sur un saut. Les bornes prouvées valent 4 à 16 sur quatre fonctions, mais rest
 sur le pic étroit, où l'erreur décroît mal tant que les cellules sont plus larges que le pic.
 
 **Précédent.** Raffinement adaptatif : Cascón, Kreuzer, Nochetto, Siebert (2008) ; Carstensen et
-al., *Axioms of Adaptivity* (2014) ; Binev et DeVore (2004). Leurs garanties supposent un marquage
-global ; l'équirépartition est un principe ancien (de Boor). Je n'ai pas vérifié si
-`equi_niveaux` y figure déjà sous une autre forme.
+al., *Axioms of Adaptivity* (2014). La preuve de `equi_niveaux` reprend le comptage par seuillage
+de Binev, Dahmen et DeVore (exposé par Nochetto et Veeser, *Primer of AFEM*, théorème 3). Ce
+comptage y donne une vitesse optimale pour une classe de régularité, avec un seuil fixé d'avance.
+L'optimalité pour une fonction donnée y existe aussi, mais avec un marquage global (Binev et
+DeVore, 2004 ; Diening, Kreuzer, Stevenson, 2016). Ce qui reste propre ici : un seuil local qui
+s'ajuste au nombre d'agents, et une hypothèse de décroissance au lieu d'une régularité. C'est une
+passerelle, pas une avancée mathématique.
 
 ## Axiomes
 

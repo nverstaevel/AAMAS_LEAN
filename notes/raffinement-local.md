@@ -69,11 +69,23 @@ Constantes prouvées par `equi_niveaux`, calculées avec les rapports mesurés :
   dit quelle hypothèse fait tenir le cas local : l'erreur ne doit pas remonter quand on découpe.
   Il dit aussi ce que coûte la localité quand l'exigence est globale (une somme) : un seul nombre
   partagé, le nombre d'agents, que les agents savent calculer par consensus.
-* **Ce qui est connu.** Pour le critère du maximum, seuiller est optimal ; c'est élémentaire.
-  L'équirépartition (`equi`) est un principe ancien en approximation adaptative (de Boor), et les
-  arguments par seuillage existent chez Binev, Dahmen et DeVore. Je n'ai pas vérifié si un
-  énoncé identique à `equi_niveaux` y figure déjà ; il faudrait le chercher avant d'en parler comme
-  d'un résultat neuf.
+* **Ce qui est connu** (vérifié en décembre 2026). Pour le critère du maximum, seuiller est
+  optimal ; c'est élémentaire. Pour `equi_niveaux`, **la technique de preuve est publiée** : c'est
+  le comptage de Binev, Dahmen et DeVore, que Nochetto et Veeser présentent dans leur *Primer of
+  AFEM* (théorème 3, §1.6). Au plus `2^j` éléments de taille `2^-j` ; chaque élément coupé
+  dépasse le seuil ; on coupe au niveau où les deux bornes se croisent. Leurs énoncés sont
+  d'une autre nature : seuil `δ` fixé d'avance, vitesse optimale pour une classe de régularité
+  (W²ₚ, Besov ; voir aussi Cohen, Dahmen, Daubechies, DeVore, *Tree Approximation and Optimal
+  Encoding*, théorème 4.1). L'optimalité pour une fonction donnée existe aussi, mais avec un
+  marquage global : glouton sur une erreur modifiée de Binev et DeVore (2004), sans hypothèse de
+  décroissance ; stratégie du maximum de Diening, Kreuzer et Stevenson (2016). La décroissance
+  sur plusieurs niveaux rappelle l'hypothèse de saturation des estimateurs a posteriori.
+* **Verdict.** Je n'ai pas trouvé la combinaison suivante : seuil local qui s'ajuste au nombre
+  d'agents, comparaison à l'optimum pour la même fonction, hypothèse de décroissance au lieu
+  d'une régularité. C'est au mieux une variante modeste de résultats connus, sans doute un lemme
+  folklorique pour un spécialiste. C'est une **passerelle**, pas une avancée mathématique. La
+  recherche a porté sur trois textes lus et des résumés ; la littérature sur la saturation n'a été
+  que survolée.
 * **Nuance.** Le marquage global n'a besoin, lui aussi, que d'un nombre : la somme des erreurs.
   Ce qui distingue `equi`, c'est que son nombre ne dépend pas du problème, et qu'il n'y a ni tri
   ni comparaison entre agents.

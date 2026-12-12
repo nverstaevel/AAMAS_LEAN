@@ -13,7 +13,7 @@ def lance(jeu, m, reg):
 
 
 def grille(taches):
-    with ThreadPoolExecutor(6) as ex: return list(ex.map(lambda a: lance(*a), taches))
+    with ThreadPoolExecutor(int(os.environ.get("TACHES", 6))) as ex: return list(ex.map(lambda a: lance(*a), taches))
 
 
 AG = [dict(R=R, RIDGE=Rd, PASSES=p, VOIS=v) for R, Rd, p, v in itertools.product((0.25, 0.5, 1.0, 2.0), (1.0, 100.0), (1, 3), (0.25, 0.5))]

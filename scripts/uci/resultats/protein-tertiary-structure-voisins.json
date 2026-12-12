@@ -1,0 +1,23 @@
+{
+ "mode": "mesure",
+ "jeu": "protein-tertiary-structure",
+ "methode": "voisins",
+ "reglages": {
+  "k": 5
+ },
+ "rmse": 3.859775775348903,
+ "erreur_type": 0.01916096917658324,
+ "par_decoupe": [
+  3.8817,
+  3.78787,
+  3.85567,
+  3.8765,
+  3.89713
+ ],
+ "detail": [
+  {},
+  {},
+  {}
+ ],
+ "secondes": 27.6
+}

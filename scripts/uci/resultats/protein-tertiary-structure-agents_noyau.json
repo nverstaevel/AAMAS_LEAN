@@ -1,0 +1,49 @@
+{
+ "mode": "mesure",
+ "jeu": "protein-tertiary-structure",
+ "methode": "agents_noyau",
+ "reglages": {
+  "SIG2": 0.01,
+  "R": 8.0,
+  "TAU": 5.0,
+  "MPTS": 500,
+  "DETR": 100.0,
+  "ECH": 1.0
+ },
+ "rmse": 3.931822854432169,
+ "erreur_type": 0.03784985116406419,
+ "par_decoupe": [
+  4.06662,
+  3.93232,
+  3.83306,
+  3.91901,
+  3.9081
+ ],
+ "detail": [
+  {
+   "agents": 236,
+   "nes": 14,
+   "morts": 0,
+   "divisions": 222,
+   "actif": 0.9706975727093812,
+   "repli": 0.0010933741526350316
+  },
+  {
+   "agents": 277,
+   "nes": 16,
+   "morts": 0,
+   "divisions": 261,
+   "actif": 0.9779138421167723,
+   "repli": 0.000656024491581019
+  },
+  {
+   "agents": 370,
+   "nes": 15,
+   "morts": 0,
+   "divisions": 355,
+   "actif": 0.9958451782199869,
+   "repli": 0.0010933741526350316
+  }
+ ],
+ "secondes": 3023.3
+}

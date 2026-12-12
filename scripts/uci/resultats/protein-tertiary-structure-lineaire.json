@@ -1,0 +1,21 @@
+{
+ "mode": "mesure",
+ "jeu": "protein-tertiary-structure",
+ "methode": "lineaire",
+ "reglages": {},
+ "rmse": 5.212813707153839,
+ "erreur_type": 0.023435753855367954,
+ "par_decoupe": [
+  5.24023,
+  5.29092,
+  5.16148,
+  5.18186,
+  5.18958
+ ],
+ "detail": [
+  {},
+  {},
+  {}
+ ],
+ "secondes": 0.2
+}

@@ -1,0 +1,36 @@
+{
+ "mode": "mesure",
+ "jeu": "protein-tertiary-structure",
+ "methode": "agents",
+ "reglages": {
+  "R": 0.25,
+  "RIDGE": 100.0,
+  "PASSES": 3,
+  "VOIS": 0.25,
+  "source": "lineaire"
+ },
+ "rmse": 5.087123952991824,
+ "erreur_type": 0.02840375481537992,
+ "par_decoupe": [
+  5.13631,
+  5.17331,
+  5.03243,
+  5.05143,
+  5.04214
+ ],
+ "detail": [
+  {
+   "agents": 2459,
+   "repli": 0.10627596763612508
+  },
+  {
+   "agents": 2411,
+   "repli": 0.0651650994970479
+  },
+  {
+   "agents": 2453,
+   "repli": 0.04701508856330636
+  }
+ ],
+ "secondes": 228.6
+}

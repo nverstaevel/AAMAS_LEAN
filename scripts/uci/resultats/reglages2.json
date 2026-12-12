@@ -1,0 +1,404 @@
+{
+ "power-plant|voisins": {
+  "reglages": {
+   "k": 5
+  },
+  "rmse_validation": 3.8032988087940263
+ },
+ "kin8nm|voisins": {
+  "reglages": {
+   "k": 10
+  },
+  "rmse_validation": 0.11759249614630225
+ },
+ "concrete|voisins": {
+  "reglages": {
+   "k": 5
+  },
+  "rmse_validation": 9.209247993482167
+ },
+ "energy|voisins": {
+  "reglages": {
+   "k": 3
+  },
+  "rmse_validation": 2.377897401439114
+ },
+ "naval-propulsion-plant|voisins": {
+  "reglages": {
+   "k": 3
+  },
+  "rmse_validation": 0.0015815056924373713
+ },
+ "power-plant|noyau": {
+  "reglages": {
+   "ech": 1.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 3.814928897589806
+ },
+ "kin8nm|noyau": {
+  "reglages": {
+   "ech": 2.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 0.07540852099810007
+ },
+ "concrete|noyau": {
+  "reglages": {
+   "ech": 4.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 5.431904978771114
+ },
+ "energy|noyau": {
+  "reglages": {
+   "ech": 2.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 0.5998357468827974
+ },
+ "naval-propulsion-plant|noyau": {
+  "reglages": {
+   "ech": 0.5,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 0.00015046865894079219
+ },
+ "power-plant|lineaire": {
+  "reglages": {},
+  "rmse_validation": 4.4910295674235154
+ },
+ "kin8nm|lineaire": {
+  "reglages": {},
+  "rmse_validation": 0.20029569028895491
+ },
+ "concrete|lineaire": {
+  "reglages": {},
+  "rmse_validation": 10.539354830733988
+ },
+ "energy|lineaire": {
+  "reglages": {},
+  "rmse_validation": 2.9181536401179495
+ },
+ "naval-propulsion-plant|lineaire": {
+  "reglages": {},
+  "rmse_validation": 0.005822622879929646
+ },
+ "power-plant|agents-lineaire": {
+  "reglages": {
+   "R": 0.25,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 4.215236516939791
+ },
+ "kin8nm|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 0.1361657490020758
+ },
+ "concrete|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "lineaire"
+  },
+  "rmse_validation": 7.4378268521625674
+ },
+ "energy|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 1.8815972453597092
+ },
+ "naval-propulsion-plant|agents-lineaire": {
+  "reglages": {
+   "R": 1.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "lineaire"
+  },
+  "rmse_validation": 0.0016354454911067895
+ },
+ "power-plant|agents-noyau": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 100.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 1.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 3.833384760178622
+ },
+ "kin8nm|agents-noyau": {
+  "reglages": {
+   "R": 0.25,
+   "RIDGE": 1.0,
+   "PASSES": 1,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 2.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 0.07540852099810007
+ },
+ "concrete|agents-noyau": {
+  "reglages": {
+   "R": 1.0,
+   "RIDGE": 100.0,
+   "PASSES": 1,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 4.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 5.424008899061414
+ },
+ "energy|agents-noyau": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 100.0,
+   "PASSES": 1,
+   "VOIS": 0.25,
+   "source": "noyau",
+   "ech": 2.0,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 0.5992631226787064
+ },
+ "naval-propulsion-plant|agents-noyau": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "noyau",
+   "ech": 0.5,
+   "ridge_k": 1e-06
+  },
+  "rmse_validation": 0.00015046865894079219
+ },
+ "bostonHousing|voisins": {
+  "reglages": {
+   "k": 3
+  },
+  "rmse_validation": 4.485327888026202
+ },
+ "wine-quality-red|voisins": {
+  "reglages": {
+   "k": 20
+  },
+  "rmse_validation": 0.6672470636979969
+ },
+ "yacht|voisins": {
+  "reglages": {
+   "k": 1
+  },
+  "rmse_validation": 7.116541269658571
+ },
+ "protein-tertiary-structure|voisins": {
+  "reglages": {
+   "k": 5
+  },
+  "rmse_validation": 3.866843982996224
+ },
+ "bostonHousing|noyau": {
+  "reglages": {
+   "ech": 4.0,
+   "ridge": 0.0001
+  },
+  "rmse_validation": 3.1989494399870084
+ },
+ "wine-quality-red|noyau": {
+  "reglages": {
+   "ech": 4.0,
+   "ridge": 0.0001
+  },
+  "rmse_validation": 0.6313104372095385
+ },
+ "yacht|noyau": {
+  "reglages": {
+   "ech": 2.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 0.8651042110167178
+ },
+ "protein-tertiary-structure|noyau": {
+  "reglages": {
+   "ech": 1.0,
+   "ridge": 1e-06
+  },
+  "rmse_validation": 4.061351638018765
+ },
+ "bostonHousing|lineaire": {
+  "reglages": {},
+  "rmse_validation": 5.036668887911214
+ },
+ "wine-quality-red|lineaire": {
+  "reglages": {},
+  "rmse_validation": 0.6564942360799481
+ },
+ "yacht|lineaire": {
+  "reglages": {},
+  "rmse_validation": 8.894571555359978
+ },
+ "protein-tertiary-structure|lineaire": {
+  "reglages": {},
+  "rmse_validation": 5.195744943723729
+ },
+ "bostonHousing|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "lineaire"
+  },
+  "rmse_validation": 4.533349800878225
+ },
+ "wine-quality-red|agents-lineaire": {
+  "reglages": {
+   "R": 1.0,
+   "RIDGE": 100.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 0.6533269474591575
+ },
+ "yacht|agents-lineaire": {
+  "reglages": {
+   "R": 2.0,
+   "RIDGE": 1.0,
+   "PASSES": 3,
+   "VOIS": 0.5,
+   "source": "lineaire"
+  },
+  "rmse_validation": 6.587576031677367
+ },
+ "protein-tertiary-structure|agents-lineaire": {
+  "reglages": {
+   "R": 0.25,
+   "RIDGE": 100.0,
+   "PASSES": 3,
+   "VOIS": 0.25,
+   "source": "lineaire"
+  },
+  "rmse_validation": 5.084897248285654
+ },
+ "power-plant|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.01,
+   "R": 4.0,
+   "TAU": 5.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 1.0
+  },
+  "rmse_validation": 3.8043646032521323
+ },
+ "kin8nm|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.01,
+   "R": 4.0,
+   "TAU": 5.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 2.0
+  },
+  "rmse_validation": 0.08585426858087489
+ },
+ "concrete|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.001,
+   "R": 8.0,
+   "TAU": 5.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 4.0
+  },
+  "rmse_validation": 5.966776747901214
+ },
+ "energy|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.001,
+   "R": 8.0,
+   "TAU": 5.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 2.0
+  },
+  "rmse_validation": 0.557117121001333
+ },
+ "naval-propulsion-plant|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.001,
+   "R": 4.0,
+   "TAU": 5.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 0.5
+  },
+  "rmse_validation": 0.0005270780327030468
+ },
+ "bostonHousing|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.01,
+   "R": 8.0,
+   "TAU": 5.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 4.0
+  },
+  "rmse_validation": 3.91506245447511
+ },
+ "wine-quality-red|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.01,
+   "R": 8.0,
+   "TAU": 3.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 4.0
+  },
+  "rmse_validation": 0.6873243464150811
+ },
+ "yacht|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.001,
+   "R": 8.0,
+   "TAU": 5.0,
+   "MPTS": 300,
+   "DETR": 100,
+   "ECH": 2.0
+  },
+  "rmse_validation": 1.3086000468538659
+ },
+ "protein-tertiary-structure|agents_noyau": {
+  "reglages": {
+   "SIG2": 0.01,
+   "R": 8.0,
+   "TAU": 5.0,
+   "MPTS": 500,
+   "DETR": 100,
+   "ECH": 1.0
+  },
+  "rmse_validation": 4.02446943434451
+ }
+}

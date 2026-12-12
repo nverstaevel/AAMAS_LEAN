@@ -1,0 +1,24 @@
+{
+ "mode": "mesure",
+ "jeu": "protein-tertiary-structure",
+ "methode": "noyau",
+ "reglages": {
+  "ech": 1.0,
+  "ridge": 1e-06
+ },
+ "rmse": 4.081809577810925,
+ "erreur_type": 0.017386919406400497,
+ "par_decoupe": [
+  4.14048,
+  4.0481,
+  4.08251,
+  4.09283,
+  4.04512
+ ],
+ "detail": [
+  {},
+  {},
+  {}
+ ],
+ "secondes": 26.6
+}

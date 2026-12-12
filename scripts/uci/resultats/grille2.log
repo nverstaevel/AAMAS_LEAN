@@ -1,0 +1,51 @@
+bostonHousing                agents-lineaire  4.5333 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'lineaire'}
+bostonHousing                agents_noyau     3.9151 {'SIG2': 0.01, 'R': 8.0, 'TAU': 5.0, 'MPTS': 500, 'DETR': 100, 'ECH': 4.0}
+bostonHousing                lineaire         5.0367 {}
+bostonHousing                noyau            3.1989 {'ech': 4.0, 'ridge': 0.0001}
+bostonHousing                voisins          4.4853 {'k': 3}
+concrete                     agents-lineaire  7.4378 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'lineaire'}
+concrete                     agents-noyau     5.4240 {'R': 1.0, 'RIDGE': 100.0, 'PASSES': 1, 'VOIS': 0.25, 'source': 'noyau', 'ech': 4.0, 'ridge_k': 1e-06}
+concrete                     agents_noyau     5.9668 {'SIG2': 0.001, 'R': 8.0, 'TAU': 5.0, 'MPTS': 500, 'DETR': 100, 'ECH': 4.0}
+concrete                     lineaire         10.5394 {}
+concrete                     noyau            5.4319 {'ech': 4.0, 'ridge': 1e-06}
+concrete                     voisins          9.2092 {'k': 5}
+energy                       agents-lineaire  1.8816 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+energy                       agents-noyau     0.5993 {'R': 2.0, 'RIDGE': 100.0, 'PASSES': 1, 'VOIS': 0.25, 'source': 'noyau', 'ech': 2.0, 'ridge_k': 1e-06}
+energy                       agents_noyau     0.5571 {'SIG2': 0.001, 'R': 8.0, 'TAU': 5.0, 'MPTS': 500, 'DETR': 100, 'ECH': 2.0}
+energy                       lineaire         2.9182 {}
+energy                       noyau            0.5998 {'ech': 2.0, 'ridge': 1e-06}
+energy                       voisins          2.3779 {'k': 3}
+kin8nm                       agents-lineaire  0.1362 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+kin8nm                       agents-noyau     0.0754 {'R': 0.25, 'RIDGE': 1.0, 'PASSES': 1, 'VOIS': 0.25, 'source': 'noyau', 'ech': 2.0, 'ridge_k': 1e-06}
+kin8nm                       agents_noyau     0.0859 {'SIG2': 0.01, 'R': 4.0, 'TAU': 5.0, 'MPTS': 500, 'DETR': 100, 'ECH': 2.0}
+kin8nm                       lineaire         0.2003 {}
+kin8nm                       noyau            0.0754 {'ech': 2.0, 'ridge': 1e-06}
+kin8nm                       voisins          0.1176 {'k': 10}
+naval-propulsion-plant       agents-lineaire  0.0016 {'R': 1.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'lineaire'}
+naval-propulsion-plant       agents-noyau     0.0002 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'noyau', 'ech': 0.5, 'ridge_k': 1e-06}
+naval-propulsion-plant       agents_noyau     0.0005 {'SIG2': 0.001, 'R': 4.0, 'TAU': 5.0, 'MPTS': 500, 'DETR': 100, 'ECH': 0.5}
+naval-propulsion-plant       lineaire         0.0058 {}
+naval-propulsion-plant       noyau            0.0002 {'ech': 0.5, 'ridge': 1e-06}
+naval-propulsion-plant       voisins          0.0016 {'k': 3}
+power-plant                  agents-lineaire  4.2152 {'R': 0.25, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+power-plant                  agents-noyau     3.8334 {'R': 2.0, 'RIDGE': 100.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'noyau', 'ech': 1.0, 'ridge_k': 1e-06}
+power-plant                  agents_noyau     3.8044 {'SIG2': 0.01, 'R': 4.0, 'TAU': 5.0, 'MPTS': 500, 'DETR': 100, 'ECH': 1.0}
+power-plant                  lineaire         4.4910 {}
+power-plant                  noyau            3.8149 {'ech': 1.0, 'ridge': 1e-06}
+power-plant                  voisins          3.8033 {'k': 5}
+protein-tertiary-structure   agents-lineaire  5.0849 {'R': 0.25, 'RIDGE': 100.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+protein-tertiary-structure   agents_noyau     4.0245 {'SIG2': 0.01, 'R': 8.0, 'TAU': 5.0, 'MPTS': 500, 'DETR': 100, 'ECH': 1.0}
+protein-tertiary-structure   lineaire         5.1957 {}
+protein-tertiary-structure   noyau            4.0614 {'ech': 1.0, 'ridge': 1e-06}
+protein-tertiary-structure   voisins          3.8668 {'k': 5}
+wine-quality-red             agents-lineaire  0.6533 {'R': 1.0, 'RIDGE': 100.0, 'PASSES': 3, 'VOIS': 0.25, 'source': 'lineaire'}
+wine-quality-red             agents_noyau     0.6873 {'SIG2': 0.01, 'R': 8.0, 'TAU': 3.0, 'MPTS': 500, 'DETR': 100, 'ECH': 4.0}
+wine-quality-red             lineaire         0.6565 {}
+wine-quality-red             noyau            0.6313 {'ech': 4.0, 'ridge': 0.0001}
+wine-quality-red             voisins          0.6672 {'k': 20}
+yacht                        agents-lineaire  6.5876 {'R': 2.0, 'RIDGE': 1.0, 'PASSES': 3, 'VOIS': 0.5, 'source': 'lineaire'}
+yacht                        agents_noyau     1.3086 {'SIG2': 0.001, 'R': 8.0, 'TAU': 5.0, 'MPTS': 300, 'DETR': 100, 'ECH': 2.0}
+yacht                        lineaire         8.8946 {}
+yacht                        noyau            0.8651 {'ech': 2.0, 'ridge': 1e-06}
+yacht                        voisins          7.1165 {'k': 1}
+TACHES=6 caffeinate -i ../series/venv/bin/python grille2.py  31814.08s user 676.54s system 454% cpu 1:59:01.05 total

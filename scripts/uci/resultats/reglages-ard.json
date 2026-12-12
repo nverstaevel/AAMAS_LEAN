@@ -1,0 +1,56 @@
+{
+ "bostonHousing|noyau_ard": {
+  "reglages": {
+   "ech": 1.0
+  },
+  "rmse_validation": 2.926624477131179
+ },
+ "concrete|noyau_ard": {
+  "reglages": {
+   "ech": 1.0
+  },
+  "rmse_validation": 5.048575338055474
+ },
+ "energy|noyau_ard": {
+  "reglages": {
+   "ech": 1.0
+  },
+  "rmse_validation": 0.45269843103793883
+ },
+ "kin8nm|noyau_ard": {
+  "reglages": {
+   "ech": 0.5
+  },
+  "rmse_validation": 0.07097905619894763
+ },
+ "naval-propulsion-plant|noyau_ard": {
+  "reglages": {
+   "ech": 4.0
+  },
+  "rmse_validation": 4.5402900448653476e-05
+ },
+ "power-plant|noyau_ard": {
+  "reglages": {
+   "ech": 1.0
+  },
+  "rmse_validation": 3.954749603459814
+ },
+ "protein-tertiary-structure|noyau_ard": {
+  "reglages": {
+   "ech": 4.0
+  },
+  "rmse_validation": 3.9754008722743146
+ },
+ "wine-quality-red|noyau_ard": {
+  "reglages": {
+   "ech": 4.0
+  },
+  "rmse_validation": 0.6390274546417294
+ },
+ "yacht|noyau_ard": {
+  "reglages": {
+   "ech": 0.5
+  },
+  "rmse_validation": 0.33679652485279826
+ }
+}

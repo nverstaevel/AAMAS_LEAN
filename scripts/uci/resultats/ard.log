@@ -1,0 +1,45 @@
+reglage bostonHousing {'ech': 0.5} 3.2727
+reglage bostonHousing {'ech': 1.0} 2.9266
+reglage bostonHousing {'ech': 2.0} 2.9312
+reglage bostonHousing {'ech': 4.0} 3.0047
+reglage concrete {'ech': 0.5} 5.0656
+reglage concrete {'ech': 1.0} 5.0486
+reglage concrete {'ech': 2.0} 5.0656
+reglage concrete {'ech': 4.0} 5.0656
+reglage energy {'ech': 0.5} 0.4562
+reglage energy {'ech': 1.0} 0.4527
+reglage energy {'ech': 2.0} 0.4548
+reglage energy {'ech': 4.0} 0.4576
+reglage kin8nm {'ech': 0.5} 0.071
+reglage kin8nm {'ech': 1.0} 0.071
+reglage kin8nm {'ech': 2.0} 0.071
+reglage kin8nm {'ech': 4.0} 0.071
+reglage naval-propulsion-plant {'ech': 0.5} 0.0
+reglage naval-propulsion-plant {'ech': 1.0} 0.0
+reglage naval-propulsion-plant {'ech': 2.0} 0.0
+reglage naval-propulsion-plant {'ech': 4.0} 0.0
+reglage power-plant {'ech': 0.5} 3.9547
+reglage power-plant {'ech': 1.0} 3.9547
+reglage power-plant {'ech': 2.0} 3.9548
+reglage power-plant {'ech': 4.0} 3.9547
+reglage protein-tertiary-structure {'ech': 0.5} 3.9754
+reglage protein-tertiary-structure {'ech': 1.0} 3.9754
+reglage protein-tertiary-structure {'ech': 2.0} 3.9754
+reglage protein-tertiary-structure {'ech': 4.0} 3.9754
+reglage wine-quality-red {'ech': 0.5} 0.6683
+reglage wine-quality-red {'ech': 1.0} 0.6875
+reglage wine-quality-red {'ech': 2.0} 0.6897
+reglage wine-quality-red {'ech': 4.0} 0.639
+reglage yacht {'ech': 0.5} 0.3368
+reglage yacht {'ech': 1.0} 0.4744
+reglage yacht {'ech': 2.0} 0.4357
+reglage yacht {'ech': 4.0} 0.3785
+mesure protein-tertiary-structure {"mode": "mesure", "jeu": "protein-tertiary-structure", "methode": "noyau_ard", "reglages": {"ech": 4.0}, "rmse": 4.007910075587392, "erreur_type": 0.012083170903874509, "par_decoupe": [4.01678, 4.01565, 4.02472, 3.96005, 4.02235], "detail": [{"echelles": [0.584, 249.712, 1.212, 0.309, 0.934, 0.542,
+mesure bostonHousing {"mode": "mesure", "jeu": "bostonHousing", "methode": "noyau_ard", "reglages": {"ech": 1.0}, "rmse": 2.684649254275944, "erreur_type": 0.1261499476419945, "par_decoupe": [2.31372, 2.34098, 2.5832, 2.65392, 3.55438, 2.55535, 2.08139, 2.95484, 3.61941, 3.54042, 3.11115, 2.1944, 1.80197, 2.48737, 2.025
+mesure concrete {"mode": "mesure", "jeu": "concrete", "methode": "noyau_ard", "reglages": {"ech": 1.0}, "rmse": 4.940132474831162, "erreur_type": 0.15679721214731115, "par_decoupe": [5.11546, 4.74405, 4.40773, 5.46564, 6.9687, 4.66126, 5.51155, 5.25155, 4.65458, 4.13497, 4.10336, 4.55477, 4.86883, 4.23554, 5.91464,
+mesure energy {"mode": "mesure", "jeu": "energy", "methode": "noyau_ard", "reglages": {"ech": 1.0}, "rmse": 0.48070553285927337, "erreur_type": 0.01326933943540865, "par_decoupe": [0.43992, 0.61091, 0.47023, 0.43517, 0.50332, 0.43296, 0.46012, 0.49052, 0.52371, 0.43741, 0.46526, 0.40285, 0.55346, 0.41824, 0.48049
+mesure kin8nm {"mode": "mesure", "jeu": "kin8nm", "methode": "noyau_ard", "reglages": {"ech": 0.5}, "rmse": 0.06928613848668999, "erreur_type": 0.0004288534204714188, "par_decoupe": [0.07041, 0.06923, 0.06979, 0.0689, 0.06803, 0.07342, 0.07022, 0.06901, 0.0675, 0.07206, 0.06641, 0.06994, 0.07304, 0.06696, 0.06945
+mesure naval-propulsion-plant {"mode": "mesure", "jeu": "naval-propulsion-plant", "methode": "noyau_ard", "reglages": {"ech": 4.0}, "rmse": 4.567420678787801e-05, "erreur_type": 4.770848466443498e-07, "par_decoupe": [5e-05, 4e-05, 5e-05, 4e-05, 5e-05, 4e-05, 5e-05, 5e-05, 5e-05, 4e-05, 4e-05, 5e-05, 5e-05, 5e-05, 5e-05, 4e-05, 5
+mesure power-plant {"mode": "mesure", "jeu": "power-plant", "methode": "noyau_ard", "reglages": {"ech": 1.0}, "rmse": 4.027715736370678, "erreur_type": 0.0388455806970235, "par_decoupe": [4.27595, 3.86546, 3.97566, 4.27308, 4.1619, 4.01395, 3.89901, 3.75046, 4.21498, 3.995, 3.99702, 4.21326, 3.8314, 4.12129, 3.98934, 
+mesure wine-quality-red {"mode": "mesure", "jeu": "wine-quality-red", "methode": "noyau_ard", "reglages": {"ech": 4.0}, "rmse": 0.6293826885769201, "erreur_type": 0.008541411900883509, "par_decoupe": [0.61968, 0.60916, 0.71134, 0.62, 0.57647, 0.64123, 0.67992, 0.66884, 0.5856, 0.66175, 0.66606, 0.64854, 0.66221, 0.61792, 0
+mesure yacht {"mode": "mesure", "jeu": "yacht", "methode": "noyau_ard", "reglages": {"ech": 0.5}, "rmse": 0.3366176104990857, "erreur_type": 0.02567672322586043, "par_decoupe": [0.26126, 0.38029, 0.16657, 0.42481, 0.35992, 0.26245, 0.2863, 0.29875, 0.30513, 0.17557, 0.49863, 0.57817, 0.2079, 0.50462, 0.27216, 0.

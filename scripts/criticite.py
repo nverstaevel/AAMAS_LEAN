@@ -180,7 +180,7 @@ PAGES = {
           ("Agent de commande", "aucun plan ne tient toutes les limites avec la marge", "non modélisée", "son statut ; avec le relais, il rend la main au pilote quand il ne se sait pas couvert")],
   role="Comme sur le chariot, la marge resserre les limites et le statut dit ce qui est garanti. La surprise ajoute une décision <strong>locale</strong> : chaque agent détecte seul que le vent s'est levé dans sa région, et oublie.",
   apport="La criticité d'un agent sur sa propre erreur sert de détecteur de changement, sans que personne ne dise aux agents que le monde a changé. Mesuré sur dix graines neuves (2D, sans vent) : 94 à 96 % des sorties de limite tombent sur un pas que le bouclier ne garantissait pas.",
-  limite="L'oubli par surprise n'est pas prouvé (seulement la récupération d'une mémoire glissante, "+m('recuperation')+"). Le vent et la 3D ne sont pas mesurés. Passer la main au MPC du banc sur les pas non garantis n'aide que si ce MPC connaît la vraie physique (borne haute : 34 pas hors limite au lieu de 88) ; avec le modèle faux, il fait pire.",
+  limite="L'oubli par surprise n'est pas prouvé (seulement la récupération d'une mémoire glissante, "+m('recuperation')+"). Le vent et la 3D ne sont pas mesurés. Passer la main au MPC du banc sur les pas non garantis n'aide que si ce MPC connaît la vraie physique (borne haute : 7 pas au-delà de 1 % des limites au lieu de 69) ; avec le modèle faux, 166.",
   lean=['CommandeApprise', 'Tube', 'Conforme'], avant='l1'),
 }
 def section(p):

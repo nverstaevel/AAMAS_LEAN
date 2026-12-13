@@ -152,3 +152,10 @@ final2.sh et ses chariot2.py suspendus par kill -STOP pour les essais conformes 
   316 pas (trajet divergent, pas l'effet du préavis). Sans la 71 : 205 → 172. Route par route : pire sur 7, mieux sur 3 (p = 0,34).
   Demandes 242 → 366. Système : 59 → 23, surtout route 74 (53 → 16, situation de la route 53). Préavis médian 1,0 s ; ≥ 2 s 44 %.
 - Écrit sur la page (vitesse5/page/bilan5.py, VERDICT). Routes neuves suivantes : à partir de 76.
+
+## Page : les dix trajets de la dernière mesure (13 décembre)
+- `vitesse5/page/trace5.sh` rejoue 66–75 (conducteur, sans et avec préavis), puis `range5.py` (index donnees5.js + docs/trajets/vitesse-<route>.js,
+  compressés, copiés par pages.yml), puis `vitesse/page/assemble.py` et les scripts du menu.
+- Un trajet partagé ne se rejoue à l'identique que dans l'ordre de la mesure, dans un seul processus par lot : le solveur du volant (cvxpy, `_QP`)
+  est gardé d'un trajet à l'autre. Rejouées seules, 67, 68 et 69 donnaient d'autres chiffres ; dans l'ordre, les mêmes. À neutraliser (un solveur neuf
+  par trajet) avant une prochaine mesure.

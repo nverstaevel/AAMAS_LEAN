@@ -22,7 +22,7 @@ finie = lambda q: q['partage']['duree'] < 1199
 # Le verdict, écrit à la main après lecture de la mesure (rien n'est réglé sur ces routes)
 VERDICT = ('    <p><strong>Mesuré.</strong> Le total baisse de 529 à 185 pas hors sûreté, mais ce chiffre trompe. Sur la route 71, sans préavis, la voiture '
            's\'arrête à cheval sur le marquage, conducteur au volant, et y reste : 316 des 324 pas viennent de là. Avec préavis, le trajet a pris un autre '
-           'chemin dans le trafic et ne s\'y est pas trouvé : c\'est la non-reproductibilité des trajets, pas le préavis. Sans cette route, 205 contre 172. '
+           'chemin dans le trafic et ne s\'y est pas trouvé : un trajet change vite pour très peu, et une seule route ne dit pas que le préavis l\'a évité. Sans cette route, 205 contre 172. '
            'Route par route, le préavis fait un peu plus d\'écarts sur 7 routes sur 10 (p = 0,34) : rendre la main plus souvent (366 demandes contre 242) '
            'met plus souvent au volant un conducteur imparfait.</p>\n'
            '    <p>Ce qu\'il fait bien : les pas hors sûreté <em>du système</em> passent de 59 à 23. L\'essentiel se joue sur la route 74, qui reproduit '

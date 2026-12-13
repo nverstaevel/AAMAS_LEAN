@@ -1,16 +1,15 @@
-// La version 5 : la vitesse, la voie et le volant, ensemble. Rejoue un trajet enregistré (VITESSE5, écrit par
-// vitesse5/page/trace5.py) : la route vue de dessus avec le trafic, le mouillé, le vent et le plan du volant ; la vue du
+// La version 5 : la vitesse, la voie et le volant, ensemble. Rejoue les dix trajets de la dernière mesure (index VITESSE5_TRAJETS,
+// puis un fichier par route dans docs/trajets/, chargé au choix ; écrits par vitesse5/page/trace5.py et range5.py) : la route vue de dessus avec le trafic, le mouillé, le vent et le plan du volant ; la vue du
 // conducteur ; les agents et leurs criticités ; le trajet entier. (Pas de version en direct : le volant demande un pas de
 // 0,1 s et un solveur par pas, trop lourd pour le navigateur.)
 (() => {
-  if (typeof VITESSE5 === 'undefined') return;
+  if (typeof VITESSE5_TRAJETS === 'undefined' || !VITESSE5_TRAJETS.length) return;
   const $ = id => document.getElementById(id);
   let D, R, N, DT, DTL, LV, ECH, Z, PANNEAUX;
   function charge(d) {
     D = d; R = D.route; N = R.x.length; DT = D.dt; DTL = D.dtl; LV = D.LV; ECH = D.echelle; Z = R.z || null;
     PANNEAUX = []; for (let i = 1; i < N; i++) if (R.vlim[i] !== R.vlim[i - 1]) PANNEAUX.push([2 * i, Math.round(R.vlim[i] * 3.6)]);
   }
-  charge(VITESSE5);
   const mouille = s => D.mouille.some(([a, b]) => s >= a && s < b);
   const nomStatut = s => s === 'garanti' ? 'garanti' : s.startsWith('repli') ? 'repli' : s === 'intenable' ? 'aucun plan sûr' : s === 'echec' ? 'échec' : s === 'conducteur' ? '—' : s;
   const bilan = Q => Q.bilan;
@@ -30,8 +29,10 @@
     voie: ['Voie', 'fin de voie, tournant'], devant: ['Devant', 'pouvoir s\'arrêter (RSS)'], distance: ['Distance', 'R157 / Code de la route'], insertion: ['Insertion', 'celui qu\'on coupe'] };
   const MOL = [['progres', 'Progrès'], ['energie', 'Énergie'], ['confort', 'Confort'], ['gene', 'Gêne causée'], ['connaissance', 'Connaissance']];
 
-  let mode = 'partage', J = D[mode], t = 0, lecture = false, vitesse = 4;
-  const n = () => J.t.length;
+  let mode = 'preavis', J = null, t = 0, lecture = false, vitesse = 4;
+  const n = () => J ? J.t.length : 0, partage = () => mode !== 'conducteur';
+  const alerte = () => (J.alertes || []).find(a => J.t[t] >= a.t0 - .05 && J.t[t] < a.t1);   // le préavis en cours
+  let montre = 'preavis';   // la conduite partagée tracée en bleu sur le trajet entier
 
   // ---------------------------------------------------------------- la route vue de dessus, autour de la voiture
   function dessus(cv) {
@@ -205,13 +206,14 @@
     c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = `bold 30px ${css('--font-body')}`; c.fillText(fmt(v), 18, H - 22);
     c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(`km/h · limite ${Math.round(R.vlim[ix(s0)] * 3.6)} · voie ${J.k[t] + 1}`, 18, H - 8);
     const man = J.cible[t] !== null ? (J.cible[t] > J.k[t] ? 'à gauche' : 'à droite') : '', vers = /gauche/.test(man) ? '⇦ ' : /droite/.test(man) ? '⇨ ' : '';
-    if (mode === 'partage' && cons !== null) {
+    if (partage() && cons !== null) {
       const sys = J.qui[t] === 'systeme', x0 = W * .34;
       c.fillStyle = sys ? '#34d058' : '#8a8f98'; c.font = `bold 24px ${css('--font-body')}`; c.fillText(`${vers}${fmt(cons)}`, x0, H - 24);
       c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(`conseil dans 2 s, km/h${man && man !== 'reste' ? ' · ' + man : ''}`, x0, H - 8);
       const dem = (J.demandes || []).some(dm => dm.i >= t - 2 && dm.i <= t);
       c.textAlign = 'right'; c.font = `bold 13px ${css('--font-body')}`;
       if (dem) { c.fillStyle = '#ffb000'; c.fillText('⚠ Reprenez la main', W - 14, H - 40); }
+      else if (alerte()) { c.fillStyle = '#ffb000'; c.fillText('⚠ Préavis : plan plus garanti', W - 14, H - 40); }
       c.fillStyle = sys ? '#34d058' : '#e6e6e6'; c.fillText(sys ? 'Le système conduit' : 'Le conducteur conduit', W - 14, H - 22);
       c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(`plans : ${nomStatut(J.statut[t])} / ${nomStatut(J.statut_v[t])}`, W - 14, H - 7);
     } else { c.textAlign = 'right'; c.fillStyle = '#e6e6e6'; c.font = `bold 13px ${css('--font-body')}`; c.fillText('Le conducteur seul', W - 14, H - 22); }
@@ -238,7 +240,7 @@
     const crit = k => k in jx ? Math.max(0, Math.min(1, 1 - jx[k] / ECH[k])) : null, cs = DUR.map(crit), cvs = VOL.map(([k]) => k in C ? C[k] : null);
     const max = Math.max(...cs.filter(x => x !== null), ...cvs.slice(0, 2).filter(x => x !== null), 0);
     const barre = (i, nom, port, x, chaud) => {
-      const y = 4 + i * h; c.fillStyle = css('--fg'); c.textAlign = 'left'; c.fillText(nom, 4, y + h / 2 + 1); if (port) { c.fillStyle = css('--muted'); c.fillText(port, 4, y + h / 2 + 12); }
+      const y = 4 + i * h; c.fillStyle = css('--fg'); c.textAlign = 'left'; c.fillText(nom, 4, y + h / 2 + 1); if (port && h >= 24) { c.fillStyle = css('--muted'); c.fillText(port, 4, y + h / 2 + 12); }
       c.fillStyle = css('--line'); c.fillRect(g, y + h * .22, W - g - d, h * .45);
       if (x === null) { c.fillStyle = css('--muted'); c.textAlign = 'right'; c.fillText('absent', W - 4, y + h / 2 + 4); return; }
       c.fillStyle = chaud ? css('--warn') : css('--series-1'); c.fillRect(g, y + h * .22, (W - g - d) * x, h * .45);
@@ -256,8 +258,8 @@
   // ---------------------------------------------------------------- le trajet entier
   let geo = null;
   function trajet(cv) {
-    const [c, W, H] = prepare(cv), A = D.conducteur, B = D.partage, smax = R.n;
-    const g = 34, hv = H - 70, X = s => g + (W - g - 6) * s / smax, vmax = 20, Yv = v => 6 + hv * (1 - v / vmax);
+    const [c, W, H] = prepare(cv), A = D.conducteur, B = D[montre], smax = R.n;
+    const g = 66, hv = H - 70, X = s => g + (W - g - 6) * s / smax, vmax = 20, Yv = v => 6 + hv * (1 - v / vmax);
     geo = { X, smax, g, W };
     c.fillStyle = css('--contra-soft'); c.beginPath(); c.moveTo(X(0), Yv(vmax));
     for (let i = 0; i < N; i += 2) c.lineTo(X(2 * i), Yv(Math.min(R.vlim[i], vmax))); c.lineTo(X(smax), Yv(vmax)); c.fill();
@@ -278,19 +280,47 @@
 
   function texte() {
     const B = bilan(J);
-    $('e5v-etat').textContent = `${mode === 'partage' ? 'Partagé' : 'Conducteur seul'} — ${J.qui[t] === 'systeme' ? 'le système conduit (pédales et volant)' : 'le conducteur conduit'}`
-      + (mode === 'partage' ? `, plan de vitesse : ${nomStatut(J.statut[t])}, plan du volant : ${nomStatut(J.statut_v[t])}` : '')
+    $('e5v-etat').textContent = `Route ${D.numero}, ${{ preavis: 'partagé avec préavis', partage: 'partagé sans préavis', conducteur: 'conducteur seul' }[mode]} — ${J.qui[t] === 'systeme' ? 'le système conduit (pédales et volant)' : 'le conducteur conduit'}`
+      + (partage() ? `, plan de vitesse : ${nomStatut(J.statut[t])}, plan du volant : ${nomStatut(J.statut_v[t])}` : '')
       + `. Écart au centre de la voie ${fmt(Math.abs(J.y[t] - LV * J.k[t]), 2)} m, accélération latérale ${fmt(Math.abs(J.ay[t]), 1)} m/s², adhérence utilisée ${fmt(100 * J.adh[t])} %${J.mu[t] < .99 ? ' (chaussée mouillée)' : ''}.`
       + (J.viol[t].length ? ` Ce pas : ${J.viol[t].join(', ')}.` : '')
-      + ` Sur le trajet : ${B.hors_surete} pas de 0,5 s hors sûreté (${B.hors_surete_systeme} quand le système conduisait), ${B.demandes} demandes de reprise, ${B.changements} changements de voie, ${B.aides} aides de l'accélérateur au volant.`;
+      + ` Sur le trajet : ${B.hors_surete} pas de 0,5 s hors sûreté (${B.hors_surete_systeme} quand le système conduisait), ${B.demandes} demandes de reprise, ${B.changements} changements de voie, ${fmt(B.duree)} s.` + (J.identique ? '' : ' Ce rejeu ne redonne pas exactement le trajet mesuré : ses chiffres diffèrent un peu du tableau.');
   }
   function tout() { if (!n()) return; t = Math.max(0, Math.min(t, n() - 1)); $('curseur5v').max = n() - 1; volant($('v5-volant')); dessus($('v5-dessus')); agents($('v5-agents')); trajet($('v5-trajet')); texte(); $('curseur5v').value = t; }
 
   // ---------------------------------------------------------------- commandes
+  // les dix trajets : un cadre par route, vue d'avion, qui conduit et où sont les pas hors sûreté
+  let choix = null;
+  const cadres = VITESSE5_TRAJETS.map(T => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mini'; b.innerHTML = `<b>Route ${T.route}</b><canvas aria-hidden="true"></canvas><span></span>`;
+    b.onclick = () => choisit(T.route); $('cartes-v5').append(b); return { T, b, cv: b.querySelector('canvas'), txt: b.querySelector('span') };
+  });
+  function minis() {
+    for (const { T, b, cv, txt } of cadres) {
+      const [c, W, H] = prepare(cv), M = T.modes[mode], x0 = Math.min(...T.x), x1 = Math.max(...T.x), y0 = Math.min(...T.y), y1 = Math.max(...T.y), k = Math.min((W - 14) / Math.max(x1 - x0, 1), (H - 14) / Math.max(y1 - y0, 1));
+      const X = i => W / 2 + (T.x[i] - (x0 + x1) / 2) * k, Y = i => H / 2 - (T.y[i] - (y0 + y1) / 2) * k; c.lineWidth = 3; c.lineCap = 'round';
+      for (let i = 1; i < T.x.length; i++) { c.strokeStyle = M.qui[i - 1] === '1' ? css('--good') : css('--muted'); c.beginPath(); c.moveTo(X(i - 1), Y(i - 1)); c.lineTo(X(i), Y(i)); c.stroke(); }
+      c.fillStyle = css('--contra'); for (const s of M.viol) { const i = Math.min(Math.round(s / 20), T.x.length - 1); c.beginPath(); c.arc(X(i), Y(i), 2.6, 0, 7); c.fill(); }
+      c.strokeStyle = css('--fg'); c.lineWidth = 1.5; c.beginPath(); c.arc(X(0), Y(0), 4, 0, 7); c.stroke();
+      txt.textContent = mode === 'conducteur' ? `${M.hs} pas hors sûreté` : `${M.hs} pas hors sûreté, dont système ${M.hss} (conducteur seul : ${T.modes.conducteur.hs})`;
+      b.setAttribute('aria-pressed', String(T.route === choix));
+    }
+  }
+  const cache = {};
+  async function lit(r) {
+    if (cache[r]) return cache[r];
+    if (!(window.V5T && window.V5T[r])) await new Promise((ok, ko) => { const e = document.createElement('script'); e.src = `trajets/vitesse-${r}.js`; e.onload = ok; e.onerror = () => ko(new Error('fichier absent')); document.head.append(e); });
+    const o = Uint8Array.from(atob(window.V5T[r]), x => x.charCodeAt(0)); delete window.V5T[r];
+    return cache[r] = JSON.parse(await new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
+  async function choisit(r) {
+    choix = r; minis(); if (lecture) $('b5v-lecture').click(); $('e5v-etat').textContent = `Chargement de la route ${r}…`;
+    try { const d = await lit(r); if (choix !== r) return; charge(d); J = D[mode]; t = 0; tout(); } catch (e) { if (choix === r) $('e5v-etat').textContent = `La route ${r} n'a pas pu être chargée.`; }
+  }
   const groupe = (id, f) => $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
     $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); f(b.dataset.v);
   }));
-  groupe('g5v-mode', v => { const s = J.s[t]; mode = v; J = D[v]; t = Math.max(0, J.s.findIndex(x => x >= s)); tout(); });
+  groupe('g5v-mode', v => { if (!J) return; const s = J.s[t]; mode = v; if (v !== 'conducteur') montre = v; minis(); J = D[v]; t = Math.max(0, J.s.findIndex(x => x >= s)); tout(); });
   groupe('g5v-vit', v => { vitesse = +v; });
   $('curseur5v').addEventListener('input', e => { t = +e.target.value; tout(); });
   let dernier = 0, reste = 0;
@@ -300,10 +330,11 @@
     if (t >= n() - 1) { t = n() - 1; lecture = false; $('b5v-lecture').textContent = 'Lecture'; }
     tout(); if (lecture) requestAnimationFrame(boucle);
   }
-  $('b5v-lecture').addEventListener('click', () => { lecture = !lecture; $('b5v-lecture').textContent = lecture ? 'Pause' : 'Lecture'; dernier = 0; reste = 0; if (t >= n() - 1) t = 0; if (lecture) requestAnimationFrame(boucle); });
+  $('b5v-lecture').addEventListener('click', () => { if (!J) return; lecture = !lecture; $('b5v-lecture').textContent = lecture ? 'Pause' : 'Lecture'; dernier = 0; reste = 0; if (t >= n() - 1) t = 0; if (lecture) requestAnimationFrame(boucle); });
   $('v5-trajet').addEventListener('click', e => { if (!geo) return; const r = e.target.getBoundingClientRect(), s = (e.clientX - r.left - geo.g) / (geo.W - geo.g - 6) * geo.smax;
     let best = 0; J.s.forEach((x, i) => { if (Math.abs(x - s) < Math.abs(J.s[best] - s)) best = i; }); t = best; tout(); });
-  window.addEventListener('resize', tout);
-  new MutationObserver(tout).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
-  tout();
+  window.addEventListener('resize', () => { minis(); tout(); });
+  new MutationObserver(() => { minis(); tout(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+  // la première route se charge quand le chapitre approche
+  minis(); const vu = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { vu.disconnect(); minis(); if (choix === null) choisit(VITESSE5_TRAJETS[0].route); } }, { rootMargin: '800px' }); vu.observe($('ch4'));
 })();

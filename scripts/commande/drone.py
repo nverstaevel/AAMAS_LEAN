@@ -189,6 +189,23 @@ def le_pilote():
     return _PILOTE
 
 
+SECOURS = None; SEC_TOUJOURS = False   # (choisir, remettre) : un contrôleur du banc ; toujours (base) ou sur les pas non garantis (hybride)
+
+
+def secours_du_banc(quoi, env):
+    """Les bases du banc, sur la même tâche : MPC non linéaire (mpc_quadrotor_2D_stab.yaml) avec le vrai modèle ou avec le
+    modèle faux (masse et inertie × COEF, celui des agents), et le PID du banc."""
+    if quoi == 'pid':
+        from safe_control_gym.controllers.pid.pid import PID
+        c = PID(env_func=lambda: banc(randomized_init=False))
+        return (lambda ob, inf: np.asarray(c.select_action(ob, inf), float)), c.reset
+    AC = yaml.safe_load(open(os.path.join(ici, f'depot/examples/mpc/config_overrides/quadrotor_{DIM}D/mpc_quadrotor_{DIM}D_stab.yaml')))['algo_config']
+    pp = None if quoi == 'mpc_vrai' else ({'M': env.MASS * COEF, 'Iyy': env.J[1, 1] * COEF} if DIM == 2 else
+                                         {'M': env.MASS * COEF, 'Ixx': env.J[0, 0] * COEF, 'Iyy': env.J[1, 1] * COEF, 'Izz': env.J[2, 2] * COEF})
+    c = make('mpc', lambda **kw: banc(**kw), **{**AC, 'prior_info': {'prior_prop': pp, 'randomize_prior_prop': False, 'prior_prop_rand_info': None}})
+    return (lambda ob, inf: np.asarray(c.select_action(ob, inf), float)), c.reset
+
+
 def plan_pilote(E, o, p, pil, s):
     """Ce que ferait le pilote sur l'horizon, déroulé sur le modèle appris ; son état interne (intégrateurs) est remis
     ensuite comme avant."""
@@ -412,16 +429,23 @@ def episode(env, E, o, p, qp, eps0, gate, avec_marge, apprend=False):
     dom = jax.jit(lambda E, s, u: (lambda yI: (yI[1]['I'][jnp.argmax(yI[1]['w'])]))(K.predit(E, o, entree(p, s, u))))
     p0 = p
     if RELAIS: pil = le_pilote(); pil.reset()
+    if SECOURS: SECOURS[1](); inf_sec = {'current_step': 0}
     for t in range(int(env.CTRL_FREQ * env.EPISODE_LEN_SEC)):
-        p = ({**p0, 'QA': jnp.asarray(ECHA), 'QG': jnp.asarray(ECH)} if CAGENT else {**p0, 'ech': ech_de(ECH)}) if CONFORME else p0
-        U, info = commande(E, o, p, qp, s, U, eps0, gate, avec_marge, candidats=[plan_pilote(E, o, p, pil, s)] if RELAIS else ())
+        p = ({**p0, 'QA': jnp.asarray(ECHA), 'QG': jnp.asarray(ECH)} if CONFORME and CAGENT else {**p0, 'ech': ech_de(ECH)}) if CONFORME else p0
+        if SEC_TOUJOURS: U, info = jnp.tile(jnp.asarray(p['uh']), (T, 1)), {'statut': 'secours'}
+        else: U, info = commande(E, o, p, qp, s, U, eps0, gate, avec_marge, candidats=[plan_pilote(E, o, p, pil, s)] if RELAIS else ())
         u = np.asarray(U[0])
+        if SECOURS:   # le secours suit tout le vol (démarrage à chaud) ; il joue toujours (base) ou quand le pas n'est pas garanti
+            us = np.clip(SECOURS[0](s, inf_sec), np.asarray(p['ulo']), np.asarray(p['uhi']))
+            if SEC_TOUJOURS or info['statut'] != 'garanti':
+                u = us; J.setdefault('statut_kcell', []).append(info['statut']); info['statut'] = 'secours'; U = U.at[0].set(jnp.array(u))
         if RELAIS:
             up = np.clip(np.asarray(pil.select_action(s, None), float), np.asarray(p['ulo']), np.asarray(p['uhi']))   # le pilote suit toujours le vol
             if info['statut'] == 'echec' or float(np.asarray(info['gam'])[0]) < .5:   # pas couvert : on rend la main
                 u = up; info['statut'] = 'pilote'; U = U.at[0].set(jnp.array(u))
         sp, ep, g = pj(E, jnp.array(s), jnp.array(u), jnp.ones(NX))   # ep : l'erreur annoncée par les agents, sans échelle
         obs, _, fini, info2 = env.step(u); s2 = np.asarray(obs, float)
+        if SECOURS: inf_sec = info2
         if CONFORME:   # borneC : le score est l'erreur réelle rapportée à l'erreur annoncée ; raté si score > q
             sc = np.abs(s2 - np.asarray(sp)) / np.maximum(np.asarray(ep), 1e-9)
             if CLOG: sc = np.log(np.maximum(sc, 1e-6))
@@ -471,6 +495,8 @@ def resume(J):
     dep = np.mean([(np.array(e) > np.array(q)).any() for e, q in zip(J['err'], J['eps'])])
     pil = sum(x == 'pilote' for x in st); vp = sum(v for v, x in zip(J['viol'], st) if x == 'pilote')
     rel = f" pilote {pil / n:.0%} (dont {vp} hors limite)" if pil else ''
+    sec = sum(x == 'secours' for x in st)
+    if sec: rel += f" secours {sec / n:.0%} (dont {sum(v for v, x in zip(J['viol'], st) if x == 'secours')} hors limite)"
     return f"pas {n} violations {J['violations']} garantis {sum(x == 'garanti' for x in st) / n:.0%} dépassée {dep:.0%} γ {np.mean(J['gam']):.2f} coût {J['cout']:.1f}{rel}"
 
 
@@ -525,7 +551,10 @@ if __name__ == '__main__':
         for v in sys.argv[3:]:
             E, o = charge(g, reveil=float(os.environ.get('REVEIL', 2.)) if v == 'oubli' else 0.); vide = nouveau()[0]
             Ev, gate, marge, apprend = dict(a_priori=(vide, 0., 1., False), fige=(E, 1., 1., False), apprend=(E, 1., 1., True), oubli=(E, 1., 1., True),
-                                            sans_bouclier=(E, 1., 0., True))[v]
+                                            sans_bouclier=(E, 1., 0., True), mpc_vrai=(vide, 0., 1., False), mpc_faux=(vide, 0., 1., False),
+                                            pid=(vide, 0., 1., False), hybride=(E, 1., 1., True), hybride_pid=(E, 1., 1., True), hybride_vrai=(E, 1., 1., True))[v]
+            SEC_TOUJOURS = v in ('mpc_vrai', 'mpc_faux', 'pid')
+            SECOURS = secours_du_banc({'hybride': 'mpc_faux', 'hybride_pid': 'pid', 'hybride_vrai': 'mpc_vrai'}.get(v, v), banc()) if v in ('mpc_vrai', 'mpc_faux', 'pid', 'hybride', 'hybride_pid', 'hybride_vrai') else None
             R_ = []
             for n, d in enumerate([None] if departs == 'banc' else map(int, departs.split(','))):
                 vent = {'dynamics': [dict(disturbance_func='step', magnitude=[F] + [0.] * (DIM - 1), step_offset=DEBUT if n == 0 else 0)]} if F else None

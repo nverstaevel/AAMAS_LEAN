@@ -1,4 +1,4 @@
-// Le drone dans le vent : rejoue des vols enregistrés (DONNEES, écrit par page-drone/trace.py), en trois chapitres indépendants.
+// Le drone dans le vent : rejoue des vols enregistrés (DONNEES, écrit par page-drone/trace.py), en chapitres indépendants.
 (() => {
   const D = DONNEES, LO = D.lo, HI = D.hi, T = D.T, NMAX = 300, DEB = D.vent.debut;
   const NOMS = ['x', 'ẋ', 'z', 'ż', 'θ', 'θ̇'], UNITES = ['m', 'm/s', 'm', 'm/s', 'rad', 'rad/s'];
@@ -18,8 +18,9 @@
     c.font = '11px ' + css('--font-body'); return [c, r.width, r.height];
   }
   const fmt = (x, n = 2) => x.toLocaleString('fr-FR', { maximumFractionDigits: n, minimumFractionDigits: n });
+  const avecVent = e => !(e && e.calme);
   const enRepli = st => st.startsWith('repli') || st === 'invérifié' || st === 'non couvert';
-  const couleurStatut = st => st === 'garanti' ? css('--good') : st === 'pilote' ? css('--muted') : enRepli(st) ? css('--warn') : css('--line');
+  const couleurStatut = st => st === 'garanti' ? css('--good') : st === 'pilote' || st === 'secours' ? css('--muted') : enRepli(st) ? css('--warn') : css('--line');
   const longueur = e => e.st.length;
   const couvert = cg => { let k = 0; while (k < T && cg[k] >= 0.5) k++; return k; };
   function hachures(c, x, y, w, h, coul) {
@@ -35,13 +36,13 @@
 
   // ---------- le lecteur ----------
   const lecteurs = []; let actif = null;
-  function lecteur(id, choix, dessine, avecRuban, n) {
+  function lecteur(id, choix, dessine, avecRuban, n, options = {}) {
     const L = { i: 0, t: 0, lecture: false, acc: 0, n };
     const z = $(id);
-    z.innerHTML = `<div class="segs"><span class="sous">${choix.length > 1 ? 'Équipe' : ''}</span><span class="segs choix" role="group"></span></div>
+    z.innerHTML = `<div class="segs"><span class="sous">${choix.length > 1 ? options.titre || 'Équipe' : ''}</span><span class="segs choix" role="group"></span></div>
       <div class="segs commandes"><button type="button" class="primary">Lecture</button><button type="button" aria-label="Pas précédent">‹</button><button type="button" aria-label="Pas suivant">›</button><span class="sous pas"></span><span class="statut"></span></div>` +
       (avecRuban ? `<div class="ruban-wrap"><canvas class="ruban" role="img" aria-label="Le vol, un trait par pas : vert s'il est garanti, ambre sinon, une marque rouge s'il sort d'une limite. Touchez pour vous placer."></canvas>
-      <div class="cles">${[['--good', 'garanti'], ['--warn', 'pas garanti : repli, non vérifié ou non couvert'], ['--muted', 'pilote (relais)'], ['--contra', 'hors limite'], ['--series-1', 'lever du vent']].map(([v, l]) => `<span><i style="background:var(${v})"></i>${l}</span>`).join('')}</div></div>` : '');
+      <div class="cles">${[['--good', 'garanti'], ['--warn', 'pas garanti : repli, non vérifié ou non couvert'], ['--muted', options.calme ? 'contrôleur du banc' : 'pilote (relais)'], ['--contra', 'hors limite'], ...(options.calme ? [] : [['--series-1', 'lever du vent']])].map(([v, l]) => `<span><i style="background:var(${v})"></i>${l}</span>`).join('')}</div></div>` : '');
     const g = z.querySelector('.choix'), b = z.querySelector('.commandes'), [bl, ba, bv] = b.querySelectorAll('button');
     L.statut = b.querySelector('.statut'); L.pas = b.querySelector('.pas'); L.ruban = z.querySelector('canvas.ruban');
     const boutons = choix.length > 1 ? choix.map(([lab], i) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = lab; x.onclick = () => { L.i = i; maj(); }; g.append(x); return x; }) : [];
@@ -50,13 +51,14 @@
     L.va = t => { L.t = Math.max(0, Math.min(L.n(L.e) - 1, t)); actif = L; L.tout(); };
     bl.onclick = L.bascule; ba.onclick = () => L.va(L.t - 1); bv.onclick = () => L.va(L.t + 1);
     const maj = () => { L.e = choix[L.i][1]; L.t = Math.min(L.t, L.n(L.e) - 1); boutons.forEach((x, i) => x.setAttribute('aria-pressed', String(i === L.i))); actif = L; L.tout(); };
+    L.maj = maj;
     L.tout = () => {
       const t = Math.min(L.t, L.n(L.e) - 1);
-      L.pas.textContent = `pas ${t + 1} / ${L.n(L.e)} · ${fmt((t + 1) * D.dt, 2)} s${t + 1 >= DEB ? ' · vent' : ''}`;
+      L.pas.textContent = `pas ${t + 1} / ${L.n(L.e)} · ${fmt((t + 1) * D.dt, 2)} s${avecVent(L.e) && t + 1 >= DEB ? ' · vent' : ''}`;
       if (L.e && L.e.st) {
         const st = L.e.st[t], v = L.e.viol[t];
         L.statut.className = 'statut ' + (v ? 'viol' : st === 'garanti' ? 'ok' : enRepli(st) ? 'repli' : '');
-        L.statut.textContent = v ? '✕ hors limite' : st === 'garanti' ? '✓ garanti' : st === 'invérifié' ? '◐ non vérifié' : st === 'non couvert' ? '◐ non couvert' : st === 'pilote' ? '⇄ pilote' : '◐ repli';
+        L.statut.textContent = v ? '✕ hors limite' : st === 'garanti' ? '✓ garanti' : st === 'invérifié' ? '◐ non vérifié' : st === 'non couvert' ? '◐ non couvert' : st === 'pilote' ? '⇄ pilote' : st === 'secours' ? '⇄ contrôleur du banc' : '◐ repli';
       } else L.statut.hidden = true;
       if (L.ruban) ruban(L.ruban, L.e, t);
       dessine(L.e, t);
@@ -75,7 +77,7 @@
       c.fillStyle = couleurStatut(e.st[i]); c.globalAlpha = 0.85; c.fillRect(i * w, 7, Math.max(w - 0.3, 0.5), H - 14); c.globalAlpha = 1;
       if (e.viol[i]) { c.fillStyle = css('--contra'); c.fillRect(i * w, 0, Math.max(w, 2), 6); c.fillRect(i * w, H - 6, Math.max(w, 2), 6); }
     }
-    c.fillStyle = css('--series-1'); c.fillRect(DEB * w - 1, 0, 2, H);
+    if (avecVent(e)) { c.fillStyle = css('--series-1'); c.fillRect(DEB * w - 1, 0, 2, H); }
     c.strokeStyle = css('--fg'); c.lineWidth = 2; c.strokeRect(Math.min(t, n - 1) * w - 1, 1, w + 2, H - 2);
   }
 
@@ -104,7 +106,7 @@
     c.textAlign = 'left'; c.fillText(`vent ${fmt(D.vent.F, 2)} N`, 12, R.Z(2.3 * 0.55 + 0.1) - 8);
   }
 
-  // ---------- chapitre 1 : trois équipes ----------
+  // ---------- chapitre 2 : les équipes sous le vent ----------
   const VAR = D.episodes.map(e => e.variante);
   const trio = $('trio'), rangees = VAR.map(v => {
     const f = document.createElement('figure'); f.className = 'vue rangee';
@@ -148,7 +150,7 @@
     R.cv.addEventListener('pointermove', ev => tire && seek(ev)); R.cv.addEventListener('pointerup', () => { tire = false; });
   });
 
-  // ---------- chapitre 2 : erreur réelle et erreur annoncée ----------
+  // ---------- chapitre 3 : erreur réelle et erreur annoncée ----------
   let var2 = 3;
   function erreur(cv, e, t, v) {
     const [c, W, H] = prepare(cv), n = longueur(e), g = 50, d = 10, hy = 10, hb = 64, h1 = H - hb - hy - 18;
@@ -188,7 +190,7 @@
       ` À ce pas : réelle ${fmt(e.err[t][var2], 4)}, annoncée ${fmt(e.eps[t][var2], 4)} ${UNITES[var2]}, couverture γ = ${fmt(e.gam[t], 2)}.`;
   }, true, longueur);
 
-  // ---------- chapitre 3 : le bouclier sous le vent ----------
+  // ---------- chapitre 4 : le bouclier sous le vent ----------
   let var3 = 4;
   function scene(cv, e, t) {
     const [c, W, H] = prepare(cv), R = repereScene(W, H), s = e.X[t], S = e.S[t], k = couvert(e.cg[t]);
@@ -222,6 +224,7 @@
   function statutTexte(st) {
     if (st === 'garanti') return '<b>Garanti.</b> Le plan tient les six limites avec toute la marge, revérifié sur le modèle.';
     if (st === 'pilote') return '<b>Pilote.</b> Le contrôleur ne se sait pas couvert pour ce pas : il rend la main au pilote, qui joue ce pas.';
+    if (st === 'secours') return '<b>Contrôleur du banc.</b> C\'est lui qui joue ce pas ; il n\'annonce aucune garantie.';
     if (st === 'non couvert') return '<b>Non couvert.</b> Aucun agent ne couvre le pas appliqué : la marge est nulle, rien n\'est garanti.';
     if (st === 'invérifié') return '<b>Non vérifié.</b> Le plan tenait la marge sur la tangente du modèle, pas sur le modèle : pas garanti.';
     const a = parseFloat(st.split(' ')[1]);
@@ -256,7 +259,7 @@
     dernier = ts; requestAnimationFrame(boucle);
   };
   // pour le chapitre en 3D (page3d.js) : le même lecteur, les mêmes outils
-  window.DRONE = { lecteur, prepare, hachures, css, fmt, couleurStatut, enRepli, longueur, couvert, statutTexte, TITRES, DESC, NMAX };
+  window.DRONE = { drone, lecteurs, lecteur, prepare, hachures, css, fmt, couleurStatut, enRepli, longueur, couvert, statutTexte, TITRES, DESC, NMAX };
   const toutDessiner = () => lecteurs.forEach(L => L.tout());
   new ResizeObserver(toutDessiner).observe(document.body);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', toutDessiner);

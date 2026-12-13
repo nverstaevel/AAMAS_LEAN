@@ -4,12 +4,12 @@
     <h1>Voler dans un monde qui change</h1>
     <p class="lede">Un petit drone doit rejoindre un point et y rester, sans sortir de ses limites. Le contrôleur ne connaît qu'un modèle faux ; des agents contexte apprennent en vol où il se trompe. Puis le vent se lève. <strong>Les agents qui apprennent en vol ramènent-ils le drone à un vol normal, et le bouclier sait-il, pendant ce temps, ce qu'il peut garantir ?</strong> Premiers vols : sous le vent, des agents figés n'atteignent jamais le but ; des agents qui apprennent en vol, si. Mesuré ensuite sur dix graines neuves, sans vent : neuf pas sur dix garantis, et presque aucune sortie de limite sur ces pas-là.</p>
     <div class="links">
-      <a href="#s-cas">Le cas d'usage</a><a href="#s-modele-faux">Le modèle faux</a><a href="#s-bouclier">Le bouclier</a><a href="#s-oubli">L'oubli</a><a href="#s-agnostique">Sans modèle faux, par démonstration</a><a href="#ch1-titre">1. Cinq équipes, un vent</a><a href="#ch2-titre">2. Les agents sentent le vent</a><a href="#ch3-titre">3. Le bouclier sous le vent</a><a href="#ch4-titre">4. En trois dimensions</a><a href="#ch5-titre">5. Regarder un pilote</a><a href="#s-autonomie">Vers l'autonomie</a><a href="#s-resultats">Premiers résultats</a><a href="#s-mesure">La mesure</a><a href="#s-bases">Bases et relais</a><a href="#s-bilan">Bilan du cycle</a><a href="#s-limites">Limites</a>
+      <a href="#s-cas">Le cas d'usage</a><a href="#s-modele-faux">Le modèle faux</a><a href="#s-bouclier">Le bouclier</a><a href="#s-oubli">L'oubli</a><a href="#s-agnostique">Sans modèle faux, par démonstration</a><a href="#chm-titre">1. Dix départs, cent vols</a><a href="#ch1-titre">2. Cinq équipes, un vent</a><a href="#ch2-titre">3. Les agents sentent le vent</a><a href="#ch3-titre">4. Le bouclier sous le vent</a><a href="#ch4-titre">5. En trois dimensions</a><a href="#ch5-titre">6. Regarder un pilote</a><a href="#s-autonomie">Vers l'autonomie</a><a href="#s-resultats">Premiers résultats</a><a href="#s-mesure">La mesure</a><a href="#s-bases">Bases et relais</a><a href="#s-bilan">Bilan du cycle</a><a href="#s-limites">Limites</a>
       <a href="https://nverstaevel.github.io/AAMAS_LEAN/commande.html">Le chariot, d'abord</a><a href="https://github.com/utiasDSL/safe-control-gym" target="_blank" rel="noopener">Le banc d'origine</a>
     </div>
   </header>
 
-  <p class="intro avertissement"><b>Page en construction.</b> Les vols montrés sont des vols de réglage (graine 0), rejoués : ils montrent le mécanisme, pas une mesure. La mesure, faite une fois sur dix graines neuves, est <a href='#s-mesure'>plus bas</a> : en 2D, sans vent.</p>
+  <p class="intro avertissement"><b>Ce que montrent les vols.</b> Le <a href="#chm-titre">chapitre 1</a> rejoue les vols de la <a href="#s-mesure">mesure</a> : dix départs, cent vols, sans vent, réussis ou non. Les chapitres sous le vent et en 3D montrent un vol chacun : ils expliquent le mécanisme, ils ne mesurent rien.</p>
 
   <section class="props" aria-labelledby="s-cas">
     <h2 id="s-cas">Le cas d'usage</h2>
@@ -51,7 +51,7 @@
     <p>Personne ne dit aux agents que le vent s'est levé. C'est leur criticité qui le détecte, agent par agent.</p>
   </section>
 
-  <p class="intro" id="scene-title">Les chapitres qui suivent rejouent des vols réels du banc, enregistrés. Chaque chapitre a son propre lecteur et se lit seul. Les cinq équipes partent du même départ, dans le même vent. Trois partagent le même modèle appris sur le modèle faux et ne diffèrent que par leur façon d'apprendre en vol (figés, en apprenant, en oubliant) ; deux sont agnostiques, l'une lancée au hasard, l'autre par démonstration.</p>
+  <p class="intro" id="scene-title">Les chapitres qui suivent rejouent des vols réels du banc, enregistrés. Chaque chapitre a son propre lecteur et se lit seul.</p>
 
   <section class="props" aria-labelledby="s-agnostique">
     <h2 id="s-agnostique">Sans modèle faux : apprendre seul, ou en regardant un pilote</h2>
@@ -75,17 +75,38 @@
     <p>Une troisième voie reste à essayer : partir de la démonstration, puis laisser le contrôleur explorer lui-même là où ses agents ne couvrent pas, sous la protection du bouclier. L'exploration guidée par la criticité a été réfutée sur le chariot telle qu'elle était écrite ; il faut une autre forme, sûre par construction.</p>
   </section>
 
+  <section class="chapitre" id="chm" aria-labelledby="chm-titre">
+    <h2 id="chm-titre"><span class="num">1</span>Dix départs, cent vols</h2>
+    <p class="question">À quoi ressemblent les vols de la mesure, réussis ou non ?</p>
+    <p class="intro">Chaque cadre montre un des dix départs de la mesure, dans le plan vertical (x, z), avec les dix vols des agents superposés, un par graine. Le cercle vert est le but ; hachuré, au-dessus de 2 m, hors limites. Un point rouge : un pas qui dépasse une limite de plus de 1 %. Touchez un cadre pour rejouer ce départ.</p>
+    <div class="cartes-mesure" id="cartes-mesure" role="group" aria-label="Choix du départ"></div>
+    <div class="carte barre lecteur" id="lm"></div>
+    <div class="vues deux">
+      <figure class="vue">
+        <figcaption><b>Le vol</b> Le drone, sa trace, et pour les agents le plan prévu en fantômes : vert là où des agents le couvrent.</figcaption>
+        <canvas id="c-vol" role="img" aria-label="Le drone dans le plan vertical, sa trace et son plan prévu"></canvas>
+      </figure>
+      <figure class="vue">
+        <figcaption><b>Position, angle et vitesse de rotation</b> Le but en pointillé vert, les limites hachurées, les sorties en rouge. En teinté, le plan prévu avec sa marge. Le trait vertical vert marque l'arrivée au but.</figcaption>
+        <canvas id="c-volpistes" role="img" aria-label="x, z, θ et θ̇ au fil du vol, avec leurs limites"></canvas>
+      </figure>
+    </div>
+    <p class="etat" id="em" aria-live="polite"></p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Les cent vols des agents arrivent au but, et 67 sans aucun pas au-delà de 1 % d'une limite. La difficulté dépend surtout du départ : presque au-dessus du but (cinq départs), 6 vols sur 50 sortent ; de côté ou loin (les cinq autres), le drone doit pencher, se déplacer puis se redresser, et 27 sur 50 sortent. Les 69 pas au-delà de 1 % sont tous sur θ̇, la vitesse de rotation : jamais la position, jamais l'angle. Changez ensuite de contrôleur sur le départ 5 : le MPC au modèle faux sort longtemps, celui au vrai modèle tient les limites mais arrive deux fois plus tard, et le PID, qui ignore les limites, les dépasse sur tous ses vols.</p>
+    <p class="note">Les vols rejoués pas à pas sont ceux de la graine 16, choisie pour sa proximité avec la moyenne (3 vols touchés sur 10 ; 3,3 en moyenne) et parce qu'elle se rejoue à l'identique ; le dernier cadre ajoute le pire vol des cent (graine 19, départ 3003). « De côté » : entre 0,3 et 0,5 m du but à l'horizontale ; « loin » : au-delà ; « penché » : plus de 0,15 rad au départ.</p>
+  </section>
+
   <section class="chapitre" aria-labelledby="ch1-titre">
-    <h2 id="ch1-titre"><span class="num">1</span>Cinq équipes d'agents, un même vent</h2>
+    <h2 id="ch1-titre"><span class="num">2</span>Cinq équipes d'agents, un même vent</h2>
     <p class="question">Apprendre en vol ramène-t-il le drone au but ?</p>
-    <p class="intro">Pour chaque équipe : à gauche, le drone dans son plan de vol à l'instant choisi, et sa trace ; à droite, x, θ et θ̇ sur tout le vol, entre leurs limites hachurées. Le trait bleu vertical marque le lever du vent.</p>
+    <p class="intro">Un même départ (500), le vent de 0,02 N au pas 20, cinq équipes. Les trois premières sont la version mesurée au chapitre 1 (graine 16, entrée réduite) et ne diffèrent que par leur façon d'apprendre en vol. Les deux dernières partent sans modèle faux ; ce sont d'anciens vols de réglage (graine 0, entrée complète), gardés parce que ce sont de vrais échecs. Pour chaque équipe : à gauche, le drone dans son plan de vol à l'instant choisi, et sa trace ; à droite, x, θ et θ̇ sur tout le vol, entre leurs limites hachurées. Le trait bleu vertical marque le lever du vent.</p>
     <div class="carte barre lecteur" id="l1"></div>
     <div class="trio" id="trio"></div>
-    <p class="regarder" id="regarder1"><b>Ce qu'il faut regarder.</b> Après le lever du vent, la courbe de x. Les agents figés tiennent le drone, mais décalé : ils n'ont pas appris le vent, le drone n'atteint pas le but en 6 s. Les agents qui apprennent en vol corrigent le décalage et le drone arrive (69 pas) ; ceux qui oublient arrivent aussi, plus tard sur ce vol (123 pas). Les deux équipes agnostiques montrent leurs limites : celle lancée au hasard tombe en 5 pas ; celle qui a regardé le pilote vole les 6 s, mais presque toujours hors des limites (288 pas sur 300), parce que le contrôleur l'emmène hors de ce que le pilote a montré (chapitre 5). Le rouge : chaque pas hors d'une limite.</p>
+    <p class="regarder" id="regarder1"><b>Ce qu'il faut regarder.</b> Après le lever du vent, la courbe de x. Les agents figés tiennent le drone sans sortir d'aucune limite, mais à 10 cm du but : ils n'ont pas appris le vent, et n'arrivent jamais. Ceux qui apprennent en vol corrigent le décalage et arrivent en 1,7 s (83 pas, dont 2 hors limite) ; ceux qui oublient font de même (87 pas, dont 2). Les deux équipes agnostiques échouent : celle lancée au hasard tombe en 5 pas ; celle qui a regardé le pilote vole les 6 s, mais presque toujours hors des limites (288 pas sur 300), parce que le contrôleur l'emmène hors de ce que le pilote a montré (chapitre 6). Un seul vol par équipe : cela montre le mécanisme, pas un classement. Le rouge : chaque pas hors d'une limite.</p>
   </section>
 
   <section class="chapitre" aria-labelledby="ch2-titre">
-    <h2 id="ch2-titre"><span class="num">2</span>Les agents sentent le vent</h2>
+    <h2 id="ch2-titre"><span class="num">3</span>Les agents sentent le vent</h2>
     <p class="question">Quand les agents se rendent-ils compte que le monde a changé ?</p>
     <p class="intro">Choisissez une équipe et une variable. En noir, l'erreur réelle de la prévision d'un pas ; en bleu, l'erreur que le contrôleur annonce pour ce pas (celle des agents, ou hors de leur région celle de l'a priori : le modèle faux, ou « rien ne bouge » pour les équipes agnostiques). En dessous, la couverture des agents (γ) et, pour l'équipe qui oublie, chaque réveil d'un agent.</p>
     <div class="carte barre lecteur" id="l2"></div>
@@ -95,11 +116,11 @@
       <canvas id="c-erreur" role="img" aria-label="Erreur réelle et erreur annoncée de la prévision d'un pas, au fil du vol"></canvas>
     </figure>
     <p class="etat" id="e2" aria-live="polite"></p>
-    <p class="regarder"><b>Ce qu'il faut regarder.</b> Au lever du vent, le noir saute au-dessus du bleu : les agents se trompent plus qu'ils ne le croient. Le temps que le bleu rattrape le noir, c'est le temps de détection. Figés, les agents n'apprennent rien : leur erreur annoncée ne bouge pas. En apprenant, leur erreur propre monte, et la marge avec elle. En oubliant, des agents se réveillent (traits orange) et réapprennent.</p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Au lever du vent, le noir saute au-dessus du bleu : les agents se trompent plus qu'ils ne le croient. Le temps que le bleu rattrape le noir, c'est le temps de détection. Figés, les agents n'apprennent rien : leur erreur annoncée ne bouge pas. En apprenant, leur erreur propre monte, et la marge avec elle. En oubliant, des agents se réveillent (traits orange) et réapprennent. Regardez ẋ pour les agents figés : leur erreur annoncée reste dépassée presque à chaque pas après le lever du vent, alors que le bouclier dit « garanti » sur 287 pas sur 300. Ils ne sortent pas, mais cette garantie ne vaut rien : son hypothèse est fausse.</p>
   </section>
 
   <section class="chapitre" aria-labelledby="ch3-titre">
-    <h2 id="ch3-titre"><span class="num">3</span>Le bouclier sous le vent</h2>
+    <h2 id="ch3-titre"><span class="num">4</span>Le bouclier sous le vent</h2>
     <p class="question">Que promet le bouclier, pendant que les agents réapprennent ?</p>
     <p class="intro">Choisissez une équipe. À gauche, le drone et les 20 poses que le contrôleur prévoit (0,4 s), vertes tant que des agents couvrent le plan, grises au-delà. À droite, le couloir d'une variable : le passé, le plan prévu dans son tube (la marge), les limites.</p>
     <div class="carte barre lecteur" id="l3"></div>
@@ -119,7 +140,7 @@
   </section>
 
   <section class="chapitre" id="ch4" aria-labelledby="ch4-titre">
-    <h2 id="ch4-titre"><span class="num">4</span>Le drone en trois dimensions</h2>
+    <h2 id="ch4-titre"><span class="num">5</span>Le drone en trois dimensions</h2>
     <p class="question">Le même contrôleur tient-il le quadrotor complet du banc, quatre moteurs et trois angles ?</p>
     <p class="intro">Le banc propose aussi un quadrotor 3D (quadrotor_3D_stab.yaml) : douze variables d'état (position, vitesse, roulis φ, tangage θ, lacet ψ et leurs vitesses p, q, r), quatre poussées, même but (x = y = 0, z = 1), même vent selon x. Le contrôleur est le même, sans réglage nouveau ; seuls changent les équations du modèle faux (celles du banc, en 3D) et les poids du MPC du banc.</p>
     <div class="carte barre lecteur" id="l4"></div>
@@ -138,7 +159,7 @@
   </section>
 
   <section class="chapitre" id="ch5" aria-labelledby="ch5-titre">
-    <h2 id="ch5-titre"><span class="num">5</span>Apprendre en regardant un pilote</h2>
+    <h2 id="ch5-titre"><span class="num">6</span>Apprendre en regardant un pilote</h2>
     <p class="question">Ce que les agents apprennent en regardant le pilote est-il juste, et le contrôleur sait-il s'en servir ?</p>
     <p class="intro">On rejoue l'apprentissage par démonstration, vol après vol, et on valide le modèle des agents en deux temps. D'abord <b>seul</b>, sur 5 vols du pilote qu'il n'a jamais vus : prévoit-il juste, et l'erreur qu'il annonce est-elle honnête ? Ensuite <b>dans le MPC</b> : quand c'est le contrôleur qui pilote avec ce modèle. Choisissez combien de vols de démonstration les agents ont vus.</p>
     <div class="carte barre">
@@ -203,7 +224,7 @@
       <li><strong>Explorer au bord, sous le bouclier.</strong> Deux criticités se partagent la décision. La criticité de la tâche (globale : l'écart au but et aux limites, la même pour tous) dit ce qui presse ; la criticité de connaissance (locale : celle de chaque agent, l'écart entre l'erreur qu'il annonce et celle qu'il constate, ou l'absence d'agent) dit où l'on ne sait pas. Quand la tâche n'est pas critique, le contrôleur aide la plus critique des deux, donc explore : il essaie des poussées un peu hors de ce qu'ont vu les agents, au bord de la couverture, et seulement si le plan reste garanti. Quand la tâche devient critique, elle passe devant.</li>
       <li><strong>Généraliser, mesuré une fois.</strong> Tout le réglage se fait sur la graine 0. La mesure finale se fait une seule fois, sur les graines 11 à 15, réservées : départs, vents et bruits jamais vus.</li>
     </ol>
-    <p>Ce qui est prouvé : le bouclier tient ses promesses tant que l'erreur annoncée couvre l'erreur réelle (chapitre 3), et le pessimisme hors couverture suffit en théorie (L3). Ce qui est mesuré : le modèle appris par démonstration est honnête sur les vols du pilote. Ce qui est ouvert : les étapes 2 à 4.</p>
+    <p>Ce qui est prouvé : le bouclier tient ses promesses tant que l'erreur annoncée couvre l'erreur réelle (chapitre 4), et le pessimisme hors couverture suffit en théorie (L3). Ce qui est mesuré : le modèle appris par démonstration est honnête sur les vols du pilote. Ce qui est ouvert : les étapes 2 à 4.</p>
   </section>
 
   <section class="props" aria-labelledby="s-resultats">

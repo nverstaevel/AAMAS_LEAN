@@ -196,20 +196,28 @@
         if (mort) { c.fillStyle = '#ffb000'; const xa = cote > 0 ? rx + 12 : rx + rw - 12; c.beginPath(); c.moveTo(xa, ry + 4); c.lineTo(xa - 8, ry + 18); c.lineTo(xa + 8, ry + 18); c.fill(); }
       }
     }
-    const rwC = Math.min(W * .3, 260), rwL = Math.min(W * .19, 170), rhL = Math.min(H * .16, 72);
+    const rwC = Math.min(W * (W < 520 ? .24 : .3), 260), rwL = Math.min(W * .19, 170), rhL = Math.min(H * .16, 72);
     retro((W - rwC) / 2, 8, rwC, Math.min(H * .13, 58), 0, 0, 1.2, 0);
     retro(10, H - 72 - rhL, rwL, rhL, .95, -.3, 1, 1);
     retro(W - 10 - rwL, H - 72 - rhL, rwL, rhL, -.95, .3, 1, -1);
-    // le tableau de bord
-    const v = J.v[t] * 3.6, cons = Sc.V ? Math.max(Sc.V[Math.min(3, Sc.V.length - 1)], 0) * 3.6 : null;
+    // le volant, derrière le tableau de bord : l'angle des roues, démultiplié par 15 (comme au chapitre du volant) ; vert quand le système le tient
+    { const r = Math.min(W * .15, H * .19), xv = W / 2, yv = H - 64 - r * .62, a = J.da[t] * 15, sys = J.qui[t] === 'systeme', deg = Math.round(Math.abs(a) * 180 / Math.PI);
+      const trace = (col, e) => { c.strokeStyle = col; c.lineWidth = r * .15 + e; c.beginPath(); c.arc(0, 0, r, 0, 7); c.stroke();
+        c.lineWidth = r * .13 + e; c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(0, 0); c.lineTo(0, r); c.stroke(); };
+      c.save(); c.translate(xv, yv); c.rotate(-a); trace('rgba(10,12,14,.75)', 4); trace(sys ? '#34d058' : '#c3c8ce', 0);
+      c.fillStyle = '#16181b'; c.beginPath(); c.arc(0, 0, r * .27, 0, 7); c.fill();
+      c.fillStyle = '#ff3b30'; c.fillRect(-r * .06, -r * 1.08, r * .12, r * .17); c.restore(); c.lineWidth = 1;   // le repère du haut
+      c.font = `bold 11px ${css('--font-body')}`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(`${deg}°`, xv, yv + 4); }
+    // le tableau de bord (étroit : textes raccourcis, pour qu'ils ne se chevauchent pas)
+    const etroit = W < 700, v = J.v[t] * 3.6, cons = Sc.V ? Math.max(Sc.V[Math.min(3, Sc.V.length - 1)], 0) * 3.6 : null;
     c.fillStyle = 'rgba(15,17,20,.82)'; c.fillRect(0, H - 64, W, 64);
     c.textAlign = 'left'; c.fillStyle = '#fff'; c.font = `bold 30px ${css('--font-body')}`; c.fillText(fmt(v), 18, H - 22);
-    c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(`km/h · limite ${Math.round(R.vlim[ix(s0)] * 3.6)} · voie ${J.k[t] + 1}`, 18, H - 8);
+    c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(etroit ? `km/h · limite ${Math.round(R.vlim[ix(s0)] * 3.6)}` : `km/h · limite ${Math.round(R.vlim[ix(s0)] * 3.6)} · voie ${J.k[t] + 1}`, 18, H - 8);
     const man = J.cible[t] !== null ? (J.cible[t] > J.k[t] ? 'à gauche' : 'à droite') : '', vers = /gauche/.test(man) ? '⇦ ' : /droite/.test(man) ? '⇨ ' : '';
     if (partage() && cons !== null) {
       const sys = J.qui[t] === 'systeme', x0 = W * .34;
       c.fillStyle = sys ? '#34d058' : '#8a8f98'; c.font = `bold 24px ${css('--font-body')}`; c.fillText(`${vers}${fmt(cons)}`, x0, H - 24);
-      c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(`conseil dans 2 s, km/h${man && man !== 'reste' ? ' · ' + man : ''}`, x0, H - 8);
+      c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(etroit ? 'dans 2 s' : `conseil dans 2 s, km/h${man && man !== 'reste' ? ' · ' + man : ''}`, x0, H - 8);
       const dem = (J.demandes || []).some(dm => dm.i >= t - 2 && dm.i <= t);
       c.textAlign = 'right'; c.font = `bold 13px ${css('--font-body')}`;
       if (dem) { c.fillStyle = '#ffb000'; c.fillText('⚠ Reprenez la main', W - 14, H - 40); }
@@ -218,19 +226,19 @@
       c.font = `12px ${css('--font-body')}`; c.fillStyle = '#aab'; c.fillText(`plans : ${nomStatut(J.statut[t])} / ${nomStatut(J.statut_v[t])}`, W - 14, H - 7);
     } else { c.textAlign = 'right'; c.fillStyle = '#e6e6e6'; c.font = `bold 13px ${css('--font-body')}`; c.fillText('Le conducteur seul', W - 14, H - 22); }
     // les voyants : clignotants (verts, ils battent), changement de voie en cours, plan garanti
-    const cg = J.clign[t] !== null && J.clign[t] !== undefined && J.clign[t] !== -1 ? (J.clign[t] * LV > J.y[t] ? 'g' : 'd') : null, bat = Math.floor(T0 * 2) % 2 === 0, xc = W * .62;
+    const cg = J.clign[t] !== null && J.clign[t] !== undefined && J.clign[t] !== -1 ? (J.clign[t] * LV > J.y[t] ? 'g' : 'd') : null, bat = Math.floor(T0 * 2) % 2 === 0, xc = W * (etroit ? .555 : .62);
     const fleche = (x, sens, allume) => { c.fillStyle = allume ? '#34d058' : '#3a3f45'; c.beginPath(); c.moveTo(x + sens * 11, H - 40); c.lineTo(x, H - 50); c.lineTo(x, H - 44); c.lineTo(x - sens * 9, H - 44); c.lineTo(x - sens * 9, H - 36); c.lineTo(x, H - 36); c.lineTo(x, H - 30); c.closePath(); c.fill(); };
     fleche(xc - 22, -1, cg === 'g' && bat); fleche(xc + 22, 1, cg === 'd' && bat);
     c.font = `11px ${css('--font-body')}`; c.textAlign = 'center'; c.fillStyle = J.cible[t] !== null ? '#ffb000' : '#5b6168';
-    c.fillText(J.cible[t] !== null ? `changement → voie ${J.cible[t] + 1}` : cg ? (/attend/.test(man) ? 'attend une place' : 'clignote') : '', xc, H - 14);
+    if (!etroit) c.fillText(J.cible[t] !== null ? `changement → voie ${J.cible[t] + 1}` : cg ? (/attend/.test(man) ? 'attend une place' : 'clignote') : '', xc, H - 14);
     // l'adhérence utilisée (le cercle : freinage et virage partagent la même adhérence) et la chaussée
     { const xa = 66, ya = 40, ra = 20, ax = J.ax[t], ay = J.ay[t], mu = J.mu[t], g = 9.81;
-      c.fillStyle = 'rgba(15,17,20,.72)'; c.fillRect(xa - 58, ya - 28, 116, 56); c.strokeStyle = '#8a8f98'; c.beginPath(); c.arc(xa - 28, ya, ra, 0, 7); c.stroke();
+      c.fillStyle = 'rgba(15,17,20,.72)'; c.fillRect(xa - 58, ya - 28, 142, 56); c.strokeStyle = '#8a8f98'; c.beginPath(); c.arc(xa - 28, ya, ra, 0, 7); c.stroke();
       c.strokeStyle = '#5b6168'; c.beginPath(); c.arc(xa - 28, ya, ra * mu, 0, 7); c.stroke();
       c.fillStyle = J.adh[t] > .8 ? '#ff3b30' : J.adh[t] > .5 ? '#ffb000' : '#34d058'; c.beginPath(); c.arc(xa - 28 - ay / g * ra, ya - ax / g * ra, 3.5, 0, 7); c.fill();
       c.font = `11px ${css('--font-body')}`; c.textAlign = 'left'; c.fillStyle = '#e6e6e6'; c.fillText(`adhérence ${fmt(100 * J.adh[t])} %`, xa, ya - 6);
       c.fillStyle = mu < .99 ? '#8fc1ff' : '#aab'; c.fillText(mu < .99 ? `mouillé (μ ${fmt(mu, 2)})` : 'sec', xa, ya + 10); }
-    if (J.viol[t].length) { c.textAlign = 'center'; c.fillStyle = '#ff3b30'; c.font = `bold 13px ${css('--font-body')}`; c.fillText('hors sûreté : ' + J.viol[t].join(', '), W / 2, 22); }
+    if (J.viol[t].length) { c.textAlign = 'center'; c.fillStyle = '#ff3b30'; c.font = `bold 13px ${css('--font-body')}`; c.fillText('hors sûreté : ' + J.viol[t].join(', '), W / 2, 34 + Math.min(H * .13, 58)); }
   }
 
   // ---------------------------------------------------------------- les agents et leurs criticités

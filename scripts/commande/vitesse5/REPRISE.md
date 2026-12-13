@@ -157,5 +157,10 @@ final2.sh et ses chariot2.py suspendus par kill -STOP pour les essais conformes 
 - `vitesse5/page/trace5.sh` rejoue 66–75 (conducteur, sans et avec préavis), puis `range5.py` (index donnees5.js + docs/trajets/vitesse-<route>.js,
   compressés, copiés par pages.yml), puis `vitesse/page/assemble.py` et les scripts du menu.
 - Un trajet partagé ne se rejoue à l'identique que dans l'ordre de la mesure, dans un seul processus par lot : le solveur du volant (cvxpy, `_QP`)
-  est gardé d'un trajet à l'autre. Rejouées seules, 67, 68 et 69 donnaient d'autres chiffres ; dans l'ordre, les mêmes. À neutraliser (un solveur neuf
-  par trajet) avant une prochaine mesure.
+  est gardé d'un trajet à l'autre. Rejouées seules, 67, 68 et 69 donnaient d'autres chiffres ; dans l'ordre, les mêmes. Corrigé ensuite :
+  `solveurs_neufs()` au début de chaque trajet (solveurs du volant et du plan lent) ; `SOLVEUR_GARDE=1` rend l'ancien comportement (trace5.sh s'en sert).
+- Vérifié (`verifie_ordre.py`, routes de réglage 5001 et 5002) : même trajet au bit près, seule ou après l'autre. Avec l'ancien solveur, la 5001
+  donne 1 pas hors sûreté seule, 18 après la 5002 : une route isolée ne prouve rien, toujours comparer beaucoup de trajets appariés.
+- Caches de cartes (`_CARTES`, `_CACHE`) rangés par id(R), adresse que Python réutilise : corrigés (comparaison à la route elle-même). Aucune mesure v5 touchée :
+  les 35 trajets du conducteur seul (36–40, 46–75), rejoués chacun dans son processus, redonnent les chiffres mesurés. Idem pour la v4 (26–29, 31–35).
+  Non vérifiable pour le partage v4 « a priori » : le code de la v4 a changé depuis, ses trajets partagés ne se rejouent plus à l'identique.

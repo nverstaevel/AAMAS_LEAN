@@ -206,6 +206,12 @@ def qp_volant():
     global _QP
     if _QP is None: _QP = QPVolant()
     return _QP
+# Clarabel garde sa mise à l'échelle et sa dernière solution d'un problème au suivant : sans remise à neuf, un trajet dépend de ceux joués
+# avant lui dans le même processus. SOLVEUR_GARDE=1 : comme avant le 14 décembre 2026, pour rejouer les mesures faites ainsi.
+SOLVEUR_GARDE = os.environ.get('SOLVEUR_GARDE', '') == '1'
+def solveurs_neufs():
+    global _QP
+    if not SOLVEUR_GARDE: _QP = None; C4._QPL.clear()
 PARAM = os.environ.get('PARAM', '1') == '1'
 
 
@@ -397,7 +403,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
     """mod : les agents (E, o, Ea, oa, Ev, ov, eps0, epsa, epsv, vt). mode : 'conducteur' (le conducteur seul ; les agents
     regardent) ou 'partage'. Renvoie les agents et le journal, au pas de 0,1 s (le plan lent toutes les 0,5 s)."""
     E, o, Ea, oa, Ev, ov = mod['E'], mod['o'], mod['Ea'], mod['oa'], mod['Ev'], mod['ov']
-    rng = rng or np.random.default_rng(graine); M = W.Monde(graine, vehicule=C4.VEHICULE); cond = W.Conducteur(M, rng)
+    solveurs_neufs(); rng = rng or np.random.default_rng(graine); M = W.Monde(graine, vehicule=C4.VEHICULE); cond = W.Conducteur(M, rng)
     L = Lent(E, o, Ea, oa, M, mod['eps0'], mod['epsa'], mod['vt']) if mode == 'partage' else None
     Vo = Volant(Ev, ov, M, mod['epsv']) if mode == 'partage' else None
     if L is not None: L.aide = {}   # propre à ce trajet

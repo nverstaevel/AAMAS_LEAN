@@ -333,9 +333,8 @@ def bilan_demandes(J):
 
 _CACHE = {}
 def carte_cache(M):
-    k = id(M.R)
-    if k not in _CACHE: _CACHE.clear(); _CACHE[k] = carte(M.R)
-    return _CACHE[k]
+    if _CACHE.get('R') is not M.R: _CACHE.update(R=M.R, c=carte(M.R))   # la route elle-même, pas son id : Python réutilise les adresses
+    return _CACHE['c']
 
 
 def resume(J):

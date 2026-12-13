@@ -102,8 +102,7 @@ _CARTES = {}
 def vitesses(R):
     """Vitesse voulue le long de la route (virage à 2 m/s², anticipé en freinant à 1,5 m/s²), pour qui suit la route, et
     pour qui va tout droit aux tournants (il quitte la route)."""
-    k = id(R)
-    if k in _CARTES: return _CARTES[k]
+    if _CARTES.get('R') is R: return _CARTES['v']   # la route elle-même, pas son id : Python réutilise les adresses
     def anticipe(kappa):
         v = np.minimum(R['vlim'], np.sqrt(2. / np.maximum(np.abs(kappa), 1e-9)))
         for i in range(len(v) - 2, -1, -1): v[i] = min(v[i], np.sqrt(v[i + 1] ** 2 + 2 * 1.5))
@@ -111,7 +110,7 @@ def vitesses(R):
     kd = R['kappa'].copy()
     for I in R['inters']:
         if I['tourne']: a = int(I['s']); kd[a:a + int(np.pi / 2 * 12) + 2] = 0.
-    _CARTES.clear(); _CARTES[k] = (anticipe(R['kappa']), anticipe(kd)); return _CARTES[k]
+    _CARTES.update(R=R, v=(anticipe(R['kappa']), anticipe(kd))); return _CARTES['v']
 
 
 # ------------------------------------------------------------------ les autres usagers

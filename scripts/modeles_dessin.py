@@ -238,32 +238,86 @@ def s_commande(p):
     g += C(306, 127, 9, 'crit', 'surf', sw=2.5) + T(292, 124, 'la marge touche la limite', 'crit', 12, 600, 'end')
     return g + T(170, 172, "chaque agent annonce son erreur ; elle se compose sur l'horizon", 'mut', 12, a='middle')
 
+ROLE = {'A': ('act', 'act', 'QUI AGIT', None), 'R': ('crit', 'crit', 'EST AIDÉ', None), 'AR': ('act', 'crit', 'AGIT ET EST AIDÉ', None),
+        'P': ('line', 'mut', 'ENTITÉ PASSIVE', '5 4')}
+TRAIT = {'aide': ('act', 2.6, None), 'msg': ('act', 1.6, '7 4'), 'voit': ('mut', 1.6, None), 'trace': ('mut', 1.6, '2 4')}
+def pastille(x, y, n, c):
+    return C(x, y, 9, 'surf', c, 1, 1.8) + T(x, y + 4, str(n), c, 11.5, 600, 'middle')
 def schema(p, d):
-    """Trame commune, 1000 × 560."""
-    g = R(8, 8, 984, 544, 'neu', 'line', 16, 1, 1.5)
+    """Trame commune : environnement, réseau de tous les agents (rôle, action, criticité), ce qu'ils s'échangent, règle."""
+    agents, liens = d['net']; n = len(agents)
+    g = ''
     g += T(28, 34, 'ENVIRONNEMENT', 'mut', 12.5, 600) + TW(28, 55, d['env'], 60, 'fg', 14)[0]
-    # jugement de l'environnement
     g += R(520, 20, 450, 56, 'surf', 'line', 8) + T(534, 41, 'Adéquat quand', 'good', 13, 600) + TW(534, 60, d['adequat'], 68, 'fg', 13)[0]
     g += L([(640, 112), (640, 82)], 'mut', 2, None, p + '-mut') + T(630, 102, 'fonction réalisée', 'mut', 12.5, a='end')
     g += L([(850, 80), (850, 108)], 'good', 2, None, p + '-good') + T(860, 102, 'retour', 'good', 12.5)
-    # système
-    g += R(24, 114, 952, 346, 'bg', 'fg', 14, 1, 2) + T(42, 137, 'SYSTÈME MULTI-AGENT', 'fg', 12.5, 600)
-    def boite(x, col, titre, nom, champs):
-        h = R(x, 150, 264, 226, 'surf', col, 10, 1, 2.5) + T(x + 14, 171, titre, col, 12.5, 600) + T(x + 14, 194, nom, 'fg', 18, 600, f=SERIF)
-        y = 216
-        for k, t in champs:
-            h += T(x + 14, y, k, 'mut', 12, 600); s, dy = TW(x + 14, y + 16, t, 36, 'fg', 13.5, lh=16.5); h += s; y += 16 + dy + 7
-        return h
-    g += boite(42, 'act', d.get('t1', 'QUI AGIT'), d['acteur'], d['a']) + boite(694, 'crit', d.get('t2', 'QUI EST AIDÉ'), d['aide'], d['b'])
-    g += '<g transform="translate(330 128)">' + SCENES[p](p) + '</g>'
-    g += L([(690, 346), (312, 346)], 'mut', 2, None, p + '-mut') + T(500, 339, d['percoit'], 'mut', 13, a='middle')
-    g += L([(310, 371), (688, 371)], 'act', 2.5, None, p + '-act') + T(500, 364, d['aidepar'], 'act', 13, 600, 'middle')
-    g += R(42, 384, 916, 68, 'act', None, 10, .10) + T(58, 404, 'Règle coopérative', 'act', 13, 600) + TW(58, 423, d['regle'], 132, 'fg', 14, lh=18)[0]
-    # bandeau
-    for x, w, k, t in [(28, 300, 'Forme dans le cadre', d['forme']), (344, 300, "Information utilisée", d['loc']), (660, 320, 'Preuve et simulation', d['ecart'])]:
-        g += T(x, 484, k, 'mut', 12, 600) + TW(x, 502, t, 46, 'fg', 13, lh=16)[0]
-    return '<svg viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="%s">%s</svg>' % (html.escape(d['aria'], True), g)
-SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis, essaim=s_essaim, cache=s_cache, cuisine=s_cuisine, colonie=s_colonie, apprenti=s_apprenti, brigade=s_brigade, atelier=s_atelier, survie=s_survie, brasier=s_brasier, commande=s_commande)
+    # géométrie des boîtes
+    gap = 96 if n <= 3 else 74; w = (916 - (n - 1) * gap) / n; xs = [42 + i * (w + gap) for i in range(n)]
+    nch = int(w / 7.0)
+    loin = [l for l in liens if abs(l[0] - l[1]) > 1]; boucles = [l for l in liens if l[0] == l[1]]
+    top = 168 + 18 * len(loin) + (30 if boucles else 0)
+    corps = []; H = 0
+    for nom, role, fait, crit in agents:
+        b, col, titre, dash = ROLE[role]
+        d1 = TW(0, 0, nom, int(w / 10.5), 'fg', 17, 600)[1]
+        h = [None, None, (fait, TW(0, 0, fait, nch, 'fg', 13, lh=16)[1]), (crit, TW(0, 0, crit, nch, 'fg', 13, lh=16)[1])]
+        hh = 20 + 18 + d1 + 6 + h[2][1] + (0 if role == 'P' else 8 + 16 + h[3][1]) + 12
+        corps.append(hh); H = max(H, hh)
+    H = max(H, 120)
+    for i, (nom, role, fait, crit) in enumerate(agents):
+        b, col, titre, dash = ROLE[role]; x = xs[i]
+        g += R(x, top, w, H, 'neu' if role == 'P' else 'surf', b, 10, 1, 2.5 if role != 'P' else 1.5, dash)
+        y = top + 20; g += T(x + 12, y, titre, col, 11.5, 600); y += 21
+        s1, d1 = TW(x + 12, y, nom, int(w / 10.5), 'fg', 17, 600); g += s1.replace('font-family:' + FONT, 'font-family:' + SERIF); y += d1 + 2
+        s2, d2 = TW(x + 12, y, fait, nch, 'fg', 13, lh=16); g += s2; y += d2 + 6
+        if role != 'P':
+            g += T(x + 12, y, 'Criticité', 'crit', 12, 600); y += 16
+            g += TW(x + 12, y, crit, nch, 'fg', 13, lh=16)[0]
+    # liens
+    adj = {}
+    for k, (a, b, nat, txt) in enumerate(liens, 1):
+        c, sw, dash = TRAIT[nat]
+        if abs(a - b) == 1:
+            m = min(a, b); r = adj.get(m, 0); adj[m] = r + 1
+            y = top + 34 + r * 30; x1 = xs[m] + w + 4; x2 = xs[m + 1] - 4
+            pts = [(x1, y), (x2, y)] if a < b else [(x2, y), (x1, y)]
+            g += L(pts, c, sw, dash, p + '-' + c) + pastille((x1 + x2) / 2, y, k, c)
+        elif a == b:
+            r = sum(1 for l in liens[:k - 1] if l[0] == l[1] == a); cx = xs[a] + w * (.62 + .2 * r) - (w * .2 * r if r > 1 else 0)
+            x1, x2 = cx - 22, cx + 22
+            g += '<path d="M%.1f %.1f C %.1f %.1f, %.1f %.1f, %.1f %.1f" %s/>' % (x1, top - 2, x1 - 4, top - 34, x2 + 4, top - 34, x2, top - 6, st(fill='none', stroke=v(c), stroke_width=sw, **({'stroke_dasharray': dash} if dash else {})))
+            g += '<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" %s/>' % (x2, top - 1, x2 - 5, top - 10, x2 + 5, top - 9, st(fill=v(c)))
+            g += pastille(cx, top - 26, k, c)
+        else:
+            r = loin.index((a, b, nat, txt)); yl = top - 14 - (30 if boucles else 0) - 18 * r
+            xa = xs[a] + w * (.2 + .1 * r); xb = xs[b] + w * (.2 + .1 * r)
+            g += L([(xa, top - 2), (xa, yl), (xb, yl), (xb, top - 2)], c, sw, dash, p + '-' + c) + pastille((xa + xb) / 2, yl, k, c)
+    # scène et légende des échanges
+    y1 = top + H + 22
+    sc = SCENES.get(p)
+    xl = 400 if sc else 42; wl = 958 - xl
+    if sc: g += '<g transform="translate(42 %g)">' % (y1 - 8) + sc(p) + '</g>'
+    lg = T(xl, y1 + 6, "Ce qu'ils s'échangent", 'fg', 13, 600)
+    kx = xl + 160
+    for nat, lab in [('aide', 'aide'), ('msg', 'message'), ('voit', 'perçu'), ('trace', "par l'environnement")]:
+        c, sw, dash = TRAIT[nat]; lg += L([(kx, y1 + 2), (kx + 22, y1 + 2)], c, sw, dash) + T(kx + 27, y1 + 6, lab, 'mut', 11.5); kx += 34 + len(lab) * 6.2
+    yy = y1 + 28
+    for k, (a, b, nat, txt) in enumerate(liens, 1):
+        c, sw, dash = TRAIT[nat]
+        qui = agents[a][0] + (' entre eux' if a == b else ' → ' + agents[b][0])
+        lg += pastille(xl + 9, yy - 4, k, c) + T(xl + 24, yy, qui, c if nat in ('aide', 'msg') else 'fg', 12.5, 600)
+        s3, d3 = TW(xl + 24, yy + 16, txt, int((wl - 24) / 6.7), 'fg', 12.5, lh=15); lg += s3; yy += 16 + d3 + 7
+    g += lg
+    y2 = max(y1 + 190, yy) + 8
+    s4, d4 = TW(58, y2 + 39, d['regle'], 132, 'fg', 14, lh=18)
+    g += R(42, y2, 916, 30 + d4 + 10, 'act', None, 10, .10) + T(58, y2 + 20, 'Règle coopérative', 'act', 13, 600) + s4
+    yf = y2 + 30 + d4 + 10 + 14
+    g = R(8, 8, 984, yf + 98, 'neu', 'line', 16, 1, 1.5) + R(24, 114, 952, yf - 114, 'bg', 'fg', 14, 1, 2) + T(42, 137, 'SYSTÈME MULTI-AGENT', 'fg', 12.5, 600) + g
+    for x, ww, k, t in [(28, 300, 'Forme dans le cadre', d['forme']), (344, 300, "Information utilisée", d['loc']), (660, 320, 'Preuve et simulation', d['ecart'])]:
+        g += T(x, yf + 24, k, 'mut', 12, 600) + TW(x, yf + 42, t, 46, 'fg', 13, lh=16)[0]
+    Ht = yf + 110
+    return '<svg viewBox="0 0 1000 %d" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="%s">%s</svg>' % (Ht, html.escape(d['aria'], True), g)
+SCENES = dict(patrouille=s_patrouille, recharge=s_recharge, edt=s_edt, feux=s_feux, symbiose=s_symbiose, secours=s_secours, tarif=s_pricing, gp=s_gp, classif=s_classif, ctx=s_ctx, entrepot=s_entrepot, fourmis=s_fourmis, essaim=s_essaim, cache=s_cache, cuisine=s_cuisine, colonie=s_colonie, apprenti=s_apprenti, brigade=s_brigade, atelier=s_atelier, survie=s_survie, brasier=s_brasier, commande=s_commande, drone=s_commande)
 def fige(svg):
     """Remplace les variables CSS par leurs valeurs claires, pour un fichier autonome."""
     for var, val in TOK.values(): svg = svg.replace('var(%s, %s)' % (var, val), val)

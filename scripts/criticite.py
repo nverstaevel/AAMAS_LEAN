@@ -165,13 +165,23 @@ PAGES = {
   limite="La preuve suppose une prévision commune. Dans le jeu, chacun prévoit avec sa propre idée du feu. La batterie suit une règle simple, hors de la criticité.",
   lean=['Roles']),
  'commande.html': dict(
-  intro="Deux criticités. Celle des <b>agents contexte</b>, leur erreur propre, est <b>locale</b> : chacun la mesure sur les points qu'il voit. Celle des <b>limites</b>, la place que la marge leur laisse, est <b>globale</b> : elle compose les erreurs de tous les agents traversés par le plan, sur 20 pas.",
-  lignes=[("Agent contexte", "il se trompe sur les points qu'il couvre", "une erreur d'un pas <b>bornée</b>, ε, là où le modèle est couvert", "son <b>erreur propre</b> : 2σ, la moyenne glissante du carré de ses erreurs, par composante"),
-          ("Limite, à un pas de l'horizon", "la marge composée prend toute la place qui reste avant elle", "la <b>marge</b> ε (1 + k + … + kⁿ⁻¹) après n pas, comparée à la place", "la marge composée sous le régulateur LQR, rapportée à la place ; à 1 ou plus, le pas n'est pas garanti")],
-  role="Elle sert trois fois. La marge <strong>resserre</strong> chaque limite dans le problème de commande. Si aucun plan ne tient, le contrôleur <strong>se replie</strong> sur une part de la marge et le dit. Et le multiplicateur de la limite qui pèse le plus <strong>explique</strong> la décision : quelle limite, à quel pas, à quel prix.",
-  apport="C'est la première application où l'environnement est une vraie physique, apprise en marchant. "+m('erreur_composee')+" et "+m('bouclier')+" font de l'erreur propre des agents une garantie sur la vraie trajectoire. "+m('prudence_suffit')+" montre pourquoi il faut être pessimiste hors couverture : sinon l'optimiseur va chercher les erreurs du modèle. "+m('apprendre_desserre')+" montre qu'apprendre ne fait jamais perdre une garantie.",
-  limite="La preuve suppose l'erreur bornée ; les agents l'estiment, et l'estimation est dépassée sur 2 à 20 % des pas. La criticité de la limite est globale : elle demande le plan entier. Envoyer les agents apprendre là où cette criticité est forte n'a pas payé (mesuré).",
-  lean=['CommandeApprise']),
+  intro="Trois criticités. Celle des <b>agents contexte</b>, la couverture qui manque (1 − γ), est <b>locale</b>. Celle des <b>agents contraintes</b>, le jeu qui reste à une limite une fois la marge prise, est <b>globale</b> : la marge compose les erreurs de tous les agents traversés par le plan. Le <b>statut</b> de l'agent de commande (garanti, repli, intenable) décide s'il garde la main.",
+  lignes=[("Agent contexte", "il se trompe sur les points qu'il couvre, ou personne ne couvre le point", "une erreur d'un pas <b>bornée</b>, ε, là où le modèle est couvert", "son <b>erreur propre</b> (2σ glissant, ou borne conforme) ; la couverture 1 − γ"),
+          ("Agent contrainte (une limite, un pas de l'horizon)", "la marge composée prend toute la place qui reste avant elle", "la <b>marge</b> ε (1 + k + … + kⁿ⁻¹), ou la marge fixe du tube", "1 − jeu ÷ échelle ; à 1, le pas n'est pas garanti"),
+          ("Agent de commande", "aucun plan ne tient toutes les limites avec la marge", "non modélisée", "son statut : garanti, repli (½, ¼, rien), intenable ; sur les pas non garantis, il passe la main à GP-MPC (système hybride)")],
+  role="Elle sert quatre fois. La marge <strong>resserre</strong> chaque limite. Si aucun plan ne tient, le contrôleur <strong>se replie</strong> sur une part de la marge et le dit. Le multiplicateur de la limite qui pèse le plus <strong>explique</strong> la décision. Et le statut décide de <strong>passer la main</strong> à un autre contrôleur au pas même.",
+  apport="C'est la première application où l'environnement est une vraie physique, apprise en marchant. "+m('erreur_composee')+" et "+m('bouclier')+" font de l'erreur propre des agents une garantie sur la vraie trajectoire ; "+m('bouclier_tube')+" la garde fixe sur tout l'horizon sous un correcteur qui contracte ; "+m('rates_proches')+" donne à chaque agent un taux de ratés connu sur toute suite. "+m('prudence_suffit')+" montre pourquoi il faut être pessimiste hors couverture, "+m('apprendre_desserre')+" qu'apprendre ne fait jamais perdre une garantie.",
+  limite="La preuve suppose l'erreur bornée ; les agents l'estiment. La criticité des contraintes est globale : elle demande le plan entier. Les théorèmes portent sur un plan fixé, le contrôleur replanifie à chaque pas. La sûreté du contrôleur de secours est mesurée, pas prouvée. Envoyer les agents apprendre là où la criticité est forte n'a pas payé (mesuré).",
+  lean=['CommandeApprise', 'Tube', 'Conforme'], avant='l1'),
+ 'drone.html': dict(
+  intro="Les mêmes criticités que pour le chariot, plus une : la <b>surprise</b> d'un agent contexte, qui lui dit que le monde a changé là où il vaut.",
+  lignes=[("Agent contexte", "l'écart observé dépasse durablement l'erreur qu'il s'attribue", "une erreur d'un pas bornée, ε", "sa <b>surprise</b> : moyenne glissante des pas où l'écart dépasse 2 fois son erreur ; au-delà de ½, il oublie son modèle et réapprend"),
+          ("Agent contrainte", "la marge composée prend toute la place avant une limite", "la marge composée, ou celle du tube", "1 − jeu ÷ échelle"),
+          ("Agent de commande", "aucun plan ne tient toutes les limites avec la marge", "non modélisée", "son statut ; avec le relais, il rend la main au pilote quand il ne se sait pas couvert")],
+  role="Comme sur le chariot, la marge resserre les limites et le statut dit ce qui est garanti. La surprise ajoute une décision <strong>locale</strong> : chaque agent détecte seul que le vent s'est levé dans sa région, et oublie.",
+  apport="La criticité d'un agent sur sa propre erreur sert de détecteur de changement, sans que personne ne dise aux agents que le monde a changé. Mesuré sur dix graines neuves (2D, sans vent) : 94 à 96 % des sorties de limite tombent sur un pas que le bouclier ne garantissait pas.",
+  limite="L'oubli par surprise n'est pas prouvé (seulement la récupération d'une mémoire glissante, "+m('recuperation')+"). Le vent et la 3D ne sont pas mesurés. Aucun second contrôleur ne reprend sur les pas non garantis.",
+  lean=['CommandeApprise', 'Tube', 'Conforme'], avant='l1'),
 }
 def section(p):
     d = PAGES[p]
@@ -206,7 +216,8 @@ if __name__ == '__main__':
         f = 'docs/' + p
         s = open(f).read()
         s = re.sub(r'  <!-- criticite:debut -->.*?<!-- criticite:fin -->\n\n', '', s, flags=re.S)
-        i = s.index('Ce qui est prouvé, ce qui est mesuré</h2>') if 'Ce qui est prouvé, ce qui est mesuré</h2>' in s else s.index('Ce qui est prouvé</h2>')
+        if 'avant' in PAGES[p]: i = s.index('id="%s"' % PAGES[p]['avant'])
+        else: i = s.index('Ce qui est prouvé, ce qui est mesuré</h2>') if 'Ce qui est prouvé, ce qui est mesuré</h2>' in s else s.index('Ce qui est prouvé</h2>')
         i = s.rindex('<section', 0, i)
         i = s.rindex('\n', 0, i) + 1
         s = s[:i] + section(p) + s[i:]

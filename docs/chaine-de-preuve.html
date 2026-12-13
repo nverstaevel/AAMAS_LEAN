@@ -705,6 +705,84 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
         <div class="chips"><a class="chip" href="#e-erreur-composee">erreur_composee</a><a class="chip" href="#e-bouclier">bouclier</a><a class="chip" href="#e-prudence-suffit">prudence_suffit</a><a class="chip" href="#e-contrainte-cause">contrainte_cause</a><a class="chip" href="#e-apprendre-desserre">apprendre_desserre</a></div>
       </div>
     </article>
+    <article class="step">
+      <span class="num">20</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Pourquoi aider le plus critique</h3><span class="module">AMAS/Fondement.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>La règle d'aide au plus critique est posée : elle termine, mais rien ne dit si une autre règle ferait aussi bien, ni ce qu'elle doit savoir des agents.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Sans échelle commune, aucune règle anonyme qui accepte un seul compromis ne termine.</li><li>Avec ≤ au lieu de &lt;, la règle tourne en rond ; un agent qui monte au-dessus de tous ceux qui baissent suffit à rendre une exécution infinie possible.</li><li>Pour des agents interchangeables, « le multi-ensemble des criticités baisse » (le leximin) est la plus grande règle ordinale, anonyme, qui contient les transferts de Hammond et termine. Passerelle vers Gravel, Magdalou et Moyes (2017).</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-sans-comparaison-pas-de-compromis">sans_comparaison_pas_de_compromis</a><a class="chip" href="#e-faible-tourne">faible_tourne</a><a class="chip" href="#e-anonyme-plus-grande">anonyme_plus_grande</a></div>
+      </div>
+    </article>
+    <article class="step">
+      <span class="num">21</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Raffiner localement</h3><span class="module">AMAS/Raffinement.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>La terminaison est démontrée quand des agents sont créés ou supprimés ; rien ne disait que l'organisation obtenue est adéquate, ni combien d'agents elle emploie.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Coupes et fusions terminent dans n'importe quel ordre ; si découper ne fait pas monter l'erreur, l'organisation stable est unique et la plus petite.</li><li>Si c'est l'erreur totale qui compte, aucune décision purement locale n'est optimale.</li><li>Un seul nombre partagé, le nombre d'agents, suffit : « se couper si N × e > ε » garde l'erreur totale sous ε, à un facteur borné de l'optimum. Passerelle vers le raffinement adaptatif.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-stable-optimale">stable_optimale</a><a class="chip" href="#e-localite-impossible">localite_impossible</a><a class="chip" href="#e-equi-adequat">equi_adequat</a></div>
+      </div>
+    </article>
+    <article class="step">
+      <span class="num">22</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Émergence et couplage réparti</h3><span class="module">AMAS/Emergence.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>La fonction du système est un champ libre, et le couplage une hypothèse globale : rien ne dit quelles fonctions des criticités purement locales peuvent garantir.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Si les criticités s'annulent exactement quand la spécification tient, une dynamique à potentiel l'atteint depuis tout état.</li><li>Des criticités qui ne lisent que la vue de chaque agent se couplent exactement à une spécification si et seulement si elle se vérifie localement. « Chaque coût sous τ » : oui ; « la somme sous τ » : non, même pour deux agents.</li><li>Avec ce couplage réparti, adéquat équivaut à coopératif, sans hypothèse de couplage. Passerelle vers Naor et Stockmeyer (1995).</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-emergence-garantie">emergence_garantie</a><a class="chip" href="#e-couplage-ssi-verifiable">couplage_ssi_verifiable</a><a class="chip" href="#e-somme-non-verifiable">somme_non_verifiable</a></div>
+      </div>
+    </article>
+    <article class="step">
+      <span class="num">23</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Surveiller le couplage</h3><span class="module">AMAS/Moniteur.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>Le couplage à ε près est une hypothèse, sans moyen de connaître ε ni de savoir qu'il est rompu.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>À chaque pas, la baisse prévue par la criticité locale est comparée à la baisse observée : un écart de plus de 2ε réfute l'hypothèse, l'alarme n'est jamais fausse.</li><li>Le silence ne prouve rien sur les options non visitées ; on n'estime ε que par en dessous.</li><li>Avec une marge conforme, les pas où la vraie perte ne baisse pas sont au plus les ratés de la marge. Mesuré (synthétique) : alarme un tour après la rupture ; la bonne réaction est de voir plus loin.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-alarme-sure">alarme_sure</a><a class="chip" href="#e-silence-ne-prouve-rien">silence_ne_prouve_rien</a><a class="chip" href="#e-hausses-au-plus-rates">hausses_au_plus_rates</a></div>
+      </div>
+    </article>
+    <article class="step">
+      <span class="num">24</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Certifier après coup</h3><span class="module">AMAS/Certificat.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>Les bornes prouvées a priori valent pour toute fonction ; sur l'essai, elles restent à 4 à 16 fois ce qu'on observe.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Un élagage optimal sur les cellules explorées minore l'erreur de toute organisation de même taille, sans hypothèse sur l'erreur.</li><li>D'où un rapport à l'optimum certifié pour l'instance : 1,1 à 1,8 sur l'essai, là où la borne a priori valait 4 à 16.</li><li>Le calcul est exécutable et prouvé correct ; il sert à auditer, pas à décider.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-opt-le-somme">opt_le_somme</a><a class="chip" href="#e-certificat">certificat</a><a class="chip" href="#e-minorant-correct">minorant_correct</a></div>
+      </div>
+    </article>
+    <article class="step">
+      <span class="num">25</span>
+      <div class="step-body">
+        <div class="step-head"><h3>Le tube, les garanties croisées, la borne conforme</h3><span class="module">AMAS/Tube.lean, AMAS/Conforme.lean</span></div>
+        <div class="cols">
+          <div class="col before"><h4>Ce qui existait</h4>
+            <p>Le bouclier suppose une erreur annoncée juste et une marge en boucle ouverte, qui croît sans fin avec l'horizon.</p></div>
+          <div class="col after"><h4>Apport</h4>
+            <ul><li>Sous un correcteur dont la boucle contracte, une marge fixe tient à tout horizon.</li><li>Deux plans qui se garantissent l'un l'autre avec un pas de décalage tiennent toujours ; sans décalage, rien n'est prouvé. C'est la coopération des deux AMAS de la <a href="https://nverstaevel.github.io/AAMAS_LEAN/vitesse.html">conduite partagée</a>.</li><li>La borne conforme : sur toute suite d'erreurs, un agent rate sa borne une fraction α des pas, à une constante près. Mesuré : ratés tenus près de 5 %, sorties de limite inchangées.</li></ul></div>
+        </div>
+        <div class="chips"><a class="chip" href="#e-bouclier-tube">bouclier_tube</a><a class="chip" href="#e-garanties-croisees">garanties_croisees</a><a class="chip" href="#e-circulaire-insuffisant">circulaire_insuffisant</a><a class="chip" href="#e-rates-proches">rates_proches</a></div>
+      </div>
+    </article>
   </section>
 
   <section class="summary" aria-label="Bilan">
@@ -720,7 +798,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <h2>Encore ouvert</h2>
       <ul>
         <li>Évolution : la terminaison est démontrée quand des agents sont créés ou supprimés ; reste à prouver qu'une évolution résout le conflit irréductible.</li>
-        <li>Émergence : fonction calculée à partir des agents, couplage déduit des agents d'interface.</li>
+        <li>Émergence : le couplage réparti existe exactement pour les spécifications localement vérifiables (étape 22) ; reste à relier un couplage approché à une spécification presque vérifiable localement.</li>
         <li>Auto-stabilisation : démontrée dans le cadre général après toute perturbation passagère (<a href="https://nverstaevel.github.io/AAMAS_LEAN/stabilisation.html">à essayer</a>). Reste le cas d'agents durablement en panne ou hostiles.</li>
         <li>Criticité apprise : trouver une règle unique qui n'oublie personne et évite les dégâts, avec une erreur d'estimation déduite au lieu d'être mesurée.</li>
         <li>Localité : on sait qu'un groupe peut décider sans voir les autres. Il manque un résultat général sur ce que cela coûte : presque rien à la <a href="https://nverstaevel.github.io/AAMAS_LEAN/brigade.html">brigade</a>, beaucoup pour la <a href="https://nverstaevel.github.io/AAMAS_LEAN/survie.html">survie</a>.</li>
@@ -925,6 +1003,31 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
           <tr id="e-election-stabilise"><td class="name">Election.stabilise</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Des réparations justes une par une le restent toutes ensemble, si le mieux classé passe quand deux effets se croisent.</td></tr>
           <tr id="e-coloration-stabilise"><td class="name">coloration_stabilise</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Des voisins qui choisissent des couleurs différentes se stabilisent, même s'ils agissent à plusieurs.</td></tr>
           <tr id="e-coloration-oscille"><td class="name">coloration_oscille</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Sans élection, deux voisins peuvent changer ensemble sans jamais se distinguer.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Fondement.lean</th></tr>
+          <tr id="e-sans-comparaison-pas-de-compromis"><td class="name">sans_comparaison_pas_de_compromis</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Sans échelle commune, une règle anonyme qui accepte un compromis ne termine pas.</td></tr>
+          <tr id="e-faible-tourne"><td class="name">faible_tourne</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Avec une baisse large au lieu de stricte, la règle peut tourner en rond.</td></tr>
+          <tr id="e-anonyme-plus-grande"><td class="name">anonyme_plus_grande</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Le leximin contient toute règle ordinale, anonyme, qui contient Hammond et termine.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Raffinement.lean</th></tr>
+          <tr id="e-stable-optimale"><td class="name">stable_optimale</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Si découper ne fait pas monter l'erreur, l'organisation stable est la plus petite sous le seuil.</td></tr>
+          <tr id="e-localite-impossible"><td class="name">localite_impossible</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Pour une erreur totale, aucune décision locale n'est optimale.</td></tr>
+          <tr id="e-equi-adequat"><td class="name">equi_adequat</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Avec le nombre d'agents partagé, l'erreur totale reste sous ε.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Emergence.lean</th></tr>
+          <tr id="e-emergence-garantie"><td class="name">emergence_garantie</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Des criticités nulles exactement sur la spécification la font atteindre depuis tout état.</td></tr>
+          <tr id="e-couplage-ssi-verifiable"><td class="name">couplage_ssi_verifiable</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Couplage exact par des criticités locales si et seulement si la spécification se vérifie localement.</td></tr>
+          <tr id="e-somme-non-verifiable"><td class="name">somme_non_verifiable</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Une borne sur la somme ne se vérifie pas localement.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Moniteur.lean</th></tr>
+          <tr id="e-alarme-sure"><td class="name">alarme_sure</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Un écart supérieur à 2ε réfute le couplage : l'alarme n'est jamais fausse.</td></tr>
+          <tr id="e-silence-ne-prouve-rien"><td class="name">silence_ne_prouve_rien</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Une trace sans alarme ne dit rien des options non visitées.</td></tr>
+          <tr id="e-hausses-au-plus-rates"><td class="name">hausses_au_plus_rates</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Avec une marge conforme, les hausses de la perte sont au plus les ratés.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Certificat.lean</th></tr>
+          <tr id="e-opt-le-somme"><td class="name">opt_le_somme</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>L'élagage optimal minore l'erreur de toute organisation de même taille.</td></tr>
+          <tr id="e-certificat"><td class="name">certificat</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Un minorant de l'optimum, calculé sur l'organisation réelle.</td></tr>
+          <tr id="e-minorant-correct"><td class="name">minorant_correct</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Le calcul exécutable du minorant est correct.</td></tr>
+          <tr><th colspan="3" scope="rowgroup">AMAS/Tube.lean, AMAS/Conforme.lean</th></tr>
+          <tr id="e-bouclier-tube"><td class="name">bouclier_tube</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Sous une boucle corrigée qui contracte, une marge fixe garantit la vraie trajectoire.</td></tr>
+          <tr id="e-garanties-croisees"><td class="name">garanties_croisees</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Deux garanties qui ne se supposent qu'avec un pas de décalage tiennent toujours.</td></tr>
+          <tr id="e-circulaire-insuffisant"><td class="name">circulaire_insuffisant</td><td class="kind"><span class="kindtag cx">Contre-exemple</span></td><td>Sans décalage, deux garanties circulaires ne prouvent rien.</td></tr>
+          <tr id="e-rates-proches"><td class="name">rates_proches</td><td class="kind"><span class="kindtag th">Théorème</span></td><td>Les ratés restent à une constante près du taux visé, sur toute suite.</td></tr>
         </tbody>
       </table>
     </div>

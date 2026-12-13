@@ -30,7 +30,7 @@ tourne à chaque modification du dépôt.
 tiré des preuves) : <https://nverstaevel.github.io/AAMAS_LEAN/entrepot.html>
 (source : `docs/entrepot.html`).
 
-**Présentation des vingt-deux applications et de leur apport à la théorie** :
+**Présentation des vingt-trois applications et de leur apport à la théorie** :
 <https://nverstaevel.github.io/AAMAS_LEAN/applications.html> (source :
 `docs/applications.html`).
 
@@ -135,7 +135,7 @@ situations non coopératives, criticité prouvée et criticité simulée, rôle,
 et limites. Elle est produite par `python3 scripts/criticite.py` (sauf celle des
 fourmis, écrite dans la page).
 
-**Les vingt-deux modèles AMAS en schémas** :
+**Les vingt-trois modèles AMAS en schémas** :
 <https://nverstaevel.github.io/AAMAS_LEAN/modeles.html> (source : `docs/modeles.html`).
 Chaque page d'application contient aussi son schéma et ses fiches d'agents. Le tout
 est produit par `python3 scripts/modeles.py` (contenu) et `scripts/modeles_dessin.py`
@@ -187,6 +187,11 @@ secondes.
 | `AMAS/CriticiteApprise.lean` | Apprendre une criticité : l'ordre et le zéro suffisent ; ce qu'aucun apprentissage ne corrige |
 | `AMAS/Fondement.lean` | Pourquoi aider le plus critique : sans échelle commune, pas de compromis ; la version anonyme de la règle est la plus grande qui termine (le leximin) |
 | `AMAS/CommandeApprise.lean` | Commander avec un modèle appris : erreur composée, bouclier, prudence hors couverture, explication par les contraintes (`docs/commande.html`) |
+| `AMAS/Tube.lean` | Le tube : marge fixe sous une boucle corrigée qui contracte ; deux plans qui se garantissent l'un l'autre avec un pas de décalage ; test de la règle d'aide pendant le trajet (`docs/vitesse.html`) |
+| `AMAS/Conforme.lean` | Borne conforme adaptative : un agent rate sa borne une fraction α des pas, à une constante près, sur toute suite d'erreurs ; les sorties de limite sont des ratés |
+| `AMAS/ContextesDynamiques.lean` | Agents contexte dans un monde qui change (formalisme A) : mémoire glissante, récupération en `cap` exemples, localité |
+| `AMAS/Complementarite.lean` | Agents contexte en complément d'un modèle source (formalisme B) : jamais pire que la source, à `2ε` près de la meilleure source de chaque zone |
+| `AMAS/NoyauLocal.lean` | Le modèle à noyau d'un agent : identités exactes de l'ajout et du retrait d'un exemple (implémentation `ctxlearn`) |
 | `AMAS/Evolution.lean` | Agents créés et supprimés : terminaison |
 | `AMAS/Raffinement.lean` | Agents qui se coupent et fusionnent : adéquation, prix de la localité, un nombre partagé suffit |
 | `AMAS/Emergence.lean` | Fonction calculée à partir des agents : quelles spécifications des criticités locales garantissent ; le couplage devient un théorème |
@@ -1079,6 +1084,41 @@ rapport certifié est le vrai rapport (1,1 à 1,8), là où la borne a priori va
 
 **Précédent.** Élagage optimal par programmation dynamique : Chou, Lookabaugh et Gray (1989).
 Passerelle, pas avancée mathématique.
+
+### 37. Le tube et les garanties croisées (`Tube`)
+
+* `borne_ouverte_croit` : sans correction, la marge du bouclier croît sans fin avec l'horizon.
+* `erreur_corrigee`, `tube_uniforme`, `bouclier_tube` : sous un correcteur dont la boucle contracte, une marge
+  fixe tient à tout horizon, et le bouclier tient avec elle.
+* `garanties_croisees`, `circulaire_insuffisant` : deux plans qui supposent chacun ce que l'autre garantit tiennent
+  toujours si chaque garantie ne suppose l'autre que jusqu'au pas précédent ; sans ce décalage, rien n'est prouvé.
+* `aideVerifiee_correcte`, `aideVerifiee_potentiel` : un test exécutable de la règle `AideCritique` sur les
+  criticités avant et après un pas ; s'il réussit, le potentiel baisse.
+
+Application : la conduite partagée (`docs/vitesse.html`), où l'aide du volant à la vitesse ne passe ce test que
+43 fois sur 186 en mesure.
+
+### 38. La borne conforme (`Conforme`)
+
+* `borne_telescope`, `borne_bornee` : la borne garde la trace exacte de ses ratés et reste bornée si les erreurs
+  le sont.
+* `rates_proches`, `ratesK_taux` : `|(a + b) · ratés − b · n| ≤ R + a + b` sur **toute** suite d'erreurs, aussi
+  avec un pas réglé par une criticité ; aucune hypothèse de probabilité.
+* `pas_sur`, `violations_au_plus_rates`, `violations_bornees` : un pas qui franchit la limite est un pas raté.
+
+**Précédent.** Gibbs et Candès (2021). Mesuré sur le chariot, le drone et la vitesse : ratés tenus près de 5 %,
+sorties de limite inchangées.
+
+### 39. Agents contexte : monde qui change, source, noyau (`ContextesDynamiques`, `Complementarite`, `NoyauLocal`)
+
+Spécification : [`notes/contextes-noyau-spec.md`](notes/contextes-noyau-spec.md) ; implémentation : `ctxlearn`.
+
+* Formalisme A : `recuperation`, `oubli_complet` (après `cap` ajouts, la mémoire est exactement les derniers
+  exemples), `sans_oubli_persiste` (sans oubli, l'ancien concept reste), `localite_flux`.
+* Formalisme B : `jamais_pire_exact`, `jamais_pire_approche` (au plus `2ε` de plus que le minimum de l'agent et de
+  la source, borne atteinte), `plusieurs_sources`.
+* Noyau : `insertion_exacte`, `retrait_exact` (identités de mise à jour, dans tout anneau commutatif),
+  `un_agent_global` (un agent à mémoire complète est le GP global).
 
 ## Axiomes
 

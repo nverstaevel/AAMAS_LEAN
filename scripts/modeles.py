@@ -1,4 +1,4 @@
-# Modèles AMAS des vingt-deux applications : schéma commun et fiches d'agents.
+# Modèles AMAS des vingt-trois applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -7,6 +7,7 @@
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from modeles_dessin import schema, fige
+from modeles_reseau import N
 B = 'https://nverstaevel.github.io/AAMAS_LEAN/'
 AG, AI, EP = 'Agent coopératif', 'Agent aidé', 'Entité passive'
 def carte(typ, nom, **k): return (typ, nom, k)
@@ -243,12 +244,33 @@ M['commande'] = dict(page='commande.html', titre="Commander ce qu'on apprend",
  acteur='Agent contexte', a=[('Perçoit', "l'état et la force, le résidu observé après chaque pas"), ('Décide', "s'il est voisin du point, et ce qu'il prévoit"), ('Agit', "corrige le modèle faux, apprend, annonce son erreur")],
  aide='Limite sur l\'horizon', b=[('En SNC', "quand l'erreur composée des agents prend la place qui reste"), ('Criticité', "la part de la place que la marge prend"), ('Elle décide', "par son multiplicateur, quelle limite pèse")],
  percoit="la marge et la place restante", aidepar="tient la limite resserrée, ou dit qu'il ne peut pas",
- regle="Le plan tient chaque limite resserrée de la marge composée des erreurs des agents ; revérifié sur le modèle, il est garanti. Sinon, le contrôleur garde une part de la marge, et le dit.",
+ regle="Le plan tient chaque limite resserrée de la marge composée des erreurs des agents ; revérifié sur le modèle, il est garanti. Sinon, le contrôleur garde une part de la marge, et le dit ; dans le système hybride, il passe la main à GP-MPC au pas même.",
  forme="Bouclier : une erreur composée, une limite resserrée.", loc="Locale pour les agents, globale pour le plan sur l'horizon.", ecart="La preuve suppose une erreur bornée ; les agents l'estiment (2σ). Composée en norme, pas prouvée équivalente.",
  aria="Modèle AMAS de la commande apprise : des agents contexte corrigent un modèle faux et annoncent leur erreur ; le plan garde une marge avant chaque limite.",
  cartes=[c(AG, 'Agent contexte', "Le point (état, force) qu'on lui présente, puis le résidu observé.", "Sa région (centre, covariance), un modèle affine local, son erreur propre.", "Prédire une correction, apprendre (moindres carrés récursifs), se créer.", "Voter si le point est dans sa région, selon la distance de Mahalanobis.", "Les quatre plus proches votent, pondérés par la distance.", "<b>Inexactitude</b> : son erreur grandit, la marge aussi, le plan s'écarte. <b>Incompétence</b> : hors de toute région, le modèle faux reprend, avec son erreur mesurée."),
-  c(AI, 'Limite sur l\'horizon', cp="Elle n'agit pas. Elle est critique quand la marge ne laisse plus de place : le plan n'est plus garanti, et son multiplicateur désigne ce qui décide.")])
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier', 'survie', 'brasier', 'commande']
+  c(AI, 'Limite sur l\'horizon', cp="Elle n'agit pas. Elle est critique quand la marge ne laisse plus de place : le plan n'est plus garanti, et son multiplicateur désigne ce qui décide."),
+  c(AG, 'Agent de commande', "Les prédictions et erreurs des agents contexte ; le jeu et le multiplicateur de chaque contrainte.", "Le plan en cours et son statut : garanti, repli, intenable.", "Résoudre le problème de commande resserré, se replier sur une part de la marge, passer la main.", "Comparer le statut obtenu à ce qu'il faut pour garantir le pas.", "Avec les agents contexte et les contraintes, à chaque pas ; avec GP-MPC dans le système hybride.", "<b>Incompétence</b> : aucun plan ne tient avec toute la marge ; il le dit et se replie, ou rend la main.")])
+M['drone'] = dict(page='drone.html', titre='Voler dans un monde qui change',
+ env="Un quadrotor plan, un modèle de départ faux, un monde qui peut changer en vol (vent).", adequat="le drone suit sa trajectoire sans sortir des limites de position et d'angle.",
+ acteur='Agent contexte', a=[], aide='Agent contrainte', b=[('Criticité', "1 − jeu ÷ échelle")],
+ percoit='', aidepar='', regle="Comme pour le chariot : le plan tient chaque limite resserrée de la marge composée. En plus, un agent contexte dont la surprise dure (plus d'un pas sur deux où l'écart dépasse deux fois son erreur) oublie et réapprend ; le système rend la main au pilote quand il ne se sait pas couvert.",
+ forme="Bouclier, plus un oubli local par surprise.", loc="Locale pour l'oubli, globale pour le plan sur l'horizon.", ecart="L'oubli par surprise et le relais sont mesurés, pas prouvés. 94 à 96 % des sorties tombent sur des pas non garantis.",
+ aria="Modèle AMAS du drone : les agents contexte détectent seuls que le monde a changé et oublient ; le plan garde une marge avant chaque limite.",
+ cartes=[c(AG, 'Agent contexte', "Le point (état, poussées) qu'on lui présente, puis le résidu observé.", "Sa région, un modèle affine local, son erreur propre, sa surprise.", "Prédire une correction, apprendre, oublier, se créer.", "Voter si le point est dans sa région.", "Les plus proches votent, pondérés par la distance.", "<b>Inexactitude durable</b> : sa surprise dépasse ½, il oublie et réapprend. <b>Incompétence</b> : hors de toute région, le modèle faux reprend."),
+  c(AG, 'Agent de commande', "Prédictions et erreurs ; jeu de chaque contrainte.", "Le plan et son statut.", "Planifier, se replier, rendre la main au pilote.", "Comparer le statut obtenu à ce qu'il faut pour garantir le pas.", "Avec les agents contexte et les contraintes, à chaque pas.", "<b>Incompétence</b> : aucun plan ne tient ; il le dit."),
+  c(AI, 'Agent contrainte', cp="Une limite de position ou d'angle à un pas de l'horizon. Critique quand la marge composée ne laisse plus de jeu.")])
+M['vitesse'] = dict(page='vitesse.html', titre='Conduite partagée',
+ env="Une route avec feux, stops, insertions et autres usagers ; un conducteur qui garde la main.", adequat="aucune règle de sûreté violée ; trajet, énergie et confort bons.",
+ acteur='Accélérateur', a=[], aide='Contraintes', b=[('Criticité', "dures : 1 − jeu ÷ échelle ; molles : de 0 à 1")],
+ percoit='', aidepar='', regle="Chaque AMAS retient un plan qui tient toutes les dures avec la marge, au meilleur coût mou. Sinon, il aide la contrainte la plus critique. Le volant, critique et plus critique que l'AMAS vitesse, impose une vitesse plafond (« tenue »). Quand la couverture manque ou qu'aucun plan ne tient, le système rend la main.",
+ forme="Deux AMAS de commande apprise, garanties croisées avec un pas de décalage.", loc="Locale pour la connaissance, globale pour chaque plan sur son horizon.", ecart="Garanties croisées et borne conforme prouvées ; l'aide entre AMAS ne réussit que 43 fois sur 186, les coûts mous sont pondérés et non lexicographiques.",
+ aria="Modèle AMAS de la conduite partagée : agents contexte, AMAS vitesse avec ses contraintes et coûts, AMAS volant, et ce qu'ils s'échangent.",
+ cartes=[c(AG, 'Agents contexte', "La voiture, les usagers, la direction : ce qui s'est passé après chaque pas.", "Leur région, un modèle local, leur erreur (borne conforme).", "Prédire, apprendre, se créer, fusionner.", "Dire s'ils couvrent le point présenté.", "Répondent aux deux AMAS, avec leur erreur.", "<b>Incompétence</b> : personne ne couvre le point ; au-delà de ½, le système rend la main."),
+  c(AG, 'Accélérateur, manœuvre', "Prédictions, jeu et criticité de chaque règle, bande du volant.", "Le plan sur 10 s et son statut.", "Choisir vitesse et voie.", "Comparer les plans par leurs criticités.", "Avec les contraintes, les coûts et le volant, à chaque pas.", "<b>Incompétence</b> : aucun plan ne tient les dures ; il aide la plus critique."),
+  c(AG + ' et aidé', 'Volant', "Trajectoire et bande de vitesse de l'AMAS vitesse ; réponse au volant.", "Son plan sur 2,5 s, la marge du tube.", "Choisir l'angle ; imposer une vitesse plafond.", "Comparer sa criticité à celle de l'AMAS vitesse.", "Avec l'AMAS vitesse, un pas de décalage.", "<b>Incompétence</b> : il ne garantit plus son couloir ; il demande de ralentir."),
+  c(AI, 'Contraintes et coûts', cp="Vitesse permise, feu, stop, céder, devant, insertion, tenue ; énergie, confort, progrès, gêne. Critiques quand le plan ne leur laisse plus de jeu, ou les sert mal.")])
+for _k in M: M[_k]['net'] = N[_k]
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier', 'survie', 'brasier', 'commande', 'drone', 'vitesse']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -272,8 +294,8 @@ def fiches(k):
         o += '<article class="fiche %s"><div class="fiche-tete"><span>%s</span><b>%s</b></div><dl>%s</dl></article>\n' % (cl, typ, nom, ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (a if cl == 'agit' else 'Comportement' if a == CP and len(champs) == 1 else a, b) for a, b in champs))
     return '<div class="fiches">\n' + o + '</div>'
 def figure(k, lien=True):
-    return '<figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran">%s</div><figcaption><span>Bleu : qui agit. Rouge : qui est critique. Vert : ce que juge l\'environnement.</span><a href="%smodeles/%s.svg" target="_blank" rel="noopener">Image SVG</a><a href="%smodeles/%s.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>' % (schema(k, M[k]), B, k, B, k)
-NOTE = "Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement."
+    return '<figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran">%s</div><figcaption><span>Bleu : qui agit. Rouge : qui est aidé, avec sa criticité. Pointillés : entités passives. Les échanges sont numérotés sous les agents.</span><a href="%smodeles/%s.svg" target="_blank" rel="noopener">Image SVG</a><a href="%smodeles/%s.png" target="_blank" rel="noopener">Image PNG pour diapositive</a></figcaption></figure>' % (schema(k, M[k]), B, k, B, k)
+NOTE = "Le schéma distingue <strong>qui agit</strong> et <strong>qui est aidé</strong>. Dans les preuves Lean, les deux sont des agents, au sens où ils peuvent être en situation non coopérative. Une présentation AMAS classique rangerait les agents aidés qui n'agissent pas dans l'environnement. Chaque boîte donne ce que fait l'agent et sa criticité ; chaque flèche numérotée, ce qui passe d'un type d'agent à l'autre : une aide, un message, une perception, ou une trace laissée dans l'environnement."
 def section(k):
     return '''  <!-- modele:debut -->
 %s  <section class="props" aria-labelledby="modele">
@@ -298,7 +320,7 @@ def inserer(k):
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
     css = css.replace('<title>Entrepôt coopératif prouvé</title>', '<title>Modèles AMAS des applications</title>')
-    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les vingt-deux schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
+    css = re.sub(r'/\* Layout :.*?\*/', '/* Layout : comment lire un modèle, tableau de comparaison, puis les schémas avec leurs fiches dépliables. */', css, count=1, flags=re.S)
     css = css.replace('</style>\n\n', '''.sommaire { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
 .mod { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 64px; }
 .mod-tete { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
@@ -315,9 +337,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · vingt-deux applications</span>
+    <span class="eyebrow">Théorie des AMAS · vingt-trois applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour vingt-deux systèmes : ce que juge l'environnement, qui agit, qui est aidé, ce qui est perçu, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour les vingt-trois applications (le drone, qui prolonge la commande apprise, a son propre schéma) : ce que juge l'environnement, tous les agents avec leur criticité, ce qu'ils s'échangent, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">
@@ -326,7 +348,7 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
     <p>L'environnement juge la fonction que le système réalise, et ce jugement lui revient : c'est le couplage de la théorie. Dans les preuves, un agent particulier le perçoit quand ce jugement est défini : un observateur, ou le nid des fourmis. À l'intérieur, une situation non coopérative rend un agent critique ; la règle dit qui l'aide, et comment. Les modèles ne sont pas tous au même niveau : la ligne « Information utilisée » dit quels agents décident vraiment localement.</p>
   </section>
   <section class="props" aria-labelledby="comp">
-    <h2 id="comp">Les vingt-deux modèles en un tableau</h2>
+    <h2 id="comp">Les modèles en un tableau</h2>
     <div class="table-wrap"><table><thead><tr><th scope="col">Application</th><th scope="col">Qui agit</th><th scope="col">Qui est aidé</th><th scope="col">Criticité dans la preuve</th><th scope="col">Forme dans le cadre</th><th scope="col">Information</th></tr></thead><tbody>
 %s
     </tbody></table></div>
@@ -338,7 +360,8 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
 if __name__ == '__main__':
     os.makedirs('docs/modeles', exist_ok=True)
     for k in ORDRE:
-        open('docs/modeles/%s.svg' % k, 'w').write(fige(schema(k, M[k])).replace('<svg ', '<svg width="1920" height="1075" ', 1))
+        g = fige(schema(k, M[k])); h = int(re.search(r'viewBox="0 0 1000 (\d+)"', g).group(1))
+        open('docs/modeles/%s.svg' % k, 'w').write(g.replace('<svg ', '<svg width="1920" height="%d" ' % round(h * 1.92), 1))
         inserer(k)
     ensemble()
     print('ok', len(ORDRE))

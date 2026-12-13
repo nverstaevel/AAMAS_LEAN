@@ -21,6 +21,13 @@ from safe_control_gym.utils.registration import make
 DIM = int(os.environ.get('DIM', 2))   # 2 : quadrotor 2D (x, z, θ) ; 3 : quadrotor 3D du banc (x, y, z, φ, θ, ψ, quatre moteurs)
 NOMF = 'drone' if DIM == 2 else 'drone3d'
 CFG = yaml.safe_load(open(os.path.join(ici, f'depot/examples/mpsc/config_overrides/quadrotor_{DIM}D/quadrotor_{DIM}D_stab.yaml')))['task_config']
+# LIMITES3D=ordre : les limites du fichier 3D remises dans l'ordre de l'état. Le fichier les range par paires (angle, vitesse) : lues
+# telles quelles, θ est borné à 1 rad et q à 0,2 rad/s. Remises en ordre : angles à 0,2 rad, vitesses à 1 rad/s, comme en 2D. C'est
+# une variante à nous, pas le banc ; par défaut, le banc tel quel.
+LIMITES3D = os.environ.get('LIMITES3D', '') if DIM == 3 else ''
+if LIMITES3D == 'ordre':
+    for c_ in ('lower_bounds', 'upper_bounds'): b_ = list(CFG['constraints'][0][c_]); CFG['constraints'][0][c_] = b_[:6] + b_[6::2] + b_[7::2]
+    NOMF += '-ordre'
 if DIM == 2:
     LO = jnp.array([-2., -2., 0., -2., -.2, -1.]); HI = jnp.array([2., 2., 2., 2., .2, 1.])
     BUT = jnp.array([0., 0., 1., 0., 0., 0.])
@@ -357,6 +364,31 @@ class QP:
         return self.du.value.reshape(T, NU), self.e.value, self.haut.dual_value, self.bas.dual_value
 
 
+class QPDirect:
+    """Le même problème que QP, condensé (les états sont éliminés : variables δu et écarts) et donné directement à Clarabel, sans
+    cvxpy. En 3D (240 états prévus, 80 poussées), QP prend 0,4 à 1,1 s par appel. SOLVEUR=direct ; par défaut en 3D."""
+    def __init__(self, p):
+        import clarabel, scipy.sparse as sp
+        self.c, self.sp = clarabel, sp; n, m = T * NX, T * NU; W = np.kron(np.eye(T), np.diag(np.asarray(Q))); W[-NX:, -NX:] = np.asarray(p['P'])
+        self.W = W; self.but = np.tile(np.asarray(BUT), T); self.uh = np.tile(np.asarray(p['uh']), T); self.ulo, self.uhi = np.tile(np.asarray(p['ulo']), T), np.tile(np.asarray(p['uhi']), T)
+        self.I = sp.identity(n, format='csc'); self.Z = sp.csc_matrix((2 * m, n)); self.bornes = sp.vstack([sp.identity(m), -sp.identity(m)], format='csc'); self.n, self.m = n, m
+        self.reg = clarabel.DefaultSettings(); self.reg.verbose = False
+
+    def resout(self, G, S, lo, hi, U, q=None, Gq=None):
+        sp, n, m = self.sp, self.n, self.m; G = np.asarray(G, float); S = np.asarray(S, float).ravel(); lo, hi, U = (np.asarray(x, float).ravel() for x in (lo, hi, U))
+        if not (np.all(np.isfinite(G)) and np.all(np.isfinite(S)) and np.all(np.isfinite(lo)) and np.all(np.isfinite(hi))): return None
+        WG = self.W @ G; P = 2 * (G.T @ WG + R * np.eye(m)); P = (P + P.T) / 2; f = 2 * (WG.T @ (S - self.but) + R * (U - self.uh)); Gs = sp.csc_matrix(G)
+        A = sp.vstack([sp.hstack([Gs, -self.I]), sp.hstack([-Gs, -self.I]), sp.hstack([sp.csc_matrix((n, m)), -self.I]), sp.hstack([self.bornes, self.Z])], format='csc')
+        b = np.concatenate([hi - S, S - lo, np.zeros(n), np.minimum(self.uhi - U, RAYON), np.minimum(U - self.ulo, RAYON)])
+        r = self.c.DefaultSolver(sp.block_diag([sp.csc_matrix(np.triu(P)), sp.csc_matrix((n, n))], format='csc'), np.concatenate([f, np.full(n, ECART)]), A, b, [self.c.NonnegativeConeT(len(b))], self.reg).solve()
+        if str(r.status) not in ('Solved', 'AlmostSolved'): return None
+        x, z = np.array(r.x), np.array(r.z); return x[:m].reshape(T, NU), np.maximum(x[m:], 0.), z[:n], z[n:2 * n]
+
+
+_QPcvx = QP
+def QP(p): return QPDirect(p) if os.environ.get('SOLVEUR', 'direct' if DIM == 3 else 'cvxpy') == 'direct' and PESS == 0 else _QPcvx(p)
+
+
 def fraction(statut): return 1. if statut == 'garanti' else float(statut.split()[1]) if statut.startswith('repli') else 0.
 
 
@@ -373,12 +405,17 @@ def lqr_plan(p, s0, E=None, o=None):
     return jax.lax.scan(f, s0, None, length=T)[1]
 
 
+plan_j = jax.jit(plan, static_argnums=(1,))   # mêmes calculs, compilés une fois (sinon recompilés à chaque pas)
+lqr_plan_j = jax.jit(lqr_plan, static_argnums=(3,)) if DIM == 3 else lqr_plan
+if DIM == 2: plan_j = plan   # en 2D, rien ne change : les vols de la mesure doivent se rejouer à l'identique
+
+
 def commande(E, o, p, qp, s, Uprec, eps0, gate, avec_marge, candidats=()):
     """Comme chariot2.commande : SQP depuis le meilleur du plan précédent décalé et du LQR, bouclier, repli, revérification."""
     s = jnp.array(s); statut = 'garanti' if avec_marge else 'nominal'; info = None
     pess = (lambda U: PESS * float(couverture_plan(E, o, p, s, U, eps0, gate)[0].sum())) if PESS > 0 else (lambda U: 0.)
-    cout = lambda U: float((((plan(E, o, p, s, U, eps0, gate)[0] - BUT) ** 2) * Q).sum()) + pess(U)
-    U = min([Uprec, lqr_plan(p, s, *((E, o) if PRIOR == 'aucun' else ()))] + list(candidats), key=cout)
+    cout = lambda U: float((((plan_j(E, o, p, s, U, eps0, gate)[0] - BUT) ** 2) * Q).sum()) + pess(U)
+    U = min([Uprec, lqr_plan_j(p, s, *((E, o) if PRIOR == 'aucun' else ()))] + list(candidats), key=cout)
     S, G, M, gam = linearise(E, o, p, s, U, eps0, gate, avec_marge)
     qc = couverture_plan(E, o, p, s, U, eps0, gate) if PESS > 0 else (None, None)
     # leçon de la vitesse (v4) : le dernier itéré qui passe la revérification avec toute la marge ; la linéarisation peut

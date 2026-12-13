@@ -129,11 +129,25 @@ class Lent(C4.Conseil):
 
 
 # ------------------------------------------------------------------ le plan rapide : le volant, dans le couloir
-def un_pas(E, o, z, v, kap, dc, eps0):
+# FIGE=1 : la marge du volant se sert de la dérivée du modèle à poids entre agents et couverture figés. Le théorème erreur_corrigee
+# (Tube.lean) demande la sensibilité de la vraie boucle corrigée ; celle du mélange y ajoute la variation des poids, énorme quand deux
+# agents voisins se contredisent, et que la voiture n'a pas. Reste une estimation, pas une borne prouvée (juge_derivee.py : plus
+# proche de la vraie voiture dans 121 pertes bien couvertes sur 128, mais marge plus petite que la vraie dans 28). Le plan et
+# l'optimiseur, eux, gardent la dérivée complète.
+FIGE = os.environ.get('FIGE', '') == '1'
+def pas_fige(E, o, v, vy, r, da, dc, eps0):
+    """CV.pas : mêmes valeurs, mais la dérivée ignore la variation des poids et de la couverture."""
+    y, I = K.predit(E, o, CV.entree(v, vy, r, da, dc)); dmin = jnp.min(jnp.where(jnp.isfinite(I['d2']), I['d2'], 1e30)); fige = jax.lax.stop_gradient
+    g = fige(jnp.exp(-jnp.maximum(dmin - o['seuil'], 0.) / o['seuil'])); w = fige(I['w'])
+    sig = 2 * (w[:, None] * jnp.sqrt(E['V'][I['I']])).sum(0); d = g * (w[:, None] * I['yi']).sum(0) * CV.EY
+    return vy + d[0], r + d[1], da + d[2], (g * sig + (1 - g) * eps0) * CV.EY, g
+
+
+def un_pas(E, o, z, v, kap, dc, eps0, pas=None):
     """Un pas du volant depuis z = (vy, r, angle, y, cap) : la réponse de la voiture (apprise), puis la géométrie (donnée) :
     y la position latérale (centre de la voie de droite en 0), d'après la courbure de la route."""
     vy, r, da, y, ep = z
-    vy2, r2, da2, eps, g = CV.pas(E, o, v, vy, r, da, dc, eps0)
+    vy2, r2, da2, eps, g = (pas or CV.pas)(E, o, v, vy, r, da, dc, eps0)
     ep2 = ep + ((r + r2) / 2 - kap * v) * DT
     y2 = y + (v * jnp.sin((ep + ep2) / 2) + (vy + vy2) / 2) * DT
     ay = (vy2 - vy) / DT + v * (r + r2) / 2
@@ -144,7 +158,8 @@ def plan_v(E, o, z0, Vk, Kk, U, eps0):
     def f(z, x):
         dc, v, kap = x
         z2, ay, eps, g = un_pas(E, o, z, v, kap, dc, eps0)
-        A = jax.jacfwd(lambda z: un_pas(E, o, z, v, kap, dc, eps0)[0])(z); B = jax.jacfwd(lambda u: un_pas(E, o, z, v, kap, u, eps0)[0])(dc)
+        q = pas_fige if FIGE else None
+        A = jax.jacfwd(lambda z: un_pas(E, o, z, v, kap, dc, eps0, q)[0])(z); B = jax.jacfwd(lambda u: un_pas(E, o, z, v, kap, u, eps0, q)[0])(dc)
         return z2, (z2[3], z2[4], ay, eps, g, A, B)
     return jax.lax.scan(f, z0, (U, Vk, Kk))[1]
 

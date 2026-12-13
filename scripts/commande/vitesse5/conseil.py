@@ -324,6 +324,12 @@ def aide_verifiee(avant, apres, a):
     return bool(n(apres[a]) < ca and all(n(apres[b]) <= n(avant.get(b, 0.)) or n(apres[b]) < ca for b in apres))
 
 
+def aide_agit(cap, V, tol=.1):
+    """Le plafond demandé touche-t-il le plan ? Oui si la vitesse prévue l'atteint (à tol m/s près) sur un pas au moins ; un plan déjà
+    ralenti par une demande précédente compte donc aussi. Sert au comptage, pas à la conduite."""
+    V = np.asarray(V)[:len(cap)]; return bool(np.any(np.isfinite(cap) & (V > np.asarray(cap)[:len(V)] - tol)))
+
+
 def criticite_volant(info):
     """La criticité « tenue » du volant : 1 − (jeu du couloir ÷ 0,5 m), et celle du latéral : 1 − (jeu ÷ 1 m/s²)."""
     j = info['jeux']; return dict(couloir=float(np.clip(1 - j.get('couloir', 1.) / .5, 0, 1)), lateral=float(np.clip(1 - j.get('lateral', 1.) / 1., 0, 1)))
@@ -339,7 +345,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
     Vo = Volant(Ev, ov, M, mod['epsv']) if mode == 'partage' else None
     if L is not None: L.aide = {}   # propre à ce trajet
     J = dict(graine=graine, mode=mode, t=[], s=[], v=[], y=[], epsi=[], da=[], ay=[], ax=[], adh=[], mu=[], vent=[], k=[], clign=[], man=[], u=[], dc=[], qui=[],
-             statut=[], statut_v=[], jeux_v=[], verif_aide=[], viol=[], crit=[], gamma_v=[], lent=[], sorties=0, changements=0, aides=0)
+             statut=[], statut_v=[], jeux_v=[], verif_aide=[], aide_reelle=[], viol=[], crit=[], gamma_v=[], lent=[], sorties=0, changements=0, aides=0)
     pjv = jax.jit(lambda E, v, vy, r, da, dc: CV.pas(E, ov, v, vy, r, da, dc, jnp.array(mod['epsv'])))
     pjl = jax.jit(lambda E, v, up, u, pe: C4.C3.pas(E, o, v, up, u, pe, jnp.array(mod['eps0'])))
     def _pa(Ea, xx):   # la prédiction d'un usager et l'erreur annoncée, comme dans suite_autre (unités de Δv / EYO, puis m/s)
@@ -369,10 +375,12 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
                 cv = criticite_volant(info_v)
                 # coopération : le volant ne tient pas son couloir (ou son latéral) avec garantie → l'accélérateur l'aide
                 if info_v['statut'] != 'garanti' and max(cv.values()) > max(crit_l.values()):
+                    agit = False   # comptage seulement : cette aide touche-t-elle le plan ?
                     if M.man is None and L.clign is not None and cv['couloir'] >= cv['lateral']:   # l'agent « manœuvre » renonce au changement annoncé
-                        L.interdit = M.t + 3.; L.clign = None; M.clign = None
-                    if cv['lateral'] >= cv['couloir']: L.vcap = vitesse_plafond(M, info_l); J['aides'] += 1
-                    if aide is None: aide = [max(cv, key=cv.get), None, len(J['t'])]   # qui est aidé ; ses criticités, notées ci-dessous
+                        L.interdit = M.t + 3.; L.clign = None; M.clign = None; agit = True
+                    if cv['lateral'] >= cv['couloir']: L.vcap = vitesse_plafond(M, info_l); J['aides'] += 1; agit = agit or aide_agit(L.vcap, info_l['V'])
+                    if aide is None: aide = [max(cv, key=cv.get), None, len(J['t']), False]   # qui est aidé ; ses criticités, notées ci-dessous ; aide réelle ?
+                    if len(J['t']) - aide[2] < NL: aide[3] = aide[3] or agit
                     J.setdefault('aide_i', []).append((len(J['t']), max(cv, key=cv.get)))   # qui est aidé, et les criticités avant
                 elif info_v['statut'] == 'garanti': L.vcap = None
                 if L.interdit is not None and M.t > L.interdit: L.interdit = None
@@ -469,10 +477,11 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
         cr = {**crit_l, **(cv if Vo is not None else {}), 'adherence': float(np.clip(M.adherence(), 0, 1))}
         # la règle d'aide de Criticite.lean, testée comme dans Tube.lean (aideVerifiee). Un pas de coopération dure un pas lent
         # (0,5 s) : l'aide de l'accélérateur passe par le plan lent suivant. On compare les criticités au moment de l'aide et
-        # 0,5 s plus tard ; une aide demandée pendant ce temps est la même aide.
+        # 0,5 s plus tard ; une aide demandée pendant ce temps est la même aide. Une demande n'est une aide réelle que si le système
+        # conduit tout du long et si elle touche le plan (aide_agit, ou un changement de voie annulé) : seules celles-là jugent la règle.
         if aide is not None:
             if aide[1] is None: aide[1] = cr
-            elif len(J['t']) - aide[2] >= NL: J['verif_aide'].append(aide_verifiee(aide[1], cr, aide[0])); aide = None
+            elif len(J['t']) - aide[2] >= NL: J['verif_aide'].append(aide_verifiee(aide[1], cr, aide[0])); J['aide_reelle'].append(bool(aide[3] and all(q == 'systeme' for q in J['qui'][aide[2]:] + [qui]))); aide = None
         for k_, z in (('t', M.t), ('s', M.s), ('v', float(M.etat[0])), ('y', M.y), ('epsi', M.epsi), ('da', M.da), ('ay', M.ay), ('ax', ax),
                       ('adh', M.adherence()), ('mu', M.mu()), ('vent', M.vent), ('k', M.k), ('clign', -1 if M.clign is None else int(M.clign)), ('man', list(M.man[:2]) if M.man else None), ('u', u), ('dc', dc),
                       ('qui', qui), ('statut', info_l['statut'] if (L is not None and info_l) else 'conducteur'),
@@ -505,7 +514,8 @@ def chiffres(J):
                 regles_systeme={r: sum(r in v for v, i in zip(viol, lents) if J.get('imp_sys', {}).get(i, False)) for r in sorted({x for v in viol for x in v})},   # quelles règles, quand le système conduisait
                 longitudinal=sum(any(x not in lat for x in v) for v in viol), lateral_pas=sum(any(x in lat for x in v) for v in viol),
                 marquage=par('marquage'), chaussee=par('chaussée'), lateral=par('latéral'), sorties=J['sorties'],
-                demandes=len(J.get('demandes', [])), changements=J['changements'], aides=J['aides'], aides_conformes=(sum(J['verif_aide']), len(J['verif_aide'])),
+                demandes=len(J.get('demandes', [])), changements=J['changements'], aides=J['aides'], aides_conformes=(sum(J['verif_aide']), len(J['verif_aide'])),   # toutes les demandes, réelles ou non
+                aides_reelles=(sum(v and r for v, r in zip(J['verif_aide'], J['aide_reelle'])), sum(J['aide_reelle'])),   # (conformes, aides qui touchent le plan)
                 y_ecart=float(np.mean(np.abs(np.array(J['y']) - LV * np.array(J['k'])))), adh_max=float(np.max(J['adh'])),
                 preavis=[round(d.get('preavis', 0.), 2) for d in J.get('demandes', [])],   # temps entre l'alerte et la remise de main
                 alertes_levees=sum(a['issue'] == 'levee' for a in J.get('alertes', [])), suivi=J.get('suivi', 0) / max(n, 1),
@@ -516,7 +526,7 @@ def resume(J):
     c = chiffres(J); viol = sorted({x for v in J['viol'] if v for x in v})
     return (f"{J['mode']:10s} route {J['graine']:3d} | {c['distance']:5.0f} m en {c['duree']:4.0f} s | système {c['systeme']:4.0%} (demandes {c['demandes']}) | "
             f"garantis lent {c['garantis']:4.0%} volant {c['garantis_v']:4.0%} | pas (0,5 s) hors sûreté {c['hors_surete']} dont système {c['hors_surete_systeme']} "
-            f"(longitudinal {c['longitudinal']}, latéral {c['lateral_pas']} ; {', '.join(viol)}) | sorties {c['sorties']} | changements {c['changements']} | aides au volant {c['aides']} (conformes {c['aides_conformes'][0]}/{c['aides_conformes'][1]}) | adhérence max {c['adh_max']:.2f}")
+            f"(longitudinal {c['longitudinal']}, latéral {c['lateral_pas']} ; {', '.join(viol)}) | sorties {c['sorties']} | changements {c['changements']} | plafonds demandés {c['aides']} | aides réelles {c['aides_reelles'][1]} sur {c['aides_conformes'][1]} demandes testées (conformes {c['aides_reelles'][0]}) | adhérence max {c['adh_max']:.2f}")
 
 
 def charge_agents(G=0):

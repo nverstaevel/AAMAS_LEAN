@@ -1095,8 +1095,9 @@ Passerelle, pas avancée mathématique.
 * `aideVerifiee_correcte`, `aideVerifiee_potentiel` : un test exécutable de la règle `AideCritique` sur les
   criticités avant et après un pas ; s'il réussit, le potentiel baisse.
 
-Application : la conduite partagée (`docs/vitesse.html`), où l'aide du volant à la vitesse ne passe ce test que
-43 fois sur 186 en mesure.
+Application : la conduite partagée (`docs/vitesse.html`), où le volant demande de l'aide à la vitesse.
+Cette aide n'agit presque jamais : sur 357 demandes rejouées (routes de réglage et d'apprentissage), 5 touchent
+le plan pendant que le système conduit, et une seule passe ce test.
 
 ### 38. La borne conforme (`Conforme`)
 

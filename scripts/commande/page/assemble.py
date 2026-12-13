@@ -8,5 +8,5 @@ css = re.sub(r'/\* Layout :.*?\*/', "/* Layout : le ruban de l'épisode, trois v
 css = css[:css.index('/* Cuisine : le plateau')].rstrip() + '\n' + open(S + 'page.css').read() + '</style>\n'
 r = lambda n: open(S + n).read()
 open(D + 'commande.html', 'w').write('<meta charset="utf-8">\n' + css + r('corps.html').replace('<!--SUITE-->\n', r('suite.html')).replace('<!--SYSTEME-->\n', r('systeme.html')) +
-                                     '<script>\n' + r('donnees.js') + '</script>\n<script>\n' + r('page.js') + '</script>\n')
+                                     '<script>\n' + r('donnees.js') + r('donnees_mesure.js') + '</script>\n<script>\n' + r('page.js') + '</script>\n')
 print('ok', os.path.getsize(D + 'commande.html') // 1024, 'Ko')

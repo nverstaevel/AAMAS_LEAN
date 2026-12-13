@@ -4,27 +4,30 @@
     <h1>Commander ce qu'on apprend</h1>
     <p class="lede">Un chariot porte un pendule. Le contrôleur ne connaît qu'un modèle faux, des masses et une longueur fausses d'un facteur 1,5. Des agents contexte apprennent où ce modèle se trompe, et le contrôleur planifie sur le modèle corrigé. <strong>Peut-on garantir une contrainte avec un modèle qu'on est en train d'apprendre ?</strong> Oui, là où les agents savent, et le contrôleur le sait aussi. Ailleurs, non. Il le dit, et il dit quels agents l'en empêchent. Mesuré sur des graines neuves : parti dans les limites, il n'en sort presque jamais ; avec le tube appris, ses sorties sont divisées par cinq, mais GP-MPC fait encore mieux. En lui passant la main sur les seuls pas qu'il ne garantit pas, le système devient aussi sûr que GP-MPC et arrive plus vite au but, en gardant la main 55 % du temps. Envoyer les agents apprendre là où c'est critique n'a pas payé.</p>
     <div class="links">
-      <a href="#s-cas">Le cas d'usage</a><a href="#s-bouclier">Le bouclier</a><a href="#s-modele-faux">Le modèle faux</a><a href="#s-systeme">Le système</a><a href="#ch1-titre">1. Trois contrôleurs</a><a href="#ch2-titre">2. Le bouclier à l'œuvre</a><a href="#ch3-titre">3. D'où vient la marge</a><a href="#ch4-titre">4. Comment le plan est choisi</a><a href="#props-title">Ce qui est prouvé</a><a href="#s-les-mesures">Les mesures</a><a href="#s-mesure2">Le tube appris</a><a href="#s-conforme">La borne conforme</a><a href="#s-secours">Le secours GP-MPC</a><a href="#s-bilan">Bilan du cycle</a><a href="#s-limites">Limites</a>
+      <a href="#s-cas">Le cas d'usage</a><a href="#s-bouclier">Le bouclier</a><a href="#s-modele-faux">Le modèle faux</a><a href="#s-systeme">Le système</a><a href="#ch1-titre">1. Dix départs</a><a href="#ch2-titre">2. Le bouclier à l'œuvre</a><a href="#ch3-titre">3. D'où vient la marge</a><a href="#ch4-titre">4. Comment le plan est choisi</a><a href="#props-title">Ce qui est prouvé</a><a href="#s-les-mesures">Les mesures</a><a href="#s-mesure2">Le tube appris</a><a href="#s-conforme">La borne conforme</a><a href="#s-secours">Le secours GP-MPC</a><a href="#s-bilan">Bilan du cycle</a><a href="#s-limites">Limites</a>
       <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/CommandeApprise.lean" target="_blank" rel="noopener">CommandeApprise.lean</a><a href="https://github.com/utiasDSL/safe-control-gym" target="_blank" rel="noopener">Le banc d'origine</a><a href="drone.html">La suite : le drone</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
     </div>
   </header>
 
 <!--SYSTEME-->
-  <p class="intro avertissement" id="scene-title">Les quatre chapitres qui suivent rejouent des épisodes réels du banc, enregistrés : la physique (pybullet) et le contrôleur ne tournent pas dans la page. Chaque chapitre a son propre lecteur et se lit seul. Sauf au chapitre 1, c'est toujours <b>le contrôleur mesuré</b> qui conduit : kCELL avec bouclier, 4 agents votants, modèle appris en 30 épisodes sur la graine de réglage, sans exploration.</p>
+  <p class="intro avertissement" id="scene-title">Les quatre chapitres qui suivent rejouent des épisodes réels de la <a href="#s-secours">mesure</a>, enregistrés : la physique (pybullet) et les contrôleurs ne tournent pas dans la page. Chaque chapitre a son propre lecteur et se lit seul. Les modèles ont appris en 30 épisodes sur une graine neuve, sans exploration ; kCELL a le bouclier et le tube appris.</p>
 
   <section class="chapitre" aria-labelledby="ch1-titre">
-    <h2 id="ch1-titre"><span class="num">1</span>Trois contrôleurs, même départ</h2>
-    <p class="question">À quoi sert le bouclier ?</p>
-    <p class="intro">Les trois contrôleurs de la mesure finale, sur le même départ et le même modèle appris, l'un sous l'autre. Pour chacun : le chariot à l'instant choisi, puis θ et x sur tout l'épisode, entre leurs limites hachurées. L'épisode s'arrête quand le chariot est au but.</p>
+    <h2 id="ch1-titre"><span class="num">1</span>Dix départs, quatre contrôleurs</h2>
+    <p class="question">À quoi ressemblent les épisodes de la mesure, et qui tient les limites ?</p>
+    <p class="intro">Chaque cadre montre un des dix départs de la mesure, dans le plan (x, θ) : position du chariot à l'horizontale, angle du pendule à la verticale. Quatre épisodes y sont superposés, un par graine. Le cercle est le départ, le point vert le but ; hachuré : hors limites. Un point rouge : un pas qui dépasse une limite de plus de 1 %, vitesses comprises. Touchez un cadre pour rejouer ce départ.</p>
+    <div class="segs" id="g-mesure" role="group" aria-label="Contrôleur montré dans les cadres"></div>
+    <div class="cartes-mesure" id="cartes-mesure" role="group" aria-label="Choix du départ"></div>
     <div class="carte barre lecteur" id="l1"></div>
     <div class="trio" id="trio"></div>
-    <p class="regarder"><b>Ce qu'il faut regarder.</b> Le rouge : chaque pas hors d'une limite (un point sur la courbe de θ ou de x, un trait sous l'axe pour toute variable, vitesses comprises) ; la ligne sous chaque rangée les compte. Le modèle faux, avec sa marge fixe, n'arrive jamais au but en 10 s et ne garantit aucun pas. Corrigé par les agents, le modèle arrive vite. Sur ces départs, le bouclier ne sort pas moins que kCELL sans bouclier (3 et 3 au départ du banc, 1 et 1 au n° 502), et il arrive plus lentement. Ce qu'il ajoute, c'est la bande verte et ambre : il sait quand il garantit et quand il ne peut pas, et ses sorties tombent toutes sur des pas ambre, où il ne promettait rien. Au n° 505, parti hors limites, le chariot dépasse longtemps |x| ≤ 2 en rattrapant le pendule : 102 pas sans bouclier, 32 avec. Ce sont trois départs de réglage, un exemple et non une mesure : la mesure, sur 55 épisodes par contrôleur, est plus bas.</p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Passez les cadres du bouclier à l'hybride. Seul, le bouclier dépasse une limite de plus de 1 % dans 13 épisodes sur 40 ; GP-MPC et l'hybride, dans 4, toujours au premier pas du départ 9, tiré si loin dehors qu'aucun ne rentre en un pas. Les départs 1, 5, 6 et 9 commencent hors limites. Dans les quatre rangées, le rouge marque chaque pas hors limite au compte du banc, et la bande dit qui joue : vert, kCELL garantit ; ambre, il ne garantit pas ; gris, GP-MPC. L'hybride arrive au but avant GP-MPC, en 98 pas contre 132 (médianes). Le bouclier seul perd aussi un épisode (graine 17, départ 1) : le chariot quitte la piste. Le modèle faux, lui, n'arrive jamais au but, et sur le départ 1 le pendule tombe.</p>
+    <p class="note">Les rangées montrent la graine 16, celle dont le nombre de sorties du bouclier est le plus proche de la moyenne (19 pas, 19,25 en moyenne) ; ses épisodes se rejouent à l'identique. Le modèle faux n'a pas volé dans cette mesure-là : sa rangée vient de la seconde mesure (graine 15), sur les mêmes départs.</p>
   </section>
 
   <section class="chapitre" aria-labelledby="ch2-titre">
     <h2 id="ch2-titre"><span class="num">2</span>Le bouclier à l'œuvre</h2>
     <p class="question">Que garantit-il, pas après pas ?</p>
-    <p class="intro">kCELL avec bouclier seul. À chaque pas, il prévoit 20 pas (1,3 s) et garde une marge avant chaque limite. La bande sous le lecteur résume l'épisode ; touchez-la pour vous placer.</p>
+    <p class="intro">Cinq épisodes de la mesure (graine 16) : le bouclier seul sur les départs 2, 4 et 6, l'hybride sur les départs 4 et 6. À chaque pas, kCELL prévoit 20 pas (1,3 s) et garde une marge avant chaque limite. La bande sous le lecteur résume l'épisode ; touchez-la pour vous placer.</p>
     <div class="carte barre lecteur" id="l2"></div>
     <div class="vues deux">
       <figure class="vue">
@@ -39,7 +42,7 @@
       </figure>
     </div>
     <p class="etat" id="e2" aria-live="polite"></p>
-    <p class="regarder"><b>Ce qu'il faut regarder.</b> Dans le couloir, la courbe orange (ce qui s'est vraiment passé) doit rester dans le tube bleu : c'est ce que le bouclier promet, et il ne le promet que sur les pas verts de la bande. Au départ du banc, le pendule est contre la limite (θ = −0,175 pour 0,18) : souvent, aucun plan ne tient toute la marge, la bande est ambre. <b>Le pas 2 du départ du banc</b> est une leçon : le contrôleur le disait d'abord garanti, et la vitesse du chariot y sort de sa limite (ẋ = −2,09 pour 2). Mais aucun agent ne couvrait ce pas : les fantômes sont gris, le tube a disparu, la marge était nulle, la garantie vide. C'est ce pas, vu ici, qui a fait corriger l'étiquette : un pas non couvert n'est plus dit garanti (voir « Les mesures »).</p>
+    <p class="regarder"><b>Ce qu'il faut regarder.</b> Dans le couloir, la courbe orange (ce qui s'est vraiment passé) doit rester dans le tube bleu : c'est ce que le bouclier promet, et il ne le promet que sur les pas verts de la bande. Comparez les deux épisodes du <b>départ 4</b>. Le bouclier seul se replie près du bord gauche, sans marge, et le chariot dépasse x = −2 pendant neuf pas, tous ambre : il n'y promettait rien. L'hybride, au même départ, passe la main à GP-MPC sur 16 pas et ne sort jamais. Au <b>départ 6</b>, commencé hors limites, GP-MPC joue 93 pas sur 133 : l'hybride est sûr, mais kCELL n'y garantit presque rien.</p>
   </section>
 
   <section class="chapitre" aria-labelledby="ch3-titre">

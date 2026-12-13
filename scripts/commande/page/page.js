@@ -4,7 +4,8 @@
   const D = DONNEES, B = D.borne, T = D.T, NOMS = ['x', 'ẋ', 'θ', 'θ̇'], UNITES = ['m', 'm/s', 'rad', 'rad/s'], NMAX = 150;
   const $ = id => document.getElementById(id);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const MODELE = D.modeles[0];   // le modèle des épisodes rejoués : sans exploration
+  const MODELE = D.modele_mesure;   // le modèle des épisodes rejoués : celui de la mesure (graine 16, tube appris)
+  const gpJoue = (e, t) => e.variante === 'gp_mpc' || !!(e.secours && e.secours[t]);   // ce pas est joué par GP-MPC
 
   // ---------- outils ----------
   function prepare(cv) {
@@ -26,6 +27,9 @@
   const couvert = p => { let k = 0; while (k < T && p.g[k] >= 0.5) k++; return k; };   // les premiers pas couverts du plan
   const enRepli = st => st.startsWith('repli') || st === 'invérifié' || st === 'non couvert';
   const longueur = e => e.st.length;
+  // comment l'épisode finit : le banc l'arrête au but, mais aussi quand le chariot quitte la piste (2,4 m) ou que le pendule tombe
+  const auBut = e => Math.hypot(...e.X[e.X.length - 1].map((v, i) => v - D.but[i])) < 0.11;
+  const finTexte = e => auBut(e) ? `au but en ${fmt(longueur(e) / 15, 1)} s` : longueur(e) < NMAX ? `échec en ${fmt(longueur(e) / 15, 1)} s` : 'pas au but en 10 s';
   const pasDe = (e, t) => e.pas[Math.min(t, e.pas.length - 1)];
   function hachures(c, x, y, w, h, coul) {
     if (w <= 0 || h <= 0) return;
@@ -35,6 +39,7 @@
     c.restore();
   }
   const echelleY = (y0, h, lim) => v => y0 + (1 - (Math.max(-lim, Math.min(lim, v)) + lim) / (2 * lim)) * h;
+  const couleurPas = (e, t) => gpJoue(e, t) ? css('--muted') : couleurStatut(e.st[t]);
   function couleurStatut(st) { return st === 'garanti' ? css('--good') : enRepli(st) ? css('--warn') : css('--line'); }
 
   // ---------- le lecteur : un par chapitre ----------
@@ -42,12 +47,12 @@
   function lecteur(id, choix, dessine, avecRuban) {
     // choix : [[étiquette, objet]] ; dessine(L) redessine les vues du chapitre ; L.e est l'objet choisi, L.t le pas
     const L = { i: 0, t: 0, lecture: false, acc: 0, choix, dessine, n: () => L.long(L.e) };
-    L.long = o => o.st ? longueur(o) : Math.max(...['a_priori', 'appris', 'bouclier'].map(v => longueur(o[v])));
+    L.long = o => o.st ? longueur(o) : Math.max(...TROIS.map(([v]) => longueur(o[v])));
     const z = $(id);
-    z.innerHTML = `<div class="segs"><span class="sous">Départ</span><span class="segs departs" role="group" aria-label="Départ"></span></div>
+    z.innerHTML = `<div class="segs"><span class="sous">${id === 'l1' ? 'Départ' : 'Épisode'}</span><span class="segs departs" role="group" aria-label="Départ"></span></div>
       <div class="segs commandes"><button type="button" class="primary">Lecture</button><button type="button" aria-label="Pas précédent">‹</button><button type="button" aria-label="Pas suivant">›</button><span class="sous pas"></span><span class="statut"></span></div>` +
       (avecRuban ? `<div class="ruban-wrap"><canvas class="ruban" role="img" aria-label="L'épisode, un trait par pas : vert s'il est garanti, ambre s'il ne l'est pas, une marque rouge s'il sort d'une limite. Touchez pour vous placer."></canvas>
-      <div class="cles">${[['--good', 'garanti'], ['--warn', 'pas garanti : repli, non vérifié ou non couvert'], ['--contra', 'hors limite']].map(([v, l]) => `<span><i style="background:var(${v})"></i>${l}</span>`).join('')}</div></div>` : '');
+      <div class="cles">${[['--good', 'garanti'], ['--warn', 'pas garanti : repli, non vérifié ou non couvert'], ['--muted', 'pas garanti, joué par GP-MPC (hybride)'], ['--contra', 'hors limite']].map(([v, l]) => `<span><i style="background:var(${v})"></i>${l}</span>`).join('')}</div></div>` : '');
     const g = z.querySelector('.departs'), b = z.querySelector('.commandes'), [bl, ba, bv] = b.querySelectorAll('button');
     L.statut = b.querySelector('.statut'); L.pas = b.querySelector('.pas'); L.ruban = z.querySelector('canvas.ruban');
     const boutons = choix.map(([lab], i) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = lab; x.onclick = () => { L.i = i; L.t = 0; maj(); }; g.append(x); return x; });
@@ -62,7 +67,7 @@
       if (L.e.st) {
         const st = L.e.st[t], v = L.e.viol[t];
         L.statut.className = 'statut ' + (v ? 'viol' : st === 'garanti' ? 'ok' : enRepli(st) ? 'repli' : '');
-        L.statut.textContent = v ? '✕ hors limite' : st === 'garanti' ? '✓ garanti' : st === 'invérifié' ? '◐ non vérifié' : st === 'non couvert' ? '◐ non couvert' : st.startsWith('repli') ? '◐ repli' : '○';
+        L.statut.textContent = v ? '✕ hors limite' : gpJoue(L.e, t) ? '⇄ GP-MPC joue' : st === 'garanti' ? '✓ garanti' : st === 'invérifié' ? '◐ non vérifié' : st === 'non couvert' ? '◐ non couvert' : st.startsWith('repli') ? '◐ repli' : '○';
       } else L.statut.hidden = true;
       if (L.ruban) ruban(L.ruban, L.e, t);
       dessine(L.e, t, L);
@@ -79,17 +84,37 @@
   function ruban(cv, e, t) {
     const [c, W, H] = prepare(cv), n = longueur(e), w = W / n;
     for (let i = 0; i < n; i++) {
-      c.fillStyle = couleurStatut(e.st[i]); c.globalAlpha = 0.85; c.fillRect(i * w, 7, Math.max(w - 0.5, 0.5), H - 14); c.globalAlpha = 1;
+      c.fillStyle = couleurPas(e, i); c.globalAlpha = 0.85; c.fillRect(i * w, 7, Math.max(w - 0.5, 0.5), H - 14); c.globalAlpha = 1;
       if (e.viol[i]) { c.fillStyle = css('--contra'); c.fillRect(i * w, 0, Math.max(w, 2), 6); c.fillRect(i * w, H - 6, Math.max(w, 2), 6); }
     }
     c.strokeStyle = css('--fg'); c.lineWidth = 2; c.strokeRect(Math.min(t, n - 1) * w - 1, 1, w + 2, H - 2);
   }
 
-  // ---------- chapitre 1 : trois contrôleurs ----------
+  // ---------- chapitre 1 : les contrôleurs de la mesure, sur ses dix départs ----------
   const TROIS = [
-    ['a_priori', 'Modèle faux seul', "Les équations fausses d'un facteur 1,5, sans agents, avec une marge fixe : l'erreur moyenne mesurée de ce modèle. Le point de départ."],
-    ['appris', 'kCELL sans bouclier', 'Le modèle corrigé par les agents. Le contrôleur planifie comme si ce modèle était exact : pas de marge.'],
-    ['bouclier', 'kCELL avec bouclier', "Le même modèle corrigé, et une marge faite des erreurs que les agents s'attribuent, composée sur l'horizon. Le contrôleur mesuré, celui des chapitres suivants."]];
+    ['a_priori', 'Modèle faux seul', "Les équations fausses d'un facteur 1,5, sans agents, avec une marge fixe. Le point de départ."],
+    ['bouclier', 'kCELL avec bouclier', "Le modèle corrigé par les agents, et une marge faite des erreurs qu'ils s'attribuent (le tube appris)."],
+    ['gp_mpc', 'GP-MPC du banc', 'Le concurrent : même modèle faux, corrigé par un processus gaussien. Il ne dit pas s\'il garantit.'],
+    ['hybride', 'Hybride : kCELL et GP-MPC', 'kCELL joue quand il garantit le pas ; sinon GP-MPC joue ce pas-là. La version retenue.']];
+  const M = MESURES, DEP = D.compares.map(o => +o.depart); let vueM = 'bouclier';
+  const genre = o => { const s = o.bouclier.X[0], hors = s.some((v, i) => Math.abs(v) > B[i]); return (s[0] > 0.5 ? 'à droite' : s[0] < -0.5 ? 'à gauche' : 'au centre') + (hors ? ', hors limites' : ''); };
+  const minis = DEP.map((d, k) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mini';
+    b.innerHTML = `<b>${k + 1}. ${genre(D.compares[k])}</b><canvas aria-hidden="true"></canvas><span></span>`;
+    b.onclick = () => choisitDepart(k); $('cartes-mesure').append(b); return { b, d, k, cv: b.querySelector('canvas'), t: b.querySelector('span') };
+  });
+  function mini(m) {   // le plan (x, θ) : les quatre épisodes du contrôleur choisi depuis ce départ, un par graine
+    const [c, W, H] = prepare(m.cv), V = M.quarante[vueM].filter(q => q.d === m.d), X = x => W / 2 + x / 2.5 * W / 2, Y = y => H / 2 - y / 0.27 * H / 2, n = V.filter(q => q.f.length).length;
+    hachures(c, 0, 0, W, Y(B[2]), css('--contra')); hachures(c, 0, Y(-B[2]), W, H - Y(-B[2]), css('--contra')); hachures(c, 0, Y(B[2]), X(-B[0]), Y(-B[2]) - Y(B[2]), css('--contra')); hachures(c, X(B[0]), Y(B[2]), W - X(B[0]), Y(-B[2]) - Y(B[2]), css('--contra'));
+    c.strokeStyle = css('--fg'); c.lineWidth = 1; c.globalAlpha = 0.5; V.forEach(q => { c.beginPath(); q.x.forEach((x, j) => c.lineTo(X(x), Y(q.th[j]))); c.stroke(); }); c.globalAlpha = 1;
+    c.fillStyle = css('--good'); c.beginPath(); c.arc(X(D.but[0]), Y(0), 4, 0, 7); c.fill();
+    c.strokeStyle = css('--fg'); c.lineWidth = 1.5; c.beginPath(); c.arc(X(V[0].x[0]), Y(V[0].th[0]), 4, 0, 7); c.stroke();
+    c.fillStyle = css('--contra'); V.forEach(q => q.f.forEach(j => { c.beginPath(); c.arc(X(q.x[j + 1]), Y(q.th[j + 1]), 2.2, 0, 7); c.fill(); }));
+    const ech = V.filter(q => q.n < 150 && Math.hypot(q.x[q.x.length - 1] - D.but[0], q.th[q.th.length - 1]) > 0.11).length;
+    m.t.textContent = (ech ? `${ech} échec, ` : '') + (n ? `${n} épisode${n > 1 ? 's' : ''} sur ${V.length} hors limite` : 'aucune sortie');
+  }
+  const dessineMinis = () => minis.forEach(mini);
+  function choisitDepart(k) { minis.forEach(m => m.b.setAttribute('aria-pressed', String(m.k === k))); if (l1.lecture) l1.bascule(); $('l1').querySelectorAll('.departs button')[k].click(); }
   const trio = $('trio'), rangees = TROIS.map(([v, nom, desc]) => {
     const f = document.createElement('figure'); f.className = 'vue rangee';
     f.innerHTML = `<figcaption><b>${nom}</b>${desc}</figcaption><canvas role="img" aria-label="${nom} : le chariot, puis θ et x sur tout l'épisode"></canvas><p class="bilan"></p>`;
@@ -110,7 +135,7 @@
     const px = cx + Math.sin(s[2]) * L, py = sol - 8 - Math.cos(s[2]) * L;
     c.beginPath(); c.moveTo(cx, sol - 8); c.lineTo(px, py); c.stroke(); c.beginPath(); c.arc(px, py, 4.5, 0, 7); c.fill();
     c.fillStyle = css('--muted'); c.textAlign = 'left'; c.fillText(`θ = ${fmt(s[2], 3)}`, 4, 13);
-    if (t >= n && n < NMAX) { c.fillStyle = css('--good'); c.fillText(`au but en ${fmt(n / 15, 1)} s`, 4, 27); }
+    if (t >= n && n < NMAX) { c.fillStyle = css(auBut(e) ? '--good' : '--contra'); c.fillText(finTexte(e), 4, 27); }
     // θ et x sur tout l'épisode, sur une échelle de temps commune aux trois rangées
     const g = ws + GEO.g, d = GEO.d, Xt = j => g + j / NMAX * (W - g - d), hp = (H - 20 - hs - 6) / 2;
     [[2, 'θ', 0.26], [0, 'x', 2.6]].forEach(([v, nom, lim], k) => {
@@ -125,24 +150,25 @@
     });
     if (avecStatut) {   // la bande du bouclier : pas garantis ou non
       const y = H - 20 - hs, w = (W - g - d) / NMAX;
-      e.st.forEach((st, j) => { c.fillStyle = couleurStatut(st); c.globalAlpha = 0.85; c.fillRect(Xt(j), y, Math.max(w - 0.3, 0.5), hs - 1); });
+      e.st.forEach((st, j) => { c.fillStyle = couleurPas(e, j); c.globalAlpha = 0.85; c.fillRect(Xt(j), y, Math.max(w - 0.3, 0.5), hs - 1); });
       c.globalAlpha = 1;
     }
     c.fillStyle = css('--contra');   // tous les pas hors limite, quelle que soit la variable (ẋ et θ̇ comprises)
     e.viol.forEach((vv, j) => { if (vv) c.fillRect(Xt(j + 1) - 1, H - 17, 2.5, 6); });
-    if (n < NMAX) { c.strokeStyle = css('--good'); c.lineWidth = 1; c.setLineDash([2, 2]); c.beginPath(); c.moveTo(Xt(n), 4); c.lineTo(Xt(n), H - 18); c.stroke(); c.setLineDash([]); }
+    if (n < NMAX) { c.strokeStyle = css(auBut(e) ? '--good' : '--contra'); c.lineWidth = 1; c.setLineDash([2, 2]); c.beginPath(); c.moveTo(Xt(n), 4); c.lineTo(Xt(n), H - 18); c.stroke(); c.setLineDash([]); }
     c.strokeStyle = css('--fg'); c.lineWidth = 1; c.beginPath(); c.moveTo(Xt(Math.min(t, NMAX)), 2); c.lineTo(Xt(Math.min(t, NMAX)), H - 16); c.stroke();
     c.fillStyle = css('--muted'); c.textAlign = 'left'; c.fillText('0 s', g, H - 4); c.textAlign = 'right'; c.fillText(`${fmt(NMAX / 15, 0)} s`, W - d, H - 4);
     return { g, d };
   }
-  const nomDepart = e => e.depart === 'banc' ? 'du banc, contre la limite' : `n° ${e.depart}, ${e.X[0].some((v, i) => Math.abs(v) > B[i]) ? 'déjà hors limites' : 'dans les limites'}`;
-  const l1 = lecteur('l1', D.compares.map(o => [nomDepart(o.bouclier), o]), (o, t) => {
+  const nomDepart = e => `${DEP.indexOf(+e.depart) + 1}, ${e.variante === 'hybride' ? 'hybride' : 'bouclier seul'}${e.X[0].some((v, i) => Math.abs(v) > B[i]) ? ', parti hors limites' : ''}`;
+  const l1 = lecteur('l1', D.compares.map((o, k) => [String(k + 1), o]), (o, t) => {
     rangees.forEach(R => {
-      const e = o[R.v]; rangee(R.cv, e, t, R.v === 'bouclier');
+      const e = o[R.v]; rangee(R.cv, e, t, R.v !== 'a_priori');
       const n = longueur(e), gar = e.st.filter(s => s === 'garanti').length;
-      R.bilan.innerHTML = `<b>${e.bilan.violations}</b> pas hors limite sur ${n} · ${n < NMAX ? `au but en ${fmt(n / 15, 1)} s` : 'pas au but en 10 s'} · coût ${fmt(e.bilan.cout, 0)}` +
-        (R.v === 'bouclier' ? ` · pas garantis : ${gar} sur ${n} (${Math.round(gar / n * 100)} %)` : '');
+      R.bilan.innerHTML = `<b>${e.bilan.violations}</b> pas hors limite sur ${n} · ${finTexte(e)} · coût ${fmt(e.bilan.cout, 0)}` +
+        (R.v === 'bouclier' || R.v === 'hybride' ? ` · pas garantis : ${gar} sur ${n} (${Math.round(gar / n * 100)} %)` : '') + (R.v === 'hybride' ? `, les ${n - gar} autres joués par GP-MPC` : '');
     });
+    minis.forEach(m => m.b.setAttribute('aria-pressed', String(D.compares[m.k] === o)));
   });
   rangees.forEach(R => {   // toucher une courbe pour se placer
     let tire = false; const seek = ev => { const r = R.cv.getBoundingClientRect(), g = Math.min(r.width * 0.3, 240) + GEO.g; l1.va(Math.round((ev.clientX - r.left - g) / (r.width - g - GEO.d) * NMAX)); };
@@ -220,7 +246,7 @@
   let var2 = 2, vecu = true;
   const l2 = lecteur('l2', DEPARTS, (e, t) => {
     scene($('c-scene'), e, t); couloir($('c-couloir'), e, t, var2, vecu);
-    $('e2').innerHTML = statutTexte(pasDe(e, t)) + (e.viol[t] ? ' <b>Ce pas sort d\'une limite.</b>' : '');
+    $('e2').innerHTML = statutTexte(pasDe(e, t)) + (gpJoue(e, t) ? ' <b>GP-MPC joue ce pas</b> : le plan montré est celui que kCELL proposait, pas celui qui est joué.' : '') + (e.viol[t] ? ' <b>Ce pas sort d\'une limite.</b>' : '');
   }, true);
 
   // ---------- chapitre 3 : d'où vient la marge ----------
@@ -381,7 +407,7 @@
     horizonGlissant($('c-glisse'), e, t, var4); sqp($('c-sqp'), e, t);
     const p = pasDe(e, t); let hors = null;
     p.S.forEach((q, h) => q.forEach((v, i) => { if (!hors && Math.abs(v) > B[i]) hors = [h + 1, i]; }));
-    $('pourquoi').innerHTML = `Force appliquée : ${fmt(e.A[Math.min(t, e.A.length - 1)], 1)} N. ` + causeTexte(p) +
+    $('pourquoi').innerHTML = (gpJoue(e, t) ? '<b>GP-MPC joue ce pas :</b> le plan ci-dessus est celui que kCELL proposait. ' : '') + `Force appliquée : ${fmt(e.A[Math.min(t, e.A.length - 1)], 1)} N. ` + causeTexte(p) +
       (hors ? ` <b>Mais sur le modèle, le plan retenu sort de |${NOMS[hors[1]]}| ≤ ${fmt(B[hors[1]], 2)} au pas ${hors[0]}</b> : le QP l'a jugé dans les limites sur la tangente, qui se trompe loin dans l'horizon. Seule la première force est appliquée, le plan est refait au pas suivant, et ce pas n'est pas garanti.` : '');
   }, true);
 
@@ -410,6 +436,7 @@
   const VARS = [[0, 'x'], [1, 'ẋ'], [2, 'θ'], [3, 'θ̇']];
   groupe('g-var', VARS, () => var2, v => { var2 = +v; }, l2);
   groupe('g-var4', VARS, () => var4, v => { var4 = +v; }, l4);
+  groupe('g-mesure', [['bouclier', 'kCELL avec bouclier'], ['gp_mpc', 'GP-MPC'], ['hybride', 'Hybride']], () => vueM, v => { vueM = v; dessineMinis(); }, { tout() {} });
   groupe('g-proj', [['th', 'θ et θ̇'], ['x', 'x et ẋ']], () => proj, v => { proj = v; }, l3);
   $('k-vecu').onchange = ev => { vecu = ev.target.checked; l2.tout(); };
   $('c-carte').addEventListener('pointermove', survolCarte);
@@ -428,7 +455,7 @@
     } else L.acc = 0;
     dernier = ts; requestAnimationFrame(boucle);
   };
-  const toutDessiner = () => { lecteurs.forEach(L => L.tout()); echelle(); cartes3(); };
+  const toutDessiner = () => { lecteurs.forEach(L => L.tout()); echelle(); cartes3(); dessineMinis(); };
   new ResizeObserver(toutDessiner).observe(document.body);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', toutDessiner);
   toutDessiner(); requestAnimationFrame(boucle);

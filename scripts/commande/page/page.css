@@ -71,3 +71,9 @@ canvas.ruban { width: 100%; height: 30px; display: block; cursor: pointer; borde
 .rangee .bilan { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .rangee .bilan b { color: var(--contra); }
 .vues.deux .vue canvas:not(.ruban) { max-height: 380px; }
+/* Chapitre 1 : les épisodes de la mesure, un cadre par départ */
+.cartes-mesure { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cartes-mesure .mini { display: flex; flex-direction: column; gap: 4px; padding: 8px; text-align: left; font: inherit; font-size: 0.78rem; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; white-space: normal; height: auto; }
+.cartes-mesure .mini b { color: var(--fg); font-weight: 600; }
+.cartes-mesure .mini canvas { width: 100%; aspect-ratio: 1; height: auto; display: block; }
+.cartes-mesure .mini[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); color: var(--fg); background: var(--surface); }

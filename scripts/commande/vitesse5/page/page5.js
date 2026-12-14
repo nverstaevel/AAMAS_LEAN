@@ -1,4 +1,4 @@
-// La version 5 : la vitesse, la voie et le volant, ensemble. Rejoue les dix trajets de la dernière mesure (index VITESSE5_TRAJETS,
+// La version 5 : la vitesse, la voie et le volant, ensemble. Rejoue les dix premières routes neuves de la comparaison des corrections (index VITESSE5_TRAJETS,
 // puis un fichier par route dans docs/trajets/, chargé au choix ; écrits par vitesse5/page/trace5.py et range5.py) : la route vue de dessus avec le trafic, le mouillé, le vent et le plan du volant ; la vue du
 // conducteur ; les agents et leurs criticités ; le trajet entier. (Pas de version en direct : le volant demande un pas de
 // 0,1 s et un solveur par pas, trop lourd pour le navigateur.)
@@ -29,10 +29,10 @@
     voie: ['Voie', 'fin de voie, tournant'], devant: ['Devant', 'pouvoir s\'arrêter (RSS)'], distance: ['Distance', 'R157 / Code de la route'], insertion: ['Insertion', 'celui qu\'on coupe'] };
   const MOL = [['progres', 'Progrès'], ['energie', 'Énergie'], ['confort', 'Confort'], ['gene', 'Gêne causée'], ['connaissance', 'Connaissance']];
 
-  let mode = 'preavis', J = null, t = 0, lecture = false, vitesse = 4;
+  let mode = 'corrige', J = null, t = 0, lecture = false, vitesse = 4;
   const n = () => J ? J.t.length : 0, partage = () => mode !== 'conducteur';
   const alerte = () => (J.alertes || []).find(a => J.t[t] >= a.t0 - .05 && J.t[t] < a.t1);   // le préavis en cours
-  let montre = 'preavis';   // la conduite partagée tracée en bleu sur le trajet entier
+  let montre = 'corrige';   // la conduite partagée tracée en bleu sur le trajet entier
 
   // ---------------------------------------------------------------- la route vue de dessus, autour de la voiture
   function dessus(cv) {
@@ -288,7 +288,7 @@
 
   function texte() {
     const B = bilan(J);
-    $('e5v-etat').textContent = `Route ${D.numero}, ${{ preavis: 'partagé avec préavis', partage: 'partagé sans préavis', conducteur: 'conducteur seul' }[mode]} — ${J.qui[t] === 'systeme' ? 'le système conduit (pédales et volant)' : 'le conducteur conduit'}`
+    $('e5v-etat').textContent = `Route ${D.numero}, ${{ corrige: 'système corrigé', ancien: 'avant correction', conducteur: 'conducteur seul' }[mode]} — ${J.qui[t] === 'systeme' ? 'le système conduit (pédales et volant)' : 'le conducteur conduit'}`
       + (partage() ? `, plan de vitesse : ${nomStatut(J.statut[t])}, plan du volant : ${nomStatut(J.statut_v[t])}` : '')
       + `. Écart au centre de la voie ${fmt(Math.abs(J.y[t] - LV * J.k[t]), 2)} m, accélération latérale ${fmt(Math.abs(J.ay[t]), 1)} m/s², adhérence utilisée ${fmt(100 * J.adh[t])} %${J.mu[t] < .99 ? ' (chaussée mouillée)' : ''}.`
       + (J.viol[t].length ? ` Ce pas : ${J.viol[t].join(', ')}.` : '')

@@ -70,11 +70,11 @@ class Monde(W4.Monde):
         if self.clign is not None and lo <= self.clign <= hi: autres |= {self.clign}
         self.k = k; self.cible = min(autres, key=lambda c: abs(c - k)) if autres else None
 
-    def change(self, c, duree=None):
+    def change(self, c, duree=None, par=None):
         """Un changement de voie commence, vers c (adjacente) : la consigne latérale suit une courbe douce (accélération
         latérale de 1 m/s² au plus pour la version 4, R157)."""
         if self.man is None and c is not None and abs(c - self.k) == 1:
-            self.man = (self.k, c, self.t, duree or DUREE); self.tc = self.t; self.cible = c; self.clign = c
+            self.man = (self.k, c, self.t, duree or DUREE); self.visee, self.nid_tc, self.man_par = c, self.nid, par or ('conducteur' if duree else 'systeme'); self.tc = self.t; self.cible = c; self.clign = c
 
     def yref(self, t=None):
         """La position latérale visée : le centre de sa voie, ou la courbe du changement en cours."""

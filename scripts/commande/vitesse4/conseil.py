@@ -57,6 +57,7 @@ TOL = dict(vitesse=.05, stop=.3, feu=.3, devant=.5, distance=.5, cede=.3, insert
 ECHELLE = dict(vitesse=3., stop=10., feu=10., devant=10., distance=10., cede=10., insertion=10., voie=10.)   # jeu (m ou m/s) où la criticité tombe à 0
 POIDS = {**dict(progres=.3, energie=.25, confort=10., acoups=6., gene=2., changement=1.5, droite=.3, place=8.), **json.loads(os.environ.get('POIDS', '{}'))}
 RANG = C3.RANG
+COMPTEUR_ANCIEN = os.environ.get('COMPTEUR_ANCIEN', '') == '1'   # 1 : le compteur d'avant le 13 décembre 2026 (clignotant pris pour une voie occupée)
 RAPPROCHE = os.environ.get('RAPPROCHE', '1') == '1'
 APPRIS = os.environ.get('APPRIS', '1') == '1'    # 0 : les autres gardent leur vitesse (a priori seul), pour comparer
 # BORNE=1 (après la première mesure, routes 26 à 30) : ce qu'on apprend des autres peut resserrer une contrainte, jamais la
@@ -119,6 +120,9 @@ PARAM = os.environ.get('PARAM', '1') == '1'
 
 
 class Conseil:
+    def ligne_voie(self, ligne, occ, n): return ligne   # où s'arrêter dans la mauvaise voie (Lent, version 5, garde de la place)
+    def finira(self, occ, P): return True              # le changement ira-t-il à son terme ?
+    prudent = False   # la version 4 reste telle qu'elle a été mesurée ; la version 5 le met à vrai (conseil.Lent)
     def __init__(self, E, o, Ea, oa, M, eps0, epsa, vt=(0., 0.)):
         self.E, self.o, self.Ea, self.oa, self.M = E, o, Ea, oa, M
         self.Rg, self.eps0, self.epsa, self.vt = carte(M.R), jnp.array(eps0), float(epsa), vt
@@ -143,7 +147,7 @@ class Conseil:
     def autres(self, occ, S, V):
         """Les usagers qui comptent pour cette manœuvre, prévus sur l'horizon (a priori + kCELL des autres) : ceux devant, sur
         une voie que l'égo occupera, et ceux derrière, sur une voie où il entre. S, V : le plan de l'égo (itéré précédent)."""
-        M = self.M; vois = M.autour(); ks_tout = set().union(*occ); entre = ks_tout - M.ego_voies()
+        M = self.M; vois = M.autour(); ks_tout = set().union(*occ); entre = ks_tout - (M.ego_voies() if not self.prudent else {M.k})   # la voie où la voiture entre (prudent : voir Lent, version 5)
         tk = M.t + DT * np.arange(1, T + 1)
         objs = []
         for O in vois:
@@ -217,7 +221,7 @@ class Conseil:
             vt = I.get('voie_tourne')   # tournant : ne pas s'y engager hors de sa voie
             if vt is not None:
                 for k in range(T):
-                    if occ[k] != {vt}: rows.append((GS[k], p - 8. - S[k] - a * Mf[k], 'voie', k))
+                    if occ[k] != {vt}: rows.append((GS[k], self.ligne_voie(p - 8., occ, abs(M.k - vt)) - S[k] - a * Mf[k], 'voie', k))
         for c in M.conflits(M.s, float(M.etat[0])):
             if M.s > c['p_in'] + 1.: continue
             pin = max(c['p_in'], M.s)
@@ -231,7 +235,7 @@ class Conseil:
             fv = W.fin_voie(M.R, kk, M.s, 300.)
             if fv is None: continue
             for k in range(T):
-                if kk in occ[k]: rows.append((GS[k], fv - 2. - S[k] - a * Mf[k], 'voie', k))
+                if kk in occ[k]: rows.append((GS[k], self.ligne_voie(fv - 2., occ, 1) - S[k] - a * Mf[k], 'voie', k))
         for d in objs:
             O = d['O']
             if d['devant']:
@@ -256,7 +260,7 @@ class Conseil:
                 # insertion : celui de derrière, sur la voie où l'égo entre, doit pouvoir s'arrêter derrière lui même si l'égo
                 # freine à fond ; sa suite prévue (il peut freiner parce que l'égo entre : c'est ce qu'apprend son agent)
                 for k in range(T):
-                    if not (occ[k] & d['ko']) or k == 0: continue
+                    if not (occ[k] & d['ko']) or (k == 0 and not (self.prudent and M.man is None)): continue
                     # R157 : il garde sa vitesse 0,4 s puis freine à 3 m/s² au plus ; s'il ne freine pas autant (sa suite
                     # apprise), c'est sa suite qui compte. L'écart doit rester au moins ce que l'égo parcourt en 1 s.
                     t = (k + 1) * DT; vo, so = O['v'], O['s']; tb = max(t - INS_B, 0.); tst = vo / INS_A
@@ -392,6 +396,7 @@ class Conseil:
         plans = {}
         for nom, c, occ in self.manoeuvres():
             P = self.planifie(occ, U0, v, up); plans[c] = P
+            if self.prudent and c is not None and (P['statut'] != 'garanti' or not self.finira(occ, P)): continue   # pas de changement de voie sans plan entièrement garanti
             fin = occ[-1]; kf = next(iter(fin))
             place = 0.
             if besoin is not None: place += abs(kf - besoin) * (1. - (R['inters'][i]['s'] - M.s) / 300.)
@@ -400,7 +405,7 @@ class Conseil:
             cout = P['cout'] + w['gene'] * P['gene'] ** 2 + (w['changement'] if c is not None else 0.) + w['droite'] * (kf - lo) + w['place'] * place * 10.
             cle = (RANG[P['statut']], P['deficit'] if P['statut'] == 'intenable' else 0., cout)
             if best is None or cle < best[0]: best = (cle, nom, c, P)
-        cle, nom, c, P = best
+        cle, nom, c, P = best; self.plans = plans   # gardés pour juger la règle d'aide (version 5)
         # un changement : clignotant d'abord (1,5 s), en gardant le plan « rester », le seul qui décrit la voie occupée ; il
         # part si le changement est encore le meilleur choix à la fin du délai
         # changement obligatoire (tournant ou fin de voie à moins de 150 m) : l'égo l'annonce même s'il ne peut pas encore
@@ -513,16 +518,36 @@ def trajet(graine, E, o, Ea, oa, eps0, epsa, mode='partage', apprend=True, rng=N
     return E, Ea, J
 
 
+def vehicule(o):
+    """Un autre usager ? La version 5 charge sa propre copie de vitesse4/monde.py : sa classe Vehicule n'est pas celle d'ici, et isinstance
+    répondait toujours non. Jusqu'au 13 décembre 2026, la v5 n'a donc jamais reconnu un « coupé » ni compté une « insertion »."""
+    return isinstance(o, W.Vehicule) if COMPTEUR_ANCIEN else type(o).__name__ == 'Vehicule'
+
+
+def coupe_qui(M):
+    """L'usager que l'égo coupe par son changement de voie (en cours, ou fini depuis moins de 2 s) : le plus proche derrière, sur la voie
+    visée. Pas celui qui suit sur la voie quittée (à lui de garder ses distances), ni celui à plus de 80 m (VUE_AR, hors de vue), ni celui que le
+    simulateur a fait apparaître depuis le départ. Un changement abandonné avant d'être entré dans la voie ne coupe plus personne."""
+    v = getattr(M, 'visee', None)
+    if v is None or (M.man is None and (M.t - M.tc >= W.DUREE_CHANGEMENT + 2 or M.k != v)): return None
+    f = M.suiveur(M._tous(), M.s, W.W3.LONGUEUR, {v})
+    return f if f is not None and vehicule(f[2]) and f[0] < W.VUE_AR and f[2].id < M.nid_tc else None
+
+
 def violations(M, s_av, vs, meneur, v2):
     """La sûreté réalisée sur le pas joué, selon les règles : vitesse permise ; « devant » (écart sous une demi-seconde, ou
     sous 2 m : le danger) ; « distance » (sous la distance minimale du R157 / du Code de la route depuis plus de 3 s, une
     coupure ayant eu le temps d'être rattrapée) ; feu rouge, stop ; « insertion » (R157 : celui qu'on coupe freine à plus de
     3 m/s² 0,4 s après le début de la manœuvre, ou l'écart tombe sous ce que l'égo parcourt en 1 s) ; piétons. « coupé » :
     un autre s'est rabattu trop près devant l'égo (sa faute, comptée à part)."""
-    viol = []
-    if v2 > fen(C3.carte_cache(M)['vmax'], s_av, M.s) + .3: viol.append('vitesse')
-    m = M.meneur(M._tous(), M.s, M.ego_voies())
-    coupe = m is not None and isinstance(m[2], W.Vehicule) and getattr(m[2], 'dernier', -99) > M.t - 8 and m[2].k in M.ego_voies()
+    viol = []; s_av, s_ap = min(s_av, M.s), max(s_av, M.s); ks = M.ego_voies()
+    if not COMPTEUR_ANCIEN and hasattr(M, 'man') and M.man is None:   # un clignotant n'est pas une voie occupée : seules comptent les voies que touche la carrosserie
+        ks = {k for k in ks if abs(M.y - k * W.LV) < W.LV / 2 + .9} or {M.k}
+    change = (M.man is not None) if (hasattr(M, 'man') and not COMPTEUR_ANCIEN) else M.cible is not None
+    if v2 > fen(C3.carte_cache(M)['vmax'], s_av, s_ap) + .3: viol.append('vitesse')
+    m = M.meneur(M._tous(), M.s, ks)
+    sa = set() if m is None or not vehicule(m[2]) else {m[2].k} if COMPTEUR_ANCIEN else m[2].voies()   # sa voie, et celle où il se rabat
+    coupe = bool(sa & ks) and getattr(m[2], 'dernier', -99) > M.t - 8
     if m is not None and m[0] < max(v2 * .5, 2.): viol.append('coupé' if coupe else 'devant')
     sous = m is not None and m[0] < dmin(v2) and v2 > .5 and not coupe
     M._sous = (getattr(M, '_sous', 0.) + DT) if sous else 0.
@@ -532,9 +557,13 @@ def violations(M, s_av, vs, meneur, v2):
         if s_av <= p < M.s:
             if I['type'] == 'feu' and W.W3.feu(I, M.t)[0] == 'rouge': viol.append('feu rouge')
             if I['type'] == 'stop' and M.ego_marque < j: viol.append('stop')   # franchi sans s'être arrêté à la ligne
-    if M.cible is not None or M.t - M.tc < W.DUREE_CHANGEMENT + 2:
-        f = M.suiveur(M._tous(), M.s, W.W3.LONGUEUR, M.ego_voies())
-        if f is not None and isinstance(f[2], W.Vehicule) and (f[0] < INS_C * v2 or (f[2].a < -INS_A - .1 and M.t - M.tc > INS_B)): viol.append('insertion')
+    if hasattr(M, 'man') and not COMPTEUR_ANCIEN:
+        f = coupe_qui(M)
+        if f is not None and (f[0] < INS_C * v2 or (f[2].a < -INS_A - .1 and f[1] > .5 and M.t - M.tc > INS_B)):
+            viol.append('insertion' if getattr(M, 'man_par', None) == 'systeme' else 'insertion conducteur')
+    elif change or M.t - M.tc < W.DUREE_CHANGEMENT + 2:
+        f = M.suiveur(M._tous(), M.s, W.W3.LONGUEUR, ks)
+        if f is not None and vehicule(f[2]) and (f[0] < INS_C * v2 or (f[2].a < -INS_A - .1 and M.t - M.tc > INS_B)): viol.append('insertion')
     viol += M.occupe(s_av, M.s, M.t - DT, M.t)
     return viol
 

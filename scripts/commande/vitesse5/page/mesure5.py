@@ -40,7 +40,7 @@ def section():
     if not R: return ''
     return ('''
   <section class="props" aria-labelledby="s-mesure5">
-    <h2 id="s-mesure5">La mesure</h2>
+    <h2 id="s-mesure5">Les premières mesures</h2>
     <p>Deux mesures, chacune une seule fois sur des routes neuves : la première a montré une erreur de conception, corrigée ensuite ; la seconde mesure la version corrigée.</p>
     <h3>Première mesure : routes 36 à 40</h3>
     <p>Une seule fois, après l'apprentissage, sur cinq routes réservées neuves, 36 à 40 : chaque route conduite par le conducteur seul, puis en partage, avec les mêmes agents au départ de chaque route. Un pas de 0,5 s est hors sûreté si une règle y est franchie ; il est imputé au système si le système conduisait quand elle l'a été (au pas de 0,1 s pour les règles latérales).</p>

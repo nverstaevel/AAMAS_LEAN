@@ -4,14 +4,20 @@
     <h1>Conseiller une vitesse, tenir le volant, et savoir rendre la main</h1>
     <p class="lede">Une voiture roule en ville et sur route, dans tout le trafic : voitures, camions, vélos, piétons, feux, carrefours, voies qui naissent et qui finissent ; sous le vent, sur des plaques mouillées. Un système conduit avec le conducteur : il choisit la vitesse, la voie et l'angle du volant. Il ne connaît rien de la voiture ni des autres usagers : ses agents l'apprennent en regardant. <strong>Peut-il conduire avec une garantie, et dire à temps quand il ne sait pas ?</strong></p>
     <div class="links">
-      <a href="#s-bref">En bref</a><a href="#s-probleme">Le problème</a><a href="#s-amas">Les AMAS</a><a href="#criticite">Les criticités</a><a href="#s-decision">Comment il décide</a><a href="#ch4-titre">1. Tout ensemble</a><a href="#s-mesure5">La mesure</a><a href="#s-conforme">La borne conforme</a><a href="#s-prevenir">Prévenir</a><a href="#s-pertes">Pourquoi la garantie tombe</a><a href="#s-bilan">Bilan du cycle</a><a href="#s-etapes">Les étapes</a><a href="#s-limites">Limites</a>
+      <a href="#s-bref">En bref</a><a href="#s-probleme">Le problème</a><a href="#s-amas">Les AMAS</a><a href="#criticite">Les criticités</a><a href="#s-decision">Comment il décide</a><a href="#ch4-titre">1. Tout ensemble</a><a href="#s-corrections">Les corrections</a><a href="#s-mesure5">Les premières mesures</a><a href="#s-conforme">La borne conforme</a><a href="#s-prevenir">Prévenir</a><a href="#s-pertes">Pourquoi la garantie tombe</a><a href="#s-bilan">Bilan du cycle</a><a href="#s-etapes">Les étapes</a><a href="#s-limites">Limites</a>
       <a href="drone.html">Le drone, d'abord</a>
     </div>
   </header>
 
   <section class="props" aria-labelledby="s-bref">
     <h2 id="s-bref">En bref</h2>
-    <p>Deux AMAS coopèrent. Le premier, toutes les 0,5 s, choisit la vitesse et la voie pour les 10 s qui viennent ; le second, toutes les 0,1 s, choisit l'angle du volant pour les 2,5 s qui viennent, le long de la trajectoire du premier. Chaque règle de sûreté, prise dans les règlements ONU n° 157 et n° 79 et dans le Code de la route, est un agent qui dit son jeu et sa criticité. Un plan est <b>garanti</b> s'il tient toutes les règles avec une marge faite des erreurs que les agents s'attribuent. Le système conduit tant que ses deux AMAS savent ; sinon il rend la main.</p>
+    <p>Deux AMAS conduisent ensemble. L'un choisit la vitesse et la voie, toutes les 0,5 s, pour les 10 s qui viennent. L'autre choisit l'angle du volant, toutes les 0,1 s, pour les 2,5 s qui viennent. La méthode tient en quatre idées.</p>
+    <div class="paires" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr))">
+      <div><b>1. Apprendre, et dire son erreur</b>Des agents observent la voiture et les autres usagers. Chacun prédit la suite dans la région qu'il connaît, et annonce de combien il peut se tromper.</div>
+      <div><b>2. Une règle, un agent</b>Chaque règle de sûreté (règlements ONU n° 157 et n° 79, Code de la route) est un agent. Il dit le jeu qui lui reste, et une criticité entre 0 et 1 : plus elle est haute, plus il va mal.</div>
+      <div><b>3. Garantir avec une marge</b>Un plan est « garanti » s'il tient toutes les règles même en ajoutant les erreurs annoncées. Si ces erreurs couvrent les vraies, un théorème dit que la voiture tiendra les règles aussi.</div>
+      <div><b>4. Aider, ou rendre la main</b>Un agent en difficulté peut être aidé, à condition de ne rendre personne aussi critique que lui. Quand le système ne sait plus, il rend les pédales et le volant au conducteur.</div>
+    </div>
     <!-- BREF-V5 -->
   </section>
 
@@ -25,7 +31,7 @@
         <tr><td>Appris par les agents</td><td>La voiture : ce que fait une consigne d'accélération et ce qu'elle coûte en énergie ; ce que fait un angle de volant (le retard de la direction, les pneus, le sous-virage). Les autres : comment un usager réagit à notre voiture (il freine quand on s'insère devant lui). L'a priori est « rien ne bouge » pour la voiture, « il garde sa vitesse » pour les autres : aucune physique n'est donnée.</td></tr>
         <tr><td>Caché au système</td><td>Le vent de travers, en rafales ; les plaques mouillées, où l'adhérence tombe de moitié ; la masse, les pneus, l'empattement ; ce que chaque usager va décider.</td></tr>
         <tr><td>Le simulateur</td><td>Écrit pour cette page, d'après une graine : des routes de 4 km environ, de une à trois voies, des zones à 50, 70, 90 km/h, des carrefours à feux, à stop, à céder, des passages piétons ; tout le trafic, chacun avec son conducteur (il suit, met son clignotant, change de voie quand il y gagne, laisse entrer en fermeture éclair), des livraisons en double file. La voiture : une chaîne de traction électrique ou à essence pour le longitudinal ; un modèle « bicyclette » dynamique pour le latéral (pneus de Fiala, direction avec retard et vitesse de braquage bornée) ; freinage et virage se partagent l'adhérence du pneu.</td></tr>
-        <tr><td>Le conducteur</td><td>Un modèle classique (IDM pour suivre, MOBIL pour changer de voie), qui anticipe virages, feux et stops et vise un point à 0,8 s devant au volant. Imparfait : il dépasse un peu en entrée de virage, et toutes les 15 à 40 s il a un moment d'inattention, son volant figé 1,5 à 3 s. Il conduit les premiers trajets, les agents regardent ; ensuite il partage la conduite, et reprend la main quand le système la lui rend.</td></tr>
+        <tr><td>Le conducteur</td><td>Un modèle classique (IDM pour suivre, MOBIL pour changer de voie), qui anticipe virages, feux et stops et vise un point à 0,8 s devant au volant. Imparfait : il dépasse un peu en entrée de virage, et il quitte parfois la route des yeux, son volant immobile. Dans la <a href="#s-corrections">dernière comparaison</a>, ces coups d'œil suivent des mesures de conduite réelle (0,8 s en médiane) ; dans les mesures plus anciennes, il figeait son volant 1,5 à 3 s toutes les 15 à 40 s. Il conduit les premiers trajets, les agents regardent ; ensuite il partage la conduite, et reprend la main quand le système la lui rend.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -89,12 +95,11 @@
         <tr><td>Agent contexte</td><td>le point présenté (l'état et la commande), puis ce qui s'est passé</td><td>prédit la suite dans sa région, avec l'erreur qu'il s'attribue ; se corrige, se crée là où personne ne sait, se fusionne avec un voisin trop semblable</td><td>connaissance (locale) : 1 − γ, la part du premier pas que personne ne couvre</td></tr>
         <tr><td>Agent contrainte</td><td>le plan proposé et sa marge (les erreurs composées sur l'horizon)</td><td>dit son jeu : ce qui sépare le plan, marge comprise, de la violation de sa règle</td><td>dure : 1 − jeu ÷ échelle, 1 au contact</td></tr>
         <tr><td>Agent de coût</td><td>le trajet récent</td><td>pèse dans le choix du plan, avec un poids multiplié par (1 + 2 × sa criticité)</td><td>molle : à quel point son critère est mal servi</td></tr>
-        <tr><td>Agent de commande</td><td>les prédictions, les jeux et les criticités de son voisinage</td><td>retient le plan qui tient toutes les dures avec toute la marge (garanti), sinon la moitié, sinon aucune (repli) ; s'il n'en existe aucun, aide la contrainte la plus critique (intenable) ; revérifie le plan joué</td><td>son statut : garanti, repli, intenable</td></tr>
+        <tr><td>Agent de commande</td><td>les prédictions, les jeux et les criticités de son voisinage</td><td>cherche le plan le moins coûteux qui tient toutes les dures, avec la plus grande part de marge possible ; revérifie le plan avant de le jouer</td><td>pas de criticité : un statut, garanti, repli ou intenable (<a href="#s-statuts">plus bas</a>)</td></tr>
       </tbody>
     </table></div>
-    <p>La règle de coopération est celle de <code>Criticite.lean</code> : l'agent de commande aide le plus critique de son voisinage, sans rendre personne aussi critique que lui. La garantie est celle de <code>CommandeApprise.lean</code> : si les erreurs annoncées couvrent les vraies, un plan garanti tient ses règles en vrai.</p>
     <h3>Deux AMAS, et leur coopération</h3>
-    <p>La conduite en a deux, à deux rythmes : l'<b>AMAS vitesse</b> décide la vitesse et la voie toutes les 0,5 s sur 10 s ; l'<b>AMAS volant</b>, l'angle des roues toutes les 0,1 s sur 2,5 s. Chacun voit l'autre à travers un seul agent. Pour l'AMAS volant, l'AMAS vitesse est une donnée de son environnement : la trajectoire qu'il suit, avec la bande de vitesse que garantit sa marge. Pour l'AMAS vitesse, l'AMAS volant est un agent contrainte de plus, « tenue » : il devient critique quand le volant ne peut plus garantir sa voie, et l'agent de commande de la vitesse l'aide alors comme n'importe quelle contrainte. Au-dessus des deux, un relais : le système conduit si les deux AMAS savent, sinon il rend tout au conducteur.</p>
+    <p>La conduite en a deux, à deux rythmes : l'<b>AMAS vitesse</b> décide la vitesse et la voie toutes les 0,5 s sur 10 s ; l'<b>AMAS volant</b>, l'angle des roues toutes les 0,1 s sur 2,5 s. Chacun voit l'autre à travers un seul agent. Pour l'AMAS volant, l'AMAS vitesse est une donnée de son environnement : la trajectoire qu'il suit, avec la bande de vitesse que garantit sa marge. Pour l'AMAS vitesse, l'AMAS volant est un agent contrainte de plus, « tenue » : il devient critique quand le volant ne peut plus garantir sa voie, et il demande alors de ralentir. Au-dessus des deux, un relais : le système conduit si les deux AMAS savent, sinon il rend tout au conducteur.</p>
     <figure class="modele-fig"><div class="defile" tabindex="0" role="group" aria-label="Schéma, défilable sur petit écran">
     <svg viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deux AMAS, celui de la vitesse et celui du volant, chacun avec ses agents contexte, ses agents contraintes et ses coûts ; ils échangent la trajectoire et la criticité de tenue ; un relais donne la conduite au système ou au conducteur.">
       <defs><marker id="fl5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
@@ -165,6 +170,7 @@
         <text x="712" y="580" font-size="11" style="fill: var(--good)">la voiture roule ; on observe ;</text><text x="712" y="594" font-size="11" style="fill: var(--good)">les agents apprennent</text>
       </g>
     </svg></div><figcaption><span>Bleu : les deux AMAS et leurs agents de commande. Rouge : les agents contraintes, qui deviennent critiques. Vert : l'environnement, qui juge et renvoie ce qui s'est passé.</span></figcaption></figure>
+    <details class="replie"><summary>Le détail des agents, un par un</summary>
     <div class="table-wrap"><table>
       <thead><tr><th>Agents des deux AMAS</th><th>Combien</th><th>Perçoivent</th><th>Font</th><th>Leur criticité</th></tr></thead>
       <tbody>
@@ -173,22 +179,34 @@
         <tr><td>Contexte, AMAS volant : la direction</td><td>jusqu'à 512</td><td>la vitesse, la vitesse latérale, le lacet, l'angle des roues, la consigne</td><td>prédisent la réponse au volant sur 0,1 s, avec leur erreur</td><td>connaissance du volant (γ)</td></tr>
         <tr><td>Contraintes, dans les deux</td><td>un par règle ; jugé à chaque pas de l'horizon</td><td>le plan et sa marge ; la carte, les feux, les usagers</td><td>disent leur jeu (ce qui sépare le plan de la violation)</td><td>1 − jeu ÷ échelle (voir les criticités)</td></tr>
         <tr><td>Coûts, dans les deux</td><td>un par critère</td><td>le trajet récent</td><td>pèsent dans le choix du plan, d'autant plus qu'ils sont critiques</td><td>leur mauvais service, de 0 à 1</td></tr>
-        <tr><td>Commande</td><td>un par AMAS : l'accélérateur, le volant</td><td>les jeux, les marges et les criticités de leur voisinage</td><td>choisissent le plan qui tient toutes les dures avec la plus grande part de marge, au moindre coût ; aident le plus critique</td><td>leur statut : garanti, repli, intenable</td></tr>
-        <tr><td>Manœuvre, AMAS vitesse</td><td>un</td><td>les voies, les usagers, la criticité du couloir</td><td>compare rester, à gauche, à droite ; annonce (clignotant) ; renonce si le volant ne peut pas suivre</td><td>—</td></tr>
+        <tr><td>Commande</td><td>un par AMAS : l'accélérateur, le volant</td><td>les jeux, les marges et les criticités de leur voisinage</td><td>choisissent le plan le moins coûteux qui tient toutes les dures, avec la plus grande part de marge possible</td><td>— (un statut : garanti, repli, intenable)</td></tr>
+        <tr><td>Manœuvre, AMAS vitesse</td><td>un</td><td>les voies, les usagers, la criticité du couloir</td><td>compare rester, à gauche, à droite ; annonce (clignotant) ; ne part que si le plan est garanti et s'il a la place de finir ; renonce si le volant ne peut pas suivre</td><td>—</td></tr>
       </tbody>
     </table></div>
-    <h3>Un cycle</h3>
-    <ol>
-      <li><b>Toutes les 0,5 s, l'AMAS vitesse.</b> Pour chaque manœuvre possible (rester, à gauche, à droite), l'accélérateur propose 20 consignes ; les agents contexte en prévoient la vitesse, l'énergie et l'erreur, composée pas à pas en marge ; chaque agent contrainte dit son jeu, marge comprise. Le plan retenu tient toutes les dures avec toute la marge (garanti), sinon la moitié, sinon aucune (repli) ; s'il n'en existe aucun, l'accélérateur aide la contrainte la plus critique (intenable). Parmi les manœuvres, la plus sûre, puis la moins coûteuse.</li>
-      <li><b>Toutes les 0,1 s, l'AMAS volant.</b> Il lit la trajectoire de l'AMAS vitesse (la vitesse prévue et sa marge, la voie ou la courbe du changement), propose 25 angles, et les agents contraintes jugent son couloir et son accélération latérale avec la marge du tube. Si son plan n'est pas garanti et que sa criticité dépasse celles de l'AMAS vitesse, il demande de l'aide : l'agent « tenue » pose une vitesse plafond dans le plan de vitesse suivant, ou l'agent manœuvre renonce.</li>
-      <li><b>Le relais.</b> Si les deux AMAS savent, le système joue le premier pas de chacun ; sinon il rend la main.</li>
-      <li><b>Apprendre.</b> La voiture roule ; chaque agent contexte concerné compare sa prédiction à ce qui s'est passé, et se corrige, se crée ou se fusionne. Les agents contraintes comptent, après coup, ce que le pas joué a vraiment respecté.</li>
+    </details>
+    <h3>Un cycle, pas à pas</h3>
+    <ol class="etapes">
+      <li><b>Prévoir.</b> Toutes les 0,5 s, l'AMAS vitesse compare trois manœuvres : rester, aller à gauche, aller à droite. Pour chacune, l'accélérateur propose 20 consignes, et les agents contexte prévoient la vitesse, l'énergie et l'erreur possible.</li>
+      <li><b>Juger.</b> Chaque agent contrainte dit le jeu que lui laisse ce plan, erreurs comprises, et en déduit sa criticité.</li>
+      <li><b>Choisir.</b> Le plan le mieux garanti l'emporte ; à garantie égale, le moins coûteux. Un changement de voie doit en plus être entièrement garanti et avoir la place de finir.</li>
+      <li><b>Tourner.</b> Toutes les 0,1 s, l'AMAS volant suit cette trajectoire : il propose 25 angles, jugés de la même façon par ses propres agents contraintes. S'il ne peut plus garantir sa voie, il demande de l'aide à l'AMAS vitesse.</li>
+      <li><b>Jouer, ou rendre la main.</b> Si les deux AMAS savent, le système joue le premier pas de chaque plan, puis recommence. Sinon, le conducteur reprend.</li>
+      <li><b>Apprendre.</b> Chaque agent contexte concerné compare sa prédiction à ce qui s'est passé. Il se corrige, se crée là où personne ne savait, ou se fusionne avec un voisin trop semblable.</li>
     </ol>
+    <p id="s-statuts" style="scroll-margin-top: 64px">Un plan a l'un de ces trois statuts :</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Statut</th><th>Ce qu'il veut dire</th><th>Ce que fait le système</th></tr></thead>
+      <tbody>
+        <tr><td>Garanti</td><td>toutes les règles tiennent, avec toute la marge</td><td>il joue le plan</td></tr>
+        <tr><td>Repli</td><td>toutes les règles tiennent sur la prévision, mais avec la moitié de la marge, ou sans marge ; ou le plan n'a pas passé la dernière vérification (« invérifié »)</td><td>il joue le plan, et l'affiche comme non garanti : le théorème n'en dit rien</td></tr>
+        <tr><td>Intenable</td><td>aucun plan ne tient les règles, même sans marge</td><td>il cherche le plan qui soulage d'abord la contrainte la plus critique, l'affiche, et rend la main sans le jouer</td></tr>
+      </tbody>
+    </table></div>
   </section>
 
   <section class="props" aria-labelledby="criticite">
     <h2 id="criticite" style="scroll-margin-top: 64px">Les criticités</h2>
-    <p>Chaque agent dit, entre 0 et 1, à quel point il est mal servi. Les criticités <b>dures</b> sont celles des règles de sûreté : elles ne se marchandent pas, ce sont des contraintes du plan, et leur criticité dit combien il reste de jeu. Les <b>molles</b> sont des coûts : chacune pèse dans le choix du plan avec un poids multiplié par (1 + 2 × sa criticité), si bien que le système sert d'abord la plus mal servie. La <b>connaissance</b>, locale, décide de rendre la main.</p>
+    <p>Chaque agent dit, entre 0 et 1, à quel point il est mal servi. Les criticités <b>dures</b> sont celles des règles de sûreté : elles ne se marchandent pas. Ce sont des contraintes du plan, et leur criticité dit combien il reste de jeu. Les <b>molles</b> sont des coûts : chacune pèse dans le choix du plan, jusqu'à trois fois plus quand elle est au plus haut (poids × (1 + 2 × criticité)). Deux autres, la <b>connaissance</b> et l'<b>attente</b>, décident de rendre la main.</p>
     <div class="table-wrap"><table>
       <thead><tr><th>Criticité</th><th>Sorte</th><th>Portée</th><th>Ce qu'elle mesure</th></tr></thead>
       <tbody>
@@ -201,21 +219,38 @@
         <tr><td>Confort</td><td>molle</td><td>globale</td><td>le plus grand de |a| ÷ 2 m/s² et |à-coup| ÷ 3 m/s³</td></tr>
         <tr><td>Gêne causée</td><td>molle</td><td>les usagers qu'on coupe</td><td>le freinage qu'on impose à un autre, ÷ 4 m/s²</td></tr>
         <tr><td>Connaissance</td><td>locale</td><td>là où l'on est</td><td>1 − γ : la part du premier pas que les agents contexte ne couvrent pas ; au-delà de ½, le système rend la main</td></tr>
+        <tr><td>Attente</td><td>relais</td><td>l'AMAS vitesse, à l'arrêt</td><td>le temps passé arrêté sans raison (ni feu, ni stop, ni usager) ÷ 10 s ; ÷ 20 s si la voiture est coincée dans la mauvaise voie ; au-delà de 1, le système rend la main</td></tr>
         <tr><td>Adhérence</td><td>montrée</td><td>la voiture</td><td>√(a long² + a lat²) ÷ (μ g) : la part du cercle d'adhérence utilisée ; affichée avec le vrai μ, que le système ignore ; elle n'agit pas</td></tr>
       </tbody>
     </table></div>
-    <p><b>La règle de coopération</b> est celle de <code>Criticite.lean</code> : un agent de commande aide le plus critique de son voisinage, et ce qu'il fait ne rend aucun autre agent aussi critique que celui qu'il aide. Le voisinage de l'accélérateur : les contraintes de vitesse et du trafic, les coûts, et l'agent « tenue » du volant ; celui du volant : ses contraintes latérales et ses coûts. Quand aucun plan ne tient les dures, même sans marge, l'accélérateur minimise d'abord la pire des violations (rapportée à son échelle), puis leur somme : il aide la plus critique. Démontré : si chaque aide respecte la règle, un potentiel (la somme des (n + 1)^criticité) baisse à chaque aide, et l'auto-organisation converge (<code>Criticite.convergence</code>).</p>
+    <h3>La règle de coopération, et où elle s'applique</h3>
+    <p class="regarder"><b>Aider le plus critique, sans rendre personne aussi critique que lui.</b> C'est la règle de <code>Criticite.lean</code>. On y démontre que, si chaque aide la respecte, un potentiel (la somme des (n + 1)<sup>criticité</sup>) baisse à chaque aide : les agents ne peuvent pas tourner en rond (<code>Criticite.convergence</code>).</p>
+    <p>Cette règle ne gouverne pas toute la conduite. Le choix ordinaire d'un plan est une optimisation sous contraintes, où les criticités donnent les poids. La règle juge les <em>aides</em>, quand un agent agit pour un autre. Voici, pour chaque décision, ce qui la respecte vraiment.</p>
+<!-- REGLE-AIDE -->
   </section>
 
   <section class="props" aria-labelledby="s-decision">
     <h2 id="s-decision">Comment il décide</h2>
-    <h3>Le bouclier, et le tube</h3>
-    <p>Un plan est prévu sur le modèle appris. La vraie trajectoire s'en écarte : à chaque pas, au plus de l'erreur que les agents annoncent, et cet écart se compose. Le <b>bouclier</b> exige que le plan tienne chaque règle avec cette marge : alors la vraie trajectoire la tient aussi (<code>bouclier</code>, <code>CommandeApprise.lean</code>). Si personne ne corrige l'écart, la marge croît sans fin avec l'horizon (<code>borne_ouverte_croit</code>, <code>Tube.lean</code>) : au volant, elle dépassait la voie au bout de 2,5 s, et le système rendait la main dans chaque virage. Le <b>tube</b> suppose que l'écart est corrigé, pendant l'horizon, par un correcteur calculé sur le modèle appris ; si cette boucle corrigée contracte, une marge fixe tient à tout horizon (<code>tube_uniforme</code>, <code>bouclier_tube</code>). Le volant prend, plan par plan, la plus petite des deux marges.</p>
+    <h3 id="s-bouclier" style="scroll-margin-top: 64px">Le bouclier, et le tube</h3>
+    <p>Un plan est prévu sur le modèle appris, et la vraie trajectoire s'en écarte un peu à chaque pas. Le <b>bouclier</b> additionne ces écarts, au pire de ce que les agents annoncent, et exige que le plan tienne chaque règle avec cette marge. Si les erreurs annoncées couvrent les vraies, la vraie trajectoire tient alors les règles aussi (<code>bouclier</code>, <code>CommandeApprise.lean</code>).</p>
+    <p>Mais si personne ne corrige l'écart, la marge grandit sans fin avec l'horizon (<code>borne_ouverte_croit</code>, <code>Tube.lean</code>). Au volant, elle dépassait la largeur de la voie au bout de 2,5 s, et le système rendait la main dans chaque virage. Le <b>tube</b> suppose qu'un correcteur, calculé sur le modèle appris, ramène la voiture vers le plan. Si cette boucle corrigée contracte, une marge fixe suffit à tout horizon (<code>tube_uniforme</code>, <code>bouclier_tube</code>). À chaque plan, le volant prend la plus petite des deux marges.</p>
     <h3>Deux AMAS qui se garantissent l'un l'autre</h3>
     <p>L'AMAS volant suit la trajectoire que prévoit l'AMAS vitesse ; l'AMAS vitesse suppose que le volant tient sa voie. Chacun garantit ce que l'autre suppose, avec un pas de décalage : alors les deux garanties tiennent toujours (<code>garanties_croisees</code>) ; sans ce décalage, deux garanties qui se supposent l'une l'autre ne prouvent rien (<code>circulaire_insuffisant</code>). Concrètement, le volant ne suppose pas la vitesse prévue, mais toute vitesse dans la marge que garantit l'AMAS vitesse.</p>
-    <p>Quand le volant ne peut plus garantir son couloir ou son accélération latérale, sa criticité monte. Si elle dépasse celles de l'AMAS vitesse, il est aidé, selon la règle prouvée dans <code>Criticite.lean</code> : aider le plus critique du voisinage, sans rendre personne aussi critique que lui. L'agent « tenue » impose au plan de vitesse une vitesse plafond sur les 2,5 s qui viennent, celle qui ramène l'accélération latérale à 2,5 m/s², jamais plus vite à atteindre qu'en freinant à 2 m/s² ; si c'est un changement de voie annoncé que le volant ne peut pas tenir, l'agent « manœuvre » y renonce. Le progrès, une criticité molle, en souffre : c'est la hausse permise. Chaque aide est vérifiée pendant le trajet par le test <code>aideVerifiee</code> de <code>Tube.lean</code> : si le test réussit, la règle tient à ce pas et le potentiel de criticité baisse (<code>aideVerifiee_potentiel</code>).</p>
+    <p>Quand le volant ne peut plus garantir son couloir ou son accélération latérale, sa criticité monte. Si elle dépasse toutes celles de l'AMAS vitesse, il demande de l'aide, de l'une de ces deux façons :</p>
+    <ul>
+      <li><b>Ralentir.</b> L'agent « tenue » pose une vitesse plafond sur les 2,5 s qui viennent : celle qui ramène l'accélération latérale à 2,5 m/s², sans jamais demander de freiner à plus de 2 m/s².</li>
+      <li><b>Renoncer.</b> Si c'est un changement de voie annoncé que le volant ne peut pas tenir, l'agent « manœuvre » l'annule.</li>
+    </ul>
+    <p>Le test <code>aideVerifiee</code> de <code>Tube.lean</code> regarde, une demi-seconde plus tard, si la règle d'aide a été respectée. Quand il réussit, le potentiel de criticité a baissé (<code>aideVerifiee_potentiel</code>). Il constate, il n'empêche pas : cette aide agit même s'il échoue, et <a href="#s-limites">elle n'agit presque jamais</a>.</p>
     <h3>Rendre la main</h3>
-    <p>Le système conduit tant que ses deux AMAS savent : leur premier pas est couvert par des agents qui l'ont appris (γ ≥ ½), et un plan existe qui tient la sûreté. Sinon il rend tout, pédales et volant, au conducteur ; il reprend quand ses plans savent de nouveau, après 2 s au moins. Une demande de main est <em>utile</em> si, dans une copie du monde où personne ne reprend, son plan serait sorti de la sûreté dans les 4 s ; une <em>fausse alerte</em> sinon. Un pas hors sûreté est imputé à qui conduisait au moment où la règle a été franchie.</p>
+    <p>Le système conduit tant que trois conditions tiennent :</p>
+    <ul>
+      <li>le premier pas de ses deux plans est couvert par des agents qui l'ont appris (γ ≥ ½) ;</li>
+      <li>les deux plans tiennent les règles, garantis ou en repli ;</li>
+      <li>la voiture n'est pas arrêtée sans raison depuis trop longtemps (l'attente ne dépasse pas 1).</li>
+    </ul>
+    <p>Sinon il rend tout, pédales et volant, au conducteur. Il reprend après 2 s au moins, quand ses plans savent de nouveau et que la voiture est dans sa voie.</p>
+    <p>Un pas hors sûreté est imputé à qui conduisait quand la règle a été franchie. La dernière comparaison est plus sévère : le système répond aussi de ce qui arrive dans les 2 s après qu'il a rendu la main. Dans les premières étapes, une demande de main est dite <em>utile</em> si, sans reprise, le plan du système serait sorti de la sûreté dans les 4 s ; c'est une <em>fausse alerte</em> sinon.</p>
     <h3>Ce qui est prouvé, mesuré, ouvert</h3>
     <div class="table-wrap"><table>
       <thead><tr><th></th><th>Ce qui</th><th>Où</th></tr></thead>
@@ -224,6 +259,7 @@
         <tr><td>Prouvé</td><td>Deux AMAS qui se garantissent l'un l'autre avec un pas de décalage tiennent leurs garanties à tout pas.</td><td><code>garanties_croisees</code></td></tr>
         <tr><td>Prouvé</td><td>Des aides qui respectent la règle de criticité ne tournent pas en rond : le potentiel baisse à chacune.</td><td><code>Criticite.potentiel_mouvement</code>, <code>aideVerifiee_potentiel</code></td></tr>
         <tr><td>Prouvé</td><td>Avec la borne conforme, chaque agent rate sa borne au plus une fraction α des pas, à une constante près, sur toute suite d'erreurs ; un pas qui sort de la limite est un pas raté.</td><td><code>rates_proches</code>, <code>violations_bornees</code></td></tr>
+        <tr><td>Supposé</td><td>Les erreurs annoncées couvrent les vraies à chaque pas du plan. Le système n'exige la couverture que pour le premier pas ; plus loin, là où aucun agent ne sait, il prend une erreur par défaut. Pour l'usager de devant, il suppose un freinage à fond au tout début, puis rien de pire que ce que prévoit son agent, erreur comprise. Pour celui de derrière, qu'il peut freiner à 3 m/s² après 0,4 s.</td><td><a href="#s-limites">les limites</a></td></tr>
         <tr><td>Vérifié en route, non prouvé</td><td>La boucle corrigée du modèle appris contracte (sinon la marge en boucle ouverte est prise). Le taux de ratés de chaque borne, mesuré à chaque trajet (entre 4,8 % et 5,8 % pour 5 % visés).</td><td>la mesure</td></tr>
         <tr><td>Mesuré</td><td>Les pas hors sûreté, qui les fait, les demandes de main, la part des aides qui respectent la règle.</td><td><a href="#s-mesure5">la mesure</a></td></tr>
       </tbody>

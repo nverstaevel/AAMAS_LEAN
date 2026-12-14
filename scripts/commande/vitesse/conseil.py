@@ -27,7 +27,8 @@ import os, sys, json, time, copy, numpy as np, jax, jax.numpy as jnp, cvxpy as c
 ici = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(ici))
 import kcell as K, monde as W
 
-T = 20; DT = W.DT; ULO, UHI = -4., 2.
+T = int(os.environ.get('HORIZON_L', 20)); DT = W.DT;   # HORIZON_L : l'horizon du plan de vitesse, en pas de 0,5 s
+ULO, UHI = -4., 2.
 VEHICULE = os.environ.get('VEHICULE', 've')                       # 've' (électrique) ou 'essence'
 DENSE = os.environ.get('DENSE', '1') == '1'                         # le monde à trafic dense (croisements, piétons)
 ECH = jnp.array([30., 3., 3., .07]); EY = jnp.array([1., 20. if VEHICULE == 've' else 40.])   # échelles : entrées (v, u', u, pente), sorties (Δv, kJ)

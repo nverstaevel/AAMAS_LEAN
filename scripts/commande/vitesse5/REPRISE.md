@@ -41,7 +41,7 @@ Mesure (reprend sur les routes manquantes) :
 
 Trajet de la page, puis assemblage et menu :
 
-    venv/bin/python vitesse5/page/trace5.py
+    zsh vitesse5/page/trace5.sh && python3 vitesse5/page/range5.py
     python3 vitesse/page/assemble.py && cd ../.. && python3 scripts/menu.py
 
 Lean : `lake build AMAS.Tube` depuis la racine.
@@ -164,3 +164,19 @@ final2.sh et ses chariot2.py suspendus par kill -STOP pour les essais conformes 
 - Caches de cartes (`_CARTES`, `_CACHE`) rangés par id(R), adresse que Python réutilise : corrigés (comparaison à la route elle-même). Aucune mesure v5 touchée :
   les 35 trajets du conducteur seul (36–40, 46–75), rejoués chacun dans son processus, redonnent les chiffres mesurés. Idem pour la v4 (26–29, 31–35).
   Non vérifiable pour le partage v4 « a priori » : le code de la v4 a changé depuis, ses trajets partagés ne se rejouent plus à l'identique.
+
+## Corrections du 14 décembre 2026 (défauts vus sur 100 km)
+
+- Compteur (`vitesse4/conseil.py: violations, coupe_qui`) : la v5 ne reconnaissait aucun véhicule (deux copies de la classe Vehicule) ; un clignotant ne
+  compte plus comme une voie occupée ; insertion à qui a lancé le changement. Ancien : COMPTEUR_ANCIEN=1. Carte : CARTE_ANCIENNE=1.
+  Les pas hors sûreté des mesures 36–75 viennent de l'ancien compteur : à recompter.
+- Système (`vitesse5/conseil.py`) : contrainte « insertion » tenue du clignotant à la fin ; départ seulement si garanti ; avance au pas vers un stop
+  (CHANGE_ANCIEN=1 pour l'ancien) ; place gardée dans la mauvaise voie, changement fini, main rendue à l'arrêt sans raison (PLACE=0 sans).
+- Conducteur réaliste : `vitesse5/conducteur.py` (W.Conducteur = conducteur.Conducteur).
+- Essayés et laissés de côté : RAPPROCHE_V (reprises du volant, −8 %), horizons (HORIZON_V, HORIZON_L : gardés à 2,5 s et 10 s).
+- Comparaison sur 48 routes neuves 910336–910383 : `donnees/corrections/`, page `corrections5.py`. Routes d'essai vues jusqu'à 910383.
+- Conformité à la règle d'aide (Criticite.lean, test aideVerifiee), revue le même jour : l'avance au pas est une aide à « progrès », testée avant d'agir
+  (criticités prévues, 100 niveaux) ; l'attente est un agent avec sa criticité (mêmes trajets qu'avec le minuteur) ; les changements de voie sont comptés, pas
+  contraints (48 sur 134 dans la règle) ; l'aide du volant est constatée après coup (30 réelles sur 1745 demandes, 11 dans la règle). Le choix ordinaire d'un
+  plan est une optimisation sous contraintes : la convergence n'en dit rien. Fichiers `<route>-regle.json` : la version finale (8 trajets sur 48 diffèrent de `place`).
+- Reste : reprises en main (~550 pour 100 km), plans introuvables presque à l'arrêt dans les bouchons, main rendue en virage, recompte, mesure finale (76+ ou 1000024+).

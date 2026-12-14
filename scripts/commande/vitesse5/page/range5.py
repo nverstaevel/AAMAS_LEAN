@@ -4,12 +4,12 @@ usage, depuis scripts/commande : python3 vitesse5/page/range5.py"""
 import os, json, gzip, base64, glob
 ici = os.path.dirname(os.path.abspath(__file__)); DON = os.path.join(ici, '../../donnees/'); DOCS = os.path.join(ici, '../../../../docs/trajets/'); os.makedirs(DOCS, exist_ok=True)
 index = []
-for r in range(66, 76):
-    F = [f'{DON}trace5-{r}-{m}.json' for m in ('conducteur', 'partage', 'preavis')]
+for r in range(910336, 910346):
+    F = [f'{DON}trace5-{r}-{m}.json' for m in ('conducteur', 'ancien', 'corrige')]
     if not all(map(os.path.exists, F)): print('manque', r); continue
     D = {}; [D.update(json.load(open(f))) for f in F]; brut = json.dumps(D, separators=(',', ':')); R = D['route']
     x, y = R['x'][::10], R['y'][::10]; modes = {}   # un point tous les 20 m
-    for m in ('preavis', 'partage', 'conducteur'):
+    for m in ('corrige', 'ancien', 'conducteur'):
         J = D[m]; qui = [0] * len(x); b = J['bilan']
         for s, q in zip(J['s'], J['qui']): qui[min(int(s / 20), len(x) - 1)] += 1 if q == 'systeme' else -1
         viol = sorted({round(s / 10) * 10 for s, v in zip(J['s'], J['viol']) if v})

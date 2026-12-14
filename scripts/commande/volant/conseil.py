@@ -22,7 +22,8 @@ import os, sys, json, time, copy, numpy as np, jax, jax.numpy as jnp, cvxpy as c
 ici = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(ici)); sys.path.insert(0, ici)
 import kcell as K, monde as W
 
-T = 25; DT = W.DT; DMAX = W.DMAX; YMAX = W.YMAX; ALAT = 3.; SECOUSSE = 5.
+T = int(os.environ.get('HORIZON_V', 25)); DT = W.DT;   # HORIZON_V : l'horizon du volant, en pas de 0,1 s
+DMAX = W.DMAX; YMAX = W.YMAX; ALAT = 3.; SECOUSSE = 5.
 ECH = jnp.array([20., .5, .2, .1, .1]); EY = jnp.array([.3, .05, .06])
 POIDS = {**dict(centrage=1., confort=.05, volant=200.), **json.loads(os.environ.get('POIDS', '{}'))}
 FRACTIONS = (.5, 0.); N_SQP = 2; RAYON = .05

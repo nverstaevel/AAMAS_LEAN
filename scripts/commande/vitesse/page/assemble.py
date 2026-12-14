@@ -36,7 +36,18 @@ _sp = importlib.util.spec_from_file_location('conforme5', V5 + 'conforme5.py'); 
 bref5, sec5 = bref5 + mc.bref(), sec5 + mc.section()
 _sp = importlib.util.spec_from_file_location('bilan5', V5 + 'bilan5.py'); mb = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(mb)
 bref5, sec5 = bref5 + mb.bref(), sec5 + mb.section()
-tete = r('recit-tete.html').replace('<!-- BREF-V5 -->', bref5)
+_sp = importlib.util.spec_from_file_location('corrections5', V5 + 'corrections5.py'); mk = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(mk)
+bref5, sec5 = mk.bref(), mk.section() + sec5   # les corrections d'abord : les mesures qui suivent datent de l'ancien compteur
+# les mesures d'avant les corrections : le titre, un résumé, et le détail replié
+RESUMES = {'s-mesure5': "Deux mesures, sur cinq routes neuves chacune (36 à 40, puis 46 à 50). La première a montré une erreur de conception : le système reprenait la main sur une voiture arrêtée sur le marquage. Corrigée, la seconde passe de 145 pas hors sûreté (conducteur seul) à 90 en partage, dont 14 pendant que le système conduisait.",
+           's-conforme': "Chaque groupe d'agents peut calibrer son erreur annoncée en route, avec une garantie prouvée en Lean. Sur 15 routes neuves, la promesse est tenue : environ 5 % de ratés pour 5 % visés. Mais les écarts ne baissent pas, et la borne reste une option.",
+           's-prevenir': "Presque tous les écarts du système tombaient sur un plan qu'il ne garantissait plus. On a donc essayé de prévenir le conducteur dès que la garantie tombe. Ses propres écarts baissent, pas ceux du trajet, et le préavis reste court : 1 s en médiane. C'est aussi une option, absente de la dernière comparaison.",
+           's-pertes': "Le plus souvent, c'est le véhicule de devant qui fait tomber la garantie (111 fois sur 148), et plus de la moitié du temps il faisait ce qu'on attendait de lui. Aucun signal essayé ne l'annonce nettement mieux que le hasard, et aider l'usager qui vient de surprendre a fait pire."}
+AVIS = '<p class="avertissement"><b>Mesuré avant les corrections de décembre 2026</b>, avec l\'ancien compteur : les pas hors sûreté restent à recompter.</p>'
+for ident, resume in RESUMES.items():
+    i = sec5.index('</h2>', sec5.index(f'<h2 id="{ident}"')) + len('</h2>'); j = sec5.index('</section>', i)
+    sec5 = sec5[:i] + f'\n    <p>{resume}</p>\n    {AVIS}\n    <details class="replie"><summary>Le détail</summary>' + sec5[i:j] + '</details>\n  ' + sec5[j:]
+tete = r('recit-tete.html').replace('<!-- BREF-V5 -->', bref5).replace('<!-- REGLE-AIDE -->', mk.regle())
 etapes = (r('recit-etapes.html').replace('<!-- CH1 -->', chapitre(c1, 'ch1', 2).replace('</span>Au volant</h2>', '</span>Le conseil de vitesse</h2>')).replace('<!-- MESURES-V123 -->', mes123)
           .replace('<!-- CH2 -->', chapitre(c4, 'ch2', 3)).replace('<!-- MESURE-V4 -->', m4.html())
           .replace('<!-- CH3 -->', chapitre(cv, 'ch3', 4)).replace('<!-- MESURE-VOLANT -->', mv))

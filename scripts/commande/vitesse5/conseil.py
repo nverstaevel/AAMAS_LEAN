@@ -88,10 +88,97 @@ if CONFORME: C4.lin, C4.suite_autres = _lin_conf, _autres_conf
 
 
 # ------------------------------------------------------------------ le plan lent : celui de la version 4
+# CHANGE_ANCIEN=1 : le comportement d'avant le 14 décembre 2026. Le clignotant comptait comme une voie occupée (Monde._occupation) : la
+# contrainte « insertion » (la voiture de derrière, sur la voie visée) disparaissait juste avant le départ, et « garanti » ne la couvrait pas.
+# Depuis : elle tient du clignotant à la fin du changement, dès le premier pas au départ ; un changement ne part, et ne s'annonce de plein
+# gré, que si son plan est entièrement garanti ; à l'arrêt trop loin d'un stop, la voiture avance au pas si ce plan-là est garanti.
+CHANGE_ANCIEN = os.environ.get('CHANGE_ANCIEN', '') == '1'
+# PLACE=0 : sans les trois règles ajoutées ensuite (14 décembre 2026), car exiger un départ garanti laissait la voiture au bout de la
+# mauvaise voie, sans place pour un changement garanti. Les valeurs sont des choix, pas des mesures.
+# 1. Dans la mauvaise voie (tournant, fin de voie), s'arrêter PLACE_M mètres plus tôt par voie à traverser. Une contrainte de plus ; la ligne
+#    dure reste celle d'avant pendant le changement. Si la voiture ne peut plus s'arrêter si tôt, la ligne recule d'autant (ligne_voie).
+# 2. Ne commencer un changement que si le plan parcourt au moins CHANGE_M mètres pendant sa durée ; sous 1,5 m/s il dure plus longtemps.
+# 3. L'agent « attente » : sa criticité monte avec le temps passé arrêté, et atteint 1 au bout de ATTENTE s sans raison, ou de ATTENTE_VOIE s
+#    dans la mauvaise voie sans pouvoir en changer (criticite_attente). Au-delà, aucun plan garanti ne l'aide : le relais rend la main jusqu'à 3 m/s.
+# La règle de coopération (Criticite.lean, testée comme aideVerifiee de Tube.lean) :
+# - avancer au pas est une aide à l'agent « progrès » ; elle n'est jouée que s'il est le plus critique et si le test réussit (avance) ;
+# - un changement de voie est jugé de la même façon, contre le plan « rester », mais seulement compté (regle_change) : il est choisi par le coût,
+#   parmi les plans garantis. Rendre la main sort du système : la règle et sa convergence n'en disent rien.
+PLACE = os.environ.get('PLACE', '1') != '0' and not CHANGE_ANCIEN
+PLACE_M, CHANGE_M, ATTENTE, ATTENTE_VOIE = 20., 12., 10., 20.
+def duree_change(v): return float(np.clip(-v + np.sqrt(v * v + 30.), W.DUREE, 8.)) if PLACE else W.DUREE   # 15 m en accélérant à 1 m/s²
 class Lent(C4.Conseil):
     """Le plan de la version 4, avec la manœuvre lue sur le monde (self.M.man) et la vitesse plafond que demande le volant."""
     def __init__(self, *a, **kw):
-        super().__init__(*a, **kw); self.vcap = None
+        super().__init__(*a, **kw); self.vcap = None; self.prudent = not CHANGE_ANCIEN; self.lignes = {}
+
+    def __call__(self, v, up):
+        U, c, P = super().__call__(v, up)
+        if self.prudent and c is None and v < .1 and P['statut'] == 'garanti' and float(U[0]) < .2 and self.stop_devant():
+            Q = self.avance(P, v, up)
+            if Q is not None: P = Q; self.U = P['U']; U = np.asarray(P['U'])
+        if c is not None and self.plans.get(None) is not None:   # le comptage seulement : changer aide-t-il le plus critique, sans rendre personne aussi critique ?
+            av, ap = self.crits_plan(self.plans[None]), self.crits_plan(P); a = max(av, key=av.get)
+            self.regle_change = (a, round(av[a], 3), aide_verifiee(av, {**dict.fromkeys(av, 0.), **ap}, a, 100))
+        return U, c, P
+
+    def crits_plan(self, P, k=-1):
+        """Les criticités que prévoit un plan : les dures (1 − jeu ÷ échelle, marge comprise, sur l'horizon), le progrès au pas k (la fin du
+        plan par défaut), le confort du premier pas, la gêne. L'énergie, moyenne lente, ne change pas d'un pas à l'autre : elle est laissée égale."""
+        borne = lambda x: float(np.clip(x, 0., 1.)); vd = max(float(C4.at(self.Rg['vdes'], float(P['S'][k]))), .1); u = float(P['U'][0])
+        return {**{n: borne(1. - j / C4.ECHELLE.get(n, 3.)) for n, j in P['jeux'].items()}, 'progres': borne(1. - float(P['V'][k]) / vd),
+                'confort': borne(abs(u) / 2.), 'gene': borne(P['gene'] / 4.)}
+
+    def ligne_voie(self, ligne, occ, n):
+        M = self.M; v = float(M.etat[0])
+        if not PLACE or M.man is not None or n == 0 or any(o != {M.k} for o in occ): return ligne
+        c = (round(ligne), M.k); L = self.lignes.get(c)
+        if L is None or M.s + v * v / 6. > L: L = self.lignes[c] = min(ligne, max(ligne - n * PLACE_M, M.s + v * v / 3. + 2.))   # retenue, pour ne pas glisser quand on tarde à freiner
+        return L
+
+    def finira(self, occ, P):
+        n = sum(len(o) > 1 for o in occ); return not PLACE or float(P['S'][n - 1]) - self.M.s >= CHANGE_M
+
+    def criticite_attente(self, v, P):
+        """L'agent « attente ». Il ne compte pas le temps passé arrêté pour une bonne raison (feu, stop, usager devant ou qui croise), sauf si c'est
+        la contrainte « voie » qui retient la voiture : elle est alors dans la mauvaise voie, et attendre ne l'aidera pas. Plus de 1 : à bout."""
+        M = self.M; self.immobile = self.immobile + DTL if v < .3 else 0.
+        voie = bool(P['jeux']) and 'voie' in P['jeux'] and min(P['jeux'], key=P['jeux'].get) == 'voie'; d = M.devant()
+        tient = any(-1 < I['s'] - 3 - M.s < 40 and ((I['type'] == 'feu' and W.W3.feu(I, M.t)[0] != 'vert') or (I['type'] == 'stop' and M.ego_marque < j)) for j, I in enumerate(M.R['inters'])) \
+            or (d is not None and d[0] < 15) or any(c['p_in'] - M.s < 15 and c['t0'] - M.t < 8 for c in M.conflits(M.s, v))
+        return self.immobile / ATTENTE if not tient else self.immobile / ATTENTE_VOIE if voie else 0.
+
+    def attend_trop(self, v, P):
+        """Appelé à chaque pas lent quand le système conduit : l'agent « attente » est-il à bout ? Alors le relais rend la main jusqu'à 3 m/s."""
+        if not PLACE: return False
+        if self.bloque is not None:
+            if v > 3.: self.bloque = None
+            return self.bloque is not None
+        if self.criticite_attente(v, P) > 1.: self.bloque, self.immobile = 'attente', 0.; self.M.blocages = getattr(self.M, 'blocages', 0) + 1
+        return self.bloque is not None
+
+    def stop_devant(self):
+        M = self.M; return any(I['type'] == 'stop' and M.ego_marque < j and 1. < I['s'] - 3. - M.s < 20. for j, I in enumerate(M.R['inters']))
+
+    def avance(self, P, v, up):
+        """À l'arrêt avant un stop, trop loin de la ligne : avancer au pas. Le QP remettait toujours l'avance à plus tard. Deux pas d'accélération
+        puis l'arrêt ; accepté seulement si toutes les contraintes tiennent avec toute la marge, comme n'importe quel plan garanti, et si c'est une
+        aide au sens de Criticite.lean."""
+        M = self.M; occ = [{M.k}] * TL
+        for u0, fin in [(u0, fin) for u0 in (1., .8, .6, .4) for fin in (0., .2, .5, 1.)]:   # fin : le frein qui tient la voiture arrêtée ensuite
+            U = jnp.array([u0, u0] + [-u0] * 2 + [-fin] * (TL - 4))
+            V, S, Ee, eps, g, GV, GS, _ = [np.asarray(x) for x in C4.lin(self.E, self.o, self.Rg, jnp.float64(v), jnp.float64(up), jnp.float64(M.s), U, self.eps0)]
+            Mv = np.cumsum(eps[:, 0]); Ms = np.cumsum(Mv) * DTL; rows = self.contraintes(occ, self.autres(occ, S, V), V, S, Mv, Ms, 1., GV, GS); jeu = min([b for _, b, _, _ in rows] + [10.])
+            if jeu < -1e-3 or g[0] < .5: continue
+            jeux = {}
+            for _, b, nom, _ in rows: jeux[nom] = min(jeux.get(nom, 10.), b)
+            Q = {**P, 'U': U, 'V': V, 'S': S, 'E': Ee, 'eps': eps, 'g': g, 'Mv': Mv, 'Ms': Ms, 'jeu': jeu, 'jeux': jeux}
+            # la règle de coopération : le progrès est le plus critique, il le devient strictement moins, et personne ne devient aussi critique que lui
+            av, ap = {**self.crits_plan(P, 0), 'progres': 1. - v / max(float(C4.at(self.Rg['vdes'], M.s)), .1)}, self.crits_plan(Q, 0)
+            if max(av, key=av.get) != 'progres' or not aide_verifiee(av, ap, 'progres', 100): M.avances_refusees = getattr(M, 'avances_refusees', 0) + 1; continue
+            M.avances = getattr(M, 'avances', 0) + 1
+            return Q
+        return None
 
     def manoeuvres(self):
         M = self.M; v = float(M.etat[0])
@@ -103,7 +190,7 @@ class Lent(C4.Conseil):
         if self.interdit is None or M.t > self.interdit:
             for c, nom in ((M.k + 1, 'gauche'), (M.k - 1, 'droite')):
                 if lo <= c <= hi and W.W4.voie_ok(M.R, c, M.s - W.W3.LONGUEUR, M.s + max(v, 5.) * W.DUREE + 20):
-                    out.append((nom, c, [{M.k, c} if k < C4.NCHG else {c} for k in range(TL)]))
+                    n = int(np.ceil(duree_change(v) / DTL)); out.append((nom, c, [{M.k, c} if k < n else {c} for k in range(TL)]))
         return out
     interdit = None
 
@@ -215,6 +302,13 @@ def solveurs_neufs():
 PARAM = os.environ.get('PARAM', '1') == '1'
 
 
+# RAPPROCHE_V : quand la première consigne du volant sort de ce que les agents connaissent, la ramener vers la consigne connue la plus
+# proche. 1 : seulement si le plan obtenu est garanti à pleine marge. 2 : aussi si aucune marge ne baisse (la règle du plan de vitesse ;
+# le plan n'est alors pas garanti). Vide : rendre la main, comme dans toutes les mesures jusqu'au 13 décembre 2026.
+RAPPROCHE_V = os.environ.get('RAPPROCHE_V', '')
+couverture = jax.jit(lambda E, o, v, vy, r, da, dcs, eps0: jax.vmap(lambda dc: CV.pas(E, o, v, vy, r, da, dc, eps0)[4])(dcs), static_argnums=1)
+
+
 class Volant:
     """L'agent « direction » et ses agents contraintes : rester dans le couloir, ≤ 3 m/s² latéraux, à-coup ≤ 5 m/s³."""
     def __init__(self, E, o, M, eps0):
@@ -286,6 +380,22 @@ class Volant:
         for _, b, nom, _ in rows: jeux[nom] = min(jeux.get(nom, 10.), b)
         if min(jeux.values()) >= -1e-3: statut = 'garanti'
         elif statut == 'garanti': statut = 'invérifié'
+        if RAPPROCHE_V and g[0] < .5 and float(M.etat[0]) > 1. and statut not in ('echec', 'intenable'):
+            # la première consigne sort de la région des agents. Le théorème (Tube.lean, hc : Couvert) demande un plan couvert : on prend la
+            # consigne connue la plus proche, le reste du plan inchangé à la vitesse de braquage près, et on revérifie tout à pleine marge.
+            U1, da = np.asarray(U, float), float(M.da); dcs = np.clip(da + np.linspace(-.09, .09, 61), -DMAX, DMAX)
+            ok = np.asarray(couverture(E, o, jnp.float64(M.etat[0]), z0[0], z0[1], z0[2], jnp.array(dcs), self.eps0)) >= .5
+            if ok.any():
+                U2 = U1.copy(); U2[0] = dcs[ok][np.argmin(np.abs(dcs[ok] - U1[0]))]
+                for k in range(1, T): U2[k] = np.clip(U1[k], U2[k - 1] - W.DRATE * DT * 1.5, U2[k - 1] + W.DRATE * DT * 1.5)
+                y2, ep2, ay2, eps2, g2, A2, B2, Gy2, Gp2, Ga2 = [np.asarray(x) for x in lin_v(*args(jnp.array(U2)))]
+                (Mey2, May2, Mu2), q2 = marges_v(eps2, Vk, A2, B2, ay2, ep2, Mvk); j2 = {}
+                for _, b, nom, _ in self.contraintes(y2, ay2, Mey2, May2, 1., Gy2, Ga2, ylo, yhi): j2[nom] = min(j2.get(nom, 10.), b)
+                ays = np.concatenate([hist[1:], ay2]); sec2 = np.abs(ays[5:] - ays[:-5]) / .5
+                tient = min(j2.values()) >= -1e-3 and np.all(np.abs(U2) <= DMAX - Mu2 + 1e-6) and np.all(sec2[5:] <= SECOUSSE + 1e-2)
+                if g2[0] >= .5 and (tient or (RAPPROCHE_V == '2' and min(j2.values()) >= min(min(jeux.values()), 0.) - 1e-3)):
+                    statut = 'garanti' if tient else 'invérifié'; U = jnp.array(U2); self.rapproches = getattr(self, 'rapproches', 0) + 1
+                    y, ay, g, Mey, May, jeux, quelle = y2, ay2, g2, Mey2, May2, j2, q2
         self.U = U
         return np.asarray(U), dict(statut=statut, y=y, ay=ay, g=g, Mey=Mey, May=May, jeux=jeux, marge=quelle, Vk=Vk, ylo=ylo, yhi=yhi, yr=yr)
 
@@ -336,17 +446,17 @@ PREAVIS = os.environ.get('PREAVIS', '') == '1'; PREAVIS_TR = float(os.environ.ge
 # cessent d'être garantis justement quand le monde sort des prévisions) ; 'courant' (continuer à replanifier, sur le meilleur plan
 # en repli, en prévenant, et rendre la main au bout de PREAVIS_TR ; un plan en échec ou intenable est rendu tout de suite).
 PREAVIS_MODE = os.environ.get('PREAVIS_MODE', 'courant')
-H_LENT, H_VOLANT = 10., 2.5
+H_LENT, H_VOLANT = DTL * TL, DT * T   # 10 s et 2,5 s par défaut
 # AIDE=1 : un usager dont la surprise (|Δv réel − prévu| ÷ erreur annoncée) dépasse AIDE_Z devient critique pendant AIDE_DUREE
 # secondes ; le plan lent l'aide en prenant son pire cas (freinage à fond) sur AIDE_K pas lents (0,5 s chacun) au lieu d'un seul.
 AIDE = os.environ.get('AIDE', '') == '1'; AIDE_Z = float(os.environ.get('AIDE_Z', 1.)); AIDE_DUREE = float(os.environ.get('AIDE_DUREE', 3.))
 AIDE_K = int(os.environ.get('AIDE_K', 4))
 JRN = bool(os.environ.get('JOURNAL'))   # journal de diagnostic : jeux du plan lent, usagers en cause, surprise de chacun
-def aide_verifiee(avant, apres, a):
-    """Le test aideVerifiee de Tube.lean, sur les criticités ramenées à des niveaux entiers (0 à 10) : l'agent aidé est
+def aide_verifiee(avant, apres, a, niveaux=None):
+    """Le test aideVerifiee de Tube.lean, sur les criticités ramenées à des niveaux entiers (0 à 10, ou 0 à niveaux) : l'agent aidé est
     strictement moins critique après, et tout agent est au plus aussi critique qu'avant, ou moins critique que l'aidé ne
     l'était. (Les agents de l'adhérence sont regardés comme les autres.)"""
-    n = lambda c: int(np.floor(NIVEAUX * min(max(c, 0.), 1.) + 1e-9))
+    n = lambda c: int(np.floor((niveaux or NIVEAUX) * min(max(c, 0.), 1.) + 1e-9))
     ca = n(avant[a])
     return bool(n(apres[a]) < ca and all(n(apres[b]) <= n(avant.get(b, 0.)) or n(apres[b]) < ca for b in apres))
 
@@ -430,6 +540,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
                 Ul, c_sys, info_l = L(v, up)
                 u_l = float(Ul[0])
                 sait_l = info_l['statut'] not in ('echec', 'intenable') and float(info_l['g'][0]) >= .5
+                if (qui == 'systeme' or L.bloque is not None) and L.attend_trop(v, info_l): sait_l = False
         # ---- le pas rapide : le volant, toutes les 0,1 s
         if Vo is not None:
             if v > 1.:
@@ -492,7 +603,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
                 if PREAVIS and info_l is not None:   # les plans garantis qu'on applique : ceux qu'on pourra suivre ensuite
                     if lent_pas and info_l['statut'] == 'garanti' and float(info_l['g'][0]) >= .5: PG['l'] = (np.asarray(Ul).ravel(), M.t)
                     if info_v['statut'] == 'garanti' and float(info_v['g'][0]) >= .5: PG['v'] = (np.asarray(Uv).ravel(), M.t)
-                if lent_pas and c_sys is not None: M.change(c_sys); J['changements'] += 1
+                if lent_pas and c_sys is not None: M.change(c_sys, duree_change(v), 'systeme'); J['changements'] += 1; J.setdefault('regle_change', []).append(getattr(L, 'regle_change', None))
                 cond.d = dc   # les mains sur le volant : il le sent tourner
             else:
                 if qui == 'systeme':
@@ -571,6 +682,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
                                                         if st['etat'] == 'traverse' and -40 < M.R['passages'][ip]['s'] - M.s < 160],
                                                      V=np.round(info_l['V'], 2).tolist() if info_l else None, jeux={k: round(float(x), 2) for k, x in info_l['jeux'].items()} if info_l else {}))
             if info_v is not None: J.setdefault('plan_v', []).append(dict(y=np.round(info_v['y'], 3).tolist(), Mey=np.round(info_v['Mey'], 3).tolist()))
+    J['rapproches'] = getattr(Vo, 'rapproches', 0)
     J['duree'] = M.t; J['distance'] = M.s; J['energie'] = e_tot / 1e3
     if CONFORME: J['conforme'] = cf_etat()
     mod = {**mod, 'E': E, 'Ea': Ea, 'Ev': Ev}

@@ -40,6 +40,9 @@ TYPES = dict(   # longueur, facteur de vitesse voulue, temps inter-véhicules, a
 )
 
 
+CARTE_ANCIENNE = os.environ.get('CARTE_ANCIENNE', '') == '1'   # les mesures faites avant le 13 décembre 2026
+
+
 # ------------------------------------------------------------------ la route à voies
 def route(graine, longueur=4000.):
     """La route de la version 3 (même graine, même géométrie), plus ses voies, ses zones de densité, ses véhicules arrêtés."""
@@ -76,6 +79,15 @@ def route(graine, longueur=4000.):
     for P in R['passages']:
         i = int(P['s']); nl = imax[i] - imin[i] + 1
         P['w'] = P['w'] * (nl * LV + 1.) / W3.LARGEUR
+    # tourner à gauche depuis la voie k raccourcit le rayon de k · LV : avec 12 m sur la voie de droite, il restait 5 m, 1,5 m, ou moins
+    # que zéro, sur la voie de gauche (braquage minimal de la voiture : environ 5 m). On élargit ces tournants-là (environ 6 % des routes)
+    # pour que la voie de gauche garde 8,5 m, comme à deux voies ; les autres routes ne changent pas. CARTE_ANCIENNE=1 : comme avant.
+    if not CARTE_ANCIENNE:
+        for I in R['inters']:
+            i = int(I['s']); g = int(imax[i:i + 45].max())
+            if I['tourne'] > 0 and g >= 2:
+                I['rayon'] = 12. + (g - 1) * LV; m = int(np.pi / 2 * I['rayon']); R['kappa'][i:i + m] = 1. / I['rayon']
+                R['cap'] = np.concatenate([[0.], np.cumsum(R['kappa'][:-1])]); R['x'] = np.cumsum(np.cos(R['cap'])); R['y'] = np.cumsum(np.sin(R['cap']))
     R.update(imin=imin, imax=imax, dens=dens, zones=zones, arrets=arrets,
              vdes_droit=None, ints=np.array([I['s'] for I in R['inters']]), pass_s=np.array([P['s'] for P in R['passages']]))
     return R
@@ -109,7 +121,7 @@ def vitesses(R):
         return v
     kd = R['kappa'].copy()
     for I in R['inters']:
-        if I['tourne']: a = int(I['s']); kd[a:a + int(np.pi / 2 * 12) + 2] = 0.
+        if I['tourne']: a = int(I['s']); kd[a:a + int(np.pi / 2 * I.get('rayon', 12)) + 2] = 0.
     _CARTES.update(R=R, v=(anticipe(R['kappa']), anticipe(kd))); return _CARTES['v']
 
 

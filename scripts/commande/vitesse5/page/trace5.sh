@@ -1,8 +1,7 @@
 #!/bin/zsh
-# SOLVEUR_GARDE=1 : les solveurs étaient gardés d'un trajet à l'autre pendant cette mesure.
-# Rejoue pour la page les dix routes de la dernière mesure (66 à 75) : quatre processus, les mêmes que ceux de mesure-preavis.sh.
+# Rejoue pour la page les dix premières routes neuves de la comparaison des corrections, trois conduites chacune (huit à la fois).
 cd "$(dirname "$0")/../.."
-for l in 66 71; do for v in ref pv; do
-  SOLVEUR_GARDE=1 LOT=$l VARIANTE=$v nice venv/bin/python vitesse5/page/trace5.py > donnees/trace5-$v-$l.log 2>&1 &
-done; done; wait
-echo "conduites rejouées : $(ls donnees/trace5-*-*.json | wc -l) sur 30"; grep -h -o "DIFF.*" donnees/trace5-{ref,pv}-*.log
+export XLA_FLAGS="--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1" VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1
+for r in $(seq 910336 910345); do for c in conducteur ancien corrige; do echo $r $c; done; done |
+  caffeinate -i xargs -P 8 -L 1 sh -c 'venv/bin/python vitesse5/page/trace5.py $0 $1 > donnees/trace5-$0-$1.log 2>&1'
+echo "conduites rejouées : $(ls donnees/trace5-9103*.json | wc -l) sur 30"; grep -l "DIFF" donnees/trace5-9103*.log

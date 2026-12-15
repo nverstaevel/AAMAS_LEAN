@@ -4,7 +4,7 @@ usage, depuis scripts/commande : python3 vitesse5/page/range5.py"""
 import os, json, gzip, base64, glob
 ici = os.path.dirname(os.path.abspath(__file__)); DON = os.path.join(ici, '../../donnees/'); DOCS = os.path.join(ici, '../../../../docs/trajets/'); os.makedirs(DOCS, exist_ok=True)
 index = []
-for r in range(910336, 910346):
+for r in range(910388, 910398):
     F = [f'{DON}trace5-{r}-{m}.json' for m in ('conducteur', 'ancien', 'corrige')]
     if not all(map(os.path.exists, F)): print('manque', r); continue
     D = {}; [D.update(json.load(open(f))) for f in F]; brut = json.dumps(D, separators=(',', ':')); R = D['route']

@@ -122,6 +122,8 @@ PARAM = os.environ.get('PARAM', '1') == '1'
 class Conseil:
     def ligne_voie(self, ligne, occ, n): return ligne   # où s'arrêter dans la mauvaise voie (Lent, version 5, garde de la place)
     def finira(self, occ, P): return True              # le changement ira-t-il à son terme ?
+    def aide_change(self, P0, P, c): return True       # changer est-il une aide, au sens de Criticite.lean ? (Lent, version 5)
+    def aide_savoir(self, av, ap): return True         # ramener la consigne là où des agents savent : de même
     prudent = False   # la version 4 reste telle qu'elle a été mesurée ; la version 5 le met à vrai (conseil.Lent)
     def __init__(self, E, o, Ea, oa, M, eps0, epsa, vt=(0., 0.)):
         self.E, self.o, self.Ea, self.oa, self.M = E, o, Ea, oa, M
@@ -371,7 +373,7 @@ class Conseil:
                 if g2[0] < .5: continue
                 Mv2 = np.cumsum(eps2[:, 0]); Ms2 = np.cumsum(Mv2) * DT
                 rows2 = self.contraintes(occ, objs, V2, S2, Mv2, Ms2, 1., GV2, GS2); j2 = min([b for _, b, _, _ in rows2] + [10.])
-                if j2 >= min(jeu, 0.) - 1e-3:
+                if j2 >= min(jeu, 0.) - 1e-3 and self.aide_savoir((rows, g, V, S, Ee, U, up), (rows2, g2, V2, S2, E2, U2, up)):
                     U, V, S, Ee, eps, g, Mv, Ms, rows, jeu = U2, V2, S2, E2, eps2, g2, Mv2, Ms2, rows2, j2
                     statut = 'garanti' if jeu >= -1e-3 else 'invérifié'; break
         # le coût de la manœuvre, pour comparer : progression, énergie, confort du plan ; gêne causée à celui qu'on coupe
@@ -396,7 +398,7 @@ class Conseil:
         plans = {}
         for nom, c, occ in self.manoeuvres():
             P = self.planifie(occ, U0, v, up); plans[c] = P
-            if self.prudent and c is not None and (P['statut'] != 'garanti' or not self.finira(occ, P)): continue   # pas de changement de voie sans plan entièrement garanti
+            if self.prudent and c is not None and (P['statut'] != 'garanti' or not self.finira(occ, P) or not self.aide_change(plans[None], P, c)): continue   # pas de changement de voie sans plan entièrement garanti
             fin = occ[-1]; kf = next(iter(fin))
             place = 0.
             if besoin is not None: place += abs(kf - besoin) * (1. - (R['inters'][i]['s'] - M.s) / 300.)

@@ -180,3 +180,23 @@ final2.sh et ses chariot2.py suspendus par kill -STOP pour les essais conformes 
   contraints (48 sur 134 dans la règle) ; l'aide du volant est constatée après coup (30 réelles sur 1745 demandes, 11 dans la règle). Le choix ordinaire d'un
   plan est une optimisation sous contraintes : la convergence n'en dit rien. Fichiers `<route>-regle.json` : la version finale (8 trajets sur 48 diffèrent de `place`).
 - Reste : reprises en main (~550 pour 100 km), plans introuvables presque à l'arrêt dans les bouchons, main rendue en virage, recompte, mesure finale (76+ ou 1000024+).
+
+## Des aides qui respectent la théorie (14–15 décembre 2026)
+
+- Diagnostic : la règle d'aide échouait d'abord à cause des criticités. Une règle dure tenue avec toute sa marge affichait 0,95–0,98 (1 − jeu ÷ échelle,
+  le plan roulant au plus près de TOL), contre `nul_ssi_coop`. REGLE=1 (défaut) : `manque(jeu, échelle)` = 0 si jeu ≥ 0, sinon −jeu ÷ échelle ; niveaux
+  entiers (`niveau`) : molles 0–100 (sous 1 % : nulle), dures 101–200 ; test `aide(avant, apres, a=None)` = AideCritique sur ces niveaux. REGLE=0 :
+  la version publiée (commit 0e6e5ab).
+- Imposé avant d'agir : changements de voie (`Lent.aide_change`, plan « rester » contre « changer », agents place et droite, `molles`), l'aide au
+  savoir de la v4 (`aide_savoir`), l'avance au pas, l'aide du volant (AIDE_V, freinages 0,5–3 m/s², défaut avec REGLE=1 ; le plafond non vérifié est coupé).
+  L'adhérence n'est plus un agent (montrée seulement). Lean : `aideExiste`, `aideExiste_potentiel`, `aideExiste_meilleur`, `satisfaits_ne_bloquent_pas` (Tube.lean).
+- Essayé et laissé : le plafond de virage (vitesse_plafond) proposé comme aide vérifiée : plus bas que le plan 34 fois sur 225 demandes, jamais accepté.
+- Simulateur corrigé (pour toutes les versions) : conducteur à cheval sur deux voies qui se croyait dans la voisine (BLOCAGE_ANCIEN=1), conducteur
+  qui renonce à se placer après 10 s arrêté hors de la voie de son tournant (RENONCE), son choix de voie v5 enfin appelé par `decide`, panne qui
+  n'apparaît plus sous les roues de l'égo (PANNE_ANCIENNE=1, `vitesse5/monde.py: _entrees`). Reste à voir : route 910293, 27 changements du conducteur à l'arrêt.
+- Faux départ : la mesure lancée trop tôt a été arrêtée ; 910384–910387 comptent comme vues. Essai sur 910288–910335 : plus d'accidents
+  (6 contre 1) ; deux autres tirages du conducteur (TIRAGE, graine [route, tirage]) : 4 contre 8 → le hasard des regards.
+- Mesure unique, 48 routes neuves 910388–910435 (`donnees/corrections/<route>-{publiee,theorie}.json`) : fautes du système 5 → 1 (p 0,22),
+  hors sûreté système 23 → 8 (p 0,06), changements du système 135 → 99 (p 0,02), accidents 2 → 5 (4 conducteur seul), reprises 1077 → 1035
+  (~514 pour 100 km), aides du volant jouées 73 sur 1185. Page : section `theorie()` de corrections5.py, trajets 910388–910397.
+- Routes vues jusqu'à 910435. Reste : reprises en main ; aide du volant qui ne trouve presque jamais de freinage garanti ; recompte 36–75 ; mesure finale.

@@ -1,14 +1,15 @@
-"""Rejoue pour la page les dix premières routes neuves de la comparaison du 14 décembre 2026 (910336 à 910345 : les premières, sans choix),
-au pas de 0,1 s : le conducteur seul, le système d'avant les corrections (« ancien », CHANGE_ANCIEN=1) et le système corrigé (« corrige »).
+"""Rejoue pour la page les dix premières routes neuves de la comparaison du 15 décembre 2026 (910388 à 910397 : les premières, sans choix),
+au pas de 0,1 s : le conducteur seul, le système publié le 14 décembre (« ancien », REGLE=0) et le système dont les aides suivent la
+théorie (« corrige », REGLE=1).
 Le conducteur est celui de conducteur.py. Pour chaque conduite : la position latérale vraie, le volant, l'accélération latérale, l'adhérence
 utilisée, qui conduit, les deux statuts, les criticités, le plan du volant avec sa marge, et la scène autour (toutes les 0,5 s). Les trajets en
-partage sont comparés à la comparaison (donnees/corrections/<route>-{avant,regle}.json) ; l'écart est noté (cle « identique »).
-usage, depuis scripts/commande :  venv/bin/python vitesse5/page/trace5.py 910336 corrige      (tout : trace5.sh)
+partage sont comparés à la comparaison (donnees/corrections/<route>-{publiee,theorie}.json) ; l'écart est noté (cle « identique »).
+usage, depuis scripts/commande :  venv/bin/python vitesse5/page/trace5.py 910388 corrige      (tout : trace5.sh)
 -> donnees/trace5-<route>-<conduite>.json, que page/range5.py met en forme pour la page.
 """
 import os, sys, json, numpy as np
 ROUTE_, NOM = int(sys.argv[1]), sys.argv[2]   # la version se choisit avant d'importer le contrôleur
-os.environ['CHANGE_ANCIEN'] = '1' if NOM == 'ancien' else ''
+os.environ['REGLE'] = '0' if NOM == 'ancien' else '1'
 ici = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(ici))
 import conseil as C, grand, conducteur
 W, C4 = C.W, C.C4; W.Conducteur = conducteur.Conducteur
@@ -16,7 +17,7 @@ G = int(os.environ.get('GRAINE', 0))
 r = lambda a, n=2: np.round(np.asarray(a, float), n).tolist()
 
 def rejoue(ROUTE):
-    ref = None if NOM == 'conducteur' else json.load(open(f"{C.DONNEES}/corrections/{ROUTE}-{'avant' if NOM == 'ancien' else 'regle'}.json"))
+    ref = None if NOM == 'conducteur' else json.load(open(f"{C.DONNEES}/corrections/{ROUTE}-{'publiee' if NOM == 'ancien' else 'theorie'}.json"))
     MODES = {NOM: ('conducteur' if NOM == 'conducteur' else 'partage', False, ref)}
     M0 = W.Monde(ROUTE, vehicule=C4.VEHICULE); R = M0.R; Rg = C4.carte(R); p2 = slice(None, None, 2)
     inters = [{**{k: v for k, v in I.items() if k not in ('tc', 'vc')}, **({'tc': r(I['tc'][I['tc'] < 1500], 2), 'vc': r(I['vc'][I['tc'] < 1500], 2)} if 'tc' in I else {})}

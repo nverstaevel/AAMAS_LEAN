@@ -26,7 +26,38 @@ class Conducteur(W.Conducteur):
         """Il ralentit pour le virage de sa propre voie (2 m/s² de côté, freinage à 1,5 m/s², comme la carte des vitesses)."""
         i = int(M.s); k = M.R['kappa'][i:i + 80]; k = np.abs(k / np.maximum(1 - k * M.yref(), .3))
         v = float(np.sqrt(2. / np.maximum(k, 1e-6) + 3. * np.arange(len(k))).min()) if len(k) else 1e9
-        return super().acceleration(M, v if vdes is None else min(v, vdes))
+        vis, occ = M.cible, M.ego_voies()   # les voies que sa voiture occupe : il regarde toujours devant dans chacune
+        if not BLOCAGE_ANCIEN and M.man is None: M.cible = None   # à cheval sans changer de voie, il vise sa propre voie (voir BLOCAGE_ANCIEN)
+        M.ego_voies = lambda: occ; ob = M.obstacle
+        if self.renonce(M): M.obstacle = lambda s, v, k, suit, *a: ob(s, v, k, False, *a)   # il ne cherche plus à se placer
+        try: return super().acceleration(M, v if vdes is None else min(v, vdes))
+        finally: M.cible = vis; del M.ego_voies; M.obstacle = ob
+
+    def renonce(self, M):
+        """Arrêté plus de RENONCE secondes à moins de 15 m de la ligne, hors de la voie de son tournant : il renonce à s'y placer et
+        continue dans sa voie (le parcours simulé est le même ; seule la voie demandée change). Sans cela, à l'arrêt, son changement
+        de voie n'avançait pas et il recommençait sans fin (routes 910300, 910303)."""
+        if BLOCAGE_ANCIEN: return False
+        i = int(np.searchsorted(M.R['ints'], M.s - 3)); I = M.R['inters'][i] if i < len(M.R['inters']) else {}
+        if getattr(self, 'renonce_i', None) == i: return True
+        vt = I.get('voie_tourne')
+        if vt is None or I['s'] - 3 - M.s > 15 or M.k == vt or float(M.etat[0]) > .5: self.arret_mauvaise = None; return False
+        if getattr(self, 'arret_mauvaise', None) is None: self.arret_mauvaise = M.t
+        if M.t - self.arret_mauvaise < RENONCE: return False
+        self.renonce_i = i; self.renoncements = getattr(self, 'renoncements', 0) + 1; return True
+
+    def voie(self, M):
+        """Il ne quitte pas, par confort, la voie de son prochain tournant à moins de 180 m (la distance où il s'y place)."""
+        if self.renonce(M):   # plus de changement de voie avant ce carrefour
+            if M.man is None and self.clign is not None: self.clign = M.clign = None
+            return None
+        c = super().voie(M)
+        if BLOCAGE_ANCIEN or (c is None and self.clign is None): return c
+        m = M.meneur(M._tous(), M.s, {M.k})
+        if m and getattr(m[2], 'arret', None) is not None and m[0] < 40: return c   # un véhicule en panne devant : il faut le contourner
+        i = int(np.searchsorted(M.R['ints'], M.s - 3)); I = M.R['inters'][i] if i < len(M.R['inters']) else {}
+        if I.get('voie_tourne') == M.k and I['s'] - M.s < 180 and W.W4.fin_voie(M.R, M.k, M.s, 250.) is None: self.clign = M.clign = None; return None
+        return c
 
     def franchit(self, M, horizon):
         """S'il garde le volant où il est, sa voiture mord-elle la ligne avant `horizon` secondes ? (son estimation, bicyclette stable)"""
@@ -54,6 +85,10 @@ class Conducteur(W.Conducteur):
         vit = .3 if v > 8 else .6
         self.d = float(np.clip(self.tampon[0], self.d - vit * DT, self.d + vit * DT)); return self.d
 
+# BLOCAGE_ANCIEN=1 : le conducteur d'avant le 14 décembre 2026 au soir. Arrêté à cheval sur deux voies, il se croyait dans la voie voisine, donc
+# dans la mauvaise voie pour tourner : il attendait sans fin, 8 m avant la ligne (route 910290).
+RENONCE = 10.   # s : notre choix
+BLOCAGE_ANCIEN = os.environ.get('BLOCAGE_ANCIEN', '') == '1'
 TLC = 2.3        # s : un regard ailleurs dure en moyenne 0,93 s, pour 2,3 s disponibles ; notre choix (Godthelp, Milgram et Blaauw, 1984, montrent le lien, pas ce nombre)
 BRAQUE = .04     # rad aux roues : au-delà, il tourne (rayon de moins de 70 m environ) ; notre choix
 LAMBDA = 1.52   # forme de la gaussienne inverse : donne la médiane publiée (1,7 s) pour la moyenne publiée (3,58 s)

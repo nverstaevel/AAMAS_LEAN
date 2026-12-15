@@ -37,7 +37,7 @@ bref5, sec5 = bref5 + mc.bref(), sec5 + mc.section()
 _sp = importlib.util.spec_from_file_location('bilan5', V5 + 'bilan5.py'); mb = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(mb)
 bref5, sec5 = bref5 + mb.bref(), sec5 + mb.section()
 _sp = importlib.util.spec_from_file_location('corrections5', V5 + 'corrections5.py'); mk = importlib.util.module_from_spec(_sp); _sp.loader.exec_module(mk)
-bref5, sec5 = mk.bref(), mk.section() + sec5   # les corrections d'abord : les mesures qui suivent datent de l'ancien compteur
+bref5, sec5 = mk.bref(), mk.theorie() + mk.section() + sec5   # la dernière comparaison, puis les corrections : les mesures qui suivent datent de l'ancien compteur
 # les mesures d'avant les corrections : le titre, un résumé, et le détail replié
 RESUMES = {'s-mesure5': "Deux mesures, sur cinq routes neuves chacune (36 à 40, puis 46 à 50). La première a montré une erreur de conception : le système reprenait la main sur une voiture arrêtée sur le marquage. Corrigée, la seconde passe de 145 pas hors sûreté (conducteur seul) à 90 en partage, dont 14 pendant que le système conduisait.",
            's-conforme': "Chaque groupe d'agents peut calibrer son erreur annoncée en route, avec une garantie prouvée en Lean. Sur 15 routes neuves, la promesse est tenue : environ 5 % de ratés pour 5 % visés. Mais les écarts ne baissent pas, et la borne reste une option.",

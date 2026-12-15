@@ -243,9 +243,9 @@
 
   // ---------------------------------------------------------------- les agents et leurs criticités
   const VOL = [['couloir', 'Couloir', 'sa voie, ou les deux voies du changement'], ['lateral', 'Latéral', '3 m/s², à-coup 5 m/s³'], ['adherence', 'Adhérence', 'montrée ; μ supposé sec']];
-  function agents(cv) {
+  function agents(cv) {   // criticité dure : 0 tant que la règle tient avec toute sa marge (nul_ssi_coop), puis ce qui manque ÷ échelle
     const [c, W, H] = prepare(cv), jx = J.scene[J.si[t]].jeux || {}, C = J.crit[t], g = 132, d = 44, lignes = DUR.length + VOL.length + MOL.length + 2.6, h = (H - 8) / lignes;
-    const crit = k => k in jx ? Math.max(0, Math.min(1, 1 - jx[k] / ECH[k])) : null, cs = DUR.map(crit), cvs = VOL.map(([k]) => k in C ? C[k] : null);
+    const crit = k => k in jx ? (jx[k] >= -1e-3 ? 0 : Math.min(1, -jx[k] / ECH[k])) : null, cs = DUR.map(crit), cvs = VOL.map(([k]) => k === 'adherence' ? J.adh[t] : k in C ? C[k] : null);
     const max = Math.max(...cs.filter(x => x !== null), ...cvs.slice(0, 2).filter(x => x !== null), 0);
     const barre = (i, nom, port, x, chaud) => {
       const y = 4 + i * h; c.fillStyle = css('--fg'); c.textAlign = 'left'; c.fillText(nom, 4, y + h / 2 + 1); if (port && h >= 24) { c.fillStyle = css('--muted'); c.fillText(port, 4, y + h / 2 + 12); }
@@ -288,7 +288,7 @@
 
   function texte() {
     const B = bilan(J);
-    $('e5v-etat').textContent = `Route ${D.numero}, ${{ corrige: 'système corrigé', ancien: 'avant correction', conducteur: 'conducteur seul' }[mode]} — ${J.qui[t] === 'systeme' ? 'le système conduit (pédales et volant)' : 'le conducteur conduit'}`
+    $('e5v-etat').textContent = `Route ${D.numero}, ${{ corrige: 'aides dans la règle', ancien: 'version du 14 décembre', conducteur: 'conducteur seul' }[mode]} — ${J.qui[t] === 'systeme' ? 'le système conduit (pédales et volant)' : 'le conducteur conduit'}`
       + (partage() ? `, plan de vitesse : ${nomStatut(J.statut[t])}, plan du volant : ${nomStatut(J.statut_v[t])}` : '')
       + `. Écart au centre de la voie ${fmt(Math.abs(J.y[t] - LV * J.k[t]), 2)} m, accélération latérale ${fmt(Math.abs(J.ay[t]), 1)} m/s², adhérence utilisée ${fmt(100 * J.adh[t])} %${J.mu[t] < .99 ? ' (chaussée mouillée)' : ''}.`
       + (J.viol[t].length ? ` Ce pas : ${J.viol[t].join(', ')}.` : '')

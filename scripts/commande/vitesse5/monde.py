@@ -37,6 +37,9 @@ def environnement(R, graine):
     return dict(devers=d, mu=mu, vent_moy=rng.normal(0, 250, n // 600 + 2))
 
 
+PANNE_ANCIENNE = os.environ.get('PANNE_ANCIENNE', '') == '1'
+
+
 class Monde(W4.Monde):
     """step(u, dc) avance l'égo de DT = 0,1 s : u la consigne d'accélération, dc l'angle des roues voulu ; le trafic avance
     toutes les 0,5 s. Le clignotant de l'égo (self.clign) est posé par qui conduit."""
@@ -50,6 +53,20 @@ class Monde(W4.Monde):
         c = Monde.__new__(Monde); memo[id(self)] = c; memo[id(self.R)] = self.R; memo[id(self.Rv)] = self.Rv
         for k, x in self.__dict__.items(): setattr(c, k, copy.deepcopy(x, memo))
         return c
+
+    def _entrees(self):
+        """Une panne ne surgit pas sous les roues de l'égo : si elle apparaîtrait dans sa voie à moins de sa distance d'arrêt
+        confortable (3 m/s², 2 s de réaction, 15 m de plus), elle attend un pas de trafic. Avant (PANNE_ANCIENNE=1), une voiture
+        arrêtée pouvait apparaître 12 m devant l'égo lancé à 13 m/s (route 910322) : un choc que personne ne pouvait éviter."""
+        if PANNE_ANCIENNE: return super()._entrees()
+        v = float(self.etat[0]); d = v * v / 6. + 2. * v + 15.; self.retard = getattr(self, 'retard', {}); vrai = self.R['arrets']; dec = []
+        for i, a in enumerate(vrai):
+            r = self.retard.get(i, 0.)
+            if a['t0'] + r <= self.t < a['t0'] + r + DT4 and a['voie'] in self.ego_voies() and -5. < a['s'] - self.s < d: self.retard[i] = r = r + DT4
+            dec.append({**a, 't0': a['t0'] + r, 't1': a['t1'] + r} if r else a)
+        self.R['arrets'] = dec
+        try: super()._entrees()
+        finally: self.R['arrets'] = vrai
 
     def at(self, a, s=None): return float(a[int(np.clip(self.s if s is None else s, 0, len(a) - 1))])
     def kappa(self, s=None): return self.at(self.R['kappa'], s)
@@ -192,7 +209,7 @@ class Conducteur(W4.Conducteur):
         c = None
         if M.man is None and M.t >= self.dec - 1e-9:
             self.dec = M.t + DT4; sauve = M.cible; M.cible = None
-            try: c = W4.Conducteur.voie(self, M)
+            try: c = self.voie(M)   # celle de la classe du conducteur (vitesse5/conducteur.py), qui retombe sur la version 4
             finally: M.cible = sauve
         return self.acceleration(M), self.lateral(M), c
 

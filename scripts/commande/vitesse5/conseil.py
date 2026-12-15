@@ -106,6 +106,26 @@ CHANGE_ANCIEN = os.environ.get('CHANGE_ANCIEN', '') == '1'
 #   parmi les plans garantis. Rendre la main sort du système : la règle et sa convergence n'en disent rien.
 PLACE = os.environ.get('PLACE', '1') != '0' and not CHANGE_ANCIEN
 PLACE_M, CHANGE_M, ATTENTE, ATTENTE_VOIE = 20., 12., 10., 20.
+# REGLE=1 (défaut) : les aides respectent les hypothèses de Criticite.lean. REGLE=0 : la version publiée le 14 décembre 2026.
+# - nul_ssi_coop : une criticité est nulle si et seulement si l'agent n'est en aucune situation non coopérative. Avant, une règle de sûreté tenue
+#   avec toute sa marge affichait jusqu'à 0,98, parce que le plan roule au plus près de ce qui est permis. Maintenant : 0 tant qu'elle est tenue
+#   avec toute la marge, puis ce qui lui manque ÷ son échelle.
+# - Les niveaux sont des entiers (Criticite.cr) : 0 à 100 pour les molles, 101 à 200 pour les dures. Une dure en défaut passe avant toute molle.
+#   Une molle sous 1 % compte comme servie : c'est notre seuil de situation non coopérative.
+# - AideCritique : il existe un agent aidé, strictement moins critique après, et tout agent dont la criticité monte reste sous celle qu'il avait (aide).
+REGLE = os.environ.get('REGLE', '1') != '0' and PLACE
+DROITE = .1   # la criticité de l'agent « droite » (Code de la route, R412-9), par voie d'écart : un choix
+DURES = {'vitesse', 'stop', 'feu', 'devant', 'distance', 'cede', 'insertion', 'voie', 'tenue', 'couloir', 'lateral', 'surete', 'savoir'}
+def manque(jeu, ech): return 0. if jeu >= -1e-3 else float(min(-jeu / ech, 1.))
+def niveau(nom, c): return 0 if c <= 0. else 100 + int(np.ceil(100 * min(c, 1.))) if nom in DURES else int(np.floor(100 * min(c, 1.) + 1e-9))
+def aide(avant, apres, a=None):
+    """La règle AideCritique, testée comme aideVerifiee (Tube.lean). Renvoie l'agent aidé, ou None. Sans a : le plus critique de ceux qui vont
+    mieux (s'il échoue, tous échouent : les autres offrent une barre plus basse)."""
+    x = {k: niveau(k, c) for k, c in avant.items()}; y = {k: niveau(k, c) for k, c in apres.items()}; tous = set(x) | set(y)
+    mieux = [k for k in tous if y.get(k, 0) < x.get(k, 0) and (a is None or k == a)]
+    if not mieux: return None
+    a = max(sorted(mieux), key=lambda k: x[k])
+    return a if all(y.get(b, 0) <= x.get(b, 0) or y.get(b, 0) < x[a] for b in tous) else None
 def duree_change(v): return float(np.clip(-v + np.sqrt(v * v + 30.), W.DUREE, 8.)) if PLACE else W.DUREE   # 15 m en accélérant à 1 m/s²
 class Lent(C4.Conseil):
     """Le plan de la version 4, avec la manœuvre lue sur le monde (self.M.man) et la vitesse plafond que demande le volant."""
@@ -119,14 +139,45 @@ class Lent(C4.Conseil):
             if Q is not None: P = Q; self.U = P['U']; U = np.asarray(P['U'])
         if c is not None and self.plans.get(None) is not None:   # le comptage seulement : changer aide-t-il le plus critique, sans rendre personne aussi critique ?
             av, ap = self.crits_plan(self.plans[None]), self.crits_plan(P); a = max(av, key=av.get)
-            self.regle_change = (a, round(av[a], 3), aide_verifiee(av, {**dict.fromkeys(av, 0.), **ap}, a, 100))
+            self.regle_change = (P.get('aide'), None, P.get('aide') is not None) if REGLE else (a, round(av[a], 3), aide_verifiee(av, {**dict.fromkeys(av, 0.), **ap}, a, 100))
         return U, c, P
+
+    def molles(self, V, S, E, U, gene=0., kf=None):
+        """Les criticités molles d'un plan, en moyenne sur l'horizon : progrès, confort, énergie (moyenne glissante prolongée par le plan, la vitesse et
+        l'altitude acquises déduites), gêne causée ; et, pour la voie kf où il finit, la place (la bonne voie plus loin) et la droite (rouler à droite)."""
+        M = self.M; borne = lambda x: float(np.clip(x, 0., 1.)); V, S, E, U = [np.asarray(x, float) for x in (V, S, E, U)]; v0 = float(M.etat[0])
+        vd = np.array([max(float(C4.at(self.Rg['vdes'], s)), .1) for s in S]); al, be = self.vt; z = lambda s: float(np.interp(s, np.arange(len(self.Rg['z'])), np.asarray(self.Rg['z'])))
+        net = (E.sum() - al * (V[-1] ** 2 - v0 ** 2) - be * (z(S[-1]) - z(M.s))) * 1e3 / 3.6 / max(S[-1] - M.s, 5.); q = .98 ** TL
+        out = dict(progres=borne(np.mean(np.clip(1. - V / vd, 0., 1.))), confort=borne(np.mean(np.abs(U)) / 2.), gene=borne(gene / 4.),
+                   energie=borne(q * (self.crit.get('energie', 0.) + .5) + (1 - q) * net / C4.C3.CONSO_REF - .5))
+        if kf is not None:
+            lo, hi = W.W4.voies(M.R, M.s); i = int(np.searchsorted(M.R['ints'], M.s)); pl = 0.; fv = W.W4.fin_voie(M.R, kf, M.s, 400.)
+            if i < len(M.R['inters']) and M.R['inters'][i].get('voie_tourne') is not None and M.R['inters'][i]['s'] - M.s < 300: pl = abs(kf - M.R['inters'][i]['voie_tourne']) * (1. - (M.R['inters'][i]['s'] - M.s) / 300.)
+            if fv is not None: pl = max(pl, 1. - (fv - M.s) / 400.)
+            out.update(place=borne(pl), droite=borne(DROITE * (kf - lo)))
+        return out
+
+    def aide_change(self, P0, P, c):
+        """Un changement de voie n'est proposé que s'il est une aide, jugée contre le plan « rester »."""
+        if not REGLE: return True
+        n = lambda P, kf: {**{n: manque(j, C4.ECHELLE.get(n, 3.)) for n, j in P['jeux'].items()}, **self.molles(P['V'], P['S'], P['E'], P['U'], P['gene'], kf)}
+        a = aide(n(P0, self.M.k), n(P, c)); self.M.juges = getattr(self.M, 'juges', 0) + 1
+        if a is None: self.M.refuses = getattr(self.M, 'refuses', 0) + 1
+        P['aide'] = a; return a is not None
+
+    def aide_savoir(self, av, ap):
+        if not REGLE: return True
+        def n(x):
+            rows, g, V, S, E, U, up = x; j = {}
+            for _, b, nom, _ in rows: j[nom] = min(j.get(nom, 10.), b)
+            return {**{n: manque(b, C4.ECHELLE.get(n, 3.)) for n, b in j.items()}, 'savoir': manque(float(g[0]) - .5, .5), **self.molles(V, S, E, U)}
+        return aide(n(av), n(ap), 'savoir') is not None
 
     def crits_plan(self, P, k=-1):
         """Les criticités que prévoit un plan : les dures (1 − jeu ÷ échelle, marge comprise, sur l'horizon), le progrès au pas k (la fin du
         plan par défaut), le confort du premier pas, la gêne. L'énergie, moyenne lente, ne change pas d'un pas à l'autre : elle est laissée égale."""
         borne = lambda x: float(np.clip(x, 0., 1.)); vd = max(float(C4.at(self.Rg['vdes'], float(P['S'][k]))), .1); u = float(P['U'][0])
-        return {**{n: borne(1. - j / C4.ECHELLE.get(n, 3.)) for n, j in P['jeux'].items()}, 'progres': borne(1. - float(P['V'][k]) / vd),
+        return {**{n: manque(j, C4.ECHELLE.get(n, 3.)) if REGLE else borne(1. - j / C4.ECHELLE.get(n, 3.)) for n, j in P['jeux'].items()}, 'progres': borne(1. - float(P['V'][k]) / vd),
                 'confort': borne(abs(u) / 2.), 'gene': borne(P['gene'] / 4.)}
 
     def ligne_voie(self, ligne, occ, n):
@@ -175,7 +226,7 @@ class Lent(C4.Conseil):
             Q = {**P, 'U': U, 'V': V, 'S': S, 'E': Ee, 'eps': eps, 'g': g, 'Mv': Mv, 'Ms': Ms, 'jeu': jeu, 'jeux': jeux}
             # la règle de coopération : le progrès est le plus critique, il le devient strictement moins, et personne ne devient aussi critique que lui
             av, ap = {**self.crits_plan(P, 0), 'progres': 1. - v / max(float(C4.at(self.Rg['vdes'], M.s)), .1)}, self.crits_plan(Q, 0)
-            if max(av, key=av.get) != 'progres' or not aide_verifiee(av, ap, 'progres', 100): M.avances_refusees = getattr(M, 'avances_refusees', 0) + 1; continue
+            if (aide(av, ap, 'progres') is None) if REGLE else (max(av, key=av.get) != 'progres' or not aide_verifiee(av, ap, 'progres', 100)): M.avances_refusees = getattr(M, 'avances_refusees', 0) + 1; continue
             M.avances = getattr(M, 'avances', 0) + 1
             return Q
         return None
@@ -461,6 +512,11 @@ def aide_verifiee(avant, apres, a, niveaux=None):
     return bool(n(apres[a]) < ca and all(n(apres[b]) <= n(avant.get(b, 0.)) or n(apres[b]) < ca for b in apres))
 
 
+def regle_reelle(avant, apres, a):
+    if not REGLE: return aide_verifiee(avant, apres, a)
+    sans = lambda d: {k: c for k, c in d.items() if k != 'adherence'}; return aide(sans(avant), sans(apres), a) is not None
+
+
 def aide_agit(cap, V, tol=.1):
     """Le plafond demandé touche-t-il le plan ? Oui si la vitesse prévue l'atteint (à tol m/s près) sur un pas au moins ; un plan déjà
     ralenti par une demande précédente compte donc aussi. Sert au comptage, pas à la conduite."""
@@ -476,8 +532,8 @@ def aide_agit(cap, V, tol=.1):
 #   criticités prévues à la fin du pas passent aideVerifiee. Sinon rien ne change. Le plafond non vérifié (vitesse_plafond) est coupé.
 # Ce qui n'est pas prouvé : les criticités testées ici sont prévues. Le même test est refait 0,5 s plus tard sur les criticités réelles.
 # Réglage (routes 4 et 5000–5007, 18 trajets par version, resume_regle.py) : sans délai, 15 aides, toutes conformes après coup ; délai 0,5 s,
-# 30 aides, 23 conformes sur 27 testées. Effet sur la conduite : non établi. D'où l'option coupée par défaut.
-AIDE_V = os.environ.get('AIDE_V', '') == '1'; AIDE_V_FREINS = [float(x) for x in os.environ.get('AIDE_V_FREINS', '0.5,1,2,3').split(',')]
+# 30 aides, 23 conformes sur 27 testées. Effet sur la conduite : non établi. Avec REGLE=1 elle remplace le plafond non vérifié, qui agissait sans test.
+AIDE_V = os.environ.get('AIDE_V', '1' if REGLE else '') == '1'; AIDE_V_FREINS = [float(x) for x in os.environ.get('AIDE_V_FREINS', '0.5,1,2,3').split(',')]
 AIDE_V_DELAI = float(os.environ.get('AIDE_V_DELAI', 0.))   # s : le freinage demandé commence après ce délai (le temps que l'accélération change)
 def aide_volant(L, Vo, M, info_l, U_avant, u_l, refus, avant, qui_aide, prevoit):
     """Renvoie (b, Ul, info_l, Uv, info_v) si une aide rend les deux plans garantis, sinon None (tout est remis en l'état).
@@ -495,7 +551,7 @@ def aide_volant(L, Vo, M, info_l, U_avant, u_l, refus, avant, qui_aide, prevoit)
             Vo.U = U_avant; Uv, iv = Vo(il['V'], il['S'], il['Mv'])
             if iv['statut'] == 'garanti' and float(iv['g'][0]) >= .5:
                 apres = prevoit(il, iv)
-                if aide_verifiee(avant, apres, qui_aide): return b, Ul, il, Uv, iv
+                if (aide(avant, apres, qui_aide) is not None) if REGLE else aide_verifiee(avant, apres, qui_aide): return b, Ul, il, Uv, iv
                 refus.append([b, 'règle', max((k for k in apres if apres[k] > avant.get(k, 0.)), key=apres.get, default=None)])
             else: refus.append([b, 'volant sur le plan refait', iv['statut']])
         else: refus.append([b, 'plan lent', il['statut'], min(il['jeux'], key=il['jeux'].get) if il.get('jeux') else None])
@@ -505,7 +561,9 @@ def aide_volant(L, Vo, M, info_l, U_avant, u_l, refus, avant, qui_aide, prevoit)
 
 def criticite_volant(info):
     """La criticité « tenue » du volant : 1 − (jeu du couloir ÷ 0,5 m), et celle du latéral : 1 − (jeu ÷ 1 m/s²)."""
-    j = info['jeux']; return dict(couloir=float(np.clip(1 - j.get('couloir', 1.) / .5, 0, 1)), lateral=float(np.clip(1 - j.get('lateral', 1.) / 1., 0, 1)))
+    j = info['jeux']
+    if REGLE: return dict(couloir=manque(j.get('couloir', 1.), .5), lateral=manque(j.get('lateral', 1.), 1.))
+    return dict(couloir=float(np.clip(1 - j.get('couloir', 1.) / .5, 0, 1)), lateral=float(np.clip(1 - j.get('lateral', 1.) / 1., 0, 1)))
 
 
 # ------------------------------------------------------------------ un trajet
@@ -547,19 +605,21 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
                 U_avant = Vo.U; Uv, info_v = Vo(info_l['V'], info_l['S'], info_l['Mv'])
                 sait_v = info_v['statut'] not in ('echec', 'intenable') and float(info_v['g'][0]) >= .5
                 cv = criticite_volant(info_v)
-                cr_ = {**crit_l, **cv, 'adherence': float(np.clip(M.adherence(), 0, 1))}; a_ = max(cr_, key=cr_.get)
+                cr_ = {**crit_l, **cv, **({} if REGLE else {'adherence': float(np.clip(M.adherence(), 0, 1))})}   # l'adhérence est montrée, ce n'est pas un agent du système
+                niv = (lambda k: niveau(k, cr_[k])) if REGLE else cr_.get; a_ = max(cr_, key=niv)
                 if AIDE_V and lent_pas and c_sys is None and qui == 'systeme' and info_v['statut'] != 'garanti' and a_ in cv:
                     def prevoit(il, iv):   # les criticités à la fin du pas lent, d'après les deux plans (consommation et adhérence : inchangées)
                         v1 = float(il['V'][0]); a1 = (v1 - v) / DTL
                         c1 = C4.criticites_v3(dict(v=v1, vdes=C4.at(C4.C3.carte_cache(M)['vdes'], float(il['S'][0])), conso=conso, a=a1, j=(a1 - a_prec) / DTL, jeu=il['jeu'], gamma=1.))
-                        return {**c1, 'gene': float(np.clip(il['gene'] / 4., 0, 1)), **criticite_volant(iv), 'adherence': cr_['adherence']}
+                        if REGLE: c1['surete'] = manque(il['jeu'], 10.)
+                        return {**c1, 'gene': float(np.clip(il['gene'] / 4., 0, 1)), **criticite_volant(iv), **({} if REGLE else {'adherence': cr_['adherence']})}
                     refus = []; r_ = aide_volant(L, Vo, M, info_l, U_avant, up, refus, cr_, a_, prevoit)
                     J.setdefault('aide_v', []).append(dict(i=len(J['t']), b=r_[0] if r_ else None, aide=a_, statut=info_v['statut'], lent=info_l['statut'], man=M.man is not None, refus=refus))
                     if r_:
                         aide = [a_, cr_, len(J['t']), True]
                         _, Ul, info_l, Uv, info_v = r_; u_l = float(Ul[0]); sait_l = sait_v = True; cv = criticite_volant(info_v); J['aides'] += 1
                 # coopération : le volant ne tient pas son couloir (ou son latéral) avec garantie → l'accélérateur l'aide
-                if info_v['statut'] != 'garanti' and max(cv.values()) > max(crit_l.values()):
+                if info_v['statut'] != 'garanti' and (a_ in cv if REGLE else max(cv.values()) > max(crit_l.values())):
                     agit = False   # comptage seulement : cette aide touche-t-elle le plan ?
                     if M.man is None and L.clign is not None and cv['couloir'] >= cv['lateral']:   # l'agent « manœuvre » renonce au changement annoncé
                         L.interdit = M.t + 3.; L.clign = None; M.clign = None; agit = True
@@ -657,6 +717,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
             conso = .98 * conso + .02 * (el / 3.6 / max(M.s - sl_av, .05)); jerk = (ax - a_prec) / DTL; a_prec = ax
             crit_l = C4.criticites_v3(dict(v=v2, vdes=C4.at(C4.C3.carte_cache(M)['vdes'], M.s), conso=conso, a=ax, j=jerk, jeu=info_l['jeu'] if info_l else 10., gamma=1.))
             if info_l: crit_l['gene'] = float(np.clip(info_l['gene'] / 4., 0, 1))
+            if REGLE: crit_l['surete'] = manque(info_l['jeu'], 10.) if info_l else 0.
             if L is not None: L.crit = crit_l
             up = u_som / NL; u_som = 0.
         else: viol = None
@@ -667,7 +728,7 @@ def trajet(graine, mod, mode='partage', apprend=True, rng=None, trace=False, tma
         # conduit tout du long et si elle touche le plan (aide_agit, ou un changement de voie annulé) : seules celles-là jugent la règle.
         if aide is not None:
             if aide[1] is None: aide[1] = cr
-            elif len(J['t']) - aide[2] >= NL - AIDE_V: J['verif_aide'].append(aide_verifiee(aide[1], cr, aide[0])); J['aide_reelle'].append(bool(aide[3] and all(q == 'systeme' for q in J['qui'][aide[2]:] + [qui]))); aide = None
+            elif len(J['t']) - aide[2] >= NL - AIDE_V: J['verif_aide'].append(regle_reelle(aide[1], cr, aide[0])); J['aide_reelle'].append(bool(aide[3] and all(q == 'systeme' for q in J['qui'][aide[2]:] + [qui]))); aide = None
         for k_, z in (('t', M.t), ('s', M.s), ('v', float(M.etat[0])), ('y', M.y), ('epsi', M.epsi), ('da', M.da), ('ay', M.ay), ('ax', ax),
                       ('adh', M.adherence()), ('mu', M.mu()), ('vent', M.vent), ('k', M.k), ('clign', -1 if M.clign is None else int(M.clign)), ('man', list(M.man[:2]) if M.man else None), ('u', u), ('dc', dc),
                       ('qui', qui), ('statut', info_l['statut'] if (L is not None and info_l) else 'conducteur'),

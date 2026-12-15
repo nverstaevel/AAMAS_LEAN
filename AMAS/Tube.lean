@@ -195,5 +195,47 @@ theorem aideVerifiee_potentiel {E : Environnement} {D : Dynamique E} (C : Dynami
   obtain ⟨hdec, hb⟩ := aideVerifiee_correcte C.agents (C.cr x) (C.cr y) a h
   exact C.potentiel_mouvement x y ⟨a, hdec, fun b => hb b (C.complet b)⟩
 
+/-! ## Juger une décision sans dire d'avance qui est aidé -/
+
+/-- Le test fait à chaque changement de voie : existe-t-il un agent pour qui la décision
+est une aide ? `cx` : les criticités si l'on reste ; `cy` : si l'on change. -/
+def aideExiste {α : Type} (agents : List α) (cx cy : α → Nat) : Bool :=
+  agents.any fun a => aideVerifiee agents cx cy a
+
+/-- **Une décision acceptée fait baisser le potentiel**, par rapport à celle qu'elle
+remplace. -/
+theorem aideExiste_potentiel {E : Environnement} {D : Dynamique E} (C : Dynamique.Criticite D)
+    (x y : D.Etat) (h : aideExiste C.agents (C.cr x) (C.cr y) = true) :
+    C.potentiel y < C.potentiel x := by
+  obtain ⟨a, _, ha⟩ := List.any_eq_true.mp h
+  exact aideVerifiee_potentiel C x y a ha
+
+/-- **Il suffit d'essayer un seul agent** : le plus critique de ceux qui vont mieux. Si la
+décision n'est pas une aide pour lui, elle ne l'est pour personne. -/
+theorem aideExiste_meilleur {α : Type} (agents : List α) (cx cy : α → Nat) (m : α)
+    (hm : cy m < cx m) (hmax : ∀ a, a ∈ agents → cy a < cx a → cx a ≤ cx m)
+    (h : aideExiste agents cx cy = true) : aideVerifiee agents cx cy m = true := by
+  obtain ⟨a, ha, hv⟩ := List.any_eq_true.mp h
+  obtain ⟨hdec, hb⟩ := aideVerifiee_correcte agents cx cy a hv
+  have hle := hmax a ha hdec
+  simp only [aideVerifiee, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true]
+  refine ⟨hm, fun b hbm => ?_⟩
+  rcases hb b hbm with h | h
+  · exact Or.inl h
+  · exact Or.inr (by omega)
+
+/-- **Des règles satisfaites ne bloquent pas une aide.** Si tout agent autre que `a` a une
+criticité nulle après la décision (il est coopératif, `nul_ssi_coop`), et si `a` va
+mieux, la décision est une aide. Une criticité non nulle pour une règle tenue, comme
+avant cette version, ferait échouer le test à tort. -/
+theorem satisfaits_ne_bloquent_pas {α : Type} (agents : List α) (cx cy : α → Nat) (a : α)
+    (hdec : cy a < cx a) (hz : ∀ b, b ∈ agents → b = a ∨ cy b = 0) :
+    aideVerifiee agents cx cy a = true := by
+  simp only [aideVerifiee, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true]
+  refine ⟨hdec, fun b hb => ?_⟩
+  rcases hz b hb with rfl | h
+  · exact Or.inl (Nat.le_of_lt hdec)
+  · exact Or.inl (by omega)
+
 end CommandeApprise
 end AMAS

@@ -70,9 +70,14 @@ Résultats :
   ou qui annoncent leur arrivée : une arrivée qui couperait quelqu'un est refusée. D10 en est
   un cas particulier, plus prudent.
 
+* **D12** (`degager`, `seul_avance`, `degager_ou_fige`) : progrès. En suivant la gêne depuis
+  le servi, ou bien un drone de la chaîne a un pas libre, sûr s'il le fait seul, ou bien toute
+  la chaîne est figée pour toujours (D4). Le gêneur qui peut bouger hérite de la criticité.
+
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
-* le progrès, c'est-à-dire l'existence d'une réparation tant que tous ne sont pas arrivés ;
+* le progrès au-delà de D12 : qu'un pas libre dans la chaîne finisse par faire avancer le
+  servi, et qu'il respecte D11 ;
 * le calcul de la criticité, fait en Python ;
 * le maintien d'un ordre sûr quand les drones bougent (D9), vérifié en Python ;
 * la limite de 100 pas. -/
@@ -853,6 +858,95 @@ theorem d10_suffit (o : E.Drone → Nat) (hinj : ∀ a b, o a = o b → a = b)
   exact accessible_mono E (prec d hxd) base
 
 end Traverser
+
+/-! ## D12 : progrès, dégager la chaîne du plus critique
+
+D8 suppose qu'à chaque pas une poussée fait avancer le servi. Quand elle manque, on suit la
+gêne : un drone `d` non arrivé est **gêné** par `e` si l'un des pas possibles de `d` mène à
+un point en conflit avec la position de `e`. Un groupe `S` est **fermé pour la gêne** s'il
+contient tous les drones qui gênent l'un de ses membres non arrivés : la chaîne de gêne du
+servi est le plus petit groupe fermé qui le contient.
+
+* `degager` : un groupe fermé pour la gêne est interbloqué (D4), ou l'un de ses membres non
+  arrivés peut faire un pas vers un point en conflit avec la position d'**aucun** autre drone.
+* `seul_avance` : ce drone peut alors avancer seul ; c'est un ensemble valide (D6), sûr.
+* `degager_ou_fige` : pour la chaîne de gêne du servi, c'est une dichotomie. Ou bien un drone
+  de la chaîne peut bouger tout de suite, ou bien le servi et toute sa chaîne ne bougeront
+  plus jamais, quelle que soit la règle.
+
+Lecture en situations non coopératives : quand le servi ne peut pas avancer, la criticité
+passe le long de la chaîne de gêne au drone qui peut bouger (le gêneur hérite de la criticité
+de celui qu'il gêne). Ne pas le faire bouger, c'est refuser la seule action utile au plus
+critique.
+
+Non couvert : que ces pas finissent par faire avancer le servi (un drone dégagé peut gêner
+ailleurs, ou revenir), et qu'ils respectent D11 (un pas libre peut couper un drone : D11 le
+refuse alors). -/
+
+section Progres
+
+/-- `e` gêne `d` dans l'état `x` : l'un des pas possibles de `d`, non arrivé, mène à un point
+en conflit avec la position de `e`. -/
+def Gene (x : E.Drone → R.Point) (d e : E.Drone) : Prop :=
+  x d ≠ E.but d ∧ e ≠ d ∧ ∃ q, R.pas (x d) q ∧ q ≠ x d ∧ R.conflit q (x e)
+
+/-- `S` est fermé pour la gêne : tout drone qui gêne un membre de `S` est dans `S`. -/
+def FermeGene (x : E.Drone → R.Point) (S : E.Drone → Prop) : Prop :=
+  ∀ d e, S d → Gene E x d e → S e
+
+/-- **D12** : un groupe fermé pour la gêne est interbloqué, ou l'un de ses membres non arrivés
+a un pas libre, en conflit avec la position d'aucun autre drone. -/
+theorem degager (x : E.Drone → R.Point) (S : E.Drone → Prop) (hS : FermeGene E x S)
+    (h : ¬ Interbloque E x S) :
+    ∃ d q, S d ∧ x d ≠ E.but d ∧ R.pas (x d) q ∧ q ≠ x d ∧
+      ∀ e, e ≠ d → ¬ R.conflit q (x e) := by
+  apply Classical.byContradiction
+  intro hno
+  apply h
+  intro d hd
+  by_cases hb : x d = E.but d
+  · exact Or.inl hb
+  · refine Or.inr (fun q hq hne => ?_)
+    apply Classical.byContradiction
+    intro hnone
+    apply hno
+    refine ⟨d, q, hd, hb, hq, hne, fun e he hc => hnone ⟨e, ?_, he, hc⟩⟩
+    exact hS d e hd ⟨hb, he, q, hq, hne, hc⟩
+
+open Classical in
+/-- Propositions où seul `d` vise `q`, les autres attendent. -/
+noncomputable def seul (x : E.Drone → R.Point) (d : E.Drone) (q : R.Point) :
+    E.Drone → R.Point :=
+  fun e => if e = d then q else x e
+
+/-- **D12 (un pas libre)** : un drone non arrivé qui a un pas libre peut le faire seul. Les
+propositions sont permises, l'ensemble est valide (donc sûr, D6), et il avance. -/
+theorem seul_avance (x : E.Drone → R.Point) (d : E.Drone) (q : R.Point)
+    (hb : x d ≠ E.but d) (hp : R.pas (x d) q) (hl : ∀ e, e ≠ d → ¬ R.conflit q (x e)) :
+    Permise E x (seul E x d q) ∧ EnsembleValide E x (seul E x d q) (· = d) ∧
+      bouger E x (seul E x d q) (· = d) d = q := by
+  refine ⟨fun e => ?_, fun e he e' hne => ?_, by simp [bouger, seul]⟩
+  · by_cases h : e = d
+    · subst h
+      exact ⟨Or.inr (by simpa [seul] using hp), fun hx => absurd hx hb⟩
+    · exact ⟨Or.inl (by simp [seul, h]), fun _ => by simp [seul, h]⟩
+  · subst he
+    refine ⟨fun h => absurd h hne, fun _ => ?_⟩
+    simpa [seul] using hl e' hne
+
+/-- **D12 (dichotomie)** : pour un groupe `S` fermé pour la gêne (la chaîne du servi), ou bien
+un de ses membres non arrivés a un pas libre maintenant, ou bien, dans toute exécution qui
+part de cet état, aucun membre de `S` ne bouge plus jamais (D4). -/
+theorem degager_ou_fige (X : Execution E) (t : Nat) (S : E.Drone → Prop)
+    (hS : FermeGene E (X.pos t) S) :
+    (∃ d q, S d ∧ X.pos t d ≠ E.but d ∧ R.pas (X.pos t d) q ∧ q ≠ X.pos t d ∧
+      ∀ e, e ≠ d → ¬ R.conflit q (X.pos t e)) ∨
+    (∀ k d, S d → X.pos (t + k) d = X.pos t d) := by
+  by_cases h : Interbloque E (X.pos t) S
+  · exact Or.inr (interblocage E X S t h)
+  · exact Or.inl (degager E (X.pos t) S hS h)
+
+end Progres
 
 end Drones
 end AMAS

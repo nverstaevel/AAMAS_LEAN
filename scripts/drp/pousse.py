@@ -26,6 +26,7 @@ D10 = os.environ.get("D10", "0") == "1"       # une seule criticité (D10) : ess
 ENGAGE = os.environ.get("ENGAGE", "0") == "1"  # D10 : s'engager seulement après ceux qui précèdent
 D11 = D10 and os.environ.get("D11", "0") == "1"  # D11 : traverser un but avant son propriétaire
 ARR_ENGAGES = os.environ.get("ARR_ENGAGES", "1") == "1"  # D11 : les engagés comptent parmi les arrivants
+D12 = D11 and os.environ.get("D12", "0") == "1"  # D12 : dégager la chaîne de gêne du servi
 PROFONDEUR = 8       # longueur maximale d'une chaîne de poussée
 
 
@@ -470,6 +471,52 @@ class Pousse:
             return s
         return pos[d]
 
+    # --- D12 : dégager la chaîne de gêne du servi ----------------------------------------
+    def chaine_gene(self, pos, p):
+        """Plus petit groupe fermé pour la gêne (`FermeGene`) contenant p, avec la profondeur
+        de chaque drone dans la chaîne. `e` gêne `d` (non arrivé) si un pas possible de `d`
+        mène à un point en conflit avec la position de `e`."""
+        R, prof, file = self.R, {p: 0}, [p]
+        while file:
+            d = file.pop(0)
+            if self.arrive(pos, d):
+                continue
+            for q in R.succ[pos[d]]:
+                if q == pos[d]:
+                    continue
+                for e in range(self.n):
+                    if e != d and e not in prof and pos[e] in R.conf[q]:
+                        prof[e] = prof[d] + 1
+                        file.append(e)
+        return prof
+
+    def degager(self, pos, fixe):
+        """D12 : le drone le plus proche du servi dans sa chaîne de gêne qui a un pas libre
+        (en conflit avec la position d'aucun autre drone, `degager`) le fait seul
+        (`seul_avance`). Le pas doit aussi respecter D11, et ne pas prendre une arête occupée
+        en sens inverse. Parmi ses pas libres : hors de la route du servi d'abord, puis vers
+        son but."""
+        R, p = self.R, self.servi
+        prof = self.chaine_gene(pos, p)
+        self.fige = True
+        for d in sorted(prof, key=lambda d: (prof[d], d)):
+            if self.arrive(pos, d) or d in fixe and fixe[d] != pos[d]:
+                continue
+            dist = self.dist_de(pos, d, statique=True, pousse=True)
+            libres = [q for q in R.succ[pos[d]] if q != pos[d]
+                      and not any(e != d and pos[e] in R.conf[q] for e in range(self.n))]
+            if libres:
+                self.fige = False
+            for q in sorted(libres, key=lambda q: (q in self.route_servi_set, dist.get(q, K), str(q))):
+                f = {k: v for k, v in fixe.items() if k != d}
+                if any(q in R.conf[v] for v in f.values()):
+                    continue
+                if not self.sens_ok(pos, q, d, f) or not self.d11_ok(pos, f, d, q):
+                    continue
+                f[d] = q
+                return f
+        return None
+
     def autres_d10(self, pos, fixe):
         """Les drones hors de la poussée : chacun propose (D10), et les conflits se règlent
         par la règle de D1 avec le rang de criticité, après les points fixés par la poussée."""
@@ -586,6 +633,11 @@ class Pousse:
                             continue
                         fixe, pousse_ok = f, "attente"
                         break
+        self.fige = False
+        if D12 and p is not None and not pousse_ok:
+            f = self.degager(pos, fixe)
+            if f is not None:
+                fixe, pousse_ok = f, "degage"
         if D10:
             self.autres_d10(pos, fixe)
             prop = [fixe.get(d, pos[d]) for d in range(n)]
@@ -667,6 +719,10 @@ def verifie(R, A, pos, prop, B, y, pousse_ok):
                 ecarts.append("D10:arrivee_hors_ordre")
     if ORDRE and A.ordre_sur(list(y)) is None:
         ecarts.append("D9:sans_ordre_sur")
+    if D12 and A.servi is not None and pousse_ok == "degage":
+        ecarts.append("D12:degage")
+    elif D12 and A.servi is not None and not pousse_ok and A.fige:
+        ecarts.append("D12:chaine_figee")
     if A.servi is not None and pousse_ok == "attente":
         ecarts.append("D8:attente_un_pas")
     elif A.servi is not None and not pousse_ok:

@@ -521,3 +521,51 @@ sont des face-à-face où le servi s'engage sur l'arête dont un drone, qu'il vi
 un cul-de-sac, a besoin pour ressortir. C'est le progrès (D4), que ni D9, ni D10, ni D11 ne
 couvrent : la sûreté est démontrée, la vivacité ne l'est que pour le servi poussé (D8), sous
 l'hypothèse que la poussée réussit.
+
+## Progrès (D12 : dégager la chaîne de gêne du servi)
+
+D11 tient : sur les 30 problèmes d'étude par configuration, aucun drone n'est jamais coupé
+(D5). Restent les drones qui n'arrivent pas à temps. Classés au moment où chacun devient perdu :
+85 dans un groupe interbloqué (D4), 273 immobiles depuis 10 pas sans être interbloqués
+(retenus par les règles carrefour et sens, par D1 ou par le veto de D11), 124 en route mais
+trop loin, 66 presque immobiles.
+
+Les pas où la poussée du servi échoue ont été rejoués en relâchant les vérifications une à
+une. Presque tous les échecs sont **physiques** : aucune poussée n'existe, même sans aucune
+règle. Soit le servi n'a plus de route libre, soit il est gêné par un drone qu'on ne peut pas
+écarter. Le servi change aussi 553 fois sans être arrivé, alors que D8 le suppose fixe.
+
+En Lean (`AMAS/Drones.lean`, D12) : un drone non arrivé est **gêné** par un autre si l'un de
+ses pas possibles mène à un point en conflit avec la position de cet autre. La chaîne de gêne
+du servi est le plus petit groupe qui contient le servi et tous ceux qui gênent l'un de ses
+membres.
+
+| résultat | énoncé |
+|---|---|
+| `degager` | un groupe fermé pour la gêne est interbloqué (D4), ou l'un de ses membres non arrivés a un pas libre, en conflit avec la position d'aucun autre drone |
+| `seul_avance` | ce pas, fait seul, est permis et forme un ensemble valide : il est sûr (D6) |
+| `degager_ou_fige` | pour la chaîne du servi : ou bien un drone de la chaîne peut bouger maintenant, ou bien toute la chaîne est figée pour toujours, quelle que soit la règle |
+
+Lecture en situations non coopératives : quand le servi ne peut pas avancer, sa criticité
+passe le long de la chaîne de gêne au premier drone qui peut bouger. Non couvert : que ces pas
+finissent par faire avancer le servi, puisqu'un drone dégagé peut gêner ailleurs ou revenir.
+
+Dans `pousse.py` (option `D10=1 D11=1 D12=1`, essai) : quand la poussée du servi échoue, le
+drone de la chaîne le plus proche du servi qui a un pas libre le fait. Ce pas respecte aussi
+D11 et la règle de sens. Il sort d'abord de la route du servi, sinon il va vers son but.
+
+| version | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| règle retenue (D9) | 18,0 / 28,8 / 65,4 | 197,7 / 323,0 / 524,8 | 495,2 / 661,7 / 855,1 | **3 170** |
+| D11, engagés comptés arrivants | 18,5 / 43,8 / 79,4 | 201,2 / 318,1 / 539,5 | 507,1 / 682,0 / 888,2 | 3 278 |
+| D11 + D12 | 18,5 / 38,4 / 78,7 | 199,1 / 315,3 / 529,6 | 506,1 / 677,0 / 885,8 | 3 248 |
+
+Aucune collision. Le pas libre sert 70 fois. Dans 686 pas d'échec du servi, sa chaîne est
+**déjà figée**. Par D4, rien ne la fera plus bouger : le mal est fait plus tôt.
+
+**Bilan.** D12 est démontré et appliqué, mais il ne répare que peu, parce que l'essentiel des
+échecs est un interblocage déjà formé. Le levier suivant est la prévention : refuser le pas qui
+rend un interblocage **inévitable**. Le cas typique est celui de deux drones engagés en sens
+inverse sur une même arête, sans demi-tour possible : ils ne sont pas encore interbloqués au
+sens de D4, mais ils le seront. Il faudrait le démontrer en Lean (trajectoires forcées) avant
+de l'écrire en Python.

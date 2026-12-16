@@ -31,6 +31,7 @@ CEDER = os.environ.get("CEDER", "1") == "1"   # 0 : sans demande de céder (étu
 RESTE = os.environ.get("RESTE", "0") == "1"   # étude : criticité d'un drone qui n'arrivera pas : 100 + reste
 ORDRE0 = os.environ.get("ORDRE0", "proche")   # ordre de la première planification
 PRIX = os.environ.get("PRIX", "0") == "1"     # étude : l'arrivée paie ce qu'elle coûte aux autres
+GROUPE = os.environ.get("GROUPE", "1") == "1"  # négociation de groupe : plusieurs ordres
 POINT_FIXE = os.environ.get("POINT_FIXE", "1") == "1"   # recommencer jusqu'à ce que plus personne ne cède
 
 
@@ -254,6 +255,9 @@ class Temporelle:
                        for u in range(t, LIMITE + 1))]
         avant = {e: list(self.plan[e]) for e in gene + [d]}
         cout_avant = sum(self.critique(e) for e in gene + [d])
+        if GROUPE:
+            self.negocier(d, gene, t, pos, avant, cout_avant)
+            return
         # les gêneurs cèdent : leur plan devient « rester » le temps de replanifier
         self.plan[d] = nouveau
         for e in gene:
@@ -271,6 +275,44 @@ class Temporelle:
             return
         for e, p in avant.items():
             self.plan[e] = p
+
+    def negocier(self, d, gene, t, pos, avant, cout_avant):
+        """Négociation de groupe : le groupe G = d et ceux qu'il gêne replanifie ensemble, dans
+        plusieurs ordres. Dans un ordre, chacun planifie en évitant les réservations des autres,
+        sauf celles des membres qui viennent après lui (ils replanifieront autour). Chaque ordre
+        est un `par_rang` ; on retient l'ordre de moindre coût total, s'il baisse."""
+        G = [d] + list(gene)
+        par_cout = sorted(gene, key=lambda e: (-self.cout(e, avant[e]), e))
+        ordres = [
+            [d] + par_cout,                                         # d passe d'abord
+            par_cout + [d],                                         # d passe en dernier
+            sorted(G, key=lambda e: (-self.cout(e, avant[e]), e)),  # le plus en retard d'abord
+            sorted(G, key=lambda e: (self.cout(e, avant[e]), e)),   # le plus avancé d'abord
+        ]
+        meilleur, plans_meilleurs = cout_avant, None
+        vus = set()
+        for ordre in ordres:
+            if tuple(ordre) in vus:
+                continue
+            vus.add(tuple(ordre))
+            for e in G:
+                self.plan[e] = avant[e][:t] + [pos[e]]
+            ok = True
+            for i, m in enumerate(ordre):
+                r = self.planifier(m, t, pos[m], set(ordre[i + 1:]))
+                if not r or not r[0]:
+                    ok = False
+                    break
+                self.plan[m] = self.plan[m][:t] + r[0]
+            if ok and self.compatibles(t):
+                c = sum(self.critique(e) for e in G)
+                if c < meilleur:
+                    meilleur, plans_meilleurs = c, {e: list(self.plan[e]) for e in G}
+        for e in G:
+            self.plan[e] = (plans_meilleurs or avant)[e]
+        if plans_meilleurs is not None:
+            self.version += 1
+            self.echanges += 1
 
     def compatibles(self, t):
         """`Compatibles` à partir du pas t."""

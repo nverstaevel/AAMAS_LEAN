@@ -960,6 +960,26 @@ peut ni faire demi-tour ni attendre sans bloquer l'autre. L'arrivée y est inév
 prix vient trop tard. La décision qui comptait était antérieure : entrer sur une arête sans
 retour. C'est une affaire de plans joints, pas de prix au dernier moment.
 
+**Négociation de groupe** (`GROUPE=1`, par défaut). Quand un drone demande de céder, le groupe
+qu'il forme avec ceux qu'il gêne replanifie ensemble, dans quatre ordres :
+
+- lui d'abord ;
+- lui en dernier ;
+- le plus en retard d'abord ;
+- le plus avancé d'abord.
+
+Dans un ordre, chacun évite les réservations de tous, sauf celles des membres qui viennent
+après lui : chaque ordre est un `par_rang`. On retient l'ordre de moindre coût total, s'il
+baisse.
+
+| version (30 problèmes d'étude) | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| un seul ordre (le demandeur d'abord) | 17,3 / 26,2 / 44,2 | 156,8 / 246,3 / 390,2 | 431,3 / 555,2 / 704,5 | 2 572 |
+| **groupe, quatre ordres** | 17,3 / 26,2 / 44,1 | 154,6 / 243,7 / 386,5 | 430,0 / 553,7 / 695,8 | **2 552** |
+
+Le gain est de 0,8 %. Il n'y a aucune collision ni aucun écart à D17. Temps : 2,2 s par
+épisode au plus.
+
 Non couvert :
 
 - **La localité.** La table des réservations est lue sans délai, comme si elle était partout à

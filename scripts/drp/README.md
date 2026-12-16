@@ -649,3 +649,38 @@ coûte 9 % de plus que la règle retenue au total, surtout sur `aoba01` et `shib
 servi reste immobile souvent. D13 remplace bien les règles de sens et de carrefour sur `3x3` :
 sans lui, le coût passe de 17,8 à 29,0 à 2 drones. Les 9 % d'écart mesurent ce qu'apportaient
 les règles à la main, sans que l'on sache encore laquelle.
+
+## Vers une forme locale : D15, verrous de but (`AMAS/Drones.lean`)
+
+But : que chaque drone décide avec ce qu'il perçoit autour de lui sur le réseau et ce qu'il
+stocke, l'information passant de drone en drone. Dans la politique minimale, la sûreté (D1,
+D6), la chaîne de gêne (D12) et le test de D13 sont déjà locaux. Restent globaux la criticité
+(le rang dans l'ordre sûr) et le veto de D11, qui demande au drone qui arrive de savoir s'il
+coupe quelqu'un n'importe où sur la carte.
+
+D15 remplace ce veto par une contrainte **stockée chez le propriétaire du but** :
+
+- le propriétaire tient un registre des drones inscrits, ceux qui comptent passer par son but ;
+- un dépendant tient une croyance : il a reçu l'accusé d'inscription et ne s'est pas encore
+  désinscrit ;
+- **dépendre** : depuis sa position comme depuis son point visé, un drone atteint son but en
+  évitant le but de tout drone chez qui il ne se croit pas inscrit. Il n'a pas besoin de savoir
+  qui est arrivé ;
+- **arriver** : un propriétaire n'entre sur son but qu'avec un registre vide.
+
+| résultat | énoncé |
+|---|---|
+| `verrous_pas`, `verrous_sans_piege` | avec les invariants du protocole, ces deux règles locales donnent la règle de D11 : aucun drone n'est coupé après le pas |
+| `verrous_invariants` | le protocole garde les invariants (une croyance est couverte par le registre ; un drone arrivé n'a personne d'inscrit) si le propriétaire ne retire une inscription qu'après la désinscription, si une croyance ne naît que d'un accusé, et si un drone arrivé n'inscrit plus personne |
+| `verrous_depart` | registres et croyances vides vérifient les invariants |
+| `avance_locale` | la règle de réservation (D1) est locale : la décision d'un drone ne dépend que des drones en conflit avec son point visé |
+
+Les théorèmes ne font **aucune hypothèse de délai**. Un message lent fait attendre, il ne rend
+rien dangereux. Un réseau de communication coupé en deux fait attendre, sans plus.
+
+Hypothèse : les buts de tous sont connus de tous, donnés avec la mission au départ.
+
+Non couvert : la criticité locale, ce qu'il reste à parcourir plus ce qui est hérité, et son
+échange entre voisins. Le cadre général contient `locale_globale` (aider le plus critique de
+son voisinage suffit) et l'élection d'`AutoStabilisation` (agir à plusieurs en même temps),
+qui restent à instancier pour les drones. Le progrès n'est pas couvert non plus.

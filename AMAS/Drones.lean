@@ -81,6 +81,11 @@ Résultats :
   en un pas. Un pas permis, valide, sans piège et qui ne condamne personne de nouveau garde
   l'absence de conflit et de piège ; attendre l'est toujours. La politique minimale choisit
   par criticité parmi ces pas.
+* **D15** (`verrous_pas`, `verrous_sans_piege`, `verrous_invariants`, `verrous_depart`,
+  `avance_locale`) : verrous de but. Le propriétaire stocke les inscriptions de ceux qui
+  comptent passer par son but et n'arrive qu'avec un registre vide ; un drone évite le but de
+  tout drone chez qui il ne se croit pas inscrit. Aucun drone n'est coupé, sans connaissance
+  globale, quels que soient les délais des messages. La règle de réservation est locale.
 
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
@@ -1134,6 +1139,136 @@ theorem execution_admissible (X : ExecutionAdmissible E V G)
     exact pas_admissible E V G _ _ _ _ ih.1 (X.adm n)
 
 end Admissible
+
+/-! ## D15 : verrous de but, la contrainte stockée chez le propriétaire
+
+D11 demande au drone qui arrive de savoir s'il coupe quelqu'un, n'importe où sur la carte : une
+connaissance globale. Ici, la contrainte est **stockée** et **propagée** par les drones.
+
+* Le propriétaire `a` d'un but tient un **registre** : `r a d` dit que `d` est inscrit chez lui,
+  c'est-à-dire que `d` compte passer par son but.
+* Le dépendant `d` tient une **croyance** : `b d a` dit qu'il a reçu l'accusé d'inscription de
+  `a`, et ne s'est pas encore désinscrit.
+
+Deux règles, chacune n'utilisant que ce que l'agent stocke lui-même :
+
+* **dépendre** (`d`) : depuis sa position comme depuis son point visé, `d` atteint son but en
+  évitant le but de tout drone chez qui il ne se croit pas inscrit. Il n'a pas besoin de savoir
+  qui est arrivé.
+* **arriver** (`a`) : `a` n'entre sur son but que si son registre est vide.
+
+Le protocole de messages (inscription, accusé, désinscription, relayés de drone en drone) garde
+deux invariants : une croyance est toujours couverte par le registre (`I1`), et un drone arrivé
+n'a personne d'inscrit (`I2`).
+
+* `verrous_sans_piege` : avec ces invariants, les deux règles donnent la règle de D11
+  (`PasSansPiege`), donc aucun drone n'est coupé après le pas (`garde_sans_piege`).
+* `verrous_invariants` : le protocole garde les invariants si le propriétaire ne retire une
+  inscription qu'une fois le dépendant désinscrit, si une croyance ne naît que d'une inscription
+  stockée, et si un drone arrivé n'inscrit plus personne. Aucune hypothèse de délai : un message
+  lent fait attendre, il ne rend rien dangereux.
+* `avance_locale` : la règle de réservation (D1) est locale. La décision d'un drone ne dépend
+  que des drones dont la position ou le point visé est en conflit avec son propre point visé.
+
+Hypothèse : les buts sont connus de tous (donnés avec la mission, au départ). -/
+
+section Verrous
+
+variable (V : E.Drone → Prop)
+
+/-- Invariants du protocole : `r` est le registre des propriétaires, `b` les croyances des
+dépendants, `x` les positions. -/
+structure InvVerrous (x : E.Drone → R.Point) (r b : E.Drone → E.Drone → Prop) : Prop where
+  couverte : ∀ d a, b d a → r a d
+  arrive_vide : ∀ d a, d ≠ a → r a d → x a ≠ E.but a
+
+/-- Règle du dépendant : il évite le but de tout drone chez qui il ne se croit pas inscrit. -/
+def Dependre (x y : E.Drone → R.Point) (b : E.Drone → E.Drone → Prop) : Prop :=
+  ∀ d, V d → ∀ p, (p = x d ∨ p = y d) → p ≠ E.but d →
+    Accessible E (fun a => a ≠ d ∧ ¬ b d a) p (E.but d)
+
+/-- Règle du propriétaire : il n'arrive qu'avec un registre vide. -/
+def Arriver (x y : E.Drone → R.Point) (r : E.Drone → E.Drone → Prop) : Prop :=
+  ∀ a, y a = E.but a → x a ≠ E.but a → ∀ d, d ≠ a → ¬ r a d
+
+/-- **D15** : les deux règles locales, avec les invariants, donnent la règle de D11. -/
+theorem verrous_pas (x y : E.Drone → R.Point) (r b : E.Drone → E.Drone → Prop)
+    (hI : InvVerrous E x r b) (hd : Dependre E V x y b) (ha : Arriver E x y r) :
+    PasSansPiege E V x y := by
+  intro d hv p hp hne
+  refine accessible_mono E (fun a ⟨hda, harr⟩ => ⟨hda, fun hb => ?_⟩) (hd d hv p hp hne)
+  have hr := hI.couverte d a hb
+  have hx := hI.arrive_vide d a (Ne.symm hda) hr
+  rcases harr with h | h
+  · exact hx h
+  · exact ha a h hx d (Ne.symm hda) hr
+
+/-- **D15 (sans piège)** : après un tel pas, aucun drone de `V` n'est coupé de son but. -/
+theorem verrous_sans_piege (x y : E.Drone → R.Point) (r b : E.Drone → E.Drone → Prop)
+    (hI : InvVerrous E x r b) (hd : Dependre E V x y b) (ha : Arriver E x y r) :
+    SansPiege E V y :=
+  garde_sans_piege E V x y y (verrous_pas E V x y r b hI hd ha) (fun _ => Or.inr rfl)
+
+/-- Le protocole de messages, vu par ses effets sur ce que chacun stocke. -/
+structure Protocole (x y : E.Drone → R.Point) (r r' b b' : E.Drone → E.Drone → Prop) : Prop where
+  /-- le propriétaire ne retire une inscription qu'après la désinscription du dépendant -/
+  retrait : ∀ d a, r a d → ¬ r' a d → ¬ b' d a
+  /-- une croyance ne naît que d'un accusé, envoyé après l'inscription -/
+  accuse : ∀ d a, ¬ b d a → b' d a → r a d
+  /-- un drone arrivé (ou qui arrive) n'inscrit plus personne -/
+  inscrit : ∀ d a, d ≠ a → ¬ r a d → r' a d → y a ≠ E.but a
+
+/-- **D15 (protocole)** : les invariants se maintiennent d'un pas au suivant, quels que soient
+les délais des messages. -/
+theorem verrous_invariants (x y : E.Drone → R.Point) (r r' b b' : E.Drone → E.Drone → Prop)
+    (hI : InvVerrous E x r b) (ha : Arriver E x y r) (hP : Protocole E x y r r' b b') :
+    InvVerrous E y r' b' := by
+  refine ⟨fun d a hb' => ?_, fun d a hda hr' => ?_⟩
+  · have hr : r a d := by
+      by_cases hb : b d a
+      · exact hI.couverte d a hb
+      · exact hP.accuse d a hb hb'
+    apply Classical.byContradiction
+    intro hn
+    exact hP.retrait d a hr hn hb'
+  · by_cases hr : r a d
+    · intro hy
+      exact ha a hy (hI.arrive_vide d a hda hr) d hda hr
+    · exact hP.inscrit d a hda hr hr'
+
+/-- **D15 (départ)** : registres et croyances vides vérifient les invariants. -/
+theorem verrous_depart (x : E.Drone → R.Point) :
+    InvVerrous E x (fun _ _ => False) (fun _ _ => False) :=
+  ⟨fun _ _ h => h, fun _ _ _ h => absurd h id⟩
+
+/-- **D15 (localité de D1)** : deux situations qui coïncident sur le point visé par `d` et sur
+les drones d'un voisinage `N`, hors duquel personne n'est en conflit avec ce point, donnent la
+même décision pour `d`. -/
+theorem avance_locale (pos prop pos' prop' : E.Drone → R.Point) (d : E.Drone)
+    (N : E.Drone → Prop) (hd : prop d = prop' d)
+    (hN : ∀ e, N e → pos e = pos' e ∧ prop e = prop' e)
+    (hors : ∀ e, ¬ N e → e ≠ d → ¬ R.conflit (prop d) (pos e) ∧ ¬ R.conflit (prop d) (prop e) ∧
+      ¬ R.conflit (prop' d) (pos' e) ∧ ¬ R.conflit (prop' d) (prop' e)) :
+    Avance E pos prop d ↔ Avance E pos' prop' d := by
+  constructor
+  · intro ⟨h1, h2⟩
+    refine ⟨fun e he hc => ?_, fun e he hc => ?_⟩
+    · by_cases hn : N e
+      · rw [← (hN e hn).1, ← hd] at hc; exact h1 e he hc
+      · exact (hors e hn he).2.2.1 hc
+    · by_cases hn : N e
+      · rw [← (hN e hn).2, ← hd] at hc; exact h2 e he hc
+      · exact absurd hc (hors e hn he).2.2.2
+  · intro ⟨h1, h2⟩
+    refine ⟨fun e he hc => ?_, fun e he hc => ?_⟩
+    · by_cases hn : N e
+      · rw [(hN e hn).1, hd] at hc; exact h1 e he hc
+      · exact (hors e hn he).1 hc
+    · by_cases hn : N e
+      · rw [(hN e hn).2, hd] at hc; exact h2 e he hc
+      · exact absurd hc (hors e hn he).2.1
+
+end Verrous
 
 end Drones
 end AMAS

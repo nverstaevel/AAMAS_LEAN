@@ -444,3 +444,8 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.pas_admissible
 #print axioms AMAS.Drones.attendre_admissible
 #print axioms AMAS.Drones.execution_admissible
+#print axioms AMAS.Drones.verrous_pas
+#print axioms AMAS.Drones.verrous_sans_piege
+#print axioms AMAS.Drones.verrous_invariants
+#print axioms AMAS.Drones.verrous_depart
+#print axioms AMAS.Drones.avance_locale

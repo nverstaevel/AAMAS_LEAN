@@ -684,3 +684,29 @@ Non couvert : la criticité locale, ce qu'il reste à parcourir plus ce qui est 
 échange entre voisins. Le cadre général contient `locale_globale` (aider le plus critique de
 son voisinage suffit) et l'élection d'`AutoStabilisation` (agir à plusieurs en même temps),
 qui restent à instancier pour les drones. Le progrès n'est pas couvert non plus.
+
+## D16 : criticité locale, échangée et héritée (`AMAS/Drones.lean`)
+
+Chaque drone calcule seul une **clé** de criticité, par exemple ce qu'il lui reste à parcourir,
+avec un numéro pour départager. Un drone en **bloque** un autre s'il le gêne (D12) ou s'il est
+inscrit chez lui (D15). Le bloqueur **hérite** de la criticité de celui qu'il bloque.
+L'héritage passe par messages, de voisin en voisin : à chaque tour, chacun garde le maximum de
+sa valeur et de celles des drones qu'il bloque.
+
+| résultat | énoncé |
+|---|---|
+| `herite_tour` | un tour ne demande que les valeurs des drones que l'on bloque (localité), et ne fait que monter |
+| `herite_atteinte` | la valeur est toujours la clé d'un drone qui atteint le drone par une chaîne de blocages : elle ne surestime jamais, un message en retard fait seulement sous-estimer |
+| `herite_chaine` | si la chaîne du drone `m` jusqu'à `d` tient en `k` tours, `d` connaît au moins la clé de `m` après `k` tours |
+| `heritier_gagne` | une fois sa chaîne parcourue, tout drone de la chaîne de blocage du plus critique porte sa clé, strictement plus grande que la valeur de tout drone hors de sa chaîne |
+| `rang_herite` | le rang « valeur héritée, puis numéro » n'a pas d'ex aequo, et l'héritier a le plus grand rang |
+
+Avec ce rang, la règle de réservation (D1), qui est locale (D15), donne la priorité à la chaîne
+du plus critique dans chaque conflit avec un autre drone, sans que personne connaisse l'état
+global. C'est la criticité de D10 et le dégagement de D12, rendus locaux.
+
+Non couvert :
+
+- le progrès ;
+- le nombre de tours de messages par pas : si la chaîne n'est pas parcourue avant la décision,
+  la priorité arrive en retard, mais sans danger, la sûreté venant de D1, D6 et D15.

@@ -449,3 +449,8 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.verrous_invariants
 #print axioms AMAS.Drones.verrous_depart
 #print axioms AMAS.Drones.avance_locale
+#print axioms AMAS.Drones.herite_tour
+#print axioms AMAS.Drones.herite_atteinte
+#print axioms AMAS.Drones.herite_chaine
+#print axioms AMAS.Drones.heritier_gagne
+#print axioms AMAS.Drones.rang_herite

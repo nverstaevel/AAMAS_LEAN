@@ -86,6 +86,10 @@ Résultats :
   comptent passer par son but et n'arrive qu'avec un registre vide ; un drone évite le but de
   tout drone chez qui il ne se croit pas inscrit. Aucun drone n'est coupé, sans connaissance
   globale, quels que soient les délais des messages. La règle de réservation est locale.
+* **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
+  locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
+  messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la
+  chaîne de blocage du plus critique gagne chaque conflit contre tout autre drone.
 
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
@@ -1269,6 +1273,204 @@ theorem avance_locale (pos prop pos' prop' : E.Drone → R.Point) (d : E.Drone)
       · exact absurd hc (hors e hn he).2.1
 
 end Verrous
+
+/-! ## D16 : criticité locale, échangée et héritée
+
+Chaque drone porte une **clé** de criticité qu'il calcule seul (ce qu'il lui reste, et un
+numéro pour départager : deux drones n'ont jamais la même clé). Un drone `d` **bloque** `e`
+(`B e d`) s'il le gêne (D12) ou s'il est inscrit chez lui (D15) : `e` attend que `d` s'écarte
+ou passe. Le bloqueur **hérite** de la criticité de celui qu'il bloque.
+
+L'héritage se calcule par messages, de voisin en voisin : à chaque tour, chacun garde le
+maximum de sa valeur et de celles reçues des drones qu'il bloque (`herite`).
+
+* `herite_tour` : un tour ne demande que les valeurs des drones que l'on bloque (localité), et
+  ne fait que monter.
+* `herite_atteinte` : la valeur après `k` tours est la clé d'un drone qui atteint `d` par une
+  chaîne de blocages ; elle ne surestime jamais. Un message en retard fait seulement
+  sous-estimer.
+* `herite_chaine` : si la chaîne de `m` jusqu'à `d` tient en `k` tours, `d` connaît au moins la
+  clé de `m`.
+* `heritier_gagne` : soit `m` le plus critique de tous. Après assez de tours, tout drone de sa
+  chaîne de blocage porte la clé de `m`, et a une valeur strictement plus grande que tout drone
+  hors de sa chaîne. Avec cette valeur comme rang (départagé par le numéro), la règle de
+  réservation (D1), qui est locale (D15), donne la priorité à la chaîne du plus critique dans
+  chaque conflit avec un autre drone, sans que personne connaisse l'état global. C'est D10 et
+  D12 rendus locaux.
+* `rang_herite` : le rang « valeur héritée, puis numéro » n'a pas d'ex aequo ; une valeur
+  héritée plus grande donne un rang plus grand.
+
+Non couvert : le progrès ; le nombre de tours de messages par pas (la chaîne doit être
+parcourue avant de décider, sinon la priorité arrive en retard, sans danger). -/
+
+section Heritage
+
+open Classical
+
+/-- Garder le plus grand de `init` et des `g e` pour les `e` de `l` qui vérifient `P`. -/
+noncomputable def maxSous {α : Type} (P : α → Prop) (g : α → Nat) (l : List α) (init : Nat) :
+    Nat :=
+  l.foldl (fun acc e => if P e then max acc (g e) else acc) init
+
+theorem maxSous_init {α : Type} (P : α → Prop) (g : α → Nat) (l : List α) :
+    ∀ init, init ≤ maxSous P g l init := by
+  induction l with
+  | nil => intro init; simp [maxSous]
+  | cons a l ih =>
+    intro init
+    have := ih (if P a then max init (g a) else init)
+    unfold maxSous at this ⊢
+    simp only [List.foldl] at this ⊢
+    by_cases h : P a
+    · simp only [h, ite_true] at this ⊢; omega
+    · simp only [h, ite_false] at this ⊢; omega
+
+theorem maxSous_elem {α : Type} (P : α → Prop) (g : α → Nat) (l : List α) :
+    ∀ init e, e ∈ l → P e → g e ≤ maxSous P g l init := by
+  induction l with
+  | nil => intro _ _ h; cases h
+  | cons a l ih =>
+    intro init e he hp
+    unfold maxSous
+    simp only [List.foldl]
+    rcases List.mem_cons.mp he with rfl | he
+    · have := maxSous_init P g l (if P e then max init (g e) else init)
+      unfold maxSous at this
+      simp only [hp, ite_true] at this ⊢
+      omega
+    · exact ih _ e he hp
+
+theorem maxSous_vaut {α : Type} (P : α → Prop) (g : α → Nat) (l : List α) :
+    ∀ init, maxSous P g l init = init ∨ ∃ e, e ∈ l ∧ P e ∧ maxSous P g l init = g e := by
+  induction l with
+  | nil => intro init; left; simp [maxSous]
+  | cons a l ih =>
+    intro init
+    have key : maxSous P g (a :: l) init = maxSous P g l (if P a then max init (g a) else init) := by
+      simp [maxSous, List.foldl]
+    rw [key]
+    rcases ih (if P a then max init (g a) else init) with h | ⟨e, he, hp, h⟩
+    · rw [h]
+      by_cases hpa : P a
+      · simp only [hpa, ite_true]
+        by_cases hm : init ≤ g a
+        · right; exact ⟨a, List.mem_cons_self .., hpa, by omega⟩
+        · left; omega
+      · left; simp [hpa]
+    · right; exact ⟨e, List.mem_cons_of_mem _ he, hp, h⟩
+
+variable (cle : E.Drone → Nat) (B : E.Drone → E.Drone → Prop)
+
+/-- Valeur de `d` après `k` tours de messages : sa clé, puis à chaque tour le maximum de sa
+valeur et de celles des drones qu'il bloque. -/
+noncomputable def herite : Nat → E.Drone → Nat
+  | 0, d => cle d
+  | k + 1, d => maxSous (fun e => B e d) (herite k) E.drones (herite k d)
+
+/-- `e` atteint `d` par une chaîne d'au plus `k` blocages. -/
+inductive Chaine : Nat → E.Drone → E.Drone → Prop
+  | ici {k d} : Chaine k d d
+  | pas {k e a d} : Chaine k e a → B a d → Chaine (k + 1) e d
+
+/-- Une chaîne d'au plus `k` blocages en est une d'au plus `k + 1`. -/
+theorem chaine_mono {k : Nat} {e d : E.Drone} (h : Chaine E B k e d) : Chaine E B (k + 1) e d := by
+  induction h with
+  | ici => exact Chaine.ici
+  | pas _ hb ih => exact Chaine.pas ih hb
+
+/-- **D16 (un tour)** : un tour ne fait que monter, prend la valeur de chaque drone bloqué, et ne
+vaut que la valeur d'avant ou celle d'un drone bloqué. -/
+theorem herite_tour (k : Nat) (d : E.Drone) :
+    herite E cle B k d ≤ herite E cle B (k + 1) d ∧
+    (∀ e, B e d → herite E cle B k e ≤ herite E cle B (k + 1) d) ∧
+    (herite E cle B (k + 1) d = herite E cle B k d ∨
+      ∃ e, B e d ∧ herite E cle B (k + 1) d = herite E cle B k e) := by
+  refine ⟨maxSous_init _ _ _ _, fun e he => maxSous_elem _ _ _ _ e (E.complet e) he, ?_⟩
+  rcases maxSous_vaut (fun e => B e d) (herite E cle B k) E.drones (herite E cle B k d) with
+    h | ⟨e, _, he, h⟩
+  · exact Or.inl h
+  · exact Or.inr ⟨e, he, h⟩
+
+/-- **D16 (jamais surestimée)** : la valeur après `k` tours est la clé d'un drone qui atteint `d`
+par une chaîne d'au plus `k` blocages. -/
+theorem herite_atteinte (k : Nat) (d : E.Drone) :
+    ∃ e, Chaine E B k e d ∧ herite E cle B k d = cle e := by
+  induction k generalizing d with
+  | zero => exact ⟨d, Chaine.ici, rfl⟩
+  | succ k ih =>
+    rcases (herite_tour E cle B k d).2.2 with h | ⟨a, hb, h⟩
+    · obtain ⟨e, hc, he⟩ := ih d
+      exact ⟨e, chaine_mono E B hc, by rw [h, he]⟩
+    · obtain ⟨e, hc, he⟩ := ih a
+      exact ⟨e, Chaine.pas hc hb, by rw [h, he]⟩
+
+/-- **D16 (la chaîne arrive)** : si `m` atteint `d` par une chaîne d'au plus `k` blocages, la
+valeur de `d` après `k` tours est au moins la clé de `m`. -/
+theorem herite_chaine {k : Nat} {m d : E.Drone} (h : Chaine E B k m d) :
+    cle m ≤ herite E cle B k d := by
+  induction h with
+  | @ici k d =>
+    induction k with
+    | zero => exact Nat.le_refl _
+    | succ k ih => exact Nat.le_trans ih (herite_tour E cle B k d).1
+  | @pas k e a d _ hb ih => exact Nat.le_trans ih ((herite_tour E cle B k d).2.1 a hb)
+
+/-- **D16 (l'héritier gagne)** : si `m` est le plus critique, que sa chaîne atteint `d` en au plus
+`k` blocages, et qu'aucune chaîne ne mène de `m` à `e`, alors après `k` tours `d` porte la clé de
+`m` et `e` une valeur strictement plus petite. -/
+theorem heritier_gagne (hinj : ∀ a b, cle a = cle b → a = b) (m d e : E.Drone)
+    (hmax : ∀ a, cle a ≤ cle m) (k : Nat) (hd : Chaine E B k m d)
+    (he : ∀ j, ¬ Chaine E B j m e) :
+    herite E cle B k d = cle m ∧ herite E cle B k e < herite E cle B k d := by
+  have hd' : herite E cle B k d = cle m := by
+    obtain ⟨a, _, ha⟩ := herite_atteinte E cle B k d
+    have := herite_chaine E cle B hd
+    have := hmax a
+    omega
+  refine ⟨hd', ?_⟩
+  obtain ⟨a, hc, ha⟩ := herite_atteinte E cle B k e
+  have hne : a ≠ m := fun h => he k (h ▸ hc)
+  have hlt : cle a < cle m := by
+    have := hmax a
+    rcases Nat.lt_or_eq_of_le this with h | h
+    · exact h
+    · exact absurd (hinj a m h) hne
+  omega
+
+/-- **D16 (rang pour D1)** : le rang `valeur héritée × M + numéro`, avec des numéros distincts
+sous `M`, n'a pas d'ex aequo, et une valeur héritée plus grande donne un rang plus grand :
+l'héritier gagne le conflit de D1. -/
+theorem rang_herite (M : Nat) (num : E.Drone → Nat) (hnum : ∀ a, num a < M)
+    (hinj : ∀ a b, num a = num b → a = b) (k : Nat) :
+    (∀ a b, herite E cle B k a * M + num a = herite E cle B k b * M + num b → a = b) ∧
+    (∀ a b, herite E cle B k a < herite E cle B k b →
+      herite E cle B k a * M + num a < herite E cle B k b * M + num b) := by
+  constructor
+  · intro a b h
+    have ha := hnum a
+    have hb := hnum b
+    have hq : herite E cle B k a = herite E cle B k b := by
+      rcases Nat.lt_trichotomy (herite E cle B k a) (herite E cle B k b) with hl | he | hl
+      · have := Nat.mul_le_mul_right M (Nat.succ_le_of_lt hl)
+        rw [Nat.succ_mul] at this
+        omega
+      · exact he
+      · have := Nat.mul_le_mul_right M (Nat.succ_le_of_lt hl)
+        rw [Nat.succ_mul] at this
+        omega
+    rw [hq] at h
+    exact hinj a b (by omega)
+  · intro a b h
+    have := Nat.mul_le_mul_right M (Nat.succ_le_of_lt h)
+    rw [Nat.succ_mul] at this
+    have := hnum a
+    omega
+
+/-- Le blocage entre drones : `d` gêne `e` (D12), ou `d` est inscrit chez `e` (D15). -/
+def Bloque (x : E.Drone → R.Point) (r : E.Drone → E.Drone → Prop) (e d : E.Drone) : Prop :=
+  Gene E x e d ∨ (d ≠ e ∧ r e d)
+
+end Heritage
 
 end Drones
 end AMAS

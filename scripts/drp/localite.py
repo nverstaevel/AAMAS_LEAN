@@ -42,6 +42,8 @@ from pousse import Pousse, K, LIMITE
 from minimale import Minimale
 
 COMM = int(os.environ.get("COMM", "10"))     # rayon de communication, en points du réseau
+STOCKAGE = os.environ.get("STOCKAGE", "drone")  # "drone" : registre chez le propriétaire ;
+                                             # "noeud" : registre au nœud-but, relais par les nœuds
 PERC = 8                                     # rayon de perception, en points du réseau
 VOISINS13 = 2                                # voisins dans le groupe de D13
 TOURS = int(os.environ.get("TOURS", "3"))    # tours de messages par pas
@@ -69,7 +71,7 @@ class Locale:
         self.occupes = [set() for _ in range(n)]   # propriétaires que l'on sait arrivés
         self.decl = [set() for _ in range(n)]      # déclarations reçues par le propriétaire
         self.acquis = [set() for _ in range(n)]    # accusés reçus par le dépendant
-        self.vol = []                              # messages en vol : [src, dst, genre, porteurs]
+        self.vol = []                              # messages en vol : [src, dst, genre, porteurs, cible]
         self.messages = 0
 
     # --- perception et communication ---------------------------------------------------------
@@ -126,23 +128,50 @@ class Locale:
         pts = [self.proches(pos, d) for d in range(self.n)]
         return [{e for e in range(self.n) if e != d and pos[e] in pts[d]} for d in range(self.n)]
 
+    # Messages au propriétaire (inscription, déclaration, retrait) et ses réponses (accusé,
+    # refus) : avec STOCKAGE=noeud, c'est le nœud-but qui les reçoit et y répond, car le
+    # registre y est stocké (`Protocole` ne dit pas où). Les autres porteurs ne font que relayer.
+    AU_PROPRIETAIRE = ("inscription", "declaration_oui", "declaration_non", "retrait")
+
+    def lieu(self, a):
+        """Où est stocké le registre du propriétaire a."""
+        return ("g", self.but[a]) if STOCKAGE == "noeud" else a
+
     def envoyer(self, src, dst, genre):
-        self.vol.append([src, dst, genre, {src}])
+        depart = self.lieu(src) if genre in ("accuse", "refus") else src
+        cible = self.lieu(dst) if genre in self.AU_PROPRIETAIRE else dst
+        self.vol.append([src, dst, genre, {depart}, cible])
         self.messages += 1
 
-    def distribuer(self, pos, vois):
-        """Un tour : chaque message passe aux voisins de ses porteurs ; livré s'il atteint son
-        destinataire. Les réponses partent au tour suivant."""
+    def liens(self, pos, vois, pts):
+        """Graphe de communication. Drones : voisins à moins de COMM. Avec STOCKAGE=noeud, s'y
+        ajoutent les nœuds du réseau : un nœud parle à ses nœuds voisins sur le graphe, et aux
+        drones à moins de COMM de lui."""
+        L = {d: set(vois[d]) for d in range(self.n)}
+        if STOCKAGE != "noeud":
+            return L
+        for v in self.R.G.nodes:
+            L[("g", v)] = {("g", u) for u in self.R.G.neighbors(v)}
+        for d in range(self.n):
+            for v in self.R.G.nodes:
+                if ("n", v) in pts[d]:
+                    L[d].add(("g", v))
+                    L[("g", v)].add(d)
+        return L
+
+    def distribuer(self, pos, L):
+        """Un tour : chaque message passe aux voisins de ses porteurs ; livré s'il atteint sa
+        cible. Les réponses partent au tour suivant."""
         reste, livres = [], []
         for m in self.vol:
-            src, dst, genre, porteurs = m
+            src, dst, genre, porteurs, cible = m
             nouveaux = set(porteurs)
             for h in porteurs:
-                nouveaux |= vois[h]
+                nouveaux |= L[h]
             m[3] = nouveaux
-            (livres if dst in nouveaux else reste).append(m)
+            (livres if cible in nouveaux else reste).append(m)
         self.vol = reste
-        for src, dst, genre, _ in livres:
+        for src, dst, genre, _, _ in livres:
             if genre == "inscription":
                 if self.arrive(pos, dst):
                     self.envoyer(dst, src, "refus")
@@ -236,8 +265,9 @@ class Locale:
                     else:
                         self.envoyer(d, a, "declaration_non")
         # 1. messages
+        L = self.liens(pos, vois, pts)
         for _ in range(TOURS):
-            self.distribuer(pos, vois)
+            self.distribuer(pos, L)
         # 2. croyances et demandes ; V (les perdus en sortent)
         dist, cle, self.V = {}, {}, set()
         for d in range(n):

@@ -772,3 +772,27 @@ vérification d'en haut de D11, D13 et D15.
    dépendants lointains. Par ailleurs, il n'y a pas de poussée.
 
 Non couvert : le progrès ; le choix des groupes de D13 ; la limite de 100 pas.
+
+### Registres stockés aux nœuds-buts (`STOCKAGE=noeud`)
+
+Le registre et les déclarations d'un propriétaire sont stockés au nœud de son but, et non chez
+lui. Les nœuds du réseau relaient les messages : un nœud parle à ses voisins sur le graphe, et
+aux drones à moins de `COMM` points. Le nœud-but reçoit les inscriptions, les déclarations et
+les retraits, et y répond. Le propriétaire lit le registre en arrivant, puisqu'il est alors
+contre le nœud. **La théorie n'a pas à changer** : `Protocole` et `ProtocoleDeclare` décrivent
+comment le registre évolue, pas où il est stocké. Le graphe des nœuds est d'un seul tenant, donc
+toute déclaration finit par arriver.
+
+| version (30 problèmes d'étude) | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| nœuds, `COMM` = 10 points | 23,6 / 79,0 / 139,5 | 240,2 / 363,8 / 625,5 | 576,7 / 746,6 / 993,2 | 3 788 |
+| nœuds, `COMM` = 30 points | identique à la communication sans limite | | | 3 788 |
+| drones, communication sans limite (rappel) | 23,6 / 79,0 / 139,5 | 240,2 / 363,7 / 627,8 | 576,6 / 746,4 / 991,6 | 3 788 |
+
+Aucune collision et aucun écart à la théorie. **Le prix de la portée disparaît** : avec 10
+points, on obtient ce que donnait une communication sans limite (5 049 si les registres sont
+chez les drones). Il reste le prix de la politique (3 788 contre 3 453 pour la minimale).
+
+Non couvert, dans les deux modes : l'héritage de criticité par le registre (`Bloque`) est lu
+directement. Avec les nœuds, il peut passer par eux ; chez les drones, ce raccourci n'est pas
+local.

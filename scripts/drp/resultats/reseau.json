@@ -1,0 +1,83 @@
+{
+ "map_3x3 2": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.885,
+  "episodes_bloques": 14
+ },
+ "map_3x3 3": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.787,
+  "episodes_bloques": 36
+ },
+ "map_3x3 4": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.645,
+  "episodes_bloques": 74
+ },
+ "map_aoba01 4": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.642,
+  "episodes_bloques": 77
+ },
+ "map_aoba01 6": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.485,
+  "episodes_bloques": 99
+ },
+ "map_aoba01 8": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.398,
+  "episodes_bloques": 100
+ },
+ "map_shibuya 8": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.519,
+  "episodes_bloques": 98
+ },
+ "map_shibuya 10": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.458,
+  "episodes_bloques": 100
+ },
+ "map_shibuya 12": {
+  "episodes": 100,
+  "conflit_reflexif_symetrique": true,
+  "pas_ecartes_du_modele": 0,
+  "collisions": 0,
+  "drones_arrives_qui_bougent": 0,
+  "part_des_drones_arrives": 0.388,
+  "episodes_bloques": 99
+ }
+}

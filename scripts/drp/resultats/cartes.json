@@ -1,0 +1,1151 @@
+[
+ {
+  "carte": "map_3x3",
+  "noeuds": 9,
+  "aretes": 12,
+  "connexe": true,
+  "longueur_arete": {
+   "min": 14.11,
+   "mediane": 19.93,
+   "max": 29.65
+  },
+  "pas_par_arete": {
+   "min": 3,
+   "max": 6,
+   "asymetriques": 0
+  },
+  "points": 91,
+  "points_interieurs": 82,
+  "conflits": {
+   "noeud_noeud": [],
+   "noeud_point_etranger": [],
+   "entre_aretes_differentes": [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      3
+     ]
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    [
+     [
+      0,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      4
+     ]
+    ],
+    [
+     [
+      1,
+      4
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      1,
+      4
+     ],
+     [
+      4,
+      7
+     ]
+    ],
+    [
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      7
+     ]
+    ],
+    [
+     [
+      3,
+      6
+     ],
+     [
+      6,
+      7
+     ]
+    ],
+    [
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      7
+     ]
+    ],
+    [
+     [
+      4,
+      7
+     ],
+     [
+      6,
+      7
+     ]
+    ]
+   ],
+   "meme_arete_meme_sens": 64,
+   "aretes_orientees": 24,
+   "approche_trop_pres_du_noeud": 24,
+   "depart_trop_pres_du_noeud": 14,
+   "aretes_qui_se_croisent": [],
+   "croisements_de_face_non_detectes": 0,
+   "degre_conflit_max": 7,
+   "tous_les_conflits_entre_aretes_partagent_un_noeud": true
+  },
+  "structure": {
+   "degres": {
+    "2": 4,
+    "3": 4,
+    "4": 1
+   },
+   "impasses (degre 1)": [],
+   "coupures (points d'articulation)": [],
+   "sans_coupure": true,
+   "cycles_independants": 4,
+   "taille_des_blocs": [
+    9
+   ]
+  },
+  "distance_en_pas": {
+   "max": 17,
+   "moyenne": 8.5
+  },
+  "problemes": {
+   "2": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 17.1,
+     "mediane": 17,
+     "max": 33
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.142,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.0,
+     "part_des_problemes_avec_un_drone_bloque": 0.0,
+     "detour_moyen_en_pas": 0.33,
+     "detour_max_en_pas": 10
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   },
+   "3": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 25.5,
+     "mediane": 26,
+     "max": 42
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.264,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.033,
+     "part_des_problemes_avec_un_drone_bloque": 0.097,
+     "detour_moyen_en_pas": 0.91,
+     "detour_max_en_pas": 20
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   },
+   "4": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 34.0,
+     "mediane": 34,
+     "max": 50
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.381,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.1872,
+     "part_des_problemes_avec_un_drone_bloque": 0.585,
+     "detour_moyen_en_pas": 0.51,
+     "detour_max_en_pas": 12
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   }
+  }
+ },
+ {
+  "carte": "map_aoba01",
+  "noeuds": 18,
+  "aretes": 22,
+  "connexe": true,
+  "longueur_arete": {
+   "min": 24.08,
+   "mediane": 57.96,
+   "max": 172.61
+  },
+  "pas_par_arete": {
+   "min": 5,
+   "max": 35,
+   "asymetriques": 0
+  },
+  "points": 548,
+  "points_interieurs": 530,
+  "conflits": {
+   "noeud_noeud": [],
+   "noeud_point_etranger": [],
+   "entre_aretes_differentes": [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      9
+     ]
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      10
+     ]
+    ],
+    [
+     [
+      0,
+      9
+     ],
+     [
+      9,
+      10
+     ]
+    ],
+    [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      10
+     ]
+    ],
+    [
+     [
+      1,
+      10
+     ],
+     [
+      9,
+      10
+     ]
+    ],
+    [
+     [
+      1,
+      10
+     ],
+     [
+      10,
+      11
+     ]
+    ],
+    [
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      12
+     ]
+    ],
+    [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      4
+     ]
+    ],
+    [
+     [
+      2,
+      3
+     ],
+     [
+      3,
+      13
+     ]
+    ],
+    [
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      13
+     ]
+    ],
+    [
+     [
+      3,
+      13
+     ],
+     [
+      8,
+      13
+     ]
+    ],
+    [
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      7
+     ]
+    ],
+    [
+     [
+      6,
+      7
+     ],
+     [
+      7,
+      8
+     ]
+    ],
+    [
+     [
+      7,
+      8
+     ],
+     [
+      8,
+      13
+     ]
+    ],
+    [
+     [
+      7,
+      8
+     ],
+     [
+      8,
+      17
+     ]
+    ],
+    [
+     [
+      8,
+      13
+     ],
+     [
+      8,
+      15
+     ]
+    ],
+    [
+     [
+      8,
+      15
+     ],
+     [
+      15,
+      16
+     ]
+    ],
+    [
+     [
+      10,
+      11
+     ],
+     [
+      11,
+      12
+     ]
+    ],
+    [
+     [
+      14,
+      15
+     ],
+     [
+      15,
+      16
+     ]
+    ],
+    [
+     [
+      15,
+      16
+     ],
+     [
+      16,
+      17
+     ]
+    ]
+   ],
+   "meme_arete_meme_sens": 568,
+   "aretes_orientees": 44,
+   "approche_trop_pres_du_noeud": 44,
+   "depart_trop_pres_du_noeud": 18,
+   "aretes_qui_se_croisent": [],
+   "croisements_de_face_non_detectes": 0,
+   "degre_conflit_max": 6,
+   "tous_les_conflits_entre_aretes_partagent_un_noeud": true
+  },
+  "structure": {
+   "degres": {
+    "2": 11,
+    "3": 6,
+    "4": 1
+   },
+   "impasses (degre 1)": [],
+   "coupures (points d'articulation)": [],
+   "sans_coupure": true,
+   "cycles_independants": 5,
+   "taille_des_blocs": [
+    18
+   ]
+  },
+  "distance_en_pas": {
+   "max": 88,
+   "moyenne": 36.75
+  },
+  "problemes": {
+   "4": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 145.7,
+     "mediane": 146,
+     "max": 253
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.379,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.1526,
+     "part_des_problemes_avec_un_drone_bloque": 0.45,
+     "detour_moyen_en_pas": 6.5,
+     "detour_max_en_pas": 104
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   },
+   "6": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 220.0,
+     "mediane": 220,
+     "max": 344
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.532,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.3796,
+     "part_des_problemes_avec_un_drone_bloque": 0.909,
+     "detour_moyen_en_pas": 5.0,
+     "detour_max_en_pas": 99
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   },
+   "8": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 293.1,
+     "mediane": 294,
+     "max": 445
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.639,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.556,
+     "part_des_problemes_avec_un_drone_bloque": 0.994,
+     "detour_moyen_en_pas": 2.89,
+     "detour_max_en_pas": 95
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   }
+  }
+ },
+ {
+  "carte": "map_shibuya",
+  "noeuds": 28,
+  "aretes": 39,
+  "connexe": true,
+  "longueur_arete": {
+   "min": 17.04,
+   "mediane": 62.77,
+   "max": 138.98
+  },
+  "pas_par_arete": {
+   "min": 4,
+   "max": 28,
+   "asymetriques": 0
+  },
+  "points": 1028,
+  "points_interieurs": 1000,
+  "conflits": {
+   "noeud_noeud": [],
+   "noeud_point_etranger": [],
+   "entre_aretes_differentes": [
+    [
+     [
+      0,
+      1
+     ],
+     [
+      0,
+      5
+     ]
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      0,
+      5
+     ],
+     [
+      5,
+      11
+     ]
+    ],
+    [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    [
+     [
+      1,
+      6
+     ],
+     [
+      5,
+      6
+     ]
+    ],
+    [
+     [
+      1,
+      6
+     ],
+     [
+      6,
+      12
+     ]
+    ],
+    [
+     [
+      2,
+      7
+     ],
+     [
+      7,
+      14
+     ]
+    ],
+    [
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      8
+     ]
+    ],
+    [
+     [
+      3,
+      4
+     ],
+     [
+      4,
+      9
+     ]
+    ],
+    [
+     [
+      3,
+      8
+     ],
+     [
+      8,
+      16
+     ]
+    ],
+    [
+     [
+      4,
+      9
+     ],
+     [
+      4,
+      27
+     ]
+    ],
+    [
+     [
+      4,
+      9
+     ],
+     [
+      9,
+      10
+     ]
+    ],
+    [
+     [
+      4,
+      9
+     ],
+     [
+      9,
+      26
+     ]
+    ],
+    [
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      11
+     ]
+    ],
+    [
+     [
+      5,
+      6
+     ],
+     [
+      6,
+      12
+     ]
+    ],
+    [
+     [
+      5,
+      11
+     ],
+     [
+      11,
+      12
+     ]
+    ],
+    [
+     [
+      6,
+      12
+     ],
+     [
+      11,
+      12
+     ]
+    ],
+    [
+     [
+      6,
+      12
+     ],
+     [
+      12,
+      13
+     ]
+    ],
+    [
+     [
+      7,
+      13
+     ],
+     [
+      7,
+      14
+     ]
+    ],
+    [
+     [
+      7,
+      13
+     ],
+     [
+      12,
+      13
+     ]
+    ],
+    [
+     [
+      7,
+      13
+     ],
+     [
+      13,
+      17
+     ]
+    ],
+    [
+     [
+      7,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    [
+     [
+      8,
+      16
+     ],
+     [
+      15,
+      16
+     ]
+    ],
+    [
+     [
+      9,
+      10
+     ],
+     [
+      9,
+      26
+     ]
+    ],
+    [
+     [
+      9,
+      10
+     ],
+     [
+      10,
+      21
+     ]
+    ],
+    [
+     [
+      9,
+      10
+     ],
+     [
+      10,
+      25
+     ]
+    ],
+    [
+     [
+      9,
+      26
+     ],
+     [
+      25,
+      26
+     ]
+    ],
+    [
+     [
+      9,
+      26
+     ],
+     [
+      26,
+      27
+     ]
+    ],
+    [
+     [
+      10,
+      21
+     ],
+     [
+      20,
+      21
+     ]
+    ],
+    [
+     [
+      10,
+      21
+     ],
+     [
+      21,
+      23
+     ]
+    ],
+    [
+     [
+      10,
+      25
+     ],
+     [
+      24,
+      25
+     ]
+    ],
+    [
+     [
+      10,
+      25
+     ],
+     [
+      25,
+      26
+     ]
+    ],
+    [
+     [
+      11,
+      19
+     ],
+     [
+      18,
+      19
+     ]
+    ],
+    [
+     [
+      12,
+      13
+     ],
+     [
+      13,
+      17
+     ]
+    ],
+    [
+     [
+      13,
+      17
+     ],
+     [
+      17,
+      18
+     ]
+    ],
+    [
+     [
+      14,
+      15
+     ],
+     [
+      15,
+      16
+     ]
+    ],
+    [
+     [
+      15,
+      16
+     ],
+     [
+      16,
+      20
+     ]
+    ],
+    [
+     [
+      16,
+      20
+     ],
+     [
+      20,
+      21
+     ]
+    ],
+    [
+     [
+      17,
+      18
+     ],
+     [
+      18,
+      21
+     ]
+    ],
+    [
+     [
+      18,
+      21
+     ],
+     [
+      20,
+      21
+     ]
+    ],
+    [
+     [
+      18,
+      21
+     ],
+     [
+      21,
+      23
+     ]
+    ],
+    [
+     [
+      19,
+      22
+     ],
+     [
+      22,
+      23
+     ]
+    ],
+    [
+     [
+      19,
+      22
+     ],
+     [
+      22,
+      24
+     ]
+    ],
+    [
+     [
+      20,
+      21
+     ],
+     [
+      21,
+      23
+     ]
+    ],
+    [
+     [
+      21,
+      23
+     ],
+     [
+      22,
+      23
+     ]
+    ],
+    [
+     [
+      21,
+      23
+     ],
+     [
+      23,
+      24
+     ]
+    ],
+    [
+     [
+      22,
+      23
+     ],
+     [
+      22,
+      24
+     ]
+    ],
+    [
+     [
+      22,
+      23
+     ],
+     [
+      23,
+      24
+     ]
+    ],
+    [
+     [
+      22,
+      24
+     ],
+     [
+      23,
+      24
+     ]
+    ],
+    [
+     [
+      22,
+      24
+     ],
+     [
+      24,
+      25
+     ]
+    ],
+    [
+     [
+      23,
+      24
+     ],
+     [
+      24,
+      25
+     ]
+    ],
+    [
+     [
+      24,
+      25
+     ],
+     [
+      25,
+      26
+     ]
+    ]
+   ],
+   "meme_arete_meme_sens": 804,
+   "aretes_orientees": 78,
+   "approche_trop_pres_du_noeud": 78,
+   "depart_trop_pres_du_noeud": 38,
+   "aretes_qui_se_croisent": [],
+   "croisements_de_face_non_detectes": 0,
+   "degre_conflit_max": 7,
+   "tous_les_conflits_entre_aretes_partagent_un_noeud": true
+  },
+  "structure": {
+   "degres": {
+    "2": 7,
+    "3": 20,
+    "4": 1
+   },
+   "impasses (degre 1)": [],
+   "coupures (points d'articulation)": [],
+   "sans_coupure": true,
+   "cycles_independants": 12,
+   "taille_des_blocs": [
+    28
+   ]
+  },
+  "distance_en_pas": {
+   "max": 103,
+   "moyenne": 48.08
+  },
+  "problemes": {
+   "8": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 385.3,
+     "mediane": 385,
+     "max": 586
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0365,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.522,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.2084,
+     "part_des_problemes_avec_un_drone_bloque": 0.748,
+     "detour_moyen_en_pas": 13.66,
+     "detour_max_en_pas": 182
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   },
+   "10": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 479.1,
+     "mediane": 481,
+     "max": 696
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.044,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.601,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.3766,
+     "part_des_problemes_avec_un_drone_bloque": 0.965,
+     "detour_moyen_en_pas": 11.58,
+     "detour_max_en_pas": 188
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   },
+   "12": {
+    "tirages": 2000,
+    "borne_basse_somme_pas": {
+     "moyenne": 575.1,
+     "mediane": 576,
+     "max": 789
+    },
+    "part_avec_un_trajet_seul_de_100_pas_ou_plus": 0.0605,
+    "part_des_drones_dont_le_plus_court_chemin_passe_par_un_autre_but": 0.673,
+    "si_tous_les_autres_sont_arrives": {
+     "part_des_drones_bloques": 0.5361,
+     "part_des_problemes_avec_un_drone_bloque": 1.0,
+     "detour_moyen_en_pas": 7.8,
+     "detour_max_en_pas": 190
+    },
+    "part_impossibles_par_un_seul_but": 0.0
+   }
+  }
+ }
+]

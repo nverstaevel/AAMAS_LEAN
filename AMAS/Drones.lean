@@ -1,0 +1,648 @@
+import AMAS.Entrepot
+import AMAS.Criticite
+import AMAS.Outils
+
+/-! # Drones sur un réseau de routes (DRP Challenge)
+
+D'après le DRP Challenge (Ding et coll., AAMAS 2027). Des drones vont chacun d'un nœud de
+départ à un nœud d'arrivée sur un graphe de routes. Le code de l'environnement fixe trois
+choses, que ce module reprend :
+
+* **Points.** Un drone avance de 5 par pas. Ses positions possibles sont donc un ensemble
+  fini de points : les nœuds, plus les points d'arrêt de chaque arête parcourue dans un
+  sens. `pas p q` dit qu'un drone en `p` peut être en `q` au pas suivant. Attendre est
+  toujours permis. Au milieu d'une arête, il n'y a pas de demi-tour.
+* **Conflit.** Deux drones à moins de 5 l'un de l'autre en fin de pas sont en collision.
+  Le conflit est une relation symétrique et réflexive entre points, pas l'égalité : c'est
+  ce qui distingue ce module d'`Entrepot`.
+* **Arrivée.** Un drone posé sur son but n'a plus qu'une action possible : rester. Il
+  compte toujours dans les collisions.
+
+Les points, `pas` et `conflit` sont calculés en Python pour chaque carte, en faisant rouler
+l'environnement (`scripts/drp/cartes.py`). Ce calcul n'est pas démontré ici.
+
+Résultats :
+
+* **D1** (`surete`, `surete_execution`) : la règle de réservation ne met jamais deux drones
+  en conflit, quelles que soient leurs propositions. Un drone avance seulement si son point
+  visé n'est en conflit avec la position d'aucun autre drone, et s'il gagne contre tous les
+  autres points visés qui sont en conflit avec le sien.
+* **D2** (`entrepot_cas_particulier`) : quand le conflit est l'égalité, la règle est
+  exactement l'arbitrage de la patrouille et de l'entrepôt (W1).
+* **D3** (`arrive_fige`, `but_occupe`) : un drone arrivé ne bouge plus, et aucun autre
+  drone n'entre jamais dans un point en conflit avec son but. C'est W2 (pannes), qui ne
+  coûte rien à la sûreté.
+* **D4** (`interblocage`, `jamais_arrive`) : si chaque drone d'un groupe ne peut avancer
+  que vers un point en conflit avec la position d'un autre drone du groupe, le groupe ne
+  bouge plus jamais. Deux drones face à face sur une même arête en sont le cas typique,
+  puisqu'il n'y a pas de demi-tour.
+* **D5** (`hors_d_atteinte`) : un drone dont tout chemin passe par un point en conflit avec
+  le but d'un drone déjà arrivé n'arrive jamais. L'ordre des arrivées est donc une
+  situation non coopérative à prévenir : la règle de sûreté seule ne la résout pas.
+
+* **D6** (`surete_ensemble`, `reservation_valide`) : des drones qui bougent ensemble restent
+  sans conflit si aucun ne vise un point en conflit avec le point visé par un autre ou avec la
+  position d'un drone qui reste. Un drone peut donc céder le passage pendant le pas même où le
+  plus critique avance. La règle de D1 en est un cas particulier.
+* **D7** (`aide_locale_globale`, `aide_critique`, `reparation_sure`, `reparations_finies`,
+  `convergence_si_progres`, `jamais_coupe`) : la criticité d'un drone est ce qui lui reste à
+  parcourir. Si toute hausse de criticité qu'un drone subit pendant un pas reste sous la
+  criticité d'un drone qui progresse pendant ce pas, la règle d'aide au plus critique de
+  `Criticite` est respectée. Il s'ensuit que les pas de réparation sont en nombre fini, que
+  tous les drones arrivent si une réparation reste toujours possible, et qu'aucun drone n'est
+  jamais coupé de son but. La situation de D5 est donc évitée.
+
+* **D8** (`vivacite_plus_critique`, `service_en_serie`) : forme de l'entrepôt. Si, à chaque
+  pas, le plus critique peut avancer d'un point sur un plus court chemin en poussant ceux qui
+  le gênent (ensemble valide), il arrive en autant de pas que sa distance, sans conflit.
+* **D9** (`jamais_coupe_en_ordre`, `arrivees_en_ordre_pas`, `sans_ordre_sur`) : l'ordre
+  des arrivées comme criticité. Si chaque drone peut atteindre son but sans croiser ceux des
+  drones qui le précèdent, et qu'ils arrivent dans cet ordre, personne n'est coupé (D5
+  évité). Si deux buts se coupent mutuellement, aucun ordre ne convient.
+
+Non couvert ici :
+* l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
+* le progrès, c'est-à-dire l'existence d'une réparation tant que tous ne sont pas arrivés ;
+* le calcul de la criticité, fait en Python ;
+* le maintien d'un ordre sûr quand les drones bougent (D9), vérifié en Python ;
+* la limite de 100 pas. -/
+
+namespace AMAS
+namespace Drones
+
+/-- Le réseau discrétisé d'une carte. -/
+structure Reseau where
+  Point   : Type
+  /-- Deux drones sur ces points en fin de pas sont en collision (distance < 5). -/
+  conflit : Point → Point → Prop
+  refl    : ∀ p, conflit p p
+  symm    : ∀ p q, conflit p q → conflit q p
+  /-- `pas p q` : en un pas, un drone en `p` peut se retrouver en `q`. -/
+  pas     : Point → Point → Prop
+
+/-- Des drones, chacun avec un rang distinct (pour départager) et un but. -/
+structure Escadrille (R : Reseau) where
+  Drone    : Type
+  rang     : Drone → Nat
+  rang_inj : ∀ d d', rang d = rang d' → d = d'
+  but      : Drone → R.Point
+  drones   : List Drone
+  complet  : ∀ d, d ∈ drones
+
+variable {R : Reseau} (E : Escadrille R)
+
+/-- Aucune paire de drones distincts en conflit. -/
+def SansConflit (pos : E.Drone → R.Point) : Prop :=
+  ∀ d d', d ≠ d' → ¬ R.conflit (pos d) (pos d')
+
+/-- Propositions permises par l'environnement : attendre ou faire un pas, et un drone
+arrivé attend. -/
+def Permise (pos prop : E.Drone → R.Point) : Prop :=
+  ∀ d, (prop d = pos d ∨ R.pas (pos d) (prop d)) ∧ (pos d = E.but d → prop d = pos d)
+
+/-- **Règle de réservation** : le drone `d` avance si le point qu'il vise n'est en conflit
+avec la position d'aucun autre drone, et s'il gagne (rang plus élevé) contre tout autre
+drone qui vise un point en conflit avec le sien. -/
+def Avance (pos prop : E.Drone → R.Point) (d : E.Drone) : Prop :=
+  (∀ d', d' ≠ d → ¬ R.conflit (prop d) (pos d')) ∧
+  (∀ d', d' ≠ d → R.conflit (prop d) (prop d') → E.rang d' < E.rang d)
+
+open Classical in
+/-- Positions après un pas : ceux qui avancent vont au point visé, les autres attendent. -/
+noncomputable def deplacer (pos prop : E.Drone → R.Point) : E.Drone → R.Point :=
+  fun d => if Avance E pos prop d then prop d else pos d
+
+/-! ## D1 : sûreté -/
+
+/-- **D1** : quelles que soient les propositions, la règle de réservation ne crée aucun
+conflit. -/
+theorem surete (pos prop : E.Drone → R.Point) (h : SansConflit E pos) :
+    SansConflit E (deplacer E pos prop) := by
+  intro d d' hne hc
+  unfold deplacer at hc
+  by_cases hd : Avance E pos prop d <;> by_cases hd' : Avance E pos prop d'
+  · simp only [hd, hd', ite_true] at hc
+    have h1 := hd.2 d' (Ne.symm hne) hc
+    have h2 := hd'.2 d hne (R.symm _ _ hc)
+    omega
+  · simp only [hd, hd', ite_true, ite_false] at hc
+    exact hd.1 d' (Ne.symm hne) hc
+  · simp only [hd, hd', ite_true, ite_false] at hc
+    exact hd'.1 d hne (R.symm _ _ hc)
+  · simp only [hd, hd', ite_false] at hc
+    exact h d d' hne hc
+
+/-- Chaque drone attend ou va au point qu'il a proposé. -/
+theorem deplacer_ou (pos prop : E.Drone → R.Point) (d : E.Drone) :
+    deplacer E pos prop d = pos d ∨ deplacer E pos prop d = prop d := by
+  unfold deplacer
+  by_cases hd : Avance E pos prop d
+  · simp [hd]
+  · simp [hd]
+
+/-- Une exécution : à chaque pas, des propositions permises, arbitrées par la règle. -/
+structure Execution where
+  pos     : Nat → E.Drone → R.Point
+  prop    : Nat → E.Drone → R.Point
+  permise : ∀ n, Permise E (pos n) (prop n)
+  suit    : ∀ n, pos (n + 1) = deplacer E (pos n) (prop n)
+
+/-- **D1 (exécution)** : partie sans conflit, une exécution ne connaît jamais de conflit. -/
+theorem surete_execution (X : Execution E) (h0 : SansConflit E (X.pos 0)) :
+    ∀ n, SansConflit E (X.pos n) := by
+  intro n
+  induction n with
+  | zero => exact h0
+  | succ n ih => rw [X.suit n]; exact surete E _ _ ih
+
+/-! ## D2 : l'entrepôt est le cas où le conflit est l'égalité -/
+
+/-- Le réseau d'un terrain de la patrouille : conflit = même case, tout pas permis. -/
+def reseauDe (T : Patrouille.Terrain) : Reseau where
+  Point   := T.Case
+  conflit := fun p q => p = q
+  refl    := fun _ => rfl
+  symm    := fun _ _ h => h.symm
+  pas     := fun _ _ => True
+
+/-- L'escadrille d'une flotte de robots, avec des buts quelconques. -/
+def escadrilleDe {T : Patrouille.Terrain} (F : Patrouille.Flotte T) (but : F.Robot → T.Case) :
+    Escadrille (reseauDe T) where
+  Drone    := F.Robot
+  rang     := F.rang
+  rang_inj := F.rang_inj
+  but      := but
+  drones   := F.robots
+  complet  := F.complet
+
+/-- **D2** : sur le réseau d'un terrain, la règle de réservation donne exactement les
+positions de l'arbitrage de la patrouille et de l'entrepôt. -/
+theorem entrepot_cas_particulier {T : Patrouille.Terrain} (F : Patrouille.Flotte T)
+    (but : F.Robot → T.Case) (x : Patrouille.Etat F) (prop : F.Robot → T.Case) :
+    deplacer (escadrilleDe F but) x.pos prop = Patrouille.deplacer F x prop := by
+  funext r
+  unfold deplacer Patrouille.deplacer
+  by_cases ha : Patrouille.Avance F x prop r
+  · have hb : Avance (escadrilleDe F but) x.pos prop r := by
+      refine ⟨fun d' _ hc => ha.1 d' hc.symm, fun d' hne hc => ?_⟩
+      have hle := ha.2 d' hc.symm
+      have hneq : F.rang d' ≠ F.rang r := fun he => hne (F.rang_inj _ _ he)
+      show F.rang d' < F.rang r
+      omega
+    simp only [ha, hb, ite_true]; rfl
+  · by_cases hb : Avance (escadrilleDe F but) x.pos prop r
+    · -- seul cas où les règles diffèrent : `r` vise sa propre case ; il y reste
+      by_cases hs : prop r = x.pos r
+      · simp only [ha, hb, ite_false, hs]; rfl
+      · exfalso
+        apply ha
+        refine ⟨fun r' he => ?_, fun r' he => ?_⟩
+        · by_cases hr : r' = r
+          · subst hr; exact hs he.symm
+          · exact hb.1 r' hr he.symm
+        · by_cases hr : r' = r
+          · subst hr; exact Nat.le_refl _
+          · exact Nat.le_of_lt (hb.2 r' hr he.symm)
+    · simp only [ha, hb, ite_false]; rfl
+
+/-! ## D3 : un drone arrivé est un obstacle fixe -/
+
+/-- **D3** : un drone sur son but y reste. -/
+theorem arrive_fige (pos prop : E.Drone → R.Point) (hp : Permise E pos prop) (d : E.Drone)
+    (h : pos d = E.but d) : deplacer E pos prop d = pos d := by
+  rcases deplacer_ou E pos prop d with h1 | h1
+  · exact h1
+  · rw [h1]; exact (hp d).2 h
+
+/-- **D3 (pour toujours)** : un drone arrivé y reste, et aucun autre drone n'occupe jamais un
+point en conflit avec son but. Rien d'autre n'est demandé que la règle de sûreté. -/
+theorem but_occupe (X : Execution E) (h0 : SansConflit E (X.pos 0)) (d : E.Drone) (t : Nat)
+    (ht : X.pos t d = E.but d) :
+    ∀ n, t ≤ n → X.pos n d = E.but d ∧ ∀ d', d' ≠ d → ¬ R.conflit (X.pos n d') (E.but d) := by
+  have fixe : ∀ k, X.pos (t + k) d = E.but d := by
+    intro k
+    induction k with
+    | zero => exact ht
+    | succ k ih =>
+      rw [← Nat.add_assoc, X.suit, arrive_fige E _ _ (X.permise _) d ih, ih]
+  intro n hn
+  have hn' : n = t + (n - t) := by omega
+  have hf : X.pos n d = E.but d := by rw [hn']; exact fixe _
+  refine ⟨hf, fun d' hne hc => ?_⟩
+  rw [← hf] at hc
+  exact surete_execution E X h0 n d' d hne hc
+
+/-! ## D4 : interblocage -/
+
+/-- Un groupe `S` de drones est **interbloqué** si chacun est arrivé, ou si tout pas qu'il
+pourrait faire mène à un point en conflit avec la position d'un autre drone du groupe. -/
+def Interbloque (pos : E.Drone → R.Point) (S : E.Drone → Prop) : Prop :=
+  ∀ d, S d → pos d = E.but d ∨
+    ∀ q, R.pas (pos d) q → q ≠ pos d → ∃ d', S d' ∧ d' ≠ d ∧ R.conflit q (pos d')
+
+/-- **D4** : un groupe interbloqué ne bouge plus jamais, quelles que soient les propositions
+de ses membres et des autres drones. -/
+theorem interblocage (X : Execution E) (S : E.Drone → Prop) (t : Nat)
+    (hS : Interbloque E (X.pos t) S) : ∀ k, ∀ d, S d → X.pos (t + k) d = X.pos t d := by
+  intro k
+  induction k with
+  | zero => intro _ _; rfl
+  | succ k ih =>
+    intro d hd
+    rw [← Nat.add_assoc, X.suit]
+    have hp := X.permise (t + k)
+    rcases deplacer_ou E _ _ d with h1 | h1
+    · rw [h1, ih d hd]
+    · rw [h1]
+      rcases (hp d).1 with hs | hpas
+      · rw [hs, ih d hd]
+      · -- le drone a avancé : son pas doit éviter les positions du groupe
+        by_cases heq : X.prop (t + k) d = X.pos (t + k) d
+        · rw [heq, ih d hd]
+        · exfalso
+          rw [ih d hd] at hpas heq
+          rcases hS d hd with harr | hbloc
+          · exact heq (by rw [← ih d hd] at harr ⊢; exact (hp d).2 harr)
+          · obtain ⟨d', hd', hne, hc⟩ := hbloc _ hpas heq
+            have hav : Avance E (X.pos (t + k)) (X.prop (t + k)) d := by
+              apply Classical.byContradiction
+              intro hna
+              have : deplacer E (X.pos (t + k)) (X.prop (t + k)) d = X.pos (t + k) d := by
+                unfold deplacer; simp [hna]
+              rw [this, ih d hd] at h1
+              exact heq h1.symm
+            rw [← ih d' hd'] at hc
+            exact hav.1 d' hne hc
+
+/-- **D4 (conséquence)** : un drone d'un groupe interbloqué qui n'est pas sur son but n'y
+arrivera jamais. -/
+theorem jamais_arrive (X : Execution E) (S : E.Drone → Prop) (t : Nat)
+    (hS : Interbloque E (X.pos t) S) (d : E.Drone) (hd : S d) (hb : X.pos t d ≠ E.but d) :
+    ∀ n, t ≤ n → X.pos n d ≠ E.but d := by
+  intro n hn
+  have hn' : n = t + (n - t) := by omega
+  rw [hn', interblocage E X S t hS _ d hd]
+  exact hb
+
+/-! ## D5 : des buts occupés qui coupent le chemin -/
+
+/-- Points que l'on peut atteindre depuis `p` sans jamais entrer en conflit avec le but d'un
+drone de `A`. -/
+inductive Accessible (A : E.Drone → Prop) (p : R.Point) : R.Point → Prop
+  | ici : Accessible A p p
+  | pas {q r} : Accessible A p q → R.pas q r → (∀ a, A a → ¬ R.conflit r (E.but a)) →
+      Accessible A p r
+
+/-- **D5** : si les drones de `A` sont arrivés au pas `t`, un drone hors de `A` reste pour
+toujours dans les points accessibles sans croiser leurs buts. S'il ne peut pas atteindre son
+but ainsi, il n'arrive jamais. -/
+theorem hors_d_atteinte (X : Execution E) (h0 : SansConflit E (X.pos 0)) (A : E.Drone → Prop)
+    (t : Nat) (hA : ∀ a, A a → X.pos t a = E.but a) (d : E.Drone) (hd : ¬ A d) :
+    (∀ k, Accessible E A (X.pos t d) (X.pos (t + k) d)) ∧
+    (¬ Accessible E A (X.pos t d) (E.but d) → ∀ n, t ≤ n → X.pos n d ≠ E.but d) := by
+  have inv : ∀ k, Accessible E A (X.pos t d) (X.pos (t + k) d) := by
+    intro k
+    induction k with
+    | zero => exact Accessible.ici
+    | succ k ih =>
+      rw [← Nat.add_assoc, X.suit]
+      have hp := X.permise (t + k)
+      unfold deplacer
+      by_cases hav : Avance E (X.pos (t + k)) (X.prop (t + k)) d
+      · simp only [hav, ite_true]
+        rcases (hp d).1 with hs | hpas
+        · rw [hs]; exact ih
+        · refine Accessible.pas ih hpas (fun a ha hc => ?_)
+          have hne : a ≠ d := fun he => hd (he ▸ ha)
+          have harr := (but_occupe E X h0 a t (hA a ha) (t + k) (by omega)).1
+          rw [← harr] at hc
+          exact hav.1 a hne hc
+      · simp only [hav, ite_false]
+        exact ih
+  refine ⟨inv, fun hna n hn heq => hna ?_⟩
+  have hn' : n = t + (n - t) := by omega
+  rw [← heq, hn']
+  exact inv _
+
+/-! ## D6 : mouvements simultanés
+
+La règle de D1 interdit d'entrer dans un point en conflit avec la position actuelle d'un
+autre drone, même si ce drone s'en va pendant le même pas. Pour qu'un drone puisse céder le
+passage pendant que le plus critique avance, on raisonne sur l'ensemble des drones qui
+bougent, comme la règle avec suivi de l'entrepôt (W5). -/
+
+/-- Un ensemble `B` de drones qui bougent ensemble est **valide** si le point visé par chaque
+drone de `B` n'est en conflit ni avec le point visé par un autre drone de `B`, ni avec la
+position d'un drone qui reste. -/
+def EnsembleValide (pos prop : E.Drone → R.Point) (B : E.Drone → Prop) : Prop :=
+  ∀ d, B d → ∀ d', d' ≠ d →
+    (B d' → ¬ R.conflit (prop d) (prop d')) ∧ (¬ B d' → ¬ R.conflit (prop d) (pos d'))
+
+open Classical in
+/-- Les drones de `B` vont au point visé, les autres restent. -/
+noncomputable def bouger (pos prop : E.Drone → R.Point) (B : E.Drone → Prop) :
+    E.Drone → R.Point :=
+  fun d => if B d then prop d else pos d
+
+/-- **D6** : un ensemble valide ne crée aucun conflit. -/
+theorem surete_ensemble (pos prop : E.Drone → R.Point) (B : E.Drone → Prop)
+    (h : SansConflit E pos) (hv : EnsembleValide E pos prop B) :
+    SansConflit E (bouger E pos prop B) := by
+  intro d d' hne hc
+  unfold bouger at hc
+  by_cases hd : B d <;> by_cases hd' : B d'
+  · simp only [hd, hd', ite_true] at hc
+    exact ((hv d hd d' (Ne.symm hne)).1 hd') hc
+  · simp only [hd, hd', ite_true, ite_false] at hc
+    exact ((hv d hd d' (Ne.symm hne)).2 hd') hc
+  · simp only [hd, hd', ite_true, ite_false] at hc
+    exact ((hv d' hd' d hne).2 hd) (R.symm _ _ hc)
+  · simp only [hd, hd', ite_false] at hc
+    exact h d d' hne hc
+
+/-- **D6 (extension)** : les drones que la règle de réservation fait avancer forment un
+ensemble valide, et `deplacer` est le cas particulier de `bouger`. -/
+theorem reservation_valide (pos prop : E.Drone → R.Point) :
+    EnsembleValide E pos prop (Avance E pos prop) ∧
+    bouger E pos prop (Avance E pos prop) = deplacer E pos prop := by
+  refine ⟨fun d hd d' hne => ⟨fun hd' hc => ?_, fun _ hc => hd.1 d' hne hc⟩, rfl⟩
+  have h1 := hd.2 d' hne hc
+  have h2 := hd'.2 d (Ne.symm hne) (R.symm _ _ hc)
+  omega
+
+/-! ## D7 : la criticité d'un drone, et la règle d'aide
+
+La criticité d'un drone est ce qui lui reste à parcourir, en pas, nulle exactement sur son
+but. Comme tous les drones partent ensemble, le plus éloigné de son but est aussi celui dont
+l'arrivée prévue est la plus tardive, donc le plus menacé par la limite de 100 pas.
+
+Elle ne baisse que si le drone avance. Elle monte si le drone fait un détour pour céder le
+passage, ou si le but d'un autre drone qui s'engage vers lui (il ne repartira plus, D3) lui
+barre la route. Elle est donnée ici comme une fonction quelconque `reste` de l'état, nulle
+exactement sur le but. Le calcul (plus court chemin qui évite les buts des drones engagés)
+est fait en Python et n'est pas démontré.
+
+Chaque drone vérifie localement, pendant un pas, que toute hausse de criticité qu'il subit
+reste sous la criticité d'un drone qui progresse pendant ce pas : celui qu'il aide. D7 montre
+que cela suffit pour la règle globale de `Criticite` : le plus critique des drones qui
+progressent est aidé, et personne ne devient aussi critique que lui. -/
+
+section Aide
+
+variable (reste : (E.Drone → R.Point) → E.Drone → Nat)
+
+/-- Le drone `p` progresse pendant le pas `x → y`. -/
+def Progresse (x y : E.Drone → R.Point) (p : E.Drone) : Prop := reste y p < reste x p
+
+/-- **Vérifications locales** d'un pas : au moins un drone progresse, et tout drone dont la
+criticité monte reste moins critique qu'un drone qui progresse pendant ce pas. -/
+def AideLocale (x y : E.Drone → R.Point) : Prop :=
+  (∃ p, Progresse E reste x y p) ∧
+  ∀ b, reste x b < reste y b → ∃ p, Progresse E reste x y p ∧ reste y b < reste x p
+
+/-- **D7** : les vérifications locales donnent la règle globale d'aide au plus critique. -/
+theorem aide_locale_globale (x y : E.Drone → R.Point) (h : AideLocale E reste x y) :
+    ∃ a, reste y a < reste x a ∧ ∀ b, reste y b ≤ reste x b ∨ reste y b < reste x a := by
+  obtain ⟨⟨p, hp⟩, hb⟩ := h
+  obtain ⟨a, _, ha, hmax⟩ :=
+    existe_max_sous E.drones (Progresse E reste x y) (reste x) ⟨p, E.complet p, hp⟩
+  refine ⟨a, ha, fun b => ?_⟩
+  by_cases hinc : reste x b < reste y b
+  · obtain ⟨q, hq, hlt⟩ := hb b hinc
+    have := hmax q (E.complet q) hq
+    exact Or.inr (by omega)
+  · exact Or.inl (by omega)
+
+/-- Environnement : la fonction est adéquate quand tous les drones sont arrivés. -/
+def envD : Environnement where
+  Fonction := Prop
+  adequat  := fun p => p
+
+/-- Un pas de réparation : des propositions permises, un ensemble valide qui bouge, et les
+vérifications locales. -/
+def Reparation (x y : E.Drone → R.Point) : Prop :=
+  ∃ prop B, Permise E x prop ∧ EnsembleValide E x prop B ∧ y = bouger E x prop B ∧
+    AideLocale E reste x y
+
+/-- La dynamique des drones : un drone est en situation non coopérative tant qu'il n'est pas
+sur son but. -/
+def dynD : Dynamique envD where
+  Agent       := E.Drone
+  Signal      := Unit
+  Local       := R.Point
+  percoit     := fun _ _ _ => True
+  comprend    := fun _ _ _ => True
+  conclut     := fun _ _ _ => True
+  actionUtile := fun x d _ => x d = E.but d
+  fonction    := fun x => ∀ d, x d = E.but d
+  pas         := Reparation E reste
+
+variable (hr : ∀ x d, reste x d = 0 ↔ x d = E.but d)
+
+/-- La criticité des drones, au sens de `Criticite`. -/
+def critD : Dynamique.Criticite (dynD E reste) where
+  cr      := reste
+  agents  := E.drones
+  complet := E.complet
+  nul_ssi_coop := by
+    intro x d
+    constructor
+    · intro h s hs
+      rcases hs.2 with h1 | h1 | h1
+      · exact h1 trivial
+      · exact h1 trivial
+      · exact h1 ((hr x d).mp h)
+    · intro h
+      apply (hr x d).mpr
+      exact Classical.byContradiction fun hn => h () ⟨trivial, Or.inr (Or.inr hn)⟩
+
+/-- **D7 (règle)** : tout pas de réparation respecte la règle d'aide au plus critique. -/
+theorem aide_critique : (critD E reste hr).AideCritique := by
+  intro x y ⟨_, _, _, _, _, hl⟩
+  exact aide_locale_globale E reste x y hl
+
+/-- **D7 (sûreté)** : un pas de réparation ne crée aucun conflit. -/
+theorem reparation_sure (x y : E.Drone → R.Point) (h : SansConflit E x)
+    (hp : Reparation E reste x y) : SansConflit E y := by
+  obtain ⟨prop, B, _, hv, hy, _⟩ := hp
+  rw [hy]
+  exact surete_ensemble E x prop B h hv
+
+include hr in
+/-- **D7 (terminaison)** : il n'existe pas de suite infinie de pas de réparation. Le
+potentiel de `Criticite` baisse à chaque pas. -/
+theorem reparations_finies : ¬ (dynD E reste).ExecutionInfinie :=
+  (dynD E reste).terminaison (critD E reste hr).potentiel
+    ((critD E reste hr).potentiel_decroit (aide_critique E reste hr))
+
+include hr in
+/-- **D7 (convergence, sous condition)** : si un pas de réparation est possible tant qu'un
+drone n'est pas arrivé (progrès), tous les drones arrivent. Le progrès n'est pas démontré :
+D4 et D5 montrent des états où il manque. -/
+theorem convergence_si_progres (hp : (dynD E reste).Progres) (x : E.Drone → R.Point) :
+    ∃ y, (dynD E reste).Atteint x y ∧ ∀ d, y d = E.but d := by
+  obtain ⟨y, hy, hc⟩ := (critD E reste hr).convergence hp (aide_critique E reste hr) x
+  exact ⟨y, hy, fun d => (hr y d).mp (hc d)⟩
+
+/-- **D7 (jamais coupé)** : si une criticité `K` signale un drone coupé de son but, et
+qu'aucun drone ne l'est, aucun pas de réparation n'en coupe un. La situation de D5 ne se
+produit donc pas : aucun drone ne s'engage vers un but qui couperait la route d'un autre. -/
+theorem jamais_coupe (K : Nat) (x y : E.Drone → R.Point) (hx : ∀ b, reste x b < K)
+    (hp : Reparation E reste x y) : ∀ b, reste y b < K := by
+  obtain ⟨_, _, _, _, _, hl⟩ := hp
+  obtain ⟨a, _, ha⟩ := aide_locale_globale E reste x y hl
+  intro b
+  have := hx a
+  have := hx b
+  rcases ha b with h | h <;> omega
+
+end Aide
+
+/-! ## D8 : le plus critique pousse (forme de l'entrepôt, W6)
+
+Ici, la coopération prend la forme de l'entrepôt et de la brigade. Le drone le plus critique
+est servi jusqu'au bout : à chaque pas, il avance d'un point sur un plus court chemin, et les
+drones qui le gênent s'écartent pendant le même pas (un ensemble valide, D6). Les autres ne
+sont pas contraints par une règle de criticité : ils cèdent. C'est la poussée de W6, avec le
+conflit à la place de l'égalité.
+
+L'existence d'une poussée à chaque pas est une **hypothèse**. Brigade (`peut_pousser`) la
+démontre dans une salle sans coupure où l'on peut faire demi-tour. Sur une arête, un drone ne
+peut pas faire demi-tour, et ce résultat ne s'applique pas. L'hypothèse est vérifiée à chaque
+pas dans l'environnement (`scripts/drp/politique.py`). -/
+
+/-- Une exécution où le drone `p` est poussé jusqu'à son but : `dist` est sa distance au but
+(nulle seulement au but), et à chaque pas où il n'est pas arrivé, un ensemble valide le fait
+avancer d'un point. -/
+structure PousseeCritique (pos : Nat → E.Drone → R.Point) (p : E.Drone)
+    (dist : R.Point → Nat) : Prop where
+  zero  : ∀ c, dist c = 0 → c = E.but p
+  saine : SansConflit E (pos 0)
+  pas   : ∀ n, pos n p ≠ E.but p → ∃ prop B,
+            EnsembleValide E (pos n) prop B ∧ B p ∧ dist (prop p) + 1 = dist (pos n p) ∧
+            pos (n + 1) = bouger E (pos n) prop B
+
+/-- **D8 (vivacité du plus critique)** : le drone poussé atteint son but en au plus `dist`
+pas, sans aucun conflit jusque-là. -/
+theorem vivacite_plus_critique (pos : Nat → E.Drone → R.Point) (p : E.Drone)
+    (dist : R.Point → Nat) (P : PousseeCritique E pos p dist) :
+    ∃ n, n ≤ dist (pos 0 p) ∧ pos n p = E.but p ∧ ∀ k, k ≤ n → SansConflit E (pos k) := by
+  have key : ∀ n, (∀ k, k < n → pos k p ≠ E.but p) →
+      dist (pos n p) + n = dist (pos 0 p) ∧ SansConflit E (pos n) := by
+    intro n
+    induction n with
+    | zero => intro _; exact ⟨by omega, P.saine⟩
+    | succ n ih =>
+      intro hk
+      obtain ⟨h1, h2⟩ := ih (fun k hk' => hk k (by omega))
+      obtain ⟨prop, B, hv, hp, hd, hstep⟩ := P.pas n (hk n (by omega))
+      rw [hstep]
+      refine ⟨?_, surete_ensemble E _ prop B h2 hv⟩
+      have : bouger E (pos n) prop B p = prop p := by unfold bouger; simp [hp]
+      rw [this]
+      omega
+  have reach : ∃ n, n ≤ dist (pos 0 p) ∧ pos n p = E.but p := by
+    apply Classical.byContradiction
+    intro hno
+    have hall : ∀ k, k ≤ dist (pos 0 p) → pos k p ≠ E.but p :=
+      fun k hk heq => hno ⟨k, hk, heq⟩
+    have := (key (dist (pos 0 p)) (fun k hk => hall k (by omega))).1
+    have h0 : dist (pos (dist (pos 0 p)) p) = 0 := by omega
+    exact hall _ (Nat.le_refl _) (P.zero _ h0)
+  obtain ⟨n, hn, harr, hmin⟩ :=
+    Entrepot.premier_instant (fun k => pos k p = E.but p) _ reach
+  exact ⟨n, hn, harr, fun k hk => (key k (fun j hj => hmin j (by omega))).2⟩
+
+/-- **D8 (service en série)** : si les drones sont servis l'un après l'autre et que chaque
+service dure au plus `L` pas, le `k`-ième drone servi est arrivé au plus tard au pas
+`k × L`. Avec la limite de 100 pas, cette borne seule est faible : ce sont les mouvements des
+drones non servis, pendant les services, qui font le coût. -/
+theorem service_en_serie (L : Nat) (fin : Nat → Nat) (h0 : fin 0 ≤ L)
+    (h : ∀ k, fin (k + 1) ≤ fin k + L) : ∀ k, fin k ≤ (k + 1) * L := by
+  intro k
+  induction k with
+  | zero => simpa using h0
+  | succ k ih =>
+    have := h k
+    rw [Nat.succ_mul]
+    omega
+
+/-! ## D9 : un ordre des arrivées qui ne coupe personne
+
+D5 montre le piège : un drone arrivé occupe son but pour toujours, et peut couper un autre
+drone de son but. D8 ne dit pas dans quel ordre servir. Ici, l'ordre des arrivées devient une
+criticité : un rang `o`, sans ex aequo. L'ordre est **sûr** pour des positions `x` si chaque
+drone non arrivé peut atteindre son but sans croiser les buts des drones de rang inférieur,
+c'est-à-dire de ceux qui arriveront avant lui.
+
+* `jamais_coupe_en_ordre` : si l'ordre est sûr et que les drones arrivés sont tous de rang
+  inférieur aux drones restants, aucun drone restant n'est dans la situation de D5.
+* `arrivees_en_ordre_pas` : cette seconde condition se maintient d'un pas à l'autre si un
+  drone n'arrive qu'après tous ceux de rang inférieur.
+* `sans_ordre_sur` : si le but de chacun de deux drones coupe l'autre, aucun ordre n'est sûr.
+  Le problème est alors perdu pour l'un des deux, quelle que soit la règle (avec D5).
+
+Non couvert : que l'ordre reste sûr quand les drones bougent. C'est une condition sur chaque
+pas, vérifiée en Python, comme la poussée de D8. -/
+
+section Ordre
+
+variable (o : E.Drone → Nat)
+
+/-- Moins de buts interdits, plus de points accessibles. -/
+theorem accessible_mono {A A' : E.Drone → Prop} (h : ∀ a, A a → A' a) {p q : R.Point}
+    (hq : Accessible E A' p q) : Accessible E A p q := by
+  induction hq with
+  | ici => exact Accessible.ici
+  | pas _ hpas hc ih => exact Accessible.pas ih hpas (fun a ha => hc a (h a ha))
+
+/-- L'ordre `o` est sûr pour les positions `x`. -/
+def OrdreSur (x : E.Drone → R.Point) : Prop :=
+  ∀ d, x d ≠ E.but d → Accessible E (fun a => o a < o d) (x d) (E.but d)
+
+/-- Les drones arrivés précèdent tous les drones restants. -/
+def ArriveesEnOrdre (x : E.Drone → R.Point) : Prop :=
+  ∀ a d, x a = E.but a → x d ≠ E.but d → o a < o d
+
+/-- **D9** : avec un ordre sûr et des arrivées dans l'ordre, chaque drone restant peut
+atteindre son but sans croiser le but d'un drone arrivé : le piège de D5 n'est pas tendu. -/
+theorem jamais_coupe_en_ordre (x : E.Drone → R.Point) (hs : OrdreSur E o x)
+    (ho : ArriveesEnOrdre E o x) (d : E.Drone) (hd : x d ≠ E.but d) :
+    Accessible E (fun a => x a = E.but a) (x d) (E.but d) :=
+  accessible_mono E (fun a ha => ho a d ha hd) (hs d hd)
+
+/-- **D9 (maintien)** : si les drones arrivés ne bougent plus et qu'un drone n'arrive
+qu'une fois arrivés tous ceux de rang inférieur, les arrivées restent dans l'ordre. -/
+theorem arrivees_en_ordre_pas (hinj : ∀ a b, o a = o b → a = b) (x y : E.Drone → R.Point)
+    (ho : ArriveesEnOrdre E o x) (hfige : ∀ a, x a = E.but a → y a = E.but a)
+    (harr : ∀ d, y d = E.but d → x d ≠ E.but d → ∀ a, o a < o d → x a = E.but a) :
+    ArriveesEnOrdre E o y := by
+  intro a d hya hyd
+  have hxd : x d ≠ E.but d := fun h => hyd (hfige d h)
+  by_cases hxa : x a = E.but a
+  · exact ho a d hxa hxd
+  · rcases Nat.lt_or_ge (o a) (o d) with h | h
+    · exact h
+    · rcases Nat.lt_or_eq_of_le h with h' | h'
+      · exact absurd (harr a hya hxa d h') hxd
+      · have := hinj d a h'
+        subst this
+        exact absurd hya hyd
+
+/-- **D9 (échange)** : si le but de `b` coupe `a` de son but et que le but de `a` coupe `b`
+du sien, aucun ordre n'est sûr. -/
+theorem sans_ordre_sur (hinj : ∀ a b, o a = o b → a = b) (x : E.Drone → R.Point)
+    (a b : E.Drone) (hab : a ≠ b) (ha : x a ≠ E.but a) (hb : x b ≠ E.but b)
+    (hca : ¬ Accessible E (fun c => c = b) (x a) (E.but a))
+    (hcb : ¬ Accessible E (fun c => c = a) (x b) (E.but b)) : ¬ OrdreSur E o x := by
+  intro hs
+  rcases Nat.lt_or_ge (o a) (o b) with h | h
+  · exact hcb (accessible_mono E (fun c hc => by subst hc; exact h) (hs b hb))
+  · rcases Nat.lt_or_eq_of_le h with h' | h'
+    · exact hca (accessible_mono E (fun c hc => by subst hc; exact h') (hs a ha))
+    · exact hab (hinj b a h').symm
+
+end Ordre
+
+end Drones
+end AMAS

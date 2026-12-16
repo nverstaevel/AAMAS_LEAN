@@ -1,0 +1,300 @@
+# DRP Challenge (application 24) : étude des cartes
+
+D'après https://github.com/DrpChallenge/main (MIT, 4ᵉ édition, AAMAS 2027), cloné dans
+`depot/` au commit `9987c07` (15 décembre 2026).
+
+## Installation
+
+    /usr/bin/python3 -m venv venv              # Python 3.9 : NumPy 1.26.4 exigé
+    venv/bin/pip install -r depot/requirements.txt
+    venv/bin/python cartes.py                  # écrit resultats/cartes.json (40 s)
+
+NumPy 2 casse l'environnement officiel : `get_avail_action_fun` compare des positions
+converties en texte, et `str(np.float64)` a changé. Un drone posé sur un nœud passe alors
+pour un drone sur une arête. Il faut garder les versions du dépôt.
+
+## Ce que dit le code de l'environnement
+
+- **Collision :** deux drones à moins de 5 l'un de l'autre, en distance euclidienne, testée
+  **seulement en fin de pas** (`collision_detect`). Une collision met fin à l'épisode et
+  coûte 100 à chaque drone.
+- **Positions finies :** un drone avance de 5 par pas. En arrivant à moins de 5 d'un nœud,
+  il s'y pose. Ses positions possibles sont donc les nœuds plus, pour chaque arête
+  parcourue dans un sens, la suite fixe de ses points d'arrêt. `cartes.py` obtient ces
+  points en faisant rouler l'environnement lui-même.
+- **Pas de demi-tour :** au milieu d'une arête, la seule action possible est d'aller au bout
+  (ou d'attendre). Deux drones de sens opposés sur la même arête sont bloqués pour de bon.
+- **Un drone arrivé ne repart plus :** il n'a plus qu'une action possible, rester sur son
+  but. Il reste pourtant compté dans les collisions. Vérifié en faisant tourner
+  l'environnement : un second drone qui s'approche de ce nœud provoque une collision.
+
+## Résultats (`resultats/cartes.json`)
+
+| | `map_3x3` | `map_aoba01` | `map_shibuya` |
+|---|---|---|---|
+| nœuds / arêtes | 9 / 12 | 18 / 22 | 28 / 39 |
+| cycles indépendants | 4 | 5 | 12 |
+| impasses, coupures | aucune | aucune | aucune |
+| pas par arête | 3 à 6 | 5 à 35 | 4 à 28 |
+| points de position | 91 | 548 | 1 028 |
+| plus long trajet seul (pas) | 17 | 88 | **103** |
+| trajet seul moyen (pas) | 8,5 | 36,8 | 48,1 |
+
+**Géométrie, sur les trois cartes :**
+- aucun nœud à moins de 5 d'un autre ;
+- aucune arête qui en croise une autre ;
+- aucun point d'arête à moins de 5 d'un nœud qui n'est pas une extrémité de cette arête ;
+- aucun croisement de face qui passerait entre deux tests de collision.
+
+Tout conflit entre arêtes différentes se produit autour d'un nœud qu'elles partagent.
+**Les conflits sont donc locaux** : un point n'en a jamais plus de 7. Deux pièges :
+- le dernier point avant un nœud est toujours à moins de 5 de ce nœud ;
+- à cause des arrondis, deux drones qui se suivent à un pas d'écart sur la même arête
+  peuvent être à 4,99 l'un de l'autre, donc en collision.
+
+**Problèmes tirés comme le générateur officiel** (2 000 par configuration, graines d'étude
+qui commencent à 1000, jamais utilisées pour mesurer) :
+
+| carte, drones | coût plancher moyen (chacun seul) | trajet seul ≥ 100 pas | plus court chemin passant par un autre but | drones bloqués si tous les autres sont déjà arrivés | problèmes concernés |
+|---|---|---|---|---|---|
+| 3x3, 2 | 17,1 | 0 % | 14 % | 0 % | 0 % |
+| 3x3, 4 | 34,0 | 0 % | 38 % | 19 % | 59 % |
+| aoba01, 4 | 145,7 | 0 % | 38 % | 15 % | 45 % |
+| aoba01, 8 | 293,1 | 0 % | 64 % | 56 % | 99 % |
+| shibuya, 8 | 385,3 | 3,7 % | 52 % | 21 % | 75 % |
+| shibuya, 12 | 575,1 | 6,1 % | 67 % | 54 % | 100 % |
+
+Dans le tableau, un problème est « concerné » si au moins un de ses drones est bloqué. Un
+but seul ne coupe jamais la carte : aucune ne contient de coupure, et aucun problème n'est
+rendu impossible par un seul but. Les buts réunis coupent souvent la carte.
+
+## Ce qui en découle pour l'AMAS et les preuves
+
+1. **Une case, c'est un point de position, et le conflit est une relation.** Les deux sont
+   calculés une fois pour chaque carte. W1 (Entrepôt) se généralise de « jamais la même
+   case » à « jamais deux points en conflit ». Ce n'est pas encore démontré.
+2. **Une arête ne se parcourt que dans un sens à la fois.** Sans demi-tour, entrer sur une
+   arête occupée en sens inverse mène à un blocage certain. C'est une situation non
+   coopérative à éviter avant d'entrer.
+3. **La difficulté principale est l'ordre des arrivées.** Un drone arrivé se comporte comme
+   un robot en panne (W2) : il ne bouge plus, et la sûreté tient, mais la vivacité de la
+   poussée (W6) tombe dès que les buts occupés coupent la carte. La criticité doit inclure
+   « mon arrivée bloquerait un autre drone », ce qui pousse à attendre avant le dernier
+   nœud.
+4. **Sans buts occupés, les cartes vérifient `SansCoupure` (Brigade) et `SansImpasse`
+   (Cuisine).** L'hypothèse de la poussée tient donc tant que les buts occupés ne coupent
+   pas le chemin.
+5. **Limite de 100 pas :** sur `shibuya`, 4 à 6 % des problèmes contiennent un trajet
+   impossible même pour un drone seul (coût 100 inévitable). La marge moyenne est d'environ
+   50 pas d'attente.
+
+## Le module Lean `AMAS/Drones.lean`
+
+| | énoncé | théorèmes |
+|---|---|---|
+| D1 | la règle de réservation ne met jamais deux drones en conflit | `surete`, `surete_execution` |
+| D2 | quand le conflit est l'égalité, c'est exactement l'arbitrage de l'entrepôt (W1) | `entrepot_cas_particulier` |
+| D3 | un drone arrivé ne bouge plus ; personne n'entre jamais en conflit avec son but | `arrive_fige`, `but_occupe` |
+| D4 | un groupe où chacun ne peut avancer que vers la position d'un autre est bloqué pour toujours (face à face sur une arête) | `interblocage`, `jamais_arrive` |
+| D5 | un drone que les buts déjà occupés coupent de son but n'arrive jamais | `hors_d_atteinte` |
+
+**La règle de réservation.** Un drone avance seulement si le point qu'il vise n'est en
+conflit avec la position d'aucun autre drone, et s'il gagne (rang plus élevé) contre tout
+autre drone qui vise un point en conflit avec le sien.
+
+Les théorèmes n'utilisent que les trois axiomes standard (`scripts/verifier-axiomes.sh`).
+Ce qui n'est pas démontré :
+- la table des points, des pas et des conflits, calculée en Python ;
+- la vivacité, c'est-à-dire qui arrive et quand ;
+- la criticité qui ordonne les arrivées ;
+- la limite de 100 pas.
+
+## Le modèle confronté à l'environnement (`reseau.py`, `resultats/reseau.json`)
+
+`venv/bin/python reseau.py 100` fait rouler la règle de réservation dans l'environnement
+officiel. Chaque drone propose le pas suivant d'un plus court chemin, sans criticité.
+Les graines d'étude commencent à 2000, et ce n'est pas une mesure du coût.
+
+| carte, drones | pas écartés du modèle | collisions | drones arrivés qui bougent | drones arrivés | épisodes bloqués |
+|---|---|---|---|---|---|
+| 3x3, 2 | 0 | 0 | 0 | 88,5 % | 14 / 100 |
+| 3x3, 4 | 0 | 0 | 0 | 64,5 % | 74 / 100 |
+| aoba01, 4 | 0 | 0 | 0 | 64,2 % | 77 / 100 |
+| aoba01, 8 | 0 | 0 | 0 | 39,8 % | 100 / 100 |
+| shibuya, 8 | 0 | 0 | 0 | 51,9 % | 98 / 100 |
+| shibuya, 12 | 0 | 0 | 0 | 38,8 % | 99 / 100 |
+
+Sur 900 épisodes, la position de chaque drone, à chaque pas, est exactement celle que
+prévoit le modèle (`deplacer`), et l'environnement ne signale aucune collision. Comme
+l'annoncent D4 et D5, la sûreté seule bloque presque tout : les face-à-face sur une arête
+et les buts occupés arrêtent les drones. C'est le travail de la criticité.
+
+## Criticité (`AMAS/Drones.lean` D6-D7, `politique.py`, `essai.py`), état au 16 décembre 2026
+
+**En Lean.**
+- **D6 :** des drones qui bougent ensemble restent sans conflit si l'ensemble qui bouge est
+  valide. Un drone peut donc céder le passage pendant le pas même où le plus critique avance.
+- **D7 :** la criticité d'un drone est ce qui lui reste à parcourir. Si toute hausse de
+  criticité reste sous celle d'un drone qui progresse pendant le même pas, la règle d'aide
+  au plus critique est respectée. Il s'ensuit :
+  - les réparations sont en nombre fini ;
+  - tous les drones arrivent, **si** une réparation reste toujours possible (le progrès,
+    non démontré) ;
+  - aucun drone n'est jamais coupé de son but : la situation de D5 est évitée.
+
+**En Python.** `politique.py` applique ces conditions et les vérifie à chaque pas dans
+l'environnement officiel. Sur 90 épisodes d'étude (graine 2000, 10 problèmes par
+configuration), on obtient 0 collision, 0 écart au modèle et 0 écart aux conditions de D6
+et D7. **Mais peu de drones arrivent :**
+
+| carte, drones | réservation seule, sans criticité (`reseau.py`, 100 problèmes) | AMAS, criticité = reste | AMAS, reste + P si un moins critique barre la route |
+|---|---|---|---|
+| 3x3, 2 | 88,5 % | 100 % | 90 % |
+| 3x3, 4 | 64,5 % | 70 % | 42,5 % |
+| aoba01, 8 | 39,8 % | 2,5 % | 2,5 % |
+| shibuya, 12 | 38,8 % | 1,7 % | 2,5 % |
+
+**L'obstacle.** Avec la criticité « reste à parcourir », un détour fait monter la
+criticité de celui qui cède. D7 ne le permet que si sa nouvelle criticité reste sous celle
+d'un drone qui progresse pendant le même pas. Entre deux drones de criticités voisines
+(échange de places entre deux nœuds, croisement de face à un carrefour), aucun détour n'est
+permis, et les drones attendent sans fin. Ajouter un bonus P au drone gêné rend le détour
+permis une fois le blocage installé, mais la même règle interdit alors tout pas qui
+l'installe. Le système se fige un pas plus tôt. Le progrès (`Progres`) manque, comme l'avait
+annoncé D4.
+
+## Forme de l'entrepôt et de la brigade (`AMAS/Drones.lean` D8, `pousse.py`), état au 16 décembre 2026
+
+**En Lean (D8).** Si, à chaque pas, le plus critique peut avancer d'un point sur un plus
+court chemin en poussant ceux qui le gênent (un ensemble valide, D6), il arrive en autant de
+pas que sa distance, sans conflit. C'est la transposition de W6. L'existence de la poussée
+est une hypothèse : `Brigade.peut_pousser` ne s'applique pas, faute de demi-tour sur les
+arêtes. Elle est vérifiée à chaque pas.
+
+**En Python (`pousse.py`).**
+- Le **servi** est le drone qui a le plus de chemin à faire, parmi ceux dont le but ne coupe
+  personne. Il est servi jusqu'à son arrivée et pousse ceux qui le gênent.
+- Les autres avancent sans entrer sur sa route proche, sans prendre une arête occupée ou
+  qu'il prendra en sens inverse, et en respectant un verrou par nœud. Ils ne s'engagent vers
+  leur but que si ce but ne coupe personne.
+- Les buts occupés interdisent toute leur zone. Un but engagé (y compris celui du servi)
+  n'interdit que le nœud et ses points d'approche.
+
+**30 problèmes d'étude par configuration** (graine 2000), avec la réservation seule sur les
+mêmes problèmes :
+
+| carte, drones | arrivés, poussée | arrivés, réservation seule | coût moyen, poussée | coût moyen, réservation seule | pas sans poussée possible |
+|---|---|---|---|---|---|
+| 3x3, 2 | 93 % | 88 % | 29,8 | 37,9 | 187 |
+| 3x3, 3 | 98 % | 72 % | 37,6 | 98,9 | 94 |
+| 3x3, 4 | 91 % | 69 % | 77,1 | 144,5 | 548 |
+| aoba01, 4 | 73 % | 66 % | 226,1 | 213,1 | 450 |
+| aoba01, 6 | 64 % | 62 % | 360,6 | 334,3 | 934 |
+| aoba01, 8 | 37 % | 43 % | 612,2 | 549,2 | 1 344 |
+| shibuya, 8 | 72 % | 55 % | 535,0 | 545,2 | 52 |
+| shibuya, 10 | 59 % | 46 % | 714,6 | 718,7 | 456 |
+| shibuya, 12 | 48 % | 36 % | 911,3 | 926,1 | 557 |
+| **total des coûts moyens** | | | **3 504** | **3 568** | |
+
+Aucune collision et aucun écart au modèle dans les deux cas. La poussée fait arriver plus de
+drones, mais plus tard : le coût total ne baisse que de 2 %. Sur `aoba01` (longues arêtes,
+peu de carrefours), elle fait moins bien. L'hypothèse de D8 manque à de nombreux pas, même
+avec 2 drones sur `3x3`. C'est le défaut à comprendre en premier.
+
+### Examen des échecs de poussée (16 décembre 2026)
+
+À 2 drones sur `3x3`, deux défauts expliquaient tous les échecs.
+- **Le but du servi était interdit au drone poussé devant lui.** Un drone poussé sur la
+  dernière arête du servi doit traverser ce but avant lui. Corrigé : un drone poussé peut
+  traverser le but du servi.
+- **La poussée ne regardait qu'un pas.** Quand le point visé par le servi est occupé par un
+  drone qui ne peut le libérer qu'au pas suivant, le servi attend un pas pendant que ce drone
+  avance (« attente d'un pas », comptée à part : D8 ne la couvre pas, la distance du servi
+  ne baisse pas ce pas-là).
+
+Deux règles ont aussi été mises sous une seule forme :
+- **un invariant** : aucun pas, poussé ou libre, ne coupe un drone de plus de son but, sur la
+  carte seule, si les buts des drones arrivés, engagés, et celui du servi, sont occupés pour
+  toujours ;
+- **une route sûre** : le servi évite les buts des autres quand il le peut (sans effet mesurable :
+  3 607 contre 3 601 au total, option `SURE=0`).
+
+Résultats sur les mêmes 30 problèmes par configuration :
+
+| carte, drones | arrivés, avant | arrivés, après | coût moyen, avant | coût moyen, après |
+|---|---|---|---|---|
+| 3x3, 2 | 93 % | 100 % | 29,8 | 18,7 |
+| 3x3, 3 | 98 % | 98 % | 37,6 | 37,5 |
+| 3x3, 4 | 91 % | 87 % | 77,1 | 91,3 |
+| aoba01, 4 | 73 % | 76 % | 226,1 | 222,5 |
+| aoba01, 6 | 64 % | 58 % | 360,6 | 389,4 |
+| aoba01, 8 | 37 % | 38 % | 612,2 | 622,6 |
+| shibuya, 8 | 72 % | 66 % | 535,0 | 546,9 |
+| shibuya, 10 | 59 % | 56 % | 714,6 | 726,9 |
+| shibuya, 12 | 48 % | 42 % | 911,3 | 944,8 |
+| **total** | | | **3 504** | **3 601** |
+
+Aucune collision. Les petits cas sont réglés ; les grands sont un peu moins bons, parce que
+l'invariant compte le but du servi comme déjà occupé et refuse donc plus de pas.
+
+Ce qui reste, vu sur les traces à 4 drones sur `3x3` :
+- **ordre imposé par la carte** : un but entouré par les buts de deux autres (le nœud 0 entre
+  1 et 3) doit être atteint avant eux ; le servi part par la route où un autre attend et s'y
+  trouve bloqué au pas suivant ;
+- **échange** : deux drones dont chacun vise la position de l'autre, sans détour libre ; aucune
+  poussée ne le résout.
+
+Ces deux cas demandent de choisir l'ordre des arrivées, ce que ni D7 ni D8 ne disent.
+
+## D9 : l'ordre des arrivées comme criticité (`AMAS/Drones.lean`)
+
+Un rang `o` sans ex aequo fixe l'ordre des arrivées. Il est **sûr** pour des positions `x` si
+chaque drone restant peut atteindre son but sans croiser les buts des drones de rang
+inférieur (ceux qui arriveront avant lui).
+
+| résultat | énoncé |
+|---|---|
+| `accessible_mono` | moins de buts interdits, plus de points accessibles |
+| `jamais_coupe_en_ordre` | ordre sûr et arrivés tous de rang inférieur aux restants : aucun restant n'est coupé par un but occupé (la situation de D5 n'arrive pas) |
+| `arrivees_en_ordre_pas` | cette seconde condition se maintient si un drone n'arrive qu'une fois arrivés tous ceux de rang inférieur |
+| `sans_ordre_sur` | si le but de chacun de deux drones coupe l'autre, aucun ordre n'est sûr |
+
+Non couvert : le maintien de l'ordre sûr quand les drones bougent. C'est une condition sur
+chaque pas, à vérifier en Python comme la poussée de D8. Le calcul de l'ordre n'est pas
+démontré non plus. Une construction par la fin est naturelle : le dernier drone doit atteindre
+son but en évitant tous les autres buts ; on le retire, et on recommence.
+
+### L'ordre sûr dans `pousse.py` (option `ORDRE`, active par défaut)
+
+- **Construction par la fin** à chaque pas : le dernier drone doit atteindre son but en
+  évitant les buts de tous les autres ; on le retire et on recommence (le plus loin de son
+  but passe en dernier). Les drones arrivés **et engagés** sur leur dernière arête passent
+  avant tous : ils ne peuvent plus faire demi-tour. C'est plus prudent que D9, donc couvert
+  (`accessible_mono`). Seule exception : un drone qui précède un engagé sur la même arête
+  atteint le nœud avant lui et peut le traverser.
+- **Servi** : le premier de l'ordre sûr.
+- **Invariant** : tout pas, du servi, d'un poussé ou d'un autre drone, doit garder un ordre
+  sûr s'il y en avait un. Il remplace l'invariant de coupure précédent.
+
+Sur les mêmes 30 problèmes par configuration :
+
+| carte, drones | coût moyen, réservation seule | coût moyen, poussée (16 déc., invariant de coupure) | coût moyen, ordre sûr | arrivés, ordre sûr |
+|---|---|---|---|---|
+| 3x3, 2 | 37,9 | 18,7 | 18,0 | 100 % |
+| 3x3, 3 | 98,9 | 37,5 | 29,2 | 100 % |
+| 3x3, 4 | 144,5 | 91,3 | 73,5 | 90 % |
+| aoba01, 4 | 213,1 | 222,5 | 199,5 | 81 % |
+| aoba01, 6 | 334,3 | 389,4 | 350,1 | 64 % |
+| aoba01, 8 | 549,2 | 622,6 | 572,5 | 47 % |
+| shibuya, 8 | 545,2 | 546,9 | 519,8 | 68 % |
+| shibuya, 10 | 718,7 | 726,9 | 706,1 | 53 % |
+| shibuya, 12 | 926,1 | 944,8 | 899,9 | 46 % |
+| **total** | **3 568** | **3 601** | **3 369** | |
+
+Aucune collision. Pas sans ordre sûr (problèmes qui n'en ont pas au départ, ou qui le
+perdent) : 436 sur `aoba01` à 8 drones, 83 sur `shibuya` à 12, aucun ailleurs. Deux essais
+écartés : compter les engagés comme non arrivés (D9 à la lettre) donne 3 533 ; les compter
+comme arrivés sans l'exception bloque deux problèmes à 2 drones (3 405).
+
+Reste à comprendre : les nombreux pas sans poussée possible, et `aoba01` à 6 et 8 drones, où la
+réservation seule fait mieux.

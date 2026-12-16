@@ -58,3 +58,4 @@ import AMAS.Partage
 import AMAS.Permanent
 import AMAS.Evolution
 import AMAS.Instances
+import AMAS.Drones

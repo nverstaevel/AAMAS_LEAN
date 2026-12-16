@@ -25,11 +25,12 @@ total. C'est « le moins critique cède », avec pour criticité le coût de cé
 import heapq
 import os
 
-from pousse import K, LIMITE
+from pousse import K, LIMITE, Pousse
 
 CEDER = os.environ.get("CEDER", "1") == "1"   # 0 : sans demande de céder (étude seulement)
 RESTE = os.environ.get("RESTE", "0") == "1"   # étude : criticité d'un drone qui n'arrivera pas : 100 + reste
 ORDRE0 = os.environ.get("ORDRE0", "proche")   # ordre de la première planification
+PRIX = os.environ.get("PRIX", "0") == "1"     # étude : l'arrivée paie ce qu'elle coûte aux autres
 POINT_FIXE = os.environ.get("POINT_FIXE", "1") == "1"   # recommencer jusqu'à ce que plus personne ne cède
 
 
@@ -42,6 +43,7 @@ class Temporelle:
         self.tente = {}               # d -> version lors de sa dernière demande
         self.echanges = 0
         self.astar = 0
+        self.aide = Pousse(R, but)    # distances qui évitent les zones de buts occupés
 
     # --- plans et réservations -----------------------------------------------------------
     def ou(self, d, t):
@@ -59,6 +61,52 @@ class Temporelle:
         while T > 0 and p[T - 1] == g:
             T -= 1
         return min(T, LIMITE)
+
+    def arrivee(self, d, plan=None):
+        """Pas d'arrivée du plan, ou None."""
+        p = self.plan[d] if plan is None else plan
+        g = ("n", self.but[d])
+        if p[-1] != g:
+            return None
+        T = len(p) - 1
+        while T > 0 and p[T - 1] == g:
+            T -= 1
+        return T
+
+    def reste(self, x, e, bloque):
+        """Pas qu'il reste à e depuis x, en évitant les zones des buts de `bloque`."""
+        g = self.but[e]
+        if x == ("n", g):
+            return 0
+        dist = self.aide.dist(g, frozenset(b for b in bloque if b != g))
+        v = [1 + dist[s] for s in self.R.succ[x] if s in dist]
+        return min(v) if v else K
+
+    def prix(self, d, T):
+        """Ce que l'arrivée de d au pas T coûte aux autres : son but devient un obstacle pour
+        toujours. Pour chaque drone e qui n'est pas arrivé au pas T (selon son plan), la hausse
+        de son arrivée au plus tôt, depuis sa position prévue au pas T, plafonnée à 100."""
+        if not PRIX:
+            return 0
+        arrives = {self.but[e] for e in range(self.n)
+                   if e != d and (a := self.arrivee(e)) is not None and a <= T}
+        total = 0
+        for e in range(self.n):
+            if e == d:
+                continue
+            a = self.arrivee(e)
+            if a is not None and a <= T:
+                continue
+            x = self.ou(e, T)
+            libre = self.reste(x, e, arrives)
+            coupe = self.reste(x, e, arrives | {self.but[d]})
+            total += min(LIMITE, T + coupe) - min(LIMITE, T + libre)
+        return total
+
+    def critique(self, d, plan=None):
+        """Coût d'un plan pour les choix : son coût, plus le prix de son arrivée."""
+        T = self.arrivee(d, plan)
+        return self.cout(d, plan) + (self.prix(d, T) if T is not None else 0)
 
     def bloques(self, d, t0, ignores=()):
         """Points interdits à d au pas t (t0 ≤ t ≤ LIMITE), par les réservations des autres ;
@@ -89,18 +137,24 @@ class Temporelle:
         dist = R.dist_vers(self.but[d])
         depart = (p0, t0)
         pere = {depart: None}
-        tas = [(t0 + dist.get(p0, K), t0, p0)]
+        tas = [(t0 + dist.get(p0, K), t0, 0, p0)]
+        num = 0
         meilleur_fin, meilleur_h = depart, dist.get(p0, K)
         while tas:
-            f, t, p = heapq.heappop(tas)
-            if p == g and g not in apres[t]:
-                return self.reconstruire(pere, (p, t), t0), t
+            f, t, _, p = heapq.heappop(tas)
+            if p == "FIN":
+                return self.reconstruire(pere, (g, t), t0), f
+            if p == g:
+                # arriver au pas t : coût t, plus ce que l'arrivée coûte aux autres
+                num += 1
+                heapq.heappush(tas, (t + self.prix(d, t), t, num, "FIN"))
+                continue
             h = dist.get(p, K)
             if h < meilleur_h or (h == meilleur_h and t > meilleur_fin[1]):
                 meilleur_fin, meilleur_h = (p, t), h
             if t == LIMITE:
                 continue
-            suivants = [p] if p == g else [p] + list(R.succ[p])
+            suivants = [p] + list(R.succ[p])
             for q in suivants:
                 s = (q, t + 1)
                 if s in pere or q in B[t + 1]:
@@ -108,7 +162,8 @@ class Temporelle:
                 if q == g and g in apres[t + 1]:
                     continue                   # arrivé, il y resterait : but réservé plus tard
                 pere[s] = (p, t)
-                heapq.heappush(tas, (t + 1 + dist.get(q, K), t + 1, q))
+                num += 1
+                heapq.heappush(tas, (t + 1 + dist.get(q, K), t + 1, num, q))
         # pas d'arrivée possible avant la limite : finir au plus près, et y rester
         p, t = meilleur_fin
         plan = self.reconstruire(pere, meilleur_fin, t0)
@@ -117,7 +172,7 @@ class Temporelle:
             plan = self.reconstruire(pere, self.rester_possible(pere, B, t0), t0)
         if plan is None:
             return None
-        return plan, self.cout(d, self.plan[d][:t0] + plan)
+        return plan, self.critique(d, self.plan[d][:t0] + plan)
 
     def rester_possible(self, pere, B, t0):
         """Un état atteint d'où l'on peut rester jusqu'à la limite ; le plus tardif."""
@@ -158,16 +213,18 @@ class Temporelle:
             if pos[d] == ("n", self.but[d]):
                 continue
             r = self.planifier(d, t, pos[d])
-            if r and r[0] and r[1] < self.cout(d):
+            if r and r[0] and r[1] < self.critique(d):
                 self.poser(d, t, r[0])
         # 2. demander aux autres de céder, par criticité (ce que les autres lui font perdre)
         seul = {}
         for d in range(n):
             if pos[d] != ("n", self.but[d]):
                 seul[d] = t + self.R.dist_vers(self.but[d]).get(pos[d], K)
-        # on recommence tant qu'un échange a eu lieu (chaque échange baisse le coût total,
-        # entier et positif : cela s'arrête)
-        while CEDER:
+        # on recommence tant qu'un échange a eu lieu ; avec le prix des arrivées, le coût total
+        # du groupe baisse mais pas forcément celui de tous : on borne à n tours (calcul)
+        tours = 0
+        while CEDER and tours < n:
+            tours += 1
             avant = self.echanges
             crit = {d: self.cout(d) - min(seul[d], LIMITE) for d in seul}
             for d in sorted(crit, key=lambda d: (-crit[d], d)):
@@ -189,14 +246,14 @@ class Temporelle:
         arrives = {e for e in range(n) if pos[e] == ("n", self.but[e])}
         ignores = set(range(n)) - arrives - {d}
         r = self.planifier(d, t, pos[d], ignores)
-        if not r or not r[0] or r[1] >= self.cout(d):
+        if not r or not r[0] or r[1] >= self.critique(d):
             return
         nouveau = self.plan[d][:t] + r[0]
         gene = [e for e in ignores
                 if any(self.ou(e, u) in self.R.conf[nouveau[u] if u < len(nouveau) else nouveau[-1]]
                        for u in range(t, LIMITE + 1))]
         avant = {e: list(self.plan[e]) for e in gene + [d]}
-        cout_avant = sum(self.cout(e) for e in gene + [d])
+        cout_avant = sum(self.critique(e) for e in gene + [d])
         # les gêneurs cèdent : leur plan devient « rester » le temps de replanifier
         self.plan[d] = nouveau
         for e in gene:
@@ -208,7 +265,7 @@ class Temporelle:
                 ok = False
                 break
             self.plan[e] = self.plan[e][:t] + r2[0]
-        if ok and self.compatibles(t) and sum(self.cout(e) for e in gene + [d]) < cout_avant:
+        if ok and self.compatibles(t) and sum(self.critique(e) for e in gene + [d]) < cout_avant:
             self.version += 1
             self.echanges += 1
             return

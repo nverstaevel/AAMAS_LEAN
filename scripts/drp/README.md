@@ -949,6 +949,17 @@ rien :
 | première planification du plus loin au plus proche | 2 568 |
 | criticité d'un drone perdu = 100 + ce qu'il lui reste | 2 587 |
 
+**Faire payer l'arrivée** (`PRIX=1`, option d'étude). Le drone qui arrive au pas T paie, dans
+sa criticité, ce que son but bloqué coûte aux autres. Pour chaque drone pas encore arrivé, on
+prend la hausse de son arrivée au plus tôt depuis sa position prévue au pas T, plafonnée à 100.
+L'A* minimise T plus ce prix. Résultat : 2 590 contre 2 572, **pas de gain**. Au moment de
+chaque arrivée qui coupe un drone qui pouvait encore arriver (22 fois à 8 drones sur
+`aoba01`), le prix était bien positif (de 2 à 46). Mais le drone coupé attend sur une arête qui
+mène au but du propriétaire. Le propriétaire, lui, est au bout de sa dernière arête : il ne
+peut ni faire demi-tour ni attendre sans bloquer l'autre. L'arrivée y est inévitable, et le
+prix vient trop tard. La décision qui comptait était antérieure : entrer sur une arête sans
+retour. C'est une affaire de plans joints, pas de prix au dernier moment.
+
 Non couvert :
 
 - **La localité.** La table des réservations est lue sans délai, comme si elle était partout à

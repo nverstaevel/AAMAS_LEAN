@@ -90,6 +90,9 @@ Résultats :
   dans l'espace-temps. Des réservations permises et sans conflit à chaque pas suffisent à la
   sûreté ; un but n'est un obstacle qu'à partir du pas d'arrivée ; replanifier ne peut pas
   échouer ; le choix du plan est libre, fait par criticité (le coût de céder).
+* **D18** (`ecrire_puis_lire`, `reservations_locales`) : la table de réservations répartie aux
+  nœuds. Écrire ses marques au voisinage, puis lire chez soi : deux réservations en conflit ne
+  réussissent jamais toutes les deux, sans verrou global ni horloge commune.
 * **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
   locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
   messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la
@@ -1666,6 +1669,73 @@ theorem par_rang (t0 : Nat)
     · exact hab (E.rang_inj _ _ hl.symm)
 
 end Plans
+
+/-! ## D18 : la table de réservations, locale
+
+D17 suppose une table de réservations commune. Ici elle est répartie : chaque point a un nœud
+d'attache (`maison`), et la réservation d'un point `p` au pas `t` s'inscrit comme une **marque**
+au nœud d'attache de chaque point en conflit avec `p`. Pour réserver, un drone :
+
+1. écrit ses marques à tous ces nœuds ;
+2. puis lit le nœud d'attache de `p` lui-même ;
+3. réussit s'il n'y trouve la marque d'aucun autre drone pour un point en conflit au même pas,
+   et retire sinon ses marques.
+
+Chaque nœud répond pour lui seul (une lecture voit ce qui y a été écrit avant elle). Il n'y a
+ni verrou global ni horloge commune : seul compte l'ordre des événements à chaque nœud.
+
+* `ecrire_puis_lire` : deux drones ne réussissent jamais deux réservations en conflit au même
+  pas, quels que soient les délais des messages et l'ordre des événements.
+* `reservations_locales` : des plans dont chaque point a été réservé avec succès sont
+  compatibles (`Compatibles`, D17). D17 s'applique : pas de conflit, jamais.
+
+Ce qu'un drone a lu pour calculer son plan n'entre dans aucune hypothèse : une vue en retard
+ne peut que faire échouer une réservation, et le drone garde alors son plan (`garder_plan`).
+Non couvert : la vivacité (deux drones peuvent échouer tous les deux, et recommencer) ; le
+calcul des plans. -/
+
+section Locale
+
+/-- Une cellule : un point et un pas. -/
+abbrev Cellule := R.Point × Nat
+
+/-- Deux cellules sont en conflit : même pas, points en conflit. -/
+def ConflitC (c c' : Cellule (R := R)) : Prop := c.2 = c'.2 ∧ R.conflit c.1 c'.1
+
+/-- Le protocole, vu par l'ordre des événements. `ecrit d c q` : instant où `d` écrit sa marque
+pour la cellule `c` au nœud d'attache du point `q` ; `lit d c` : instant où il lit le nœud
+d'attache du point de `c` ; `succes d c` : la réservation a réussi. -/
+structure Protocole18 where
+  ecrit  : E.Drone → Cellule (R := R) → R.Point → Nat
+  lit    : E.Drone → Cellule (R := R) → Nat
+  succes : E.Drone → Cellule (R := R) → Prop
+  /-- écrire toutes ses marques, puis lire -/
+  ordre  : ∀ d c q, R.conflit c.1 q → ecrit d c q < lit d c
+  /-- une lecture voit toute marque écrite avant elle et jamais retirée (celle d'un succès), et
+  une marque d'un autre pour une cellule en conflit fait échouer -/
+  voit   : ∀ d e c c', d ≠ e → succes e c' → ConflitC c c' → ecrit e c' c.1 < lit d c →
+            ¬ succes d c
+
+variable {E}
+
+/-- **D18** : deux réservations réussies par deux drones distincts ne sont jamais en conflit. -/
+theorem ecrire_puis_lire (P : Protocole18 E) (d e : E.Drone) (c c' : Cellule (R := R))
+    (hde : d ≠ e) (hc : ConflitC c c') (hd : P.succes d c) (he : P.succes e c') : False := by
+  have h1 := P.ordre d c c'.1 hc.2
+  have h2 := P.ordre e c' c.1 (R.symm _ _ hc.2)
+  rcases Nat.lt_or_ge (P.ecrit e c' c.1) (P.lit d c) with h | h
+  · exact P.voit d e c c' hde he hc h hd
+  · have hc' : ConflitC c' c := ⟨hc.1.symm, R.symm _ _ hc.2⟩
+    exact P.voit e d c' c (Ne.symm hde) hd hc' (by omega) he
+
+/-- **D18** : des plans dont chaque point, à chaque pas à partir de `t0`, a été réservé avec
+succès sont compatibles (D17). -/
+theorem reservations_locales (P : Protocole18 E) (Pl : E.Drone → Nat → R.Point) (t0 : Nat)
+    (h : ∀ d t, t0 ≤ t → P.succes d (Pl d t, t)) : Compatibles E Pl t0 := by
+  intro t ht a b hab hcf
+  exact ecrire_puis_lire P a b (Pl a t, t) (Pl b t, t) hab ⟨rfl, hcf⟩ (h a t ht) (h b t ht)
+
+end Locale
 
 end Drones
 end AMAS

@@ -1017,3 +1017,50 @@ décembre. Ce serait la 7ᵉ place, à environ 4,5 % du groupe de tête (8 255).
 cachés ne sont pas les nôtres : c'est une estimation par le rapport à `AI_Baseline`.
 
 Temps : 1,7 s par épisode au plus (`shibuya`, 12 drones), en Python.
+
+## D18 : la table de réservations, locale (`temporelle.py`, `LOCALE=1`)
+
+D17 supposait une table de réservations commune. Ici, elle est répartie : chaque point a un
+nœud d'attache. Réserver un point p au pas t, c'est écrire une **marque** au nœud d'attache de
+chaque point en conflit avec p, *puis* lire le nœud d'attache de p. La réservation réussit si
+l'on n'y trouve la marque d'aucun autre drone, et ses marques sont retirées sinon.
+
+**En Lean d'abord** (`AMAS/Drones.lean`, section `Locale`) :
+
+| résultat | énoncé |
+|---|---|
+| `ecrire_puis_lire` | deux drones ne réussissent jamais deux réservations en conflit au même pas, quels que soient les délais et l'ordre des événements. Chaque nœud répond pour lui seul ; il n'y a ni verrou global ni horloge commune |
+| `reservations_locales` | des plans dont chaque point a été réservé avec succès sont compatibles : D17 s'applique |
+
+Ce qu'un drone a lu pour calculer son plan n'entre dans aucune hypothèse. Une vue en retard ne
+peut que faire échouer une réservation, et le drone garde alors son plan (`garder_plan`). Non
+couvert : la vivacité (deux drones peuvent échouer tous les deux).
+
+**La simulation.**
+
+- *Les vues.* Chaque drone décide sur une vue des réservations des autres vieille de `RETARD`
+  pas. Ses propres réservations sont à jour. Tous décident en même temps.
+- *La validation.* Ses changements (son plan, et ceux du groupe qui cède) sont validés contre la
+  table, comme le protocole.
+- *Le refus.* Un refus renvoie les réservations en conflit, et le drone réessaie avec elles
+  (`ESSAIS` = 3 fois par pas).
+- *Le départ.* Pas de première planification à tour de rôle : chacun part de « rester ».
+
+| version (30 problèmes d'étude) | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| table commune (D17) | 17,3 / 26,2 / 44,1 | 154,6 / 243,7 / 386,5 | 430,0 / 553,7 / 695,8 | 2 552 |
+| **locale, vue d'un pas de retard** | 17,4 / 27,0 / 53,8 | 163,3 / 253,1 / 393,2 | 440,3 / 571,1 / 726,8 | **2 646** |
+| locale, vue de cinq pas de retard | 17,4 / 27,0 / 59,5 | 161,8 / 253,1 / 400,9 | 444,1 / 580,9 / 754,2 | 2 699 |
+| locale, un pas de retard, sans réessai après un refus (étude) | 23,1 / 49,4 / 88,4 | 172,1 / 265,4 / 405,6 | 452,8 / 585,2 / 735,3 | 2 777 |
+
+Aucune collision, aucun pas infidèle, aucun écart à D17. Le prix de la localité est de 3,7 %
+avec un pas de retard, et de 5,8 % avec cinq. C'est encore 17 % de moins que l'AMAS retenu,
+qui a la vue globale. Ce que le refus apprend compte : sans réessai, le départ simultané coûte
+cher (`3x3` à 4 drones : 88 contre 54). Temps : 4 à 6 s par épisode à 12 drones, en Python.
+
+Non couvert :
+
+- **Un retard par drone.** Le retard est le même pour tous ; il devrait dépendre de la distance
+  au nœud d'attache.
+- **La négociation de groupe.** Elle est validée en bloc, comme si les membres du groupe
+  s'accordaient sans délai.

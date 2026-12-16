@@ -21,6 +21,12 @@ ceux qu'il gêne replanifient autour de lui, et l'échange n'est retenu que s'il
 total. C'est « le moins critique cède », avec pour criticité le coût de céder, en pas.
 
     POLITIQUE=temporelle venv/bin/python essai.py 30 2000
+
+Table répartie (D18, `LOCALE=1`) : chaque drone décide sur une vue des réservations vieille de
+`RETARD` pas, tous en même temps ; ses changements sont validés contre la table, comme le
+protocole « écrire puis lire » (`ecrire_puis_lire`, `reservations_locales`). Un refus renvoie
+les réservations en conflit, et le drone réessaie (`ESSAIS` fois par pas). Pas de première
+planification à tour de rôle : chacun part de « rester ».
 """
 import heapq
 import os
@@ -33,6 +39,9 @@ ORDRE0 = os.environ.get("ORDRE0", "proche")   # ordre de la première planificat
 PRIX = os.environ.get("PRIX", "0") == "1"     # étude : l'arrivée paie ce qu'elle coûte aux autres
 GROUPE = os.environ.get("GROUPE", "1") == "1"  # négociation de groupe : plusieurs ordres
 POINT_FIXE = os.environ.get("POINT_FIXE", "1") == "1"   # recommencer jusqu'à ce que plus personne ne cède
+LOCALE = os.environ.get("LOCALE", "0") == "1"   # table répartie (D18) : vues en retard, validation
+RETARD = int(os.environ.get("RETARD", "1"))     # âge, en pas, de la vue que chacun a des autres
+ESSAIS = int(os.environ.get("ESSAIS", "3"))     # essais par pas : un refus apprend la réservation en conflit
 
 
 class Temporelle:
@@ -44,7 +53,10 @@ class Temporelle:
         self.tente = {}               # d -> version lors de sa dernière demande
         self.echanges = 0
         self.astar = 0
-        self.aide = Pousse(R, but)    # distances qui évitent les zones de buts occupés
+        self.aide = Pousse(R, but)
+        self.hist = []                # plans au début de chaque pas (vues en retard, D18)
+        self.refus = 0                # réservations refusées à la validation (D18)
+        self.appris = {}              # d -> {e: (pas, plan)} : réservations apprises par un refus    # distances qui évitent les zones de buts occupés
 
     # --- plans et réservations -----------------------------------------------------------
     def ou(self, d, t):
@@ -205,10 +217,14 @@ class Temporelle:
             self.plan = [[pos[d]] for d in range(n)]
             dist0 = {d: self.R.dist_vers(self.but[d]).get(pos[d], K) for d in range(n)}
             signe = -1 if ORDRE0 == "loin" else 1
-            for d in sorted(range(n), key=lambda d: (signe * dist0[d], d)):
+            # en mode local, pas de première planification à tour de rôle sur la table
+            # réelle : chacun part de « rester », et décide sur sa vue (decide_local)
+            for d in ([] if LOCALE else sorted(range(n), key=lambda d: (signe * dist0[d], d))):
                 r = self.planifier(d, 0, pos[d])
                 if r and r[0]:
                     self.poser(d, 0, r[0])
+        if LOCALE:
+            return self.decide_local(pos)
         # 1. améliorer son plan, en respectant tous les autres (`inserer`, `garder_plan`)
         for d in range(n):
             if pos[d] == ("n", self.but[d]):
@@ -238,6 +254,77 @@ class Temporelle:
         y = [self.ou(d, t + 1) for d in range(n)]
         self.t += 1
         return y, y, {d for d in range(n) if y[d] != pos[d]}, None
+
+    def decide_local(self, pos):
+        """D18. Chaque drone décide sur une vue des réservations vieille de RETARD pas (les
+        siennes sont à jour), comme s'ils décidaient tous en même temps. Ses changements (son
+        plan, et ceux du groupe qui cède) sont ensuite validés contre la table réelle, comme le
+        protocole « écrire puis lire » : refusés s'ils sont en conflit avec une réservation
+        d'un autre ; il garde alors son plan (`garder_plan`)."""
+        n, t = self.n, self.t
+        self.hist.append([list(p) for p in self.plan])
+        vue = self.hist[max(0, t - RETARD)]
+        reel = self.plan
+        seul = {d: t + self.R.dist_vers(self.but[d]).get(pos[d], K)
+                for d in range(n) if pos[d] != ("n", self.but[d])}
+        crit = {d: self.cout(d) - min(seul[d], LIMITE) for d in seul}
+        age = max(0, t - RETARD)
+        for d in sorted(seul, key=lambda d: (-crit[d], d)):
+            appris = self.appris.setdefault(d, {})
+            for _ in range(ESSAIS):
+                travail = [list(p) for p in vue]
+                for e, (s, p) in list(appris.items()):
+                    if s > age:
+                        travail[e] = list(p)       # plus récent que la vue
+                    else:
+                        del appris[e]
+                travail[d] = list(reel[d])
+                depart = [list(p) for p in travail]
+                self.plan = travail
+                r = self.planifier(d, t, pos[d])
+                if r and r[0] and r[1] < self.critique(d):
+                    self.poser(d, t, r[0])
+                if CEDER and self.cout(d) - min(seul[d], LIMITE) > 0 \
+                        and self.tente.get(d) != self.version:
+                    self.ceder(d, t, pos)
+                changes = {e: self.plan[e] for e in range(n) if self.plan[e] != depart[e]}
+                self.plan = reel
+                if not changes:
+                    break
+                gene = self.valider(changes, t, pos)
+                if not gene:
+                    break
+                for e in gene:                     # le refus apprend ces réservations
+                    appris[e] = (t, list(reel[e]))
+            self.tente[d] = self.version
+        y = [self.ou(d, t + 1) for d in range(n)]
+        self.t += 1
+        return y, y, {d for d in range(n) if y[d] != pos[d]}, None
+
+    def valider(self, changes, t, pos):
+        """Validation contre la table réelle : chaque nouveau plan part de la position réelle
+        et n'est en conflit avec aucune réservation d'un drone hors du changement."""
+        R = self.R
+        for e, p in changes.items():
+            if (p[t] if t < len(p) else p[-1]) != pos[e]:
+                self.refus += 1
+                return {e}
+        avant = {e: self.plan[e] for e in changes}
+        for e, p in changes.items():
+            self.plan[e] = p
+        autres = [f for f in range(self.n) if f not in changes]
+        gene = set()
+        for u in range(t, LIMITE + 1):
+            for e in changes:
+                q = self.ou(e, u)
+                gene |= {f for f in autres if self.ou(f, u) in R.conf[q]}
+        if gene or not self.compatibles(t):
+            for e2, p2 in avant.items():
+                self.plan[e2] = p2
+            self.refus += 1
+            return gene or set(changes)
+        self.version += 1
+        return set()
 
     def ceder(self, d, t, pos):
         """d calcule son meilleur plan en ignorant les autres drones non arrivés ; ceux qu'il

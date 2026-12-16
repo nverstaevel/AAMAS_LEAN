@@ -814,3 +814,41 @@ Aucune collision, aucun écart à la théorie. Le gain est net sur `3x3`, où le
 et les propriétaires attendaient. Sur `shibuya 10`, il est négatif : éviter les buts allonge
 les chemins. Le choix entre détour et inscription n'est pas fait par criticité : le chemin
 traverse toujours le moins de buts possible.
+
+### Détour ou inscription, par criticité (`INSCRIPTION=critique`), et marques stigmergiques
+
+**Le choix.** S'inscrire chez a, c'est le faire attendre s'il arrive avant que l'on soit sorti
+de la zone de son but. Faire un détour coûte au drone lui-même. Les deux se mesurent en pas.
+Traverser la zone de a et en sortir au pas l retarde a de max(0, l − r_a), s'il lui reste r_a
+pas : c'est la criticité que l'on inflige à a. Le drone prend le chemin qui minimise sa propre
+longueur plus ces retards, et s'inscrit chez les propriétaires des zones qu'il traverse. Ses
+pas évitent les autres zones (`Dependre`).
+
+**La stigmergie.** Chaque drone dépose là où il est une marque : ce qu'il lui reste à faire, et
+quand. Les porteurs (drones, et nœuds avec `STOCKAGE=noeud`) gardent la marque la plus récente
+de chaque propriétaire et la passent à leurs voisins, un saut par tour. Un drone lit les
+marques de ses porteurs et les vieillit de leur âge. Une marque inconnue compte pour 0, au plus
+prudent pour le propriétaire.
+
+**La distance comme composante de la criticité.** Elle entre deux fois :
+
+- *dans le retard infligé*, par r_a et l, qui sont des distances sur le réseau ;
+- *dans la marque*, qui vieillit d'un tour par saut : un propriétaire lointain est vu avec du
+  retard.
+
+**La théorie.** Les marques ne servent qu'aux choix (où s'inscrire). Les contraintes passent
+toujours par le registre et ses messages (`Protocole`, `ProtocoleDeclare`, `Dependre`,
+`Arriver`). Une marque fausse ou vieille ne peut donc rien casser. Aucune nouvelle théorie.
+
+| version (30 problèmes d'étude, `COMM` = 10) | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| nœuds, inscriptions sur le chemin | 23,6 / 79,0 / 139,5 | 240,2 / 363,8 / 625,5 | 576,7 / 746,6 / 993,2 | 3 788 |
+| nœuds, inscriptions nécessaires | 23,5 / 62,5 / 99,4 | 225,6 / 378,5 / 606,3 | 578,2 / 769,5 / 983,0 | 3 727 |
+| **nœuds, par criticité** | 23,5 / 38,4 / 94,8 | 202,6 / 363,6 / 604,6 | 543,8 / 705,3 / 966,4 | **3 543** |
+| drones, par criticité | 36,6 / 38,4 / 94,8 | 398,5 / 598,3 / 800,0 | 800,0 / 1000,0 / 1200,0 | 4 967 |
+| politique minimale (globale, rappel) | 17,8 / 34,5 / 77,3 | 212,8 / 347,7 / 579,9 | 540,0 / 714,0 / 928,6 | 3 453 |
+
+Aucune collision et aucun écart à la théorie. Le choix par criticité gagne partout sur les deux
+règles fixes. Avec les registres aux nœuds, il passe devant la politique minimale sur
+`aoba01 4` et `shibuya 10`, et reste à 3 % d'elle au total, sans aucune vue globale. Avec les
+registres chez les drones, la portée bloque toujours `shibuya`.

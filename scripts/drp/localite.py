@@ -45,7 +45,8 @@ COMM = int(os.environ.get("COMM", "10"))     # rayon de communication, en points
 STOCKAGE = os.environ.get("STOCKAGE", "drone")  # "drone" : registre chez le propriétaire ;
                                              # "noeud" : registre au nœud-but, relais par les nœuds
 INSCRIPTION = os.environ.get("INSCRIPTION", "chemin")  # "chemin" : tous les buts du plus court
-                                             # chemin ; "necessaire" : le moins de buts possible
+                                             # chemin ; "necessaire" : le moins de buts possible ;
+                                             # "critique" : détour ou inscription par criticité
 PERC = 8                                     # rayon de perception, en points du réseau
 VOISINS13 = 2                                # voisins dans le groupe de D13
 TOURS = int(os.environ.get("TOURS", "3"))    # tours de messages par pas
@@ -74,6 +75,7 @@ class Locale:
         self.decl = [set() for _ in range(n)]      # déclarations reçues par le propriétaire
         self.acquis = [set() for _ in range(n)]    # accusés reçus par le dépendant
         self._necessaires = {}
+        self.marques = {}                          # marques déposées : porteur -> {a: (r, t)}
         self.vol = []                              # messages en vol : [src, dst, genre, porteurs, cible]
         self.messages = 0
 
@@ -283,15 +285,83 @@ class Locale:
         self._necessaires[cle] = out
         return out
 
+    def diffuser(self, L):
+        """Stigmergie : chaque porteur (drone, ou nœud avec STOCKAGE=noeud) garde la marque la
+        plus récente de chaque propriétaire et la passe à ses voisins, un saut par tour. Une
+        marque lointaine est donc vieille : la distance entre nœuds entre dans la criticité."""
+        nouv = {}
+        for h, voisins in L.items():
+            m = dict(self.marques.get(h, {}))
+            for u in voisins:
+                for a, (r, ta) in self.marques.get(u, {}).items():
+                    if a not in m or m[a][1] < ta:
+                        m[a] = (r, ta)
+            nouv[h] = m
+        self.marques = nouv
+
+    def reste_estime(self, d, a):
+        """Ce qu'il reste à a, selon les marques que d a reçues (vieillies) ; inconnu : 0, au
+        plus prudent pour a."""
+        m = self.marques.get(d, {}).get(a)
+        if m is None:
+            return 0
+        r, ta = m
+        return max(0, r - (self.t - ta))
+
+    def par_criticite(self, pos, d, arr):
+        """Détour ou inscription, par criticité. Traverser la zone du but de a, et en sortir au
+        pas l, retarde a de max(0, l - r_a) pas, s'il lui reste r_a pas : c'est la criticité que
+        d lui inflige. Le détour coûte à d sa longueur. d prend le chemin du moindre coût total
+        et s'inscrit chez les propriétaires des zones qu'il traverse."""
+        import heapq
+        g = self.but[d]
+        interdit = set()
+        for a in arr:
+            if self.but[a] != g:
+                interdit |= self.aide.zone[self.but[a]]
+        autres = [a for a in range(self.n) if a != d and a not in arr and self.but[a] != g]
+        ra = {a: self.reste_estime(d, a) for a in autres}
+        zones = {q: frozenset(a for a in autres if q in self.aide.zone[self.but[a]])
+                 for q in self.R.points}
+        depart = pos[d]
+        meilleur, pere, longueur = {depart: 0}, {depart: None}, {depart: 0}
+        tas, i, fin = [(0, 0, depart)], 0, None
+        while tas:
+            c, _, p = heapq.heappop(tas)
+            if c != meilleur.get(p):
+                continue
+            if p == ("n", g):
+                fin = p
+                break
+            l = longueur[p] + 1
+            for q in self.R.succ[p]:
+                if q in interdit:
+                    continue
+                sortis = zones[p] - zones[q]
+                if q == ("n", g):
+                    sortis = zones[p] | zones[q]       # d reste sur son but : il en sort au bout
+                nc = c + 1 + sum(max(0, l - ra[a]) for a in sortis)
+                if q not in meilleur or nc < meilleur[q]:
+                    meilleur[q], pere[q], longueur[q] = nc, p, l
+                    i += 1
+                    heapq.heappush(tas, (nc, i, q))
+        out, p = set(), fin
+        while p is not None and p != depart:
+            out |= zones[p]
+            p = pere[p]
+        return out
+
     def inscrits_voulus(self, pos, d, dist, arr):
         if INSCRIPTION == "necessaire":
             return self.necessaires(pos, d, arr)
+        if INSCRIPTION == "critique":
+            return self.par_criticite(pos, d, arr)
         return self.proprietaires_sur(pos, d, dist)
 
     def dist_pas(self, d, dist, arr):
         """Distances que suit le pas voulu. En mode « nécessaire », hors des zones des buts
         chez qui d ne se croit pas inscrit, pour que le pas respecte `Dependre`."""
-        if INSCRIPTION != "necessaire":
+        if INSCRIPTION not in ("necessaire", "critique"):
             return dist
         g = self.but[d]
         return self.aide.dist(g, self.evite(d) | frozenset(self.but[a] for a in arr
@@ -332,6 +402,7 @@ class Locale:
         L = self.liens(pos, vois, pts)
         for _ in range(TOURS):
             self.distribuer(pos, L)
+            self.diffuser(L)
         # 2. croyances et demandes ; V (les perdus en sortent)
         dist, cle, self.V, arrives = {}, {}, set(), {}
         for d in range(n):
@@ -357,6 +428,8 @@ class Locale:
             if not perdu:
                 self.V.add(d)
             cle[d] = 0 if perdu else LIMITE + 1 - min(r, LIMITE)
+            # stigmergie : d dépose ce qu'il lui reste à faire là où il est (son propre porteur)
+            self.marques.setdefault(d, {})[d] = (K if perdu else r, self.t)
         for d in range(n):
             cle.setdefault(d, 0)
         # 3. pas voulu, blocages, héritage (D16)

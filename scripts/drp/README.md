@@ -1058,6 +1058,26 @@ avec un pas de retard, et de 5,8 % avec cinq. C'est encore 17 % de moins que l'A
 qui a la vue globale. Ce que le refus apprend compte : sans réessai, le départ simultané coûte
 cher (`3x3` à 4 drones : 88 contre 54). Temps : 4 à 6 s par épisode à 12 drones, en Python.
 
+**Ne plus se garer sans négocier ?** Le diagnostic dit non. Sur 10 problèmes d'étude à 8
+drones sur `aoba01` et 10 à 12 drones sur `shibuya`, les drones garés (plan sans arrivée)
+demandent bien de céder : 95 demandes, par groupes de 3 à 4 drones. 33 sont acceptées, une
+seule échoue faute d'ordre valide, et 61 sont refusées parce qu'elles coûtent plus au total.
+Elles coûtent plus parce qu'à ce moment, le drone garé n'arriverait que tard : avec le plafond
+de 100, il gagne peu, et les autres perdent davantage. C'est l'objectif de la compétition qui
+tranche, pas un défaut de la négociation.
+
+**Plusieurs ordres pour la première planification** (`ORDRES0`, option d'étude). On garde le
+moins coûteux : du plus proche au plus loin, l'inverse, puis des ordres tirés au hasard.
+
+| ordres essayés | total (30 problèmes d'étude) |
+|---|---|
+| 1 (par défaut) | 2 552 |
+| 4 | 2 540 |
+| 16 | 2 535 |
+
+Le gain est de 0,5 à 0,7 %. Ce qui reste à gagner est réparti dans beaucoup de petites
+décisions jointes, et non dans un mécanisme isolé.
+
 Non couvert :
 
 - **Un retard par drone.** Le retard est le même pour tous ; il devrait dépendre de la distance

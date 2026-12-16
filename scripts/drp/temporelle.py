@@ -39,6 +39,7 @@ ORDRE0 = os.environ.get("ORDRE0", "proche")   # ordre de la première planificat
 PRIX = os.environ.get("PRIX", "0") == "1"     # étude : l'arrivée paie ce qu'elle coûte aux autres
 GROUPE = os.environ.get("GROUPE", "1") == "1"  # négociation de groupe : plusieurs ordres
 POINT_FIXE = os.environ.get("POINT_FIXE", "1") == "1"   # recommencer jusqu'à ce que plus personne ne cède
+ORDRES0 = int(os.environ.get("ORDRES0", "1"))  # étude : ordres essayés pour la première planification
 LOCALE = os.environ.get("LOCALE", "0") == "1"   # table répartie (D18) : vues en retard, validation
 RETARD = int(os.environ.get("RETARD", "1"))     # âge, en pas, de la vue que chacun a des autres
 ESSAIS = int(os.environ.get("ESSAIS", "3"))     # essais par pas : un refus apprend la réservation en conflit
@@ -56,6 +57,7 @@ class Temporelle:
         self.aide = Pousse(R, but)
         self.hist = []                # plans au début de chaque pas (vues en retard, D18)
         self.refus = 0                # réservations refusées à la validation (D18)
+        self.locale = LOCALE
         self.appris = {}              # d -> {e: (pas, plan)} : réservations apprises par un refus    # distances qui évitent les zones de buts occupés
 
     # --- plans et réservations -----------------------------------------------------------
@@ -219,11 +221,26 @@ class Temporelle:
             signe = -1 if ORDRE0 == "loin" else 1
             # en mode local, pas de première planification à tour de rôle sur la table
             # réelle : chacun part de « rester », et décide sur sa vue (decide_local)
-            for d in ([] if LOCALE else sorted(range(n), key=lambda d: (signe * dist0[d], d))):
-                r = self.planifier(d, 0, pos[d])
-                if r and r[0]:
-                    self.poser(d, 0, r[0])
-        if LOCALE:
+            ordres = [sorted(range(n), key=lambda d: (signe * dist0[d], d))]
+            if ORDRES0 > 1:
+                ordres.append(sorted(range(n), key=lambda d: (-signe * dist0[d], d)))
+                import random as _r
+                g = _r.Random(n)
+                while len(ordres) < ORDRES0:
+                    o = list(range(n)); g.shuffle(o); ordres.append(o)
+            meilleur = None
+            for ordre in ([] if self.locale else ordres):
+                self.plan = [[pos[d]] for d in range(n)]
+                for d in ordre:
+                    r = self.planifier(d, 0, pos[d])
+                    if r and r[0]:
+                        self.poser(d, 0, r[0])
+                c = sum(self.cout(d) for d in range(n))
+                if meilleur is None or c < meilleur[0]:
+                    meilleur = (c, [list(p) for p in self.plan])
+            if meilleur:
+                self.plan = meilleur[1]
+        if self.locale:
             return self.decide_local(pos)
         # 1. améliorer son plan, en respectant tous les autres (`inserer`, `garder_plan`)
         for d in range(n):
@@ -411,6 +428,13 @@ class Temporelle:
                     if q[b] in R.conf[q[a]]:
                         return False
         return True
+
+
+class TemporelleLocale(Temporelle):
+    """La table répartie (D18), avec la configuration par défaut (RETARD, ESSAIS)."""
+    def __init__(self, R, but):
+        super().__init__(R, but)
+        self.locale = True
 
 
 def verifie(R, A, pos, prop, B, y, _):

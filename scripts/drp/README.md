@@ -597,3 +597,55 @@ Non couvert : le choix du groupe. Le test est exact pour un groupe donné, mais 
 petit groupe ne condamne peut l'être par un plus grand. En Python, il faudra borner la taille
 du groupe et l'exploration. Une borne atteinte compte comme « non condamné », ce qui reste sûr
 pour la théorie mais peut manquer des cas.
+
+## D14 et la politique minimale (`minimale.py`)
+
+Les règles s'étaient empilées : sens, carrefour, route proche du servi, route « sûre », poussée
+en deux temps, exception du drone qui précède un engagé. Aucune n'est un théorème, et la règle
+retenue (3 170, mesurée à 3 129) est justement la moins couverte. On repart donc de la théorie
+seule.
+
+En Lean (D14), un pas est **admissible** s'il est permis, si ceux qui bougent forment un
+ensemble valide (D6), si chaque drone de `V` garde l'accès à son but en évitant les buts des
+arrivants et des engagés (D11), et s'il ne condamne personne de nouveau (D13).
+
+| résultat | énoncé |
+|---|---|
+| `pas_admissible` | un pas admissible garde l'absence de conflit et l'absence de piège |
+| `attendre_admissible` | attendre est toujours admissible : la politique est toujours définie |
+| `execution_admissible` | une exécution de pas admissibles reste sans conflit ni piège, et c'est une exécution par ensembles valides, où D13 s'applique |
+
+`minimale.py` sépare deux choses :
+
+- les **contraintes** (`admissible`) : exactement `PasAdmissible`, et rien d'autre ;
+- les **choix** (`decide`), faits par criticité parmi les pas admissibles :
+  - la criticité est le rang dans l'ordre sûr (D10) ;
+  - le servi avance en poussant (D8) ;
+  - sinon, le premier drone de sa chaîne de gêne fait un pas libre (D12) ;
+  - puis les autres avancent, du plus critique au moins critique, sur un plus court chemin.
+
+D14 dit que ces choix ne touchent à aucune garantie.
+
+Hors théorie : `V` exclut les drones perdus, ce qui dépend de la limite de 100 pas. Plusieurs
+grandeurs sont bornées : la profondeur des poussées (8), le nombre de poussées essayées (40),
+les groupes de D13 (2 drones mobiles, plus les drones arrivés comme obstacles) et l'exploration
+de D13 (400 configurations). Une borne atteinte ne refuse rien de plus.
+
+Sur les 30 problèmes d'étude par configuration :
+
+| version | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| réservation seule | | | | 3 568 |
+| règle retenue (D9 et règles à la main) | 18,0 / 28,8 / 65,4 | 197,7 / 323,0 / 524,8 | 495,2 / 661,7 / 855,1 | **3 170** |
+| D11 + D12 dans `pousse.py` | 18,5 / 38,4 / 78,7 | 199,1 / 315,3 / 529,6 | 506,1 / 677,0 / 885,8 | 3 248 |
+| **politique minimale (D14)** | 17,8 / 34,5 / 77,3 | 212,8 / 347,7 / 579,9 | 540,0 / 714,0 / 928,6 | 3 453 |
+| politique minimale sans D13 | 29,0 / 62,5 / 103,1 | 215,8 / 355,7 / 580,2 | 548,5 / 719,5 / 940,1 | 3 554 |
+
+Aucune collision. Aucun pas non admissible : chaque pas joué est revérifié sur l'état réel.
+
+**Bilan.** La politique minimale est entièrement couverte, à ses bornes près. Elle fait mieux
+que la réservation seule et que la règle retenue à 2 drones sur `3x3` (17,8 contre 18,0). Elle
+coûte 9 % de plus que la règle retenue au total, surtout sur `aoba01` et `shibuya`, où le
+servi reste immobile souvent. D13 remplace bien les règles de sens et de carrefour sur `3x3` :
+sans lui, le coût passe de 17,8 à 29,0 à 2 drones. Les 9 % d'écart mesurent ce qu'apportaient
+les règles à la main, sans que l'on sache encore laquelle.

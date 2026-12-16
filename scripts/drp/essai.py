@@ -47,6 +47,9 @@ def verifie_reservation(R, A, pos, prop, B, y, _):
 
 if POLITIQUE == "pousse":
     Amas, verifie = pousse.Pousse, pousse.verifie
+elif POLITIQUE == "minimale":
+    import minimale
+    Amas, verifie = minimale.Minimale, minimale.verifie
 elif POLITIQUE == "reservation":
     Amas, verifie = Reservation, verifie_reservation
 else:

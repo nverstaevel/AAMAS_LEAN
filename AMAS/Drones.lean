@@ -77,6 +77,10 @@ Résultats :
   configuration joignable par un groupe, ses membres bougeant entre eux sans conflit, ne met
   sur son but n'arrivera jamais, quelle que soit la règle (D1 ou D6). Le pas qui condamne un
   drone est refusé.
+* **D14** (`pas_admissible`, `attendre_admissible`, `execution_admissible`) : toute la théorie
+  en un pas. Un pas permis, valide, sans piège et qui ne condamne personne de nouveau garde
+  l'absence de conflit et de piège ; attendre l'est toujours. La politique minimale choisit
+  par criticité parmi ces pas.
 
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
@@ -1042,6 +1046,94 @@ theorem condamne_jamais (X : ExecutionValide E) (t : Nat) (d : E.Drone)
   exact h _ (reste_joignable E S X t _)
 
 end Condamnation
+
+/-! ## D14 : le pas admissible, toute la théorie en un pas
+
+La politique minimale (`scripts/drp/minimale.py`) sépare deux choses. Les **contraintes**
+disent quels pas sont admissibles ; chacune est un théorème. Les **choix** (qui est servi, quel
+pas proposer, quel drone pousser) se font par criticité, parmi les pas admissibles ; ils ne
+touchent à aucune garantie.
+
+Un pas est admissible s'il est permis, si ceux qui bougent forment un ensemble valide (D6), si
+chaque drone de `V` garde l'accès à son but en évitant les buts d'un ensemble `A` qui contient
+les arrivants (D11, ici avec un `A` plus large, comme les engagés), et s'il ne condamne aucun
+drone de `V` qui ne l'était pas (D13, avec un groupe choisi par drone et par état).
+
+* `pas_admissible` : un pas admissible garde l'absence de conflit et l'absence de piège.
+* `attendre_admissible` : attendre est toujours admissible. La politique est donc toujours
+  définie : il y a toujours au moins un pas admissible.
+* `execution_admissible` : une exécution de pas admissibles est une exécution par ensembles
+  valides (D13 s'y applique), sans conflit et sans piège à chaque pas.
+
+Non couvert : le progrès (que les pas choisis amènent les drones à leur but), le choix des
+groupes de D13, la limite de 100 pas (qui fixe `V`, D9 restreint). -/
+
+section Admissible
+
+variable (V : E.Drone → Prop)
+  (G : (E.Drone → R.Point) → E.Drone → E.Drone → Prop)
+
+/-- `d` est condamné dans l'état `x` pour le groupe `S` (D13). -/
+def Condamne (S : E.Drone → Prop) (x : E.Drone → R.Point) (d : E.Drone) : Prop :=
+  ∀ z, Joignable E S x z → z d ≠ E.but d
+
+/-- Un pas admissible : propositions `prop`, drones qui bougent `B`, buts à éviter `A`. -/
+structure PasAdmissible (x prop : E.Drone → R.Point) (B A : E.Drone → Prop) : Prop where
+  permise   : Permise E x prop
+  valide    : EnsembleValide E x prop B
+  arrivants : ∀ a, Arrivants E x (bouger E x prop B) a → A a
+  libre     : ∀ d, V d → ∀ p, (p = x d ∨ p = bouger E x prop B d) → p ≠ E.but d →
+                Accessible E (fun a => a ≠ d ∧ A a) p (E.but d)
+  condamne  : ∀ d, V d → Condamne E (G (bouger E x prop B) d) (bouger E x prop B) d →
+                Condamne E (G x d) x d
+
+/-- **D14** : un pas admissible garde l'absence de conflit (D6) et l'absence de piège (D11). -/
+theorem pas_admissible (x prop : E.Drone → R.Point) (B A : E.Drone → Prop)
+    (h : SansConflit E x) (hp : PasAdmissible E V G x prop B A) :
+    SansConflit E (bouger E x prop B) ∧ SansPiege E V (bouger E x prop B) := by
+  refine ⟨surete_ensemble E x prop B h hp.valide, ?_⟩
+  apply garde_sans_piege E V x _ (bouger E x prop B) _ (fun _ => Or.inr rfl)
+  intro d hv p hpd hne
+  exact accessible_mono E (fun a ha => ⟨ha.1, hp.arrivants a ha.2⟩) (hp.libre d hv p hpd hne)
+
+/-- **D14 (attendre)** : dans un état sans piège, attendre est admissible. -/
+theorem attendre_admissible (x : E.Drone → R.Point) (hs : SansPiege E V x) :
+    PasAdmissible E V G x x (fun _ => False) (fun a => x a = E.but a) := by
+  have hb : bouger E x x (fun _ => False) = x := by
+    funext d; simp [bouger]
+  refine ⟨fun d => ⟨Or.inl rfl, fun _ => rfl⟩, fun _ h => absurd h id, ?_, ?_, ?_⟩
+  · rw [hb]; intro a ha; rcases ha with h | h <;> exact h
+  · rw [hb]
+    intro d hv p hpd hne
+    have hp : p = x d := by rcases hpd with h | h <;> exact h
+    subst hp
+    exact accessible_mono E (fun a ha => ha.2) (hs d hv hne)
+  · rw [hb]; exact fun _ _ h => h
+
+/-- Une exécution de pas admissibles. -/
+structure ExecutionAdmissible where
+  pos   : Nat → E.Drone → R.Point
+  prop  : Nat → E.Drone → R.Point
+  B     : Nat → E.Drone → Prop
+  A     : Nat → E.Drone → Prop
+  adm   : ∀ n, PasAdmissible E V G (pos n) (prop n) (B n) (A n)
+  suit  : ∀ n, pos (n + 1) = bouger E (pos n) (prop n) (B n)
+
+/-- **D14 (exécution)** : une exécution de pas admissibles, partie sans conflit et sans piège,
+le reste à chaque pas ; c'est une exécution par ensembles valides, où D13 s'applique. -/
+theorem execution_admissible (X : ExecutionAdmissible E V G)
+    (h0 : SansConflit E (X.pos 0) ∧ SansPiege E V (X.pos 0)) :
+    (∀ n, SansConflit E (X.pos n) ∧ SansPiege E V (X.pos n)) ∧
+    ∃ Y : ExecutionValide E, Y.pos = X.pos := by
+  refine ⟨fun n => ?_, ⟨⟨X.pos, fun n => ⟨X.prop n, X.B n, (X.adm n).permise,
+    (X.adm n).valide, X.suit n⟩⟩, rfl⟩⟩
+  induction n with
+  | zero => exact h0
+  | succ n ih =>
+    rw [X.suit n]
+    exact pas_admissible E V G _ _ _ _ ih.1 (X.adm n)
+
+end Admissible
 
 end Drones
 end AMAS

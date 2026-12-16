@@ -433,3 +433,5 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.arrivees_locales
 #print axioms AMAS.Drones.plus_critique_avance
 #print axioms AMAS.Drones.une_seule_criticite
+#print axioms AMAS.Drones.garde_sans_piege
+#print axioms AMAS.Drones.d10_suffit

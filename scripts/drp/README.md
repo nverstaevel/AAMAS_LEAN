@@ -467,3 +467,57 @@ précède, même avant qu'il y soit arrivé. Un drone poussé devant le servi ne
 passer par le but du servi, ce que la règle retenue autorise (c'était le premier défaut corrigé
 à 2 drones). Pour que D10 ne coûte rien, il faut affiner D9 : permettre de traverser un but
 encore libre quand on y passe avant son propriétaire.
+
+## D11 : traverser un but avant son propriétaire (`AMAS/Drones.lean`)
+
+D9 fait éviter à chaque drone, dès maintenant, les buts de tous ceux qui le précèdent. Or un
+but ne coupe un chemin qu'une fois occupé (D5). D11 ne regarde que les buts occupés et les
+arrivées annoncées.
+
+| résultat | énoncé |
+|---|---|
+| `garde_sans_piege` | si chaque drone qui peut encore arriver, depuis sa position comme depuis son point visé, atteint son but en évitant les buts des drones arrivés ou qui annoncent leur arrivée à ce pas, alors aucun n'est coupé après le pas, quel que soit le choix de ceux qui bougent |
+| `d10_suffit` | les propositions de D10 (ordre sûr, arrivées dans l'ordre) vérifient cette règle : D9 et D10 en sont un cas particulier, plus prudent |
+
+Lecture en situations non coopératives : un drone qui annonce son arrivée la soumet aux
+autres ; un drone que cette arrivée couperait la refuse, et l'arrivée attend. Le rang de
+l'ordre sûr reste la criticité qui dit qui sert en premier, mais n'interdit plus de traverser
+un but libre. Non couvert : qui doit céder quand une arrivée est refusée (le progrès).
+
+### D11 dans `pousse.py` (option `D10=1 D11=1`, essai)
+
+Chaque décision qui fixe le point d'un drone (pas du servi, drone poussé, autres drones) passe
+par `d11_ok` : un pas ordinaire doit garder l'accès du drone à son but en évitant les buts des
+arrivants ; une arrivée annoncée est refusée si elle coupe un drone de `V`, depuis son point
+ou son point déjà fixé (NCS « arrivée qui coupe » : l'arrivée attend). Chaque couple (point,
+arrivant) est vérifié au plus tard des deux décisions, donc le pas entier vérifie
+`PasSansPiege`. La vérification à chaque pas (`D11:piege`) le confirme sur l'état réel.
+
+Premier essai, D11 à la lettre (arrivants = arrivés et arrivées annoncées) : **3 504**, plus
+mauvais que D10. Les traces (`3x3`, 3 drones) montrent toujours le même blocage : un drone
+traverse le but libre de `a` pendant que `a` s'engage sur sa dernière arête par l'autre côté.
+Le traversant doit ressortir par l'arête où `a` arrive en sens inverse (face-à-face, D4) ;
+`a` ne peut pas arriver, car son arrivée couperait le traversant. Aucun des deux n'avance.
+`Accessible` regarde la carte seule et ne voit pas le sens des arêtes occupées.
+
+Correction, dans la théorie : les **engagés** (sur leur dernière arête, ou qui y entrent)
+comptent parmi les arrivants. S'engager est alors l'annonce soumise au veto. Éviter plus de
+buts est plus prudent : `PasSansPiege` reste vraie (`accessible_mono`), donc couvert.
+
+Sur les 30 problèmes d'étude par configuration :
+
+| version | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| règle retenue (D9) | 18,0 / 28,8 / 65,4 | 197,7 / 323,0 / 524,8 | 495,2 / 661,7 / 855,1 | **3 170** |
+| D10 à la lettre | 29,0 / 45,2 / 127,4 | 201,2 / 317,4 / 512,8 | 516,8 / 706,9 / 891,3 | 3 348 |
+| D11 à la lettre | 24,3 / 62,5 / 131,4 | 219,1 / 326,4 / 571,5 | 531,8 / 717,4 / 919,5 | 3 504 |
+| D11, engagés comptés arrivants | 18,5 / 43,8 / 79,4 | 201,2 / 318,1 / 539,5 | 507,1 / 682,0 / 888,2 | 3 278 |
+
+Aucune collision, aucun écart `D11:piege`.
+
+**Bilan.** D11 récupère le cas à 2 drones (18,5 contre 29,0 pour D10) et gagne 2 % sur D10, mais
+reste 3 % derrière la règle retenue, surtout sur `3x3` à 3 et 4 drones. Les échecs restants
+sont des face-à-face où le servi s'engage sur l'arête dont un drone, qu'il vient de pousser dans
+un cul-de-sac, a besoin pour ressortir. C'est le progrès (D4), que ni D9, ni D10, ni D11 ne
+couvrent : la sûreté est démontrée, la vivacité ne l'est que pour le servi poussé (D8), sous
+l'hypothèse que la poussée réussit.

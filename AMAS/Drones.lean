@@ -65,6 +65,10 @@ Résultats :
   une seule criticité pour tous, le rang dans l'ordre sûr. Chaque drone vérifie seul que son
   pas garde l'ordre sûr ; les conflits se règlent par D1 avec ce rang ; le plus critique
   avance dès que son point est libre, et personne n'est coupé.
+* **D11** (`garde_sans_piege`, `d10_suffit`) : traverser un but avant son propriétaire. Il
+  suffit que chacun, depuis sa position et son point visé, évite les buts des drones arrivés
+  ou qui annoncent leur arrivée : une arrivée qui couperait quelqu'un est refusée. D10 en est
+  un cas particulier, plus prudent.
 
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
@@ -764,6 +768,91 @@ theorem une_seule_criticite (hinj : ∀ a b, o a = o b → a = b) (V : E.Drone �
   exact jamais_coupe_pour E o V _ hs' (fun a d' _ h1 h2 => ho' a d' h1 h2) d hv hd
 
 end UneCriticite
+
+/-! ## D11 : traverser un but avant son propriétaire
+
+D9 demande à chaque drone d'éviter, dès maintenant, les buts de tous ceux qui le précèdent.
+C'est plus que nécessaire : un but ne coupe un chemin qu'une fois occupé (D5). Ici, un drone
+peut traverser le but d'un autre tant que celui-ci n'y arrive pas.
+
+* **Invariant** (`SansPiege`) : chaque drone de `V` peut atteindre son but sans croiser le
+  but d'un drone arrivé. La situation de D5 n'arrive donc pas.
+* **Règle d'un pas** (`PasSansPiege`) : chaque drone de `V` vérifie, depuis sa position et
+  depuis son point visé, qu'il atteint encore son but en évitant les buts des drones arrivés
+  et de ceux qui **annoncent leur arrivée** à ce pas. Une arrivée qui couperait un drone est
+  donc refusée par celui-ci (situation non coopérative), et attend.
+
+Résultats :
+* `garde_sans_piege` : la règle garde l'invariant, quel que soit le choix de ceux qui bougent.
+* `d10_suffit` : les propositions de D10 (ordre sûr, arrivées dans l'ordre) vérifient la
+  règle. D9 et D10 en sont un cas particulier, plus prudent : ils anticipent les arrivées
+  futures, celle-ci ne regarde que les arrivées annoncées.
+
+Non couvert : qui doit céder quand une arrivée est refusée (le progrès). -/
+
+section Traverser
+
+variable (V : E.Drone → Prop)
+
+/-- Aucun drone de `V` n'est coupé de son but par un but occupé. -/
+def SansPiege (x : E.Drone → R.Point) : Prop :=
+  ∀ d, V d → x d ≠ E.but d → Accessible E (fun a => x a = E.but a) (x d) (E.but d)
+
+/-- Les drones arrivés, ou qui annoncent leur arrivée à ce pas. -/
+def Arrivants (x prop : E.Drone → R.Point) (a : E.Drone) : Prop :=
+  x a = E.but a ∨ prop a = E.but a
+
+/-- La règle d'un pas : depuis sa position comme depuis son point visé, chaque drone de `V`
+atteint son but sans croiser le but d'un autre drone arrivé ou arrivant. -/
+def PasSansPiege (x prop : E.Drone → R.Point) : Prop :=
+  ∀ d, V d → ∀ p, (p = x d ∨ p = prop d) → p ≠ E.but d →
+    Accessible E (fun a => a ≠ d ∧ Arrivants E x prop a) p (E.but d)
+
+/-- **D11** : la règle d'un pas garde l'invariant, quel que soit le choix de ceux qui
+bougent parmi les propositions. -/
+theorem garde_sans_piege (x y prop : E.Drone → R.Point)
+    (hp : PasSansPiege E V x prop) (hy : ∀ d, y d = x d ∨ y d = prop d) :
+    SansPiege E V y := by
+  intro d hv hd
+  have hacc := hp d hv (y d) (hy d) hd
+  refine accessible_mono E (fun a ha => ⟨fun he => hd (he ▸ ha), ?_⟩) hacc
+  rcases hy a with h | h
+  · exact Or.inl (h ▸ ha)
+  · exact Or.inr (h ▸ ha)
+
+/-- **D11 (cas particulier)** : avec un ordre sûr et des arrivées dans l'ordre, les
+propositions de D10 vérifient la règle d'un pas. -/
+theorem d10_suffit (o : E.Drone → Nat) (hinj : ∀ a b, o a = o b → a = b)
+    (x prop : E.Drone → R.Point) (hperm : Permise E x prop)
+    (hs : OrdreSurPour E o V x) (ho : ArriveesEnOrdre E o x)
+    (hp : ProposeSurPour E o V x prop) (ha : ArriveeEnOrdre E o x prop) :
+    PasSansPiege E V x prop := by
+  -- tout arrivant autre que `d` précède `d`, si `d` n'est pas arrivé
+  have prec : ∀ d, x d ≠ E.but d → ∀ a, a ≠ d ∧ Arrivants E x prop a → o a < o d := by
+    intro d hxd a ⟨hne, har⟩
+    by_cases hxa : x a = E.but a
+    · exact ho a d hxa hxd
+    · have hpa : prop a = E.but a := har.resolve_left hxa
+      rcases Nat.lt_or_ge (o a) (o d) with h | h
+      · exact h
+      · rcases Nat.lt_or_eq_of_le h with h' | h'
+        · exact absurd (ha a hpa hxa d h') hxd
+        · exact absurd (hinj a d h'.symm) hne
+  intro d hv p hpd hp_ne
+  have hxd : x d ≠ E.but d := by
+    intro hx
+    rcases hpd with h | h
+    · exact hp_ne (h ▸ hx)
+    · exact hp_ne (h ▸ ((hperm d).2 hx) ▸ hx)
+  have base : Accessible E (fun a => o a < o d) p (E.but d) := by
+    rcases hpd with h | h
+    · rw [h]; exact hs d hv hxd
+    · by_cases hm : prop d = x d
+      · rw [h, hm]; exact hs d hv hxd
+      · rw [h]; exact hp d hv hm (h ▸ hp_ne)
+  exact accessible_mono E (prec d hxd) base
+
+end Traverser
 
 end Drones
 end AMAS

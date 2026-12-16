@@ -24,6 +24,8 @@ PERDUS = os.environ.get("PERDUS", "1") == "1"  # écarter ceux qui ne peuvent pl
 LIMITE = 100         # pas de l'épisode (hors théorie)
 D10 = os.environ.get("D10", "0") == "1"       # une seule criticité (D10) : essai, non retenu par défaut
 ENGAGE = os.environ.get("ENGAGE", "0") == "1"  # D10 : s'engager seulement après ceux qui précèdent
+D11 = D10 and os.environ.get("D11", "0") == "1"  # D11 : traverser un but avant son propriétaire
+ARR_ENGAGES = os.environ.get("ARR_ENGAGES", "1") == "1"  # D11 : les engagés comptent parmi les arrivants
 PROFONDEUR = 8       # longueur maximale d'une chaîne de poussée
 
 
@@ -306,7 +308,7 @@ class Pousse:
                 continue
             if not self.engagement_ok(pos, fixe, e, s):
                 continue
-            if D10 and not self.poussee_d10(pos, e, s):
+            if D10 and not (self.d11_ok(pos, fixe, e, s) if D11 else self.poussee_d10(pos, e, s)):
                 continue
             f2 = dict(fixe)
             f2[e] = s
@@ -410,6 +412,64 @@ class Pousse:
             return all(self.arrive(pos, a) for a in range(self.n) if rang[a] < rang[e])
         return self.accessible(s, g, self.bloque_d10(pos, e, rang))
 
+    # --- D11 : traverser un but avant son propriétaire ----------------------------------
+    def arrivants(self, pos, fixe):
+        """Arrivants de D11, élargis aux engagés (sur leur dernière arête, ou y entrant) : un
+        engagé ne peut plus que finir, et un drone qui traverse son but par l'arête opposée
+        resterait face à lui (D4). Plus prudent que D11 : couvert par `accessible_mono`."""
+        if ARR_ENGAGES:
+            return {a for a in range(self.n)
+                    if self.engage(pos, a) or (a in fixe and self.engage(
+                        [fixe[a] if i == a else pos[i] for i in range(self.n)], a))}
+        return {a for a in range(self.n)
+                if self.arrive(pos, a) or fixe.get(a) == ("n", self.but[a])}
+
+    def libre_de(self, p, d, arr):
+        """`Accessible` de D11 : depuis p, d atteint son but en évitant les buts des
+        arrivants autres que lui."""
+        g = self.but[d]
+        if p == ("n", g):
+            return True
+        return self.accessible(p, g, frozenset(self.but[a] for a in arr
+                                               if a != d and self.but[a] != g))
+
+    def d11_ok(self, pos, fixe, e, s):
+        """Fixer e en s garde `PasSansPiege` sur ce qui est déjà décidé : si s est le but de e
+        (arrivée annoncée), aucun drone de V n'est coupé, ni depuis son point ni depuis son
+        point fixé ; sinon, s lui-même garde l'accès de e. Chaque couple (point, arrivant) est
+        vérifié au plus tard des deux décisions, donc le pas entier vérifie `PasSansPiege`."""
+        perdus = self.perdus_d10
+        fixe = {k: v for k, v in fixe.items() if k >= 0}
+        arr = self.arrivants(pos, fixe)
+        y = [s if i == e else pos[i] for i in range(self.n)]
+        if (s == ("n", self.but[e]) or (ARR_ENGAGES and self.engage(y, e))) and e not in arr:
+            arr = arr | {e}
+            for d in range(self.n):
+                if d in perdus or d in arr:
+                    continue
+                for p in {pos[d], fixe.get(d, pos[d])}:
+                    if not self.libre_de(p, d, arr):
+                        return False
+            return True
+        if e in perdus:
+            return True
+        return self.libre_de(s, e, arr)
+
+    def propose_d11(self, pos, d):
+        """Proposition de d : un pas sur un plus court chemin qui évite seulement les buts
+        occupés (D5). Les buts libres se traversent ; l'arrivée est soumise au veto (d11_ok)."""
+        g = self.but[d]
+        occ = frozenset(self.but[e] for e in range(self.n)
+                        if e != d and self.arrive(pos, e) and self.but[e] != g)
+        dist = self.dist(g, occ)
+        r = self.reste(pos, d, dist)
+        if r >= K:
+            return pos[d]
+        self.dist_d10[d] = dist
+        for s in sorted((s for s in self.R.succ[pos[d]] if dist.get(s) == r - 1), key=str):
+            return s
+        return pos[d]
+
     def autres_d10(self, pos, fixe):
         """Les drones hors de la poussée : chacun propose (D10), et les conflits se règlent
         par la règle de D1 avec le rang de criticité, après les points fixés par la poussée."""
@@ -417,7 +477,10 @@ class Pousse:
         rang, perdus = self.rang_d10, self.perdus_d10
         autres = [d for d in range(n) if d not in fixe and not self.arrive(pos, d)]
         self.dist_d10 = {}
-        prop = {d: self.propose_d10(pos, d, rang, perdus) for d in autres}
+        if D11:
+            prop = {d: self.propose_d11(pos, d) for d in autres}
+        else:
+            prop = {d: self.propose_d10(pos, d, rang, perdus) for d in autres}
         self.prop_d10 = dict(prop)
         for d in sorted(autres, key=lambda d: rang[d]):   # du plus critique au moins critique
             s = prop[d]
@@ -440,6 +503,8 @@ class Pousse:
             if any(e != d and prop[e] != pos[e] and prop[e] in R.conf[s] and rang[e] < rang[d]
                    for e in autres):
                 continue                       # D1 : perd contre un plus critique
+            if D11 and not self.d11_ok(pos, fixe, d, s):
+                continue                       # NCS « arrivée qui coupe » : refusée, d attend
             fixe[d] = s
 
     # --- un pas ------------------------------------------------------------------------
@@ -474,6 +539,8 @@ class Pousse:
             for s in sorted((s for s in R.succ[pos[p]] if dist.get(s) == r - 1), key=str):
                 if not self.sens_ok(pos, s, p, {}):
                     continue
+                if D11 and not self.d11_ok(pos, {}, p, s):
+                    continue
                 f = self.pousser(pos, {p: s}, eviter, PROFONDEUR)
                 if f is not None and not self.ordre_garde(pos, f):
                     f = None
@@ -500,7 +567,8 @@ class Pousse:
                                     continue
                                 if not self.sens_ok(pos, m, e, f) or not self.engagement_ok(pos, f, e, m):
                                     continue
-                                if D10 and not self.poussee_d10(pos, e, m):
+                                if D10 and not (self.d11_ok(pos, f, e, m) if D11
+                                                else self.poussee_d10(pos, e, m)):
                                     continue
                                 g = dict(f)
                                 g[e] = m
@@ -577,7 +645,16 @@ def verifie(R, A, pos, prop, B, y, pousse_ok):
         for e in range(d + 1, n):
             if y[e] in R.conf[y[d]]:
                 ecarts.append("conflit")
-    if D10:
+    if D11:
+        # PasSansPiege sur le pas réel (prop = y) : garde_sans_piege donne SansPiege y
+        fixe = {d: y[d] for d in range(n)}
+        arr = A.arrivants(pos, fixe)
+        for d in range(n):
+            if d in A.perdus_d10 or d in arr:
+                continue
+            if any(not A.libre_de(p, d, arr) for p in {pos[d], y[d]}):
+                ecarts.append("D11:piege")
+    elif D10:
         rang, perdus = A.rang_d10, A.perdus_d10
         for d in B:
             if d in perdus or y[d] == ("n", A.but[d]):

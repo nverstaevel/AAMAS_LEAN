@@ -987,3 +987,33 @@ Non couvert :
   (comme D15) avant de l'exécuter.
 - **Le calcul.** Celui des plans et des criticités est fait en Python.
 - **La mesure.** Rien n'est encore mesuré sur une graine réservée (prochaine : 9000).
+
+## Mesure sur la graine réservée 9000 (16 décembre 2026)
+
+Une seule mesure, après le commit `e8ba67c`, sans réglage ensuite. Graine **9000**, jamais
+utilisée. 100 problèmes par configuration, les mêmes pour toutes les politiques. Coût moyen par
+problème (part des drones arrivés).
+
+| carte, drones | **temporelle** (D17) | AMAS retenu (`pousse.py`) | AI_Baseline | réservation seule | hasard |
+|---|---|---|---|---|---|
+| 3x3, 2 | **17,0** (100 %) | 19,5 (99,5 %) | 19,1 (100 %) | 40,2 | 130,8 |
+| 3x3, 3 | **26,9** (99,7 %) | 31,8 (99,3 %) | 36,8 (98,3 %) | 83,8 | 241,7 |
+| 3x3, 4 | **42,3** (98 %) | 70,3 (93,5 %) | 70,1 (92,7 %) | 159,5 | 366,4 |
+| aoba01, 4 | **159,8** (97,3 %) | 191,7 (88 %) | 207,7 (82,8 %) | 220,3 | 370,4 |
+| aoba01, 6 | **263,0** (92,5 %) | 344,1 (76,8 %) | 352,2 (70 %) | 361,1 | 573,4 |
+| aoba01, 8 | **381,6** (86 %) | 530,9 (60,3 %) | 538,7 (55,4 %) | 557,9 | 772,4 |
+| shibuya, 8 | **423,9** (93 %) | 487,1 (75 %) | 528,2 (64 %) | 539,9 | 781,5 |
+| shibuya, 10 | **551,2** (88,6 %) | 655,7 (68,2 %) | 713,2 (55,2 %) | 725,3 | 987,1 |
+| shibuya, 12 | **659,4** (86,2 %) | 807,5 (62,4 %) | 867,0 (49,8 %) | 871,0 | 1 187,1 |
+| **total** | **2 525** | 3 139 | 3 333 | 3 559 | 5 411 |
+
+La politique temporelle coûte **24 % de moins qu'`AI_Baseline`** au total, et fait mieux dans
+les 9 configurations. Elle coûte 20 % de moins que l'AMAS retenu. Aucune collision, aucun écart
+à D17. Sur l'étude, elle coûtait 2 552 : la mesure confirme, sans surajustement visible.
+
+Ramené au score de la compétition (30 problèmes, répartis 3 / 4 / 3), cela donne environ
+0,76 fois `AI_Baseline`, soit environ **8 630** sur l'échelle du classement public du 16
+décembre. Ce serait la 7ᵉ place, à environ 4,5 % du groupe de tête (8 255). Les problèmes
+cachés ne sont pas les nôtres : c'est une estimation par le rapport à `AI_Baseline`.
+
+Temps : 1,7 s par épisode au plus (`shibuya`, 12 drones), en Python.

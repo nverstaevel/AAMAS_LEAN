@@ -371,3 +371,39 @@ d'un ensemble `V`, ceux qui peuvent encore arriver, et aucun d'eux n'est coupé.
 
 Aucune collision. La règle fait mieux que la réservation seule dans toutes les configurations,
 `aoba01` compris.
+
+## Mesure sur graines réservées (16 décembre 2026, `mesure.py`)
+
+Une seule mesure, après le commit `21554fe`, sans réglage ensuite. Graine **7000**, jamais
+utilisée avant (1000 : étude des cartes ; 2000 : développement). 100 problèmes par
+configuration, tirés comme le générateur officiel ; les mêmes problèmes pour les quatre
+politiques. Références : `AI_Baseline` (`example/ai_baseline_policy.py` du dépôt officiel),
+la politique au hasard du dépôt (`policy/policy.py`), et la réservation seule (D1).
+
+| carte, drones | AMAS (`pousse.py`) | AI_Baseline | réservation seule | hasard |
+|---|---|---|---|---|
+| 3x3, 2 | 19,6 (99,5 %) | **19,1** (100 %) | 32,8 (91 %) | 130,6 (43 %) |
+| 3x3, 3 | **31,5** (99 %) | 34,3 (99 %) | 73,3 (82 %) | 257,4 (16 %) |
+| 3x3, 4 | **71,5** (92,5 %) | 73,4 (92,5 %) | 147,3 (68 %) | 369,9 (8 %) |
+| aoba01, 4 | **196,2** (86,5 %) | 205,2 (84 %) | 213,9 (68 %) | 368,0 (11 %) |
+| aoba01, 6 | **340,9** (73 %) | 356,8 (66,5 %) | 371,7 (53,5 %) | 570,9 (6 %) |
+| aoba01, 8 | **534,6** (60 %) | 541,7 (54 %) | 561,7 (40 %) | 780,5 (3 %) |
+| shibuya, 8 | **492,2** (75,6 %) | 523,0 (67 %) | 535,6 (54 %) | 780,7 (3 %) |
+| shibuya, 10 | **643,4** (70 %) | 700,0 (57 %) | 706,7 (48 %) | 986,8 (1,5 %) |
+| shibuya, 12 | **799,1** (64 %) | 888,8 (47 %) | 893,1 (40 %) | 1 189,4 (1 %) |
+| **total des coûts moyens** | **3 129** | 3 342 | 3 536 | 5 434 |
+
+Coût moyen par problème (part des drones arrivés). L'AMAS coûte 6,4 % de moins
+qu'`AI_Baseline` au total, et fait mieux dans 8 configurations sur 9 ; à 2 drones sur `3x3`,
+un drone sur 200 n'arrive pas. Le gain croît avec le nombre de drones (−10 % à 12 drones sur
+`shibuya`). Aucune collision pour l'AMAS, ni pour les deux autres politiques réglées ; la
+politique au hasard entre en collision presque à chaque épisode.
+
+Écarts aux théorèmes, pour l'AMAS : aucune collision, aucun pas infidèle au modèle. Les pas
+où la poussée de D8 est impossible (le servi attend) restent nombreux (5 827 sur les 900
+épisodes), et 50 pas sur `aoba01` à 8 drones n'ont pas d'ordre sûr (D9) : ces pas-là ne sont
+pas couverts par les théorèmes, seule la sûreté (D1, D6) l'est. Temps : 0,28 s par épisode au
+plus (`shibuya`, 12 drones), en Python.
+
+Le jeu de problèmes caché de la compétition peut différer (cartes, nombres de drones) ; cette
+mesure ne porte que sur les trois cartes et les configurations publiques.

@@ -796,3 +796,21 @@ chez les drones). Il reste le prix de la politique (3 788 contre 3 453 pour la m
 Non couvert, dans les deux modes : l'héritage de criticité par le registre (`Bloque`) est lu
 directement. Avec les nœuds, il peut passer par eux ; chez les drones, ce raccourci n'est pas
 local.
+
+### Moins d'inscriptions (`INSCRIPTION=necessaire`)
+
+Un drone ne s'inscrit plus chez tous les propriétaires des buts de son plus court chemin, mais
+seulement chez ceux dont la zone est traversée par un chemin qui en traverse le moins possible
+(puis le plus court). Il évite les zones des autres buts : son pas suit les distances hors de
+ces zones. C'est exactement ce que `Dependre` demande, donc **un choix sans nouvelle théorie**.
+
+| version (30 problèmes d'étude, nœuds, `COMM` = 10) | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| inscriptions sur le chemin | 23,6 / 79,0 / 139,5 | 240,2 / 363,8 / 625,5 | 576,7 / 746,6 / 993,2 | 3 788 |
+| inscriptions nécessaires | 23,5 / 62,5 / 99,4 | 225,6 / 378,5 / 606,3 | 578,2 / 769,5 / 983,0 | 3 727 |
+| politique minimale (globale, rappel) | 17,8 / 34,5 / 77,3 | 212,8 / 347,7 / 579,9 | 540,0 / 714,0 / 928,6 | 3 453 |
+
+Aucune collision, aucun écart à la théorie. Le gain est net sur `3x3`, où les buts sont serrés
+et les propriétaires attendaient. Sur `shibuya 10`, il est négatif : éviter les buts allonge
+les chemins. Le choix entre détour et inscription n'est pas fait par criticité : le chemin
+traverse toujours le moins de buts possible.

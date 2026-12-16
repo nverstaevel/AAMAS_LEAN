@@ -1,0 +1,92 @@
+{
+ "map_3x3 2": {
+  "problemes": 30,
+  "cout_moyen": 23.5,
+  "part_des_drones_arrives": 0.967,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.01
+ },
+ "map_3x3 3": {
+  "problemes": 30,
+  "cout_moyen": 62.5,
+  "part_des_drones_arrives": 0.867,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.02
+ },
+ "map_3x3 4": {
+  "problemes": 30,
+  "cout_moyen": 99.4,
+  "part_des_drones_arrives": 0.858,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.04
+ },
+ "map_aoba01 4": {
+  "problemes": 30,
+  "cout_moyen": 225.6,
+  "part_des_drones_arrives": 0.742,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.1
+ },
+ "map_aoba01 6": {
+  "problemes": 30,
+  "cout_moyen": 378.5,
+  "part_des_drones_arrives": 0.606,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.16
+ },
+ "map_aoba01 8": {
+  "problemes": 30,
+  "cout_moyen": 606.3,
+  "part_des_drones_arrives": 0.45,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.24
+ },
+ "map_shibuya 8": {
+  "problemes": 30,
+  "cout_moyen": 578.2,
+  "part_des_drones_arrives": 0.517,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.4
+ },
+ "map_shibuya 10": {
+  "problemes": 30,
+  "cout_moyen": 769.5,
+  "part_des_drones_arrives": 0.42,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.51
+ },
+ "map_shibuya 12": {
+  "problemes": 30,
+  "cout_moyen": 983.0,
+  "part_des_drones_arrives": 0.344,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {},
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.64
+ }
+}

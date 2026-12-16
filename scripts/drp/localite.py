@@ -44,6 +44,8 @@ from minimale import Minimale
 COMM = int(os.environ.get("COMM", "10"))     # rayon de communication, en points du réseau
 STOCKAGE = os.environ.get("STOCKAGE", "drone")  # "drone" : registre chez le propriétaire ;
                                              # "noeud" : registre au nœud-but, relais par les nœuds
+INSCRIPTION = os.environ.get("INSCRIPTION", "chemin")  # "chemin" : tous les buts du plus court
+                                             # chemin ; "necessaire" : le moins de buts possible
 PERC = 8                                     # rayon de perception, en points du réseau
 VOISINS13 = 2                                # voisins dans le groupe de D13
 TOURS = int(os.environ.get("TOURS", "3"))    # tours de messages par pas
@@ -71,6 +73,7 @@ class Locale:
         self.occupes = [set() for _ in range(n)]   # propriétaires que l'on sait arrivés
         self.decl = [set() for _ in range(n)]      # déclarations reçues par le propriétaire
         self.acquis = [set() for _ in range(n)]    # accusés reçus par le dépendant
+        self._necessaires = {}
         self.vol = []                              # messages en vol : [src, dst, genre, porteurs, cible]
         self.messages = 0
 
@@ -233,6 +236,67 @@ class Locale:
                     out.add(a)
         return out
 
+    def necessaires(self, pos, d, arr):
+        """Propriétaires chez qui d doit s'inscrire pour garder `Dependre` : ceux dont la zone
+        est traversée par un chemin qui en traverse le moins possible (puis le plus court),
+        hors buts que d sait occupés."""
+        import heapq
+        g = self.but[d]
+        cle = (pos[d], d, frozenset(arr))
+        if cle in self._necessaires:
+            return self._necessaires[cle]
+        interdit = set()
+        for a in arr:
+            if self.but[a] != g:
+                interdit |= self.aide.zone[self.but[a]]
+        autres = [a for a in range(self.n)
+                  if a != d and a not in arr and self.but[a] != g]
+        zones = {q: frozenset(a for a in autres if q in self.aide.zone[self.but[a]])
+                 for q in self.R.points}
+        depart = pos[d]
+        meilleur = {depart: (0, 0)}
+        pere = {depart: None}
+        tas = [(0, 0, 0, depart)]
+        i = 0
+        fin = None
+        while tas:
+            k, l, _, p = heapq.heappop(tas)
+            if (k, l) != meilleur.get(p):
+                continue
+            if p == ("n", g):
+                fin = p
+                break
+            for q in self.R.succ[p]:
+                if q in interdit:
+                    continue
+                nk = k + len(zones[q] - zones[p])         # entrées dans une zone de but
+                c = (nk, l + 1)
+                if q not in meilleur or c < meilleur[q]:
+                    meilleur[q], pere[q] = c, p
+                    i += 1
+                    heapq.heappush(tas, (nk, l + 1, i, q))
+        out = set()
+        p = fin
+        while p is not None and p != depart:
+            out |= zones[p]
+            p = pere[p]
+        self._necessaires[cle] = out
+        return out
+
+    def inscrits_voulus(self, pos, d, dist, arr):
+        if INSCRIPTION == "necessaire":
+            return self.necessaires(pos, d, arr)
+        return self.proprietaires_sur(pos, d, dist)
+
+    def dist_pas(self, d, dist, arr):
+        """Distances que suit le pas voulu. En mode « nécessaire », hors des zones des buts
+        chez qui d ne se croit pas inscrit, pour que le pas respecte `Dependre`."""
+        if INSCRIPTION != "necessaire":
+            return dist
+        g = self.but[d]
+        return self.aide.dist(g, self.evite(d) | frozenset(self.but[a] for a in arr
+                                                            if self.but[a] != g))
+
     def pas_voulu(self, pos, d, dist):
         """Pas sur un plus court chemin prévu qui respecte « dépendre » (D15) ; sinon attendre."""
         r = self.reste(pos, d, dist)
@@ -255,7 +319,7 @@ class Locale:
             for d in range(n):
                 if self.arrive(pos, d):
                     continue
-                sur = self.proprietaires_sur(pos, d, self.dist_plan(d, set()))
+                sur = self.inscrits_voulus(pos, d, self.dist_plan(d, set()), set())
                 for a in range(n):
                     if a == d:
                         continue
@@ -269,7 +333,7 @@ class Locale:
         for _ in range(TOURS):
             self.distribuer(pos, L)
         # 2. croyances et demandes ; V (les perdus en sortent)
-        dist, cle, self.V = {}, {}, set()
+        dist, cle, self.V, arrives = {}, {}, set(), {}
         for d in range(n):
             if self.arrive(pos, d):
                 continue
@@ -277,7 +341,8 @@ class Locale:
             dist[d] = self.dist_plan(d, arr)
             r = self.reste(pos, d, dist[d])
             perdu = r > LIMITE - self.t
-            sur = set() if perdu else self.proprietaires_sur(pos, d, dist[d])
+            sur = set() if perdu else self.inscrits_voulus(pos, d, dist[d], arr)
+            arrives[d] = arr
             for a in list(self.crois[d]):
                 if a in sur or a not in self.acquis[d]:
                     continue                           # retirer seulement après l'accusé
@@ -295,7 +360,8 @@ class Locale:
         for d in range(n):
             cle.setdefault(d, 0)
         # 3. pas voulu, blocages, héritage (D16)
-        voulu = {d: (self.pas_voulu(pos, d, dist[d]) if d in dist else pos[d]) for d in range(n)}
+        voulu = {d: (self.pas_voulu(pos, d, self.dist_pas(d, dist[d], arrives[d]))
+                     if d in dist else pos[d]) for d in range(n)}
         bloque = {d: set() for d in range(n)}     # bloque[d] : ceux que d bloque
         for e in dist:
             w = voulu[e]

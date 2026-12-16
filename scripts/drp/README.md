@@ -569,3 +569,31 @@ rend un interblocage **inévitable**. Le cas typique est celui de deux drones en
 inverse sur une même arête, sans demi-tour possible : ils ne sont pas encore interbloqués au
 sens de D4, mais ils le seront. Il faudrait le démontrer en Lean (trajectoires forcées) avant
 de l'écrire en Python.
+
+## D13 : prévenir l'interblocage inévitable (`AMAS/Drones.lean`)
+
+D4 ne voit que l'interblocage présent. Deux drones engagés en sens inverse sur une même arête
+ne sont pas encore interbloqués, mais ils le seront. D13 prend un groupe `S` de drones et
+toutes les configurations que ses membres peuvent **joindre** en bougeant entre eux sans
+conflit, comme si les autres drones n'existaient pas. Les autres drones ne peuvent que retirer
+des pas.
+
+| résultat | énoncé |
+|---|---|
+| `execution_valide` | une exécution de la règle de réservation (D1) est une exécution par ensembles valides (D6) : ce qui suit vaut pour les deux, donc pour la poussée |
+| `reste_joignable` | dans toute exécution, les positions des membres de `S` restent joignables depuis l'état de départ |
+| `condamne_jamais` | si aucune configuration joignable ne met `d` sur son but, `d` n'arrive jamais, quelle que soit la règle |
+
+Lecture en situations non coopératives : un pas après lequel un drone devient **condamné** est
+refusé (NCS « pas qui condamne »). Attendre ne condamne personne de nouveau, puisque l'état ne
+change pas. Le test se calcule exactement : on explore en largeur les configurations du groupe,
+qui sont en nombre fini. Les drones arrivés y sont des obstacles fixes.
+
+D4 n'est **pas** un cas particulier de D13. Sous D6, un groupe interbloqué au sens de D4 peut
+tourner en bloc, chacun prenant la place que l'autre libère au même pas. Le test de D13 tient
+compte de ces rotations.
+
+Non couvert : le choix du groupe. Le test est exact pour un groupe donné, mais un drone qu'aucun
+petit groupe ne condamne peut l'être par un plus grand. En Python, il faudra borner la taille
+du groupe et l'exploration. Une borne atteinte compte comme « non condamné », ce qui reste sûr
+pour la théorie mais peut manquer des cas.

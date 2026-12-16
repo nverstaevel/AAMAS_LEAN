@@ -73,6 +73,10 @@ Résultats :
 * **D12** (`degager`, `seul_avance`, `degager_ou_fige`) : progrès. En suivant la gêne depuis
   le servi, ou bien un drone de la chaîne a un pas libre, sûr s'il le fait seul, ou bien toute
   la chaîne est figée pour toujours (D4). Le gêneur qui peut bouger hérite de la criticité.
+* **D13** (`execution_valide`, `reste_joignable`, `condamne_jamais`) : un drone qu'aucune
+  configuration joignable par un groupe, ses membres bougeant entre eux sans conflit, ne met
+  sur son but n'arrivera jamais, quelle que soit la règle (D1 ou D6). Le pas qui condamne un
+  drone est refusé.
 
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
@@ -947,6 +951,97 @@ theorem degager_ou_fige (X : Execution E) (t : Nat) (S : E.Drone → Prop)
   · exact Or.inl (degager E (X.pos t) S hS h)
 
 end Progres
+
+/-! ## D13 : prévenir l'interblocage inévitable
+
+D4 ne voit que l'interblocage présent. Deux drones engagés en sens inverse sur une même arête,
+sans demi-tour, ne sont pas encore interbloqués, mais ils le seront. D13 regarde un groupe `S`
+de drones et toutes les configurations que ses membres peuvent atteindre en bougeant entre eux
+sans conflit, comme si les autres drones n'existaient pas. Les autres ne peuvent que retirer
+des pas.
+
+* `execution_valide` : une exécution de la règle de réservation (D1) est une exécution par
+  ensembles valides (D6). Tout ce qui suit vaut pour les deux, donc pour la poussée de D8.
+* `reste_joignable` : dans toute exécution, la restriction à `S` des positions reste parmi les
+  configurations joignables depuis l'état de départ.
+* `condamne_jamais` : si aucune configuration joignable ne met le drone `d` sur son but, `d`
+  n'arrivera jamais, quelle que soit la règle.
+* D4 n'en est pas un cas particulier : sous D6, un groupe interbloqué au sens de D4 peut
+  tourner en bloc, chacun prenant la place que l'autre libère pendant le même pas. Le test de
+  D13 tient compte de ces rotations.
+
+Lecture en situations non coopératives : un pas après lequel un drone devient **condamné**
+est refusé (NCS « pas qui condamne »). Attendre ne condamne personne de nouveau : l'état ne
+change pas. Le test est exact pour le groupe choisi et fini (les points sont en nombre fini),
+mais il dépend du groupe : un drone qui n'est condamné par aucun petit groupe peut l'être
+par un plus grand. -/
+
+section Condamnation
+
+/-- Une exécution par ensembles valides (D6) : à chaque pas, des propositions permises et un
+ensemble valide qui bouge. -/
+structure ExecutionValide where
+  pos   : Nat → E.Drone → R.Point
+  suit  : ∀ n, ∃ prop B, Permise E (pos n) prop ∧ EnsembleValide E (pos n) prop B ∧
+            pos (n + 1) = bouger E (pos n) prop B
+
+/-- **D13** : une exécution de la règle de réservation est une exécution par ensembles
+valides. -/
+def execution_valide (X : Execution E) : ExecutionValide E where
+  pos  := X.pos
+  suit := fun n => ⟨X.prop n, Avance E (X.pos n) (X.prop n), X.permise n,
+    (reservation_valide E _ _).1, by rw [X.suit n, (reservation_valide E _ _).2]⟩
+
+variable (S : E.Drone → Prop)
+
+/-- Un pas des seuls membres de `S`, entre eux : chaque membre reste, ou fait un pas permis
+vers un point en conflit avec la nouvelle position d'aucun autre membre. -/
+def PasDans (y y' : E.Drone → R.Point) : Prop :=
+  ∀ d, S d → y' d = y d ∨
+    (y d ≠ E.but d ∧ R.pas (y d) (y' d) ∧ ∀ d', S d' → d' ≠ d → ¬ R.conflit (y' d) (y' d'))
+
+/-- Configurations joignables par `S` depuis `x` (seules comptent les positions des membres). -/
+inductive Joignable (x : E.Drone → R.Point) : (E.Drone → R.Point) → Prop
+  | ici {y} : (∀ d, S d → y d = x d) → Joignable x y
+  | pas {y y'} : Joignable x y → PasDans E S y y' → Joignable x y'
+
+/-- **D13** : dans une exécution par ensembles valides, les positions restent joignables par `S`
+depuis celles du pas `t`. -/
+theorem reste_joignable (X : ExecutionValide E) (t : Nat) :
+    ∀ k, Joignable E S (X.pos t) (X.pos (t + k)) := by
+  intro k
+  induction k with
+  | zero => exact Joignable.ici (fun _ _ => rfl)
+  | succ k ih =>
+    obtain ⟨prop, B, hp, hv, hs⟩ := X.suit (t + k)
+    rw [← Nat.add_assoc, hs]
+    refine Joignable.pas ih (fun d _ => ?_)
+    unfold bouger
+    by_cases hb : B d
+    · simp only [hb, ite_true]
+      rcases (hp d).1 with h | h
+      · exact Or.inl h
+      · by_cases hg : X.pos (t + k) d = E.but d
+        · exact Or.inl ((hp d).2 hg)
+        · refine Or.inr ⟨hg, h, fun d' _ hne hc => ?_⟩
+          by_cases hb' : B d'
+          · simp only [hb', ite_true] at hc
+            exact (hv d hb d' hne).1 hb' hc
+          · simp only [hb', ite_false] at hc
+            exact (hv d hb d' hne).2 hb' hc
+    · simp [hb]
+
+/-- **D13 (condamnation)** : si aucune configuration joignable par `S` depuis l'état du pas `t`
+ne met `d` sur son but, `d` n'arrive jamais, quelle que soit la règle. -/
+theorem condamne_jamais (X : ExecutionValide E) (t : Nat) (d : E.Drone)
+    (h : ∀ y, Joignable E S (X.pos t) y → y d ≠ E.but d) :
+    ∀ n, t ≤ n → X.pos n d ≠ E.but d := by
+  intro n hn
+  have hn' : n = t + (n - t) := by omega
+  rw [hn']
+  exact h _ (reste_joignable E S X t _)
+
+end Condamnation
 
 end Drones
 end AMAS

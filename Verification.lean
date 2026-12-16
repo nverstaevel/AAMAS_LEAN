@@ -438,3 +438,6 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.degager
 #print axioms AMAS.Drones.seul_avance
 #print axioms AMAS.Drones.degager_ou_fige
+#print axioms AMAS.Drones.execution_valide
+#print axioms AMAS.Drones.reste_joignable
+#print axioms AMAS.Drones.condamne_jamais

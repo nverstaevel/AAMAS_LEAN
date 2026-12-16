@@ -20,6 +20,8 @@ from reseau import Reseau
 K = 10 ** 6
 FENETRE = 2          # route proche du servi : jusqu'au 2e nœud
 ORDRE = os.environ.get("ORDRE", "1") == "1"   # D9 : garder un ordre sûr des arrivées
+PERDUS = os.environ.get("PERDUS", "1") == "1"  # écarter ceux qui ne peuvent plus arriver
+LIMITE = 100         # pas de l'épisode (hors théorie)
 PROFONDEUR = 8       # longueur maximale d'une chaîne de poussée
 
 
@@ -31,6 +33,7 @@ class Pousse:
         self.servi = None
         self._cache = {}
         self._ordres = {}
+        self.t = 0
         self.zone = {g: frozenset(R.conf[("n", g)]) for g in R.G.nodes()}
         self.pred = R.H.reverse(copy=False)
         self.noeuds_de = {q: [g for g in R.G.nodes() if q in self.zone[g]] for q in R.points}
@@ -78,7 +81,8 @@ class Pousse:
         engages = frozenset(self.but[e] for e in range(self.n)
                             if e != d and not self.arrive(pos, e)
                             and ((self.engage(pos, e) or e == self.servi)
-                                 and not (pousse and e == self.servi))) - arrives
+                                 and not (pousse and e == self.servi))
+                            and not self.devant(pos, d, e)) - arrives
         sens = frozenset() if (pos[d][0] == "e" or statique) else self.sens_occupes(pos, d)
         if pos[d][0] == "n":
             sens = sens | sens_plus
@@ -98,6 +102,19 @@ class Pousse:
         if self.reste(pos, d, dist) < K:
             return dist
         return self.dist_de(pos, d)
+
+    def perdu(self, pos, d):
+        """d ne peut plus arriver avant la limite, même seul sur la carte avec les buts déjà
+        occupés : il coûtera 100 quoi qu'on fasse. Il sort de `V` (D9 restreint)."""
+        if not PERDUS or self.arrive(pos, d):
+            return False
+        occ = frozenset(self.but[e] for e in range(self.n) if e != d and self.arrive(pos, e))
+        return self.reste(pos, d, self.dist(self.but[d], occ - {self.but[d]})) > LIMITE - self.t
+
+    def devant(self, pos, d, e):
+        """d précède e sur la même arête : il atteint le nœud avant lui."""
+        p, q = pos[e], pos[d]
+        return p[0] == "e" and q[0] == "e" and q[1:3] == p[1:3] and q[3] > p[3]
 
     def reste(self, pos, d, dist=None):
         if self.arrive(pos, d):
@@ -154,19 +171,18 @@ class Pousse:
         et engagés (qui ne peuvent plus que finir) passent avant tous : c'est plus prudent
         que D9, donc couvert (`accessible_mono`). Renvoie la liste
         des restants du premier au dernier, ou None s'il n'y a pas d'ordre sûr."""
-        cle = tuple(y)
+        cle = (tuple(y), self.t)
         if cle in self._ordres:
             return self._ordres[cle]
         engages = [e for e in range(self.n) if self.engage(y, e)]
-        S = [d for d in range(self.n) if not self.engage(y, d)]
+        S = [d for d in range(self.n) if not self.engage(y, d) and not self.perdu(y, d)]
 
         def avant(d):
             # buts des drones arrivés ou engagés ; un drone qui précède un engagé sur sa
             # dernière arête atteint le nœud avant lui et peut le traverser
             out = set()
             for e in engages:
-                p, q = y[e], y[d]
-                if p[0] == "e" and q[0] == "e" and q[1:3] == p[1:3] and q[3] > p[3]:
+                if self.devant(y, d, e):
                     continue
                 out.add(self.but[e])
             return frozenset(out)
@@ -226,7 +242,14 @@ class Pousse:
         restants = [d for d in range(self.n) if not self.arrive(pos, d)]
         if not restants:
             return None
+        vivants = [d for d in restants if not self.perdu(pos, d)]
+        if not vivants:
+            return None
+        restants = vivants
         if ORDRE:
+            eng = [d for d in restants if self.engage(pos, d)]
+            if eng:                            # les engagés passent avant tous (D9)
+                return min(eng, key=lambda d: (self.reste(pos, d), d))
             o = self.ordre_sur(pos)
             if o:
                 return o[0]                    # le premier à devoir arriver
@@ -321,7 +344,9 @@ class Pousse:
     # --- un pas ------------------------------------------------------------------------
     def decide(self, pos):
         R, n = self.R, self.n
-        if self.servi is None or self.arrive(pos, self.servi):
+        if self.servi is None or self.arrive(pos, self.servi) or self.perdu(pos, self.servi) or \
+                (ORDRE and not self.engage(pos, self.servi)
+                 and any(self.engage(pos, d) and not self.arrive(pos, d) for d in range(n))):
             self.servi = self.choisir_servi(pos)
         fixe, pousse_ok, p = {}, True, self.servi
         route_servi = []
@@ -418,6 +443,7 @@ class Pousse:
         prop = [fixe.get(d, pos[d]) for d in range(n)]
         B = {d for d in fixe if fixe[d] != pos[d]}
         y = [prop[d] if d in B else pos[d] for d in range(n)]
+        self.t += 1
         return y, prop, B, pousse_ok
 
 

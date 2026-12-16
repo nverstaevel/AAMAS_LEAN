@@ -428,3 +428,4 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.jamais_coupe_en_ordre
 #print axioms AMAS.Drones.arrivees_en_ordre_pas
 #print axioms AMAS.Drones.sans_ordre_sur
+#print axioms AMAS.Drones.jamais_coupe_pour

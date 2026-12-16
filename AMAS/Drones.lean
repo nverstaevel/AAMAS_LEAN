@@ -59,6 +59,8 @@ Résultats :
   des arrivées comme criticité. Si chaque drone peut atteindre son but sans croiser ceux des
   drones qui le précèdent, et qu'ils arrivent dans cet ordre, personne n'est coupé (D5
   évité). Si deux buts se coupent mutuellement, aucun ordre ne convient.
+  Forme restreinte (`jamais_coupe_pour`) : l'ordre n'a à être sûr que pour les drones qui
+  peuvent encore arriver.
 
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
@@ -641,6 +643,21 @@ theorem sans_ordre_sur (hinj : ∀ a b, o a = o b → a = b) (x : E.Drone → R.
   · rcases Nat.lt_or_eq_of_le h with h' | h'
     · exact hca (accessible_mono E (fun c hc => by subst hc; exact h') (hs a ha))
     · exact hab (hinj b a h').symm
+
+/-- L'ordre `o` est sûr pour les drones de `V` (ceux qui peuvent encore arriver). -/
+def OrdreSurPour (V : E.Drone → Prop) (x : E.Drone → R.Point) : Prop :=
+  ∀ d, V d → x d ≠ E.but d → Accessible E (fun a => o a < o d) (x d) (E.but d)
+
+/-- **D9 (restreint)** : il suffit que l'ordre soit sûr pour les drones de `V`, et que les
+arrivés précèdent ceux de `V`, pour qu'aucun drone de `V` ne soit coupé. Les drones hors de
+`V` n'imposent rien : ni accès à leur but, ni rang. C'est ce qui permet d'écarter un drone qui
+ne peut plus arriver à temps (la limite de temps elle-même n'est pas ici). -/
+theorem jamais_coupe_pour (V : E.Drone → Prop) (x : E.Drone → R.Point)
+    (hs : OrdreSurPour E o V x)
+    (ho : ∀ a d, V d → x a = E.but a → x d ≠ E.but d → o a < o d)
+    (d : E.Drone) (hv : V d) (hd : x d ≠ E.but d) :
+    Accessible E (fun a => x a = E.but a) (x d) (E.but d) :=
+  accessible_mono E (fun a ha => ho a d hv ha hd) (hs d hv hd)
 
 end Ordre
 

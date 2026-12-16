@@ -298,3 +298,76 @@ comme arrivés sans l'exception bloque deux problèmes à 2 drones (3 405).
 
 Reste à comprendre : les nombreux pas sans poussée possible, et `aoba01` à 6 et 8 drones, où la
 réservation seule fait mieux.
+
+### Étude des poussées impossibles (16 décembre 2026)
+
+Classement des pas où le servi ne peut pas avancer, sur 30 problèmes par configuration :
+
+| carte, drones | servi coupé | chaîne bloquée | refusé par l'ordre sûr |
+|---|---|---|---|
+| 3x3, 4 | 1 | 251 | 238 |
+| aoba01, 6 | 724 | 292 | 13 |
+| aoba01, 8 | 487 | 337 | 0 |
+| shibuya, 8 | 106 | 43 | 53 |
+| shibuya, 12 | 411 | 108 | 66 |
+
+« Servi coupé » dominait sur les grandes cartes. Deux causes, deux incohérences avec l'ordre
+sûr :
+- **devant un engagé** : le servi précède sur la même arête un drone engagé et doit traverser
+  son but. L'ordre sûr le permettait, pas la distance du servi. Même exception désormais ;
+- **sur le but d'un engagé** : le servi, posé sur le but d'un drone engagé qui arrive en
+  face, l'attendait, et l'engagé attendait le servi. L'ordre sûr fait passer les engagés
+  avant tous : un drone engagé devient donc le servi, et pousse celui qui occupe son but.
+
+Coût total : **3 312** (contre 3 369) ; seul `3x3` à 4 drones recule (73,5 → 79,2).
+
+| carte, drones | coût moyen | arrivés |
+|---|---|---|
+| 3x3, 2 | 18,0 | 100 % |
+| 3x3, 3 | 28,8 | 100 % |
+| 3x3, 4 | 79,2 | 88 % |
+| aoba01, 4 | 197,8 | 83 % |
+| aoba01, 6 | 346,2 | 64 % |
+| aoba01, 8 | 571,0 | 47 % |
+| shibuya, 8 | 500,8 | 72 % |
+| shibuya, 10 | 685,6 | 58 % |
+| shibuya, 12 | 884,3 | 48 % |
+
+Ce qui reste :
+- **attentes sur les longues arêtes** (`aoba01`) : le servi attend qu'un drone venant en face
+  ait fini une arête de 12 à 35 points. Ce n'est pas un blocage, mais c'est long ;
+- **servi trop loin** : le premier de l'ordre sûr peut avoir une route de près de 100 pas
+  (96 dans un exemple, un but voisin étant occupé). Le servir occupe tout l'épisode. La limite
+  de 100 pas n'est pas dans la théorie ;
+- **chaînes bloquées** et **refus de l'ordre sûr** à `3x3` à 4 drones, carte serrée.
+
+### Drones qui ne peuvent plus arriver (option `PERDUS`, active par défaut)
+
+Sur les grandes cartes, 23 à 35 % des pas de service allaient à un drone qui ne pouvait plus
+arriver avant le pas 100 (mesure avec la distance du servi). Un tel drone coûte 100 quoi
+qu'on fasse : le servir ne rapporte rien.
+
+**Règle.** Un drone est *perdu* si, même seul sur la carte avec les buts déjà occupés, il lui
+faut plus de pas qu'il n'en reste. Cette borne est optimiste : un drone déclaré perdu ne peut
+vraiment plus arriver. Il sort de l'ordre sûr et ne peut plus être servi ; il reste un
+obstacle que l'on pousse.
+
+**Théorie.** `jamais_coupe_pour` (D9 restreint) : l'ordre n'a à être sûr que pour les drones
+d'un ensemble `V`, ceux qui peuvent encore arriver, et aucun d'eux n'est coupé. La limite de
+100 pas, qui définit `V`, n'est pas dans la théorie.
+
+| carte, drones | coût moyen, réservation seule | coût moyen, avant | coût moyen, perdus écartés | arrivés |
+|---|---|---|---|---|
+| 3x3, 2 | 37,9 | 18,0 | 18,0 | 100 % |
+| 3x3, 3 | 98,9 | 28,8 | 28,8 | 100 % |
+| 3x3, 4 | 144,5 | 79,2 | 65,4 | 93 % |
+| aoba01, 4 | 213,1 | 197,8 | 197,7 | 83 % |
+| aoba01, 6 | 334,3 | 346,2 | 323,0 | 76 % |
+| aoba01, 8 | 549,2 | 571,0 | 524,8 | 63 % |
+| shibuya, 8 | 545,2 | 500,8 | 495,2 | 76 % |
+| shibuya, 10 | 718,7 | 685,6 | 661,7 | 67 % |
+| shibuya, 12 | 926,1 | 884,3 | 855,1 | 56 % |
+| **total** | **3 568** | **3 312** | **3 170** | |
+
+Aucune collision. La règle fait mieux que la réservation seule dans toutes les configurations,
+`aoba01` compris.

@@ -852,3 +852,107 @@ Aucune collision et aucun écart à la théorie. Le choix par criticité gagne p
 règles fixes. Avec les registres aux nœuds, il passe devant la politique minimale sur
 `aoba01 4` et `shibuya 10`, et reste à 3 % d'elle au total, sans aucune vue globale. Avec les
 registres chez les drones, la portée bloque toujours `shibuya`.
+
+## Mesure sur la graine réservée 8000 (16 décembre 2026)
+
+Une seule mesure, après le commit `d324f4a`, sans réglage ensuite. Graine **8000**, jamais
+utilisée. 100 problèmes par configuration, les mêmes pour les six politiques. La politique
+locale est mesurée telle que fixée dans `mesure.py` : registres aux nœuds, choix par
+criticité, portée de 10 points.
+
+| carte, drones | AMAS (`pousse.py`) | minimale | locale | AI_Baseline | réservation seule | hasard |
+|---|---|---|---|---|---|---|
+| 3x3, 2 | 18,8 | 18,7 | **17,9** | 19,4 | 42,5 | 140,6 |
+| 3x3, 3 | **34,8** | 43,1 | 47,3 | 35,1 | 103,6 | 242,0 |
+| 3x3, 4 | 74,1 | 93,4 | 104,0 | **67,2** | 173,1 | 371,4 |
+| aoba01, 4 | **191,8** | 211,2 | 205,6 | 199,6 | 214,2 | 366,8 |
+| aoba01, 6 | **334,9** | 375,1 | 385,7 | 353,9 | 374,4 | 567,1 |
+| aoba01, 8 | **519,6** | 561,4 | 592,3 | 530,9 | 542,2 | 779,5 |
+| shibuya, 8 | **503,9** | 547,4 | 548,5 | 540,2 | 555,2 | 780,2 |
+| shibuya, 10 | **658,1** | 722,9 | 718,7 | 717,4 | 717,2 | 988,4 |
+| shibuya, 12 | **825,8** | 903,9 | 918,9 | 904,7 | 895,6 | 1 185,8 |
+| **total** | **3 162** | 3 477 | 3 539 | 3 368 | 3 618 | 5 422 |
+
+Aucune collision, sauf pour la politique au hasard, et aucun écart à la théorie pour les
+trois AMAS.
+
+- **L'AMAS retenu** confirme la graine 7000 : 6,1 % de moins qu'`AI_Baseline` (6,4 % en 7000).
+- **La politique locale** confirme l'étude (3 539 contre 3 543). Elle reste 1,8 % au-dessus de
+  la minimale, qui a la vue globale, et 5 % au-dessus d'`AI_Baseline`. C'est le prix de
+  règles sûres sans vue globale, et sans poussée.
+- **Temps de calcul.** La politique locale est la plus lente : 1,1 s par épisode à 12 drones,
+  car elle simule les messages.
+
+## D17 : plans dans l'espace-temps, criticité temporelle (`temporelle.py`)
+
+Les contraintes de D11, D13 et D15 sont statiques : un but est-il sur la route, un drone
+peut-il encore arriver ? Elles ignorent *quand* chacun passe, et refusent des plans que
+l'optimum utilise. Ici, chaque drone tient un **plan** : le point qu'il réserve à chaque pas,
+jusqu'à la limite de 100 pas.
+
+**En Lean d'abord** (`AMAS/Drones.lean`, section `Plans`) :
+
+| résultat | énoncé |
+|---|---|
+| `plans_valides` | des plans permis et compatibles (aucune paire de réservations en conflit au même pas) donnent une exécution par ensembles valides (D6), sans conflit |
+| `arrivee_tenue` | un plan qui atteint le but au pas T y reste : le but n'est un obstacle qu'à partir de T |
+| `inserer` | remplacer son plan par un plan qui évite les réservations des autres garde la compatibilité |
+| `garder_plan` | la suite du plan courant reste valide : replanifier ne peut pas échouer |
+| `par_rang` | des plans qui évitent chacun ceux des plus critiques sont compatibles |
+
+Le piège de D5 n'a plus besoin de registre ni de règle d'arrivée : un drone n'arrive au pas T
+que si personne ne réserve son but à un pas ≥ T. Un autre drone peut donc traverser ce but
+avant. D13 n'est plus une contrainte : un drone peut céder jusqu'à ne pas arriver, si cela coûte
+moins aux autres.
+
+**Les choix, par criticité temporelle.** Le coût d'un plan est son pas d'arrivée, ou 100. À
+chaque pas :
+
+1. *Améliorer.* Chaque drone cherche (A* dans l'espace-temps) un meilleur plan qui évite les
+   réservations des autres, et le prend s'il coûte moins (`inserer`). Sinon il garde le sien
+   (`garder_plan`).
+2. *Demander de céder.* La criticité d'un drone est ce que les autres lui font perdre : le coût
+   de son plan moins celui de son plan s'il était seul. Du plus critique au moins critique, un
+   drone calcule son meilleur plan en ignorant les drones non arrivés. Ceux qu'il gêne
+   replanifient autour de lui, et l'échange n'est retenu que si le coût total baisse. C'est
+   « le moins critique cède », avec pour criticité le coût de céder, en pas.
+
+Au départ, chacun reste sur place, puis planifie à son tour, du plus proche au plus loin.
+
+Sur les 30 problèmes d'étude par configuration :
+
+| version | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| AMAS retenu (`pousse.py`) | | | | 3 170 |
+| politique minimale | 17,8 / 34,5 / 77,3 | 212,8 / 347,7 / 579,9 | 540,0 / 714,0 / 928,6 | 3 453 |
+| temporelle, un tour de demandes par pas | 17,3 / 26,3 / 44,2 | 158,0 / 246,6 / 388,6 | 432,0 / 556,3 / 708,2 | 2 578 |
+| **temporelle**, demandes jusqu'au point fixe | 17,3 / 26,2 / 44,2 | 156,8 / 246,3 / 390,2 | 431,3 / 555,2 / 704,5 | **2 572** |
+| temporelle sans demande de céder (étude) | 17,3 / 27,2 / 56,9 | 166,4 / 278,8 / 448,7 | 453,6 / 604,4 / 767,4 | 2 821 |
+
+Aucune collision, aucun pas infidèle au modèle, aucun écart à D17. Les drones arrivent bien
+plus souvent : 80 % à 12 drones sur `shibuya`, contre 60 % pour l'AMAS retenu. La demande de
+céder par criticité gagne 8,6 % sur la planification seule. Temps : 1,6 s par épisode au plus
+(`shibuya`, 12 drones).
+
+À chaque pas, les demandes recommencent tant qu'un échange a eu lieu. Cela s'arrête, car chaque
+échange baisse le coût total, entier et positif.
+
+**Où se perd ce qui reste.** L'écart au plancher (chaque drone seul : 2 184) vient presque tout
+entier des drones qui n'arrivent pas. Par exemple, sur `shibuya` à 12 drones, 71 non-arrivées
+pour un écart de 117 par problème. À la fin, la plupart sont **coupés par l'arrivée d'un autre** :
+52 sur 66 à 12 drones sur `shibuya`, 45 sur 45 à 8 drones sur `aoba01`. Une arrivée est un
+obstacle définitif, que rien ne fait payer à celui qui arrive. Trois essais n'y changent presque
+rien :
+
+| essai | total |
+|---|---|
+| première planification du plus loin au plus proche | 2 568 |
+| criticité d'un drone perdu = 100 + ce qu'il lui reste | 2 587 |
+
+Non couvert :
+
+- **La localité.** La table des réservations est lue sans délai, comme si elle était partout à
+  la fois. Il faudra la stocker aux nœuds, avec un protocole de validation des réservations
+  (comme D15) avant de l'exécuter.
+- **Le calcul.** Celui des plans et des criticités est fait en Python.
+- **La mesure.** Rien n'est encore mesuré sur une graine réservée (prochaine : 9000).

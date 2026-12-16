@@ -1,0 +1,243 @@
+"""Politique temporelle : plans dans l'espace-temps, criticité = coût de céder (D17).
+
+Chaque drone tient un plan : le point qu'il réserve à chaque pas, jusqu'à la limite de 100
+pas. Les réservations sont lues dans une table commune, que l'on pense stockée aux nœuds du
+réseau (stigmergie) ; ici la table est lue sans délai, ce qui n'est pas encore local.
+
+Contraintes = théorèmes de D17 (`AMAS/Drones.lean`, section `Plans`) :
+
+  - un plan est permis (attendre ou faire un pas ; sur son but, rester) — `PlanPermis` ;
+  - les réservations ne sont jamais en conflit au même pas — `Compatibles` ; alors le pas
+    exécuté est un ensemble valide sans conflit (`plans_valides`) ;
+  - un drone n'arrive au pas T que si personne ne réserve son but à un pas ≥ T : il y restera
+    (`arrivee_tenue`). Un but n'est un obstacle qu'à partir de l'arrivée ;
+  - un drone change de plan seulement pour un plan qui évite les réservations des autres
+    (`inserer`) ; il garde sinon son plan, toujours valide (`garder_plan`).
+
+Choix = criticité temporelle. Le coût d'un plan est son pas d'arrivée, ou 100. Un drone dont
+le plan coûte plus que son plan seul (sa criticité : ce que les autres lui font perdre) peut
+demander aux autres de céder : il calcule son meilleur plan en ignorant leurs réservations,
+ceux qu'il gêne replanifient autour de lui, et l'échange n'est retenu que s'il coûte moins au
+total. C'est « le moins critique cède », avec pour criticité le coût de céder, en pas.
+
+    POLITIQUE=temporelle venv/bin/python essai.py 30 2000
+"""
+import heapq
+import os
+
+from pousse import K, LIMITE
+
+CEDER = os.environ.get("CEDER", "1") == "1"   # 0 : sans demande de céder (étude seulement)
+RESTE = os.environ.get("RESTE", "0") == "1"   # étude : criticité d'un drone qui n'arrivera pas : 100 + reste
+ORDRE0 = os.environ.get("ORDRE0", "proche")   # ordre de la première planification
+POINT_FIXE = os.environ.get("POINT_FIXE", "1") == "1"   # recommencer jusqu'à ce que plus personne ne cède
+
+
+class Temporelle:
+    def __init__(self, R, but):
+        self.R, self.but, self.n = R, list(but), len(but)
+        self.t = 0
+        self.plan = None              # plan[d] : liste des points, indexée par le pas absolu
+        self.version = 0              # change à chaque changement de plan
+        self.tente = {}               # d -> version lors de sa dernière demande
+        self.echanges = 0
+        self.astar = 0
+
+    # --- plans et réservations -----------------------------------------------------------
+    def ou(self, d, t):
+        p = self.plan[d]
+        return p[t] if t < len(p) else p[-1]
+
+    def cout(self, d, plan=None):
+        p = self.plan[d] if plan is None else plan
+        g = ("n", self.but[d])
+        if p[-1] != g:
+            # pas d'arrivée avant la limite : le coût réel est 100 ; la criticité continue de
+            # mesurer ce qu'il reste à faire, pour que le besoin du drone reste exprimé
+            return LIMITE + (self.R.dist_vers(self.but[d]).get(p[-1], K) if RESTE else 0)
+        T = len(p) - 1
+        while T > 0 and p[T - 1] == g:
+            T -= 1
+        return min(T, LIMITE)
+
+    def bloques(self, d, t0, ignores=()):
+        """Points interdits à d au pas t (t0 ≤ t ≤ LIMITE), par les réservations des autres ;
+        et, pour chaque pas t, les points réservés par quelqu'un à un pas ≥ t."""
+        R = self.R
+        autres = [e for e in range(self.n) if e != d and e not in ignores]
+        B = {}
+        for t in range(t0, LIMITE + 1):
+            s = set()
+            for e in autres:
+                s |= R.conf[self.ou(e, t)]
+            B[t] = s
+        apres, acc = {}, set()
+        for t in range(LIMITE, t0 - 1, -1):
+            acc = acc | B[t]
+            apres[t] = acc
+        return B, apres
+
+    def planifier(self, d, t0, p0, ignores=()):
+        """Meilleur plan permis de d depuis p0 au pas t0, sans conflit avec les réservations
+        des autres (sauf `ignores`). A* dans l'espace-temps ; s'il n'arrive pas avant la limite,
+        le plan qui finit le plus près de son but. Renvoie (plan depuis t0, coût) ou None."""
+        self.astar += 1
+        R, g = self.R, ("n", self.but[d])
+        B, apres = self.bloques(d, t0, ignores)
+        if p0 in B[t0]:
+            return None
+        dist = R.dist_vers(self.but[d])
+        depart = (p0, t0)
+        pere = {depart: None}
+        tas = [(t0 + dist.get(p0, K), t0, p0)]
+        meilleur_fin, meilleur_h = depart, dist.get(p0, K)
+        while tas:
+            f, t, p = heapq.heappop(tas)
+            if p == g and g not in apres[t]:
+                return self.reconstruire(pere, (p, t), t0), t
+            h = dist.get(p, K)
+            if h < meilleur_h or (h == meilleur_h and t > meilleur_fin[1]):
+                meilleur_fin, meilleur_h = (p, t), h
+            if t == LIMITE:
+                continue
+            suivants = [p] if p == g else [p] + list(R.succ[p])
+            for q in suivants:
+                s = (q, t + 1)
+                if s in pere or q in B[t + 1]:
+                    continue
+                if q == g and g in apres[t + 1]:
+                    continue                   # arrivé, il y resterait : but réservé plus tard
+                pere[s] = (p, t)
+                heapq.heappush(tas, (t + 1 + dist.get(q, K), t + 1, q))
+        # pas d'arrivée possible avant la limite : finir au plus près, et y rester
+        p, t = meilleur_fin
+        plan = self.reconstruire(pere, meilleur_fin, t0)
+        # rester sur le dernier point jusqu'à la limite doit être libre
+        if any(p in B[u] for u in range(t, LIMITE + 1)):
+            plan = self.reconstruire(pere, self.rester_possible(pere, B, t0), t0)
+        if plan is None:
+            return None
+        return plan, self.cout(d, self.plan[d][:t0] + plan)
+
+    def rester_possible(self, pere, B, t0):
+        """Un état atteint d'où l'on peut rester jusqu'à la limite ; le plus tardif."""
+        for (p, t) in sorted(pere, key=lambda s: -s[1]):
+            if all(p not in B[u] for u in range(t, LIMITE + 1)):
+                return (p, t)
+        return None
+
+    @staticmethod
+    def reconstruire(pere, fin, t0):
+        if fin is None:
+            return None
+        chemin, s = [], fin
+        while s is not None:
+            chemin.append(s[0])
+            s = pere[s]
+        return chemin[::-1]
+
+    def poser(self, d, t0, chemin):
+        self.plan[d] = self.plan[d][:t0] + chemin
+        self.version += 1
+
+    # --- un pas --------------------------------------------------------------------------
+    def decide(self, pos):
+        n, t = self.n, self.t
+        if self.plan is None:
+            # au départ, chacun reste sur place (compatible : départs sans conflit), puis
+            # planifie à son tour, en évitant les réservations des autres (`inserer`)
+            self.plan = [[pos[d]] for d in range(n)]
+            dist0 = {d: self.R.dist_vers(self.but[d]).get(pos[d], K) for d in range(n)}
+            signe = -1 if ORDRE0 == "loin" else 1
+            for d in sorted(range(n), key=lambda d: (signe * dist0[d], d)):
+                r = self.planifier(d, 0, pos[d])
+                if r and r[0]:
+                    self.poser(d, 0, r[0])
+        # 1. améliorer son plan, en respectant tous les autres (`inserer`, `garder_plan`)
+        for d in range(n):
+            if pos[d] == ("n", self.but[d]):
+                continue
+            r = self.planifier(d, t, pos[d])
+            if r and r[0] and r[1] < self.cout(d):
+                self.poser(d, t, r[0])
+        # 2. demander aux autres de céder, par criticité (ce que les autres lui font perdre)
+        seul = {}
+        for d in range(n):
+            if pos[d] != ("n", self.but[d]):
+                seul[d] = t + self.R.dist_vers(self.but[d]).get(pos[d], K)
+        # on recommence tant qu'un échange a eu lieu (chaque échange baisse le coût total,
+        # entier et positif : cela s'arrête)
+        while CEDER:
+            avant = self.echanges
+            crit = {d: self.cout(d) - min(seul[d], LIMITE) for d in seul}
+            for d in sorted(crit, key=lambda d: (-crit[d], d)):
+                if crit[d] <= 0 or self.tente.get(d) == self.version:
+                    continue
+                self.tente[d] = self.version
+                self.ceder(d, t, pos)
+            if self.echanges == avant or not POINT_FIXE:
+                break
+        y = [self.ou(d, t + 1) for d in range(n)]
+        self.t += 1
+        return y, y, {d for d in range(n) if y[d] != pos[d]}, None
+
+    def ceder(self, d, t, pos):
+        """d calcule son meilleur plan en ignorant les autres drones non arrivés ; ceux qu'il
+        gêne replanifient autour de lui, les plus critiques d'abord. Retenu si le coût total
+        baisse ; sinon tout reste en l'état (`garder_plan`)."""
+        n = self.n
+        arrives = {e for e in range(n) if pos[e] == ("n", self.but[e])}
+        ignores = set(range(n)) - arrives - {d}
+        r = self.planifier(d, t, pos[d], ignores)
+        if not r or not r[0] or r[1] >= self.cout(d):
+            return
+        nouveau = self.plan[d][:t] + r[0]
+        gene = [e for e in ignores
+                if any(self.ou(e, u) in self.R.conf[nouveau[u] if u < len(nouveau) else nouveau[-1]]
+                       for u in range(t, LIMITE + 1))]
+        avant = {e: list(self.plan[e]) for e in gene + [d]}
+        cout_avant = sum(self.cout(e) for e in gene + [d])
+        # les gêneurs cèdent : leur plan devient « rester » le temps de replanifier
+        self.plan[d] = nouveau
+        for e in gene:
+            self.plan[e] = self.plan[e][:t] + [pos[e]]
+        ok = True
+        for e in sorted(gene, key=lambda e: (-(self.cout(e, avant[e])), e)):
+            r2 = self.planifier(e, t, pos[e])
+            if not r2 or not r2[0]:
+                ok = False
+                break
+            self.plan[e] = self.plan[e][:t] + r2[0]
+        if ok and self.compatibles(t) and sum(self.cout(e) for e in gene + [d]) < cout_avant:
+            self.version += 1
+            self.echanges += 1
+            return
+        for e, p in avant.items():
+            self.plan[e] = p
+
+    def compatibles(self, t):
+        """`Compatibles` à partir du pas t."""
+        R, n = self.R, self.n
+        for u in range(t, LIMITE + 1):
+            q = [self.ou(e, u) for e in range(n)]
+            for a in range(n):
+                for b in range(a + 1, n):
+                    if q[b] in R.conf[q[a]]:
+                        return False
+        return True
+
+
+def verifie(R, A, pos, prop, B, y, _):
+    """Vérification d'en haut : conflits, pas permis, plans compatibles (D17)."""
+    n, ecarts = len(pos), []
+    for d in range(n):
+        for e in range(d + 1, n):
+            if y[e] in R.conf[y[d]]:
+                ecarts.append("conflit")
+        if y[d] != pos[d] and y[d] not in R.succ[pos[d]]:
+            ecarts.append("D17:pas_non_permis")
+        if pos[d] == ("n", A.but[d]) and y[d] != pos[d]:
+            ecarts.append("D17:quitte_son_but")
+    if not A.compatibles(A.t):
+        ecarts.append("D17:incompatibles")
+    return ecarts

@@ -457,3 +457,8 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.declares_pas
 #print axioms AMAS.Drones.declares_invariants
 #print axioms AMAS.Drones.declares_depart
+#print axioms AMAS.Drones.plans_valides
+#print axioms AMAS.Drones.arrivee_tenue
+#print axioms AMAS.Drones.inserer
+#print axioms AMAS.Drones.garder_plan
+#print axioms AMAS.Drones.par_rang

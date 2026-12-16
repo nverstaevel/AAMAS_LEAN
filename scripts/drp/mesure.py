@@ -8,6 +8,9 @@ Graines déjà consommées : 1000 (étude des cartes), 2000 (développement). La
 
 Politiques comparées, sur les mêmes problèmes :
   - `pousse`       : notre AMAS (D8 et D9, `pousse.py`) ;
+  - `minimale`     : contraintes = théorèmes, choix = criticité, vue globale (`minimale.py`) ;
+  - `locale`       : verrous de D15 aux nœuds, criticité héritée, stigmergie, portée 10
+                     (`localite.py`, STOCKAGE=noeud, INSCRIPTION=critique, COMM=10) ;
   - `reservation`  : plus court chemin et règle de réservation de D1, sans criticité ;
   - `ai_baseline`  : `example/ai_baseline_policy.py` du dépôt officiel ;
   - `hasard`       : `policy/policy.py` du dépôt officiel (actions au hasard, graine fixée).
@@ -24,8 +27,20 @@ import time
 from cartes import CARTES, DrpEnv, ICI, VITESSE, silence
 from problem.generator import EVAL_SPEC, _sample_problem
 from reseau import Reseau
+# politiques locales mesurées : configuration fixée ici, avant l'import
+os.environ.update({"STOCKAGE": "noeud", "INSCRIPTION": "critique", "COMM": "10"})
 import essai
+import localite
+import minimale
 import pousse
+
+NOMS = os.environ.get("POLITIQUES", "pousse,minimale,locale,reservation,ai_baseline,hasard").split(",")
+INTERNES = {
+    "pousse": (pousse.Pousse, pousse.verifie),
+    "minimale": (minimale.Minimale, minimale.verifie),
+    "locale": (localite.Locale, localite.verifie),
+    "reservation": (essai.Reservation, essai.verifie_reservation),
+}
 
 
 def charge(nom, chemin):
@@ -82,15 +97,13 @@ if __name__ == "__main__":
                 continue
             probs = [_sample_problem(R.G, n, rng) for _ in range(par)]
             ligne = {}
-            for nom in ("pousse", "reservation", "ai_baseline", "hasard"):
+            for nom in NOMS:
                 t0 = time.time()
                 random.seed(graine)            # le hasard du dépôt, rendu reproductible
                 res = []
                 for dep, but in probs:
-                    if nom == "pousse":
-                        res.append(episode_interne(R, dep, but, pousse.Pousse, pousse.verifie))
-                    elif nom == "reservation":
-                        res.append(episode_interne(R, dep, but, essai.Reservation, essai.verifie_reservation))
+                    if nom in INTERNES:
+                        res.append(episode_interne(R, dep, but, *INTERNES[nom]))
                     else:
                         res.append(episode_externe(carte, dep, but, ai if nom == "ai_baseline" else hasard))
                 ligne[nom] = {
@@ -99,7 +112,7 @@ if __name__ == "__main__":
                     "collisions": sum(r["collision"] for r in res),
                     "secondes_par_episode": round((time.time() - t0) / par, 3),
                 }
-                if nom == "pousse":
+                if nom in INTERNES and nom != "reservation":
                     ec = {}
                     for r in res:
                         for k, v in r["ecarts"].items():
@@ -109,7 +122,7 @@ if __name__ == "__main__":
             bilan[cle] = ligne
             print(cle, {k: (v["cout_moyen"], v["part_des_drones_arrives"], v["collisions"]) for k, v in ligne.items()}, flush=True)
     total = {nom: round(sum(l[nom]["cout_moyen"] for l in bilan.values()), 1)
-             for nom in ("pousse", "reservation", "ai_baseline", "hasard")}
+             for nom in NOMS}
     bilan["total_des_couts_moyens"] = total
     print("total", total)
     with open(os.path.join(ICI, "resultats", f"mesure-{graine}.json"), "w") as f:

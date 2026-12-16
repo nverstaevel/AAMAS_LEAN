@@ -86,6 +86,10 @@ Résultats :
   comptent passer par son but et n'arrive qu'avec un registre vide ; un drone évite le but de
   tout drone chez qui il ne se croit pas inscrit. Aucun drone n'est coupé, sans connaissance
   globale, quels que soient les délais des messages. La règle de réservation est locale.
+* **D17** (`plans_valides`, `arrivee_tenue`, `inserer`, `garder_plan`, `par_rang`) : plans
+  dans l'espace-temps. Des réservations permises et sans conflit à chaque pas suffisent à la
+  sûreté ; un but n'est un obstacle qu'à partir du pas d'arrivée ; replanifier ne peut pas
+  échouer ; le choix du plan est libre, fait par criticité (le coût de céder).
 * **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
   locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
   messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la
@@ -1558,6 +1562,110 @@ def Bloque (x : E.Drone → R.Point) (r : E.Drone → E.Drone → Prop) (e d : E
   Gene E x e d ∨ (d ≠ e ∧ r e d)
 
 end Heritage
+
+/-! ## D17 : plans dans l'espace-temps, criticité temporelle
+
+Jusqu'ici, chaque drone choisissait un pas, et les contraintes (D11, D13, D15) étaient
+statiques : un but est-il sur la route, un drone peut-il encore arriver ? Elles sont
+prudentes, car elles ignorent quand chacun passe. Ici, chaque drone tient un **plan** : le
+point qu'il réserve à chaque pas futur. Les réservations sont stockées dans le réseau (aux
+nœuds) et vérifiées entre points en conflit.
+
+* `plans_valides` : des plans permis et compatibles (aucune paire de réservations en conflit
+  au même pas) donnent une exécution par ensembles valides (D6). Tous les résultats sur ces
+  exécutions s'appliquent, et il n'y a jamais de conflit.
+* `arrivee_tenue` : un plan qui atteint le but au pas `T` y reste ; le coût du drone est au
+  plus `T`. Le but réservé à partir de `T` est donc un obstacle **à partir de `T` seulement**,
+  et un autre drone peut le traverser avant : le piège de D5 devient une simple réservation, sans
+  registre ni règle d'arrivée.
+* `inserer` : un drone qui remplace son plan par un plan sans conflit avec les réservations
+  des autres garde la compatibilité. C'est toute la contrainte : le choix du plan est libre.
+* `garder_plan` : la suite du plan courant reste permise et compatible au pas suivant. Un
+  drone a donc toujours un plan sûr ; replanifier ne peut jamais échouer, seulement améliorer.
+* `par_rang` : des drones qui planifient chacun en évitant les réservations des plus
+  critiques (rangs distincts) ont des plans compatibles, quel que soit l'ordre des calculs.
+
+Le choix du plan est fait par criticité, en Python : la criticité temporelle d'un drone dans
+un conflit est ce que lui coûterait de céder (le surcoût, en pas, de son meilleur plan qui
+respecte la réservation de l'autre). Ce qu'aucun théorème ne contraint, aucune règle ne
+l'interdit : un drone peut céder jusqu'à ne pas arriver, si cela coûte moins aux autres.
+
+Non couvert : l'horizon fini des plans (au-delà, le drone reste sur son dernier point, ce
+qui est un plan permis) ; le calcul des plans et des criticités ; la limite de 100 pas. -/
+
+section Plans
+
+open Classical
+
+-- Les plans : `P d t` est le point que `d` réserve au pas `t`.
+variable (P : E.Drone → Nat → R.Point)
+
+/-- Le plan de `d` est permis à partir de `t0` : à chaque pas il attend ou fait un pas, et sur
+son but il reste. -/
+def PlanPermis (t0 : Nat) (d : E.Drone) : Prop :=
+  ∀ t, t0 ≤ t → (P d (t + 1) = P d t ∨ R.pas (P d t) (P d (t + 1))) ∧
+    (P d t = E.but d → P d (t + 1) = P d t)
+
+/-- Réservations compatibles à partir de `t0` : à chaque pas, aucune paire en conflit. -/
+def Compatibles (t0 : Nat) : Prop :=
+  ∀ t, t0 ≤ t → SansConflit E (fun d => P d t)
+
+/-- **D17** : des plans permis et compatibles donnent une exécution par ensembles valides
+(tous bougent), sans conflit. -/
+theorem plans_valides (t0 : Nat) (hp : ∀ d, PlanPermis E P t0 d) (hc : Compatibles E P t0) :
+    ∀ t, t0 ≤ t →
+      Permise E (fun d => P d t) (fun d => P d (t + 1)) ∧
+      EnsembleValide E (fun d => P d t) (fun d => P d (t + 1)) (fun _ => True) ∧
+      bouger E (fun d => P d t) (fun d => P d (t + 1)) (fun _ => True) = (fun d => P d (t + 1)) ∧
+      SansConflit E (fun d => P d (t + 1)) := by
+  intro t ht
+  refine ⟨fun d => hp d t ht, fun d _ d' hne => ⟨fun _ hcf => ?_, fun h => absurd trivial h⟩,
+    by funext d; simp [bouger], hc (t + 1) (by omega)⟩
+  exact hc (t + 1) (by omega) d d' (Ne.symm hne) hcf
+
+/-- **D17** : un plan permis qui atteint le but au pas `T` y reste. -/
+theorem arrivee_tenue (t0 T : Nat) (d : E.Drone) (hp : PlanPermis E P t0 d) (hT : t0 ≤ T)
+    (hb : P d T = E.but d) : ∀ k, P d (T + k) = E.but d := by
+  intro k
+  induction k with
+  | zero => exact hb
+  | succ k ih =>
+    rw [← Nat.add_assoc, (hp (T + k) (by omega)).2 ih, ih]
+
+/-- **D17** : remplacer le plan de `d` par un plan sans conflit avec les réservations des
+autres garde la compatibilité. -/
+theorem inserer (t0 : Nat) (d : E.Drone) (q : Nat → R.Point) (hc : Compatibles E P t0)
+    (hq : ∀ t, t0 ≤ t → ∀ e, e ≠ d → ¬ R.conflit (q t) (P e t)) :
+    Compatibles E (fun e => if e = d then q else P e) t0 := by
+  intro t ht a b hab hcf
+  by_cases ha : a = d <;> by_cases hb : b = d
+  · exact hab (ha.trans hb.symm)
+  · simp [ha, hb] at hcf
+    exact hq t ht b hb hcf
+  · simp [ha, hb] at hcf
+    exact hq t ht a ha (R.symm _ _ hcf)
+  · simp [ha, hb] at hcf
+    exact hc t ht a b hab hcf
+
+/-- **D17** : la suite des plans courants reste permise et compatible au pas suivant ;
+replanifier ne peut jamais échouer. -/
+theorem garder_plan (t0 : Nat) (hp : ∀ d, PlanPermis E P t0 d) (hc : Compatibles E P t0) :
+    (∀ d, PlanPermis E P (t0 + 1) d) ∧ Compatibles E P (t0 + 1) :=
+  ⟨fun d t ht => hp d t (by omega), fun t ht => hc t (by omega)⟩
+
+/-- **D17** : des plans qui évitent chacun les réservations des plus critiques (rang plus
+élevé) sont compatibles. -/
+theorem par_rang (t0 : Nat)
+    (h : ∀ d e, E.rang d < E.rang e → ∀ t, t0 ≤ t → ¬ R.conflit (P d t) (P e t)) :
+    Compatibles E P t0 := by
+  intro t ht a b hab hcf
+  rcases Nat.lt_or_ge (E.rang a) (E.rang b) with hl | hl
+  · exact h a b hl t ht hcf
+  · rcases Nat.lt_or_eq_of_le hl with hl | hl
+    · exact h b a hl t ht (R.symm _ _ hcf)
+    · exact hab (E.rang_inj _ _ hl.symm)
+
+end Plans
 
 end Drones
 end AMAS

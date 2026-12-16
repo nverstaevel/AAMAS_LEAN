@@ -82,7 +82,7 @@ Résultats :
   l'absence de conflit et de piège ; attendre l'est toujours. La politique minimale choisit
   par criticité parmi ces pas.
 * **D15** (`verrous_pas`, `verrous_sans_piege`, `verrous_invariants`, `verrous_depart`,
-  `avance_locale`) : verrous de but. Le propriétaire stocke les inscriptions de ceux qui
+  `avance_locale`, `declares_pas`, `declares_invariants`, `declares_depart`) : verrous de but. Le propriétaire stocke les inscriptions de ceux qui
   comptent passer par son but et n'arrive qu'avec un registre vide ; un drone évite le but de
   tout drone chez qui il ne se croit pas inscrit. Aucun drone n'est coupé, sans connaissance
   globale, quels que soient les délais des messages. La règle de réservation est locale.
@@ -1272,6 +1272,93 @@ theorem avance_locale (pos prop pos' prop' : E.Drone → R.Point) (d : E.Drone)
       · rw [(hN e hn).2, hd] at hc; exact h2 e he hc
       · exact absurd hc (hors e hn he).2.1
 
+
+/-! ### D15 au départ : les déclarations
+
+Au départ, personne n'est inscrit : un propriétaire pourrait arriver avant que la demande d'un
+drone qu'il coupe lui parvienne. Chaque drone envoie donc au départ à chaque propriétaire une
+**déclaration** : il s'inscrit s'il compte passer par son but, sinon il le dit. Il se croit
+inscrit dès l'envoi (croyance optimiste). Un propriétaire n'arrive qu'après avoir reçu la
+déclaration de tous (`decl a d`). Une demande faite plus tard attend son accusé, comme avant. -/
+
+/-- Invariants avec déclarations : une croyance est couverte par le registre, ou la déclaration
+qui la porte n'est pas encore reçue ; un inscrit l'est chez un drone non arrivé ; un drone
+arrivé a reçu toutes les déclarations. -/
+structure InvDeclare (x : E.Drone → R.Point) (r b decl : E.Drone → E.Drone → Prop) : Prop where
+  couverte : ∀ d a, b d a → r a d ∨ ¬ decl a d
+  arrive_vide : ∀ d a, d ≠ a → r a d → x a ≠ E.but a
+  arrive_declare : ∀ a, x a = E.but a → ∀ d, d ≠ a → decl a d
+
+/-- Règle du propriétaire avec déclarations : registre vide et toutes les déclarations reçues. -/
+def ArriverDeclare (x y : E.Drone → R.Point) (r decl : E.Drone → E.Drone → Prop) : Prop :=
+  ∀ a, y a = E.but a → x a ≠ E.but a → ∀ d, d ≠ a → ¬ r a d ∧ decl a d
+
+/-- **D15 (déclarations)** : avec ces invariants, les règles locales donnent la règle de D11. -/
+theorem declares_pas (x y : E.Drone → R.Point) (r b decl : E.Drone → E.Drone → Prop)
+    (hI : InvDeclare E x r b decl) (hd : Dependre E V x y b) (ha : ArriverDeclare E x y r decl) :
+    PasSansPiege E V x y := by
+  intro d hv p hp hne
+  refine accessible_mono E (fun a ⟨hda, harr⟩ => ⟨hda, fun hb => ?_⟩) (hd d hv p hp hne)
+  rcases hI.couverte d a hb with hr | hnd
+  · have hx := hI.arrive_vide d a (Ne.symm hda) hr
+    rcases harr with h | h
+    · exact hx h
+    · exact (ha a h hx d (Ne.symm hda)).1 hr
+  · rcases harr with h | h
+    · exact hnd (hI.arrive_declare a h d (Ne.symm hda))
+    · by_cases hx : x a = E.but a
+      · exact hnd (hI.arrive_declare a hx d (Ne.symm hda))
+      · exact hnd (ha a h hx d (Ne.symm hda)).2
+
+/-- Le protocole avec déclarations, vu par ses effets. -/
+structure ProtocoleDeclare (x y : E.Drone → R.Point)
+    (r r' b b' decl decl' : E.Drone → E.Drone → Prop) : Prop where
+  /-- on ne retire une inscription qu'après la désinscription -/
+  retrait : ∀ d a, r a d → ¬ r' a d → ¬ b' d a
+  /-- une croyance naît d'un accusé (inscription stockée), ou d'une déclaration non encore reçue -/
+  naissance : ∀ d a, ¬ b d a → b' d a → r a d ∨ ¬ decl' a d
+  /-- une déclaration reçue inscrit celui qui se croit inscrit -/
+  reception : ∀ d a, ¬ decl a d → decl' a d → b' d a → r' a d
+  /-- une déclaration reçue le reste -/
+  garde : ∀ d a, decl a d → decl' a d
+  /-- un drone arrivé (ou qui arrive) n'inscrit plus personne -/
+  inscrit : ∀ d a, d ≠ a → ¬ r a d → r' a d → y a ≠ E.but a
+
+/-- **D15 (déclarations, protocole)** : les invariants se maintiennent, quels que soient les
+délais. -/
+theorem declares_invariants (x y : E.Drone → R.Point) (r r' b b' decl decl' : E.Drone → E.Drone → Prop)
+    (hI : InvDeclare E x r b decl) (ha : ArriverDeclare E x y r decl)
+    (hP : ProtocoleDeclare E x y r r' b b' decl decl') : InvDeclare E y r' b' decl' := by
+  refine ⟨fun d a hb' => ?_, fun d a hda hr' => ?_, fun a hy d hda => ?_⟩
+  · by_cases hd' : decl' a d
+    · left
+      by_cases hd : decl a d
+      · have hr : r a d := by
+          by_cases hb : b d a
+          · rcases hI.couverte d a hb with h | h
+            · exact h
+            · exact absurd hd h
+          · rcases hP.naissance d a hb hb' with h | h
+            · exact h
+            · exact absurd hd' h
+        apply Classical.byContradiction
+        intro hn
+        exact hP.retrait d a hr hn hb'
+      · exact hP.reception d a hd hd' hb'
+    · exact Or.inr hd'
+  · by_cases hr : r a d
+    · intro hy
+      exact (ha a hy (hI.arrive_vide d a hda hr) d hda).1 hr
+    · exact hP.inscrit d a hda hr hr'
+  · by_cases hx : x a = E.but a
+    · exact hP.garde d a (hI.arrive_declare a hx d hda)
+    · exact hP.garde d a (ha a hy hx d hda).2
+
+/-- **D15 (déclarations, départ)** : si aucun drone ne part de son but, registres, croyances et
+déclarations vides vérifient les invariants. -/
+theorem declares_depart (x : E.Drone → R.Point) (h : ∀ a, x a ≠ E.but a) :
+    InvDeclare E x (fun _ _ => False) (fun _ _ => False) (fun _ _ => False) :=
+  ⟨fun _ _ h => absurd h id, fun _ _ _ h => absurd h id, fun a hx => absurd hx (h a)⟩
 end Verrous
 
 /-! ## D16 : criticité locale, échangée et héritée

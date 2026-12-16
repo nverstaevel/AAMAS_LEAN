@@ -50,6 +50,9 @@ if POLITIQUE == "pousse":
 elif POLITIQUE == "minimale":
     import minimale
     Amas, verifie = minimale.Minimale, minimale.verifie
+elif POLITIQUE == "locale":
+    import localite as _l
+    Amas, verifie = _l.Locale, _l.verifie
 elif POLITIQUE == "reservation":
     Amas, verifie = Reservation, verifie_reservation
 else:

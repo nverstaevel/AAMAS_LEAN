@@ -710,3 +710,65 @@ Non couvert :
 - le progrès ;
 - le nombre de tours de messages par pas : si la chaîne n'est pas parcourue avant la décision,
   la priorité arrive en retard, mais sans danger, la sûreté venant de D1, D6 et D15.
+
+## Politique locale (`localite.py`)
+
+Chaque drone ne voit que ses voisins sur le réseau, à moins de `PERC` points pour la perception
+et de `COMM` points pour la communication. Le reste lui arrive par messages, un saut par tour,
+`TOURS` tours par pas. Il stocke son registre (D15), ses croyances, ses demandes, et les buts
+qu'il sait occupés. Les contraintes sont celles de la théorie :
+
+- **dépendre et arriver** (D15) ;
+- **déclarations de départ** (D15) : un propriétaire n'arrive qu'après avoir reçu la
+  déclaration de tous ;
+- **pas sûrs** : ensemble valide (D6) ;
+- **ne condamner personne** (D13).
+
+Les choix se font par criticité héritée (D16) : clé = ce qu'il reste à faire, plus on est près
+de finir plus on est critique ; à valeur égale, celui qui hérite passe avant. Un drone qui gêne
+le pas voulu d'un autre se dégage par un pas libre (D12).
+
+**Ajouté en Lean pendant l'écriture.** Au premier essai, 111 pas comptaient un drone
+réellement coupé de son but. Au départ, personne n'est inscrit, et un propriétaire pouvait
+arriver avant de recevoir la demande d'un drone qu'il coupait. Les **déclarations** corrigent
+ce défaut, démontrées avant d'être codées : `declares_pas`, `declares_invariants`,
+`declares_depart`. Chaque drone déclare au départ à chaque propriétaire s'il passera par son
+but, et se croit inscrit dès l'envoi.
+
+**Corrigé dans le code pendant l'écriture**, chaque fois après une trace :
+
+- le groupe de D13 est le même avant et après le pas (le drone et ses 2 voisins les plus
+  proches) ; c'est un choix permis, D13 valant pour tout groupe ;
+- l'héritage par le registre joue dès l'inscription, comme dans `Bloque` (le code le
+  restreignait au moment de l'arrivée) ;
+- l'arbitrage se fait par ensemble valide dans l'ordre de criticité, et non par la règle de
+  réservation (D1) ; un drone y perdait contre un voisin qui ne pouvait pas bouger lui-même ;
+- le dégagement de D12 se fait aussi pour le plus critique, si son pas est refusé.
+
+Sur les 30 problèmes d'étude par configuration :
+
+| version | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total |
+|---|---|---|---|---|
+| politique minimale (globale) | 17,8 / 34,5 / 77,3 | 212,8 / 347,7 / 579,9 | 540,0 / 714,0 / 928,6 | 3 453 |
+| réservation seule | | | | 3 568 |
+| locale, `COMM` = 10 points | 36,8 / 82,3 / 139,5 | 397,4 / 593,2 / 800,0 | 800,0 / 1000,0 / 1200,0 | 5 049 |
+| locale, `COMM` = 30 points | 23,6 / 79,0 / 139,5 | 273,7 / 376,8 / 633,3 | 616,7 / 783,3 / 1005,2 | 3 931 |
+| locale, communication sans limite | 23,6 / 79,0 / 139,5 | 240,2 / 363,7 / 627,8 | 576,6 / 746,4 / 991,6 | 3 788 |
+
+Aucune collision et **aucun écart à la théorie**, dans tous les cas, y compris pour la
+vérification d'en haut de D11, D13 et D15.
+
+**Bilan.**
+
+1. *Le prix de la communication.* Avec 10 points de portée, aucun drone n'arrive sur
+   `shibuya` : le réseau des drones est coupé en morceaux, les déclarations n'atteignent pas
+   tous les propriétaires, et un propriétaire n'arrive qu'après les avoir toutes. C'est le prix
+   exact de la sûreté sans connaissance globale. Un drone qu'on n'a jamais entendu peut
+   dépendre de vous.
+2. *Le prix de la politique.* Même sur `3x3`, où la portée ne joue pas, et même sans limite de
+   communication, le coût est bien plus haut que celui de la politique minimale. Les verrous
+   sont plus stricts que D11. Un drone s'inscrit chez tous les propriétaires des buts sur son
+   plus court chemin, même s'il pourrait passer ailleurs. Un propriétaire attend donc des
+   dépendants lointains. Par ailleurs, il n'y a pas de poussée.
+
+Non couvert : le progrès ; le choix des groupes de D13 ; la limite de 100 pas.

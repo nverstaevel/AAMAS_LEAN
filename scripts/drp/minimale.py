@@ -82,14 +82,14 @@ class Minimale:
                         file.append(e)
         return tuple(groupe)
 
-    def condamne(self, y, d):
+    def condamne(self, y, d, groupe=None):
         """`Condamne` (D13) : aucune configuration joignable par le groupe, ses membres
         bougeant entre eux sans conflit (`PasDans`), ne met d sur son but. Exploration au
         plus ETATS configurations, d'abord celles où d est le plus près de son but ; si la
         borne est atteinte, d n'est pas déclaré condamné."""
         if self.arrive(y, d):
             return False
-        groupe = self.gene(y, d)
+        groupe = tuple(groupe) if groupe is not None else self.gene(y, d)
         fixes = [y[e] for e in range(self.n) if self.arrive(y, e)]
         cle = (tuple(y[e] for e in groupe), groupe, tuple(fixes))
         if cle in self._condamne:

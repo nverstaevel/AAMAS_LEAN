@@ -61,6 +61,10 @@ Résultats :
   évité). Si deux buts se coupent mutuellement, aucun ordre ne convient.
   Forme restreinte (`jamais_coupe_pour`) : l'ordre n'a à être sûr que pour les drones qui
   peuvent encore arriver.
+* **D10** (`ordre_local`, `arrivees_locales`, `plus_critique_avance`, `une_seule_criticite`) :
+  une seule criticité pour tous, le rang dans l'ordre sûr. Chaque drone vérifie seul que son
+  pas garde l'ordre sûr ; les conflits se règlent par D1 avec ce rang ; le plus critique
+  avance dès que son point est libre, et personne n'est coupé.
 
 Non couvert ici :
 * l'existence d'une poussée à chaque pas (D8), vérifiée en Python ;
@@ -660,6 +664,106 @@ theorem jamais_coupe_pour (V : E.Drone → Prop) (x : E.Drone → R.Point)
   accessible_mono E (fun a ha => ho a d hv ha hd) (hs d hv hd)
 
 end Ordre
+
+/-! ## D10 : une seule criticité, le rang dans l'ordre sûr
+
+Tous les drones suivent la même règle, servi ou non. La criticité d'un drone est son rang
+`o` dans un ordre sûr (D9) : plus il doit arriver tôt, plus il est critique.
+
+* Chaque drone **propose** un pas qui garde son propre accès à son but en évitant les buts
+  des drones qui le précèdent (`ProposeSurPour`), et ne propose d'entrer sur son but que si
+  tous ceux qui le précèdent sont arrivés (`ArriveeEnOrdre`).
+* Les conflits entre propositions se règlent par la règle de D1, avec un rang de priorité
+  qui suit la criticité (`RangSelon`).
+
+Résultats :
+* `ordre_local` : l'ordre sûr ne porte, pour chaque drone, que sur sa propre position. Des
+  propositions sûres chacune donnent un ordre sûr, quel que soit l'arbitrage : chaque drone
+  le vérifie seul, avec son but et ceux des drones qui le précèdent.
+* `arrivees_locales` : des arrivées proposées dans l'ordre restent dans l'ordre.
+* `plus_critique_avance` : le plus critique avance dès que son point visé est libre : il gagne
+  tous les conflits. C'est la règle « aider le plus critique » de `Criticite`.
+* `une_seule_criticite` : la règle complète garde, d'un pas à l'autre, l'absence de conflit,
+  l'ordre sûr, les arrivées dans l'ordre, et aucun drone qui peut encore arriver n'est coupé.
+
+Non couvert : que le plus critique trouve toujours son point libre (il peut attendre derrière
+un drone qui ne peut pas bouger : D4), donc le progrès ; la poussée de D8 reste le moyen de le
+faire avancer. Le calcul de l'ordre et la limite de 100 pas (qui définit `V`). -/
+
+section UneCriticite
+
+variable (o : E.Drone → Nat)
+
+/-- Chaque proposition de mouvement d'un drone de `V` garde son accès à son but en évitant
+les buts des drones qui le précèdent. -/
+def ProposeSurPour (V : E.Drone → Prop) (x prop : E.Drone → R.Point) : Prop :=
+  ∀ d, V d → prop d ≠ x d → prop d ≠ E.but d →
+    Accessible E (fun a => o a < o d) (prop d) (E.but d)
+
+/-- Un drone ne propose d'entrer sur son but que si tous ceux qui le précèdent sont arrivés. -/
+def ArriveeEnOrdre (x prop : E.Drone → R.Point) : Prop :=
+  ∀ d, prop d = E.but d → x d ≠ E.but d → ∀ a, o a < o d → x a = E.but a
+
+/-- Le rang de priorité de D1 suit la criticité : plus critique, plus prioritaire. -/
+def RangSelon : Prop := ∀ a b, o a < o b → E.rang b < E.rang a
+
+/-- **D10 (localité)** : des propositions sûres chacune pour l'ordre donnent des positions
+où l'ordre est sûr, quel que soit le choix de ceux qui bougent. -/
+theorem ordre_local (V : E.Drone → Prop) (x y prop : E.Drone → R.Point)
+    (hs : OrdreSurPour E o V x) (hp : ProposeSurPour E o V x prop)
+    (hy : ∀ d, y d = x d ∨ y d = prop d) : OrdreSurPour E o V y := by
+  intro d hv hd
+  rcases hy d with h | h
+  · rw [h] at hd ⊢
+    exact hs d hv hd
+  · by_cases hm : prop d = x d
+    · rw [h, hm] at hd ⊢
+      exact hs d hv hd
+    · rw [h] at hd ⊢
+      exact hp d hv hm hd
+
+/-- **D10 (arrivées)** : des arrivées proposées dans l'ordre restent dans l'ordre, quel que
+soit le choix de ceux qui bougent. -/
+theorem arrivees_locales (hinj : ∀ a b, o a = o b → a = b) (x y prop : E.Drone → R.Point)
+    (ho : ArriveesEnOrdre E o x) (hperm : Permise E x prop) (ha : ArriveeEnOrdre E o x prop)
+    (hy : ∀ d, y d = x d ∨ y d = prop d) : ArriveesEnOrdre E o y := by
+  refine arrivees_en_ordre_pas E o hinj x y ho (fun a hxa => ?_) (fun d hyd hxd => ?_)
+  · rcases hy a with h | h
+    · rw [h]; exact hxa
+    · rw [h, (hperm a).2 hxa]; exact hxa
+  · rcases hy d with h | h
+    · exact absurd (h ▸ hyd) hxd
+    · exact ha d (h ▸ hyd) hxd
+
+/-- **D10 (aide au plus critique)** : avec un rang qui suit la criticité, le plus critique
+avance dès que son point visé n'est en conflit avec la position d'aucun autre drone. -/
+theorem plus_critique_avance (hr : RangSelon E o) (x prop : E.Drone → R.Point) (d : E.Drone)
+    (hmin : ∀ d', d' ≠ d → o d < o d')
+    (hlibre : ∀ d', d' ≠ d → ¬ R.conflit (prop d) (x d')) :
+    deplacer E x prop d = prop d := by
+  have hav : Avance E x prop d := ⟨hlibre, fun d' hne _ => hr d d' (hmin d' hne)⟩
+  unfold deplacer
+  simp [hav]
+
+/-- **D10 (la règle complète)** : partant de positions sans conflit, avec un ordre sûr pour
+les drones de `V` et des arrivées dans l'ordre, un pas de la règle (propositions permises et
+sûres pour l'ordre, arrivées dans l'ordre, arbitrage de D1) garde ces trois propriétés, et
+aucun drone de `V` n'est coupé de son but. -/
+theorem une_seule_criticite (hinj : ∀ a b, o a = o b → a = b) (V : E.Drone → Prop)
+    (x prop : E.Drone → R.Point) (h0 : SansConflit E x) (hs : OrdreSurPour E o V x)
+    (ho : ArriveesEnOrdre E o x) (hperm : Permise E x prop)
+    (hp : ProposeSurPour E o V x prop) (ha : ArriveeEnOrdre E o x prop) :
+    SansConflit E (deplacer E x prop) ∧ OrdreSurPour E o V (deplacer E x prop) ∧
+    ArriveesEnOrdre E o (deplacer E x prop) ∧
+    ∀ d, V d → deplacer E x prop d ≠ E.but d →
+      Accessible E (fun a => deplacer E x prop a = E.but a) (deplacer E x prop d) (E.but d) := by
+  have hy := deplacer_ou E x prop
+  have hs' := ordre_local E o V x _ prop hs hp hy
+  have ho' := arrivees_locales E o hinj x _ prop ho hperm ha hy
+  refine ⟨surete E x prop h0, hs', ho', fun d hv hd => ?_⟩
+  exact jamais_coupe_pour E o V _ hs' (fun a d' _ h1 h2 => ho' a d' h1 h2) d hv hd
+
+end UneCriticite
 
 end Drones
 end AMAS

@@ -22,6 +22,8 @@ FENETRE = 2          # route proche du servi : jusqu'au 2e nœud
 ORDRE = os.environ.get("ORDRE", "1") == "1"   # D9 : garder un ordre sûr des arrivées
 PERDUS = os.environ.get("PERDUS", "1") == "1"  # écarter ceux qui ne peuvent plus arriver
 LIMITE = 100         # pas de l'épisode (hors théorie)
+D10 = os.environ.get("D10", "0") == "1"       # une seule criticité (D10) : essai, non retenu par défaut
+ENGAGE = os.environ.get("ENGAGE", "0") == "1"  # D10 : s'engager seulement après ceux qui précèdent
 PROFONDEUR = 8       # longueur maximale d'une chaîne de poussée
 
 
@@ -304,6 +306,8 @@ class Pousse:
                 continue
             if not self.engagement_ok(pos, fixe, e, s):
                 continue
+            if D10 and not self.poussee_d10(pos, e, s):
+                continue
             f2 = dict(fixe)
             f2[e] = s
             r = self.pousser(pos, f2, eviter, prof - 1)
@@ -341,10 +345,111 @@ class Pousse:
                     vu = True
         return True
 
+    # --- D10 : une seule criticité ------------------------------------------------------
+    def rangs(self, pos):
+        """Criticité de D10 : le rang dans l'ordre sûr (0 = le plus critique). Arrivés d'abord,
+        puis engagés (ils ne peuvent plus que finir), puis l'ordre sûr des autres, puis les
+        perdus (hors de V)."""
+        arr = [d for d in range(self.n) if self.arrive(pos, d)]
+        eng = sorted((d for d in range(self.n) if self.engage(pos, d) and not self.arrive(pos, d)),
+                     key=lambda d: (self.reste(pos, d), d))
+        per = [d for d in range(self.n) if self.perdu(pos, d) and d not in eng]
+        reste = [d for d in range(self.n) if d not in arr and d not in eng and d not in per]
+        o = self.ordre_sur(pos)
+        if o is None:                          # pas d'ordre sûr : le plus court d'abord
+            o = sorted(reste, key=lambda d: (self.reste(pos, d, self.dist(self.but[d], frozenset())), d))
+        liste = arr + eng + o + per
+        return {d: i for i, d in enumerate(liste)}, set(per)
+
+    def bloque_d10(self, pos, d, rang):
+        """Buts à éviter pour d (`ProposeSurPour`) : ceux des drones qui le précèdent. Seule
+        exception, hors de D9 : un drone qui précède un engagé sur la même arête traverse son
+        but avant lui."""
+        return frozenset(self.but[e] for e in range(self.n)
+                         if e != d and rang[e] < rang[d] and self.but[e] != self.but[d]
+                         and not self.devant(pos, d, e))
+
+    def propose_d10(self, pos, d, rang, perdus):
+        """Proposition de d : un pas sur un plus court chemin qui évite les buts des drones
+        qui le précèdent (donc sûr pour l'ordre), et le but seulement si tous ceux qui le
+        précèdent sont arrivés (`ArriveeEnOrdre`). Sinon, attendre."""
+        g = self.but[d]
+        if self.arrive(pos, d):
+            return pos[d]
+        if d in perdus:                        # hors de V : aucune condition d'ordre
+            occ = frozenset(self.but[e] for e in range(self.n) if e != d and self.arrive(pos, e))
+            dist = self.dist(g, occ - {g})
+        else:
+            dist = self.dist(g, self.bloque_d10(pos, d, rang))
+        r = self.reste(pos, d, dist)
+        if r >= K:
+            return pos[d]
+        self.dist_d10[d] = dist
+        y = list(pos)
+        for s in sorted((s for s in self.R.succ[pos[d]] if dist.get(s) == r - 1), key=str):
+            y[d] = s
+            # s'engager vers son but (ou y entrer) : seulement une fois arrivés ou engagés tous
+            # ceux qui précèdent (ArriveeEnOrdre ; l'engagé passe devant les autres)
+            if ENGAGE and d not in perdus and not self.engage(pos, d) and self.engage(y, d) and \
+                    not all(self.engage(pos, e) for e in range(self.n) if rang[e] < rang[d]):
+                continue
+            if s == ("n", g) and d not in perdus and \
+                    not all(self.arrive(pos, e) for e in range(self.n) if rang[e] < rang[d]):
+                continue                       # ArriveeEnOrdre, à la lettre
+            return s
+        return pos[d]
+
+    def poussee_d10(self, pos, e, s):
+        """Un drone poussé obéit aussi à D10 : son point garde son accès à son but en évitant
+        les buts de ceux qui le précèdent, et il n'entre sur son but qu'après eux."""
+        rang, perdus = self.rang_d10, self.perdus_d10
+        if e in perdus or s == pos[e]:
+            return True
+        g = self.but[e]
+        if s == ("n", g):
+            return all(self.arrive(pos, a) for a in range(self.n) if rang[a] < rang[e])
+        return self.accessible(s, g, self.bloque_d10(pos, e, rang))
+
+    def autres_d10(self, pos, fixe):
+        """Les drones hors de la poussée : chacun propose (D10), et les conflits se règlent
+        par la règle de D1 avec le rang de criticité, après les points fixés par la poussée."""
+        R, n = self.R, self.n
+        rang, perdus = self.rang_d10, self.perdus_d10
+        autres = [d for d in range(n) if d not in fixe and not self.arrive(pos, d)]
+        self.dist_d10 = {}
+        prop = {d: self.propose_d10(pos, d, rang, perdus) for d in autres}
+        self.prop_d10 = dict(prop)
+        for d in sorted(autres, key=lambda d: rang[d]):   # du plus critique au moins critique
+            s = prop[d]
+            if s == pos[d]:
+                continue
+            if any(s in R.conf[q] for q in fixe.values()):
+                continue
+            # NCS « face-à-face à venir » (D4) : ne pas entrer sur une arête occupée en sens
+            # inverse, ni visée en sens inverse par un plus critique déjà retenu, ni prise en
+            # sens inverse par la route du servi (le plus critique)
+            if not self.sens_ok(pos, s, d, fixe):
+                continue
+            # NCS « carrefour » (D4 sur un nœud) : n'entrer dans la zone d'un nœud que si
+            # personne n'y est ni n'y entre avant soi, et si l'arête de sortie n'est pas
+            # occupée en sens inverse
+            if d in self.dist_d10 and not self.verrou_ok(pos, d, s, fixe, self.dist_d10[d]):
+                continue
+            if any(pos[e] in R.conf[s] for e in range(n) if e != d):
+                continue                       # D1 : point libre
+            if any(e != d and prop[e] != pos[e] and prop[e] in R.conf[s] and rang[e] < rang[d]
+                   for e in autres):
+                continue                       # D1 : perd contre un plus critique
+            fixe[d] = s
+
     # --- un pas ------------------------------------------------------------------------
     def decide(self, pos):
         R, n = self.R, self.n
-        if self.servi is None or self.arrive(pos, self.servi) or self.perdu(pos, self.servi) or \
+        if D10:
+            self.rang_d10, self.perdus_d10 = self.rangs(pos)
+            vivants = [d for d in range(n) if not self.arrive(pos, d) and d not in self.perdus_d10]
+            self.servi = min(vivants, key=lambda d: self.rang_d10[d]) if vivants else None
+        elif self.servi is None or self.arrive(pos, self.servi) or self.perdu(pos, self.servi) or \
                 (ORDRE and not self.engage(pos, self.servi)
                  and any(self.engage(pos, d) and not self.arrive(pos, d) for d in range(n))):
             self.servi = self.choisir_servi(pos)
@@ -395,6 +500,8 @@ class Pousse:
                                     continue
                                 if not self.sens_ok(pos, m, e, f) or not self.engagement_ok(pos, f, e, m):
                                     continue
+                                if D10 and not self.poussee_d10(pos, e, m):
+                                    continue
                                 g = dict(f)
                                 g[e] = m
                                 g = self.pousser(pos, g, eviter, PROFONDEUR)
@@ -411,6 +518,13 @@ class Pousse:
                             continue
                         fixe, pousse_ok = f, "attente"
                         break
+        if D10:
+            self.autres_d10(pos, fixe)
+            prop = [fixe.get(d, pos[d]) for d in range(n)]
+            B = {d for d in fixe if fixe[d] != pos[d]}
+            y = [prop[d] if d in B else pos[d] for d in range(n)]
+            self.t += 1
+            return y, prop, B, pousse_ok
         # zone de la route proche du servi, que les autres évitent
         proche = set()
         if p is not None and not self.arrive(pos, p):
@@ -463,6 +577,17 @@ def verifie(R, A, pos, prop, B, y, pousse_ok):
         for e in range(d + 1, n):
             if y[e] in R.conf[y[d]]:
                 ecarts.append("conflit")
+    if D10:
+        rang, perdus = A.rang_d10, A.perdus_d10
+        for d in B:
+            if d in perdus or y[d] == ("n", A.but[d]):
+                continue
+            if not A.accessible(y[d], A.but[d], A.bloque_d10(pos, d, rang)):
+                ecarts.append("D10:proposition_non_sure")
+        for d in B:
+            if y[d] == ("n", A.but[d]) and d not in perdus and \
+                    not all(pos[e] == ("n", A.but[e]) for e in range(n) if rang[e] < rang[d]):
+                ecarts.append("D10:arrivee_hors_ordre")
     if ORDRE and A.ordre_sur(list(y)) is None:
         ecarts.append("D9:sans_ordre_sur")
     if A.servi is not None and pousse_ok == "attente":

@@ -1,119 +1,125 @@
 {
  "map_3x3 2": {
   "problemes": 30,
-  "cout_moyen": 18.0,
-  "part_des_drones_arrives": 1.0,
+  "cout_moyen": 29.0,
+  "part_des_drones_arrives": 0.967,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:attente_un_pas": 2
+   "D8:poussee_impossible": 168
   },
   "bloques_a_la_fin": 0,
   "secondes_par_episode": 0.01
  },
  "map_3x3 3": {
   "problemes": 30,
-  "cout_moyen": 28.8,
-  "part_des_drones_arrives": 1.0,
+  "cout_moyen": 45.2,
+  "part_des_drones_arrives": 0.967,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:attente_un_pas": 1
+   "D8:attente_un_pas": 1,
+   "D8:poussee_impossible": 239
   },
   "bloques_a_la_fin": 0,
   "secondes_par_episode": 0.01
  },
  "map_3x3 4": {
   "problemes": 30,
-  "cout_moyen": 65.4,
-  "part_des_drones_arrives": 0.933,
+  "cout_moyen": 127.4,
+  "part_des_drones_arrives": 0.8,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:attente_un_pas": 3,
-   "D8:poussee_impossible": 163
+   "D8:poussee_impossible": 838,
+   "D9:sans_ordre_sur": 32,
+   "D8:attente_un_pas": 2
   },
   "bloques_a_la_fin": 0,
   "secondes_par_episode": 0.01
  },
  "map_aoba01 4": {
   "problemes": 30,
-  "cout_moyen": 197.7,
-  "part_des_drones_arrives": 0.833,
+  "cout_moyen": 201.2,
+  "part_des_drones_arrives": 0.783,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:attente_un_pas": 8,
-   "D8:poussee_impossible": 157
+   "D8:poussee_impossible": 291,
+   "D8:attente_un_pas": 7,
+   "D9:sans_ordre_sur": 25
   },
   "bloques_a_la_fin": 0,
-  "secondes_par_episode": 0.03
+  "secondes_par_episode": 0.02
  },
  "map_aoba01 6": {
   "problemes": 30,
-  "cout_moyen": 323.0,
-  "part_des_drones_arrives": 0.761,
+  "cout_moyen": 317.4,
+  "part_des_drones_arrives": 0.717,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:poussee_impossible": 496,
-   "D8:attente_un_pas": 9
+   "D9:sans_ordre_sur": 217,
+   "D8:attente_un_pas": 8,
+   "D8:poussee_impossible": 469
+  },
+  "bloques_a_la_fin": 0,
+  "secondes_par_episode": 0.04
+ },
+ "map_aoba01 8": {
+  "problemes": 30,
+  "cout_moyen": 512.8,
+  "part_des_drones_arrives": 0.554,
+  "collisions": 0,
+  "pas_infideles": 0,
+  "ecarts_aux_theoremes": {
+   "D9:sans_ordre_sur": 480,
+   "D8:poussee_impossible": 600,
+   "D8:attente_un_pas": 12
   },
   "bloques_a_la_fin": 0,
   "secondes_par_episode": 0.05
  },
- "map_aoba01 8": {
+ "map_shibuya 8": {
   "problemes": 30,
-  "cout_moyen": 524.8,
-  "part_des_drones_arrives": 0.629,
+  "cout_moyen": 516.8,
+  "part_des_drones_arrives": 0.662,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:poussee_impossible": 452,
-   "D9:sans_ordre_sur": 113,
-   "D8:attente_un_pas": 51
+   "D9:sans_ordre_sur": 59,
+   "D8:poussee_impossible": 99,
+   "D8:attente_un_pas": 5
   },
   "bloques_a_la_fin": 0,
   "secondes_par_episode": 0.07
  },
- "map_shibuya 8": {
-  "problemes": 30,
-  "cout_moyen": 495.2,
-  "part_des_drones_arrives": 0.758,
-  "collisions": 0,
-  "pas_infideles": 0,
-  "ecarts_aux_theoremes": {
-   "D8:poussee_impossible": 113,
-   "D8:attente_un_pas": 6
-  },
-  "bloques_a_la_fin": 0,
-  "secondes_par_episode": 0.11
- },
  "map_shibuya 10": {
   "problemes": 30,
-  "cout_moyen": 661.7,
-  "part_des_drones_arrives": 0.67,
+  "cout_moyen": 706.9,
+  "part_des_drones_arrives": 0.53,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:poussee_impossible": 168,
-   "D8:attente_un_pas": 20
+   "D8:poussee_impossible": 262,
+   "D8:attente_un_pas": 17,
+   "D9:sans_ordre_sur": 37
   },
   "bloques_a_la_fin": 0,
-  "secondes_par_episode": 0.17
+  "secondes_par_episode": 0.1
  },
  "map_shibuya 12": {
   "problemes": 30,
-  "cout_moyen": 855.1,
-  "part_des_drones_arrives": 0.564,
+  "cout_moyen": 891.3,
+  "part_des_drones_arrives": 0.458,
   "collisions": 0,
   "pas_infideles": 0,
   "ecarts_aux_theoremes": {
-   "D8:poussee_impossible": 306,
-   "D8:attente_un_pas": 12,
-   "D9:sans_ordre_sur": 27
+   "D8:poussee_impossible": 266,
+   "D8:attente_un_pas": 22,
+   "D9:sans_ordre_sur": 139
   },
   "bloques_a_la_fin": 0,
-  "secondes_par_episode": 0.25
+  "secondes_par_episode": 0.13
  }
 }

@@ -407,3 +407,63 @@ plus (`shibuya`, 12 drones), en Python.
 
 Le jeu de problèmes caché de la compétition peut différer (cartes, nombres de drones) ; cette
 mesure ne porte que sur les trois cartes et les configurations publiques.
+
+## D10 : une seule criticité, le rang dans l'ordre sûr (`AMAS/Drones.lean`)
+
+Tous les drones suivent la même règle, servi ou non. Leur criticité est leur rang dans un
+ordre sûr (D9). Chaque drone propose un pas qui garde son propre accès à son but en évitant
+les buts de ceux qui le précèdent, et n'entre sur son but que si tous ceux-là sont arrivés.
+Les conflits se règlent par la règle de D1, avec ce rang comme priorité.
+
+| résultat | énoncé |
+|---|---|
+| `ordre_local` | l'ordre sûr ne porte, pour chaque drone, que sur sa propre position : des propositions sûres chacune donnent un ordre sûr, quel que soit l'arbitrage |
+| `arrivees_locales` | des arrivées proposées dans l'ordre restent dans l'ordre |
+| `plus_critique_avance` | le plus critique avance dès que son point visé est libre (« aider le plus critique ») |
+| `une_seule_criticite` | un pas de la règle garde l'absence de conflit, l'ordre sûr et les arrivées dans l'ordre ; aucun drone qui peut encore arriver n'est coupé |
+
+Ce que cela remplace dans `pousse.py` : l'ordre de passage des drones non servis (par
+distance restante) et le rang au hasard de la réservation. Les règles écrites à la main
+(route proche du servi, sens, verrou de nœud) ne sont pas dans D10 : elles servent le
+progrès, pas la sûreté, et devront être soit retirées, soit écrites comme des situations non
+coopératives réglées par ce rang.
+
+Non couvert : le progrès (le plus critique peut attendre derrière un drone bloqué, D4 ; la
+poussée de D8 reste le moyen de le faire avancer), le calcul de l'ordre, la limite de 100 pas.
+
+### D10 dans `pousse.py` (option `D10=1`, essai, non retenue par défaut)
+
+- **Criticité** : le rang dans l'ordre sûr (arrivés, engagés, ordre sûr, perdus).
+- **Servi** : le plus critique, à chaque pas ; la poussée de D8 le fait avancer.
+- **Les autres** proposent un pas sur un plus court chemin qui évite les buts de ceux qui les
+  précèdent, et n'entrent sur leur but qu'après eux. Les conflits se règlent par D1 avec le
+  rang.
+- **Les règles écrites à la main**, retirées puis réécrites comme situations non coopératives
+  réglées par le rang :
+  - *face-à-face à venir* (D4 sur une arête) : ne pas entrer sur une arête occupée en sens
+    inverse, ni visée en sens inverse par un plus critique, ni prise en sens inverse par la
+    route du servi ;
+  - *carrefour* (D4 sur un nœud) : n'entrer dans la zone d'un nœud que si personne n'y est ni
+    n'y entre avant soi, et si l'arête de sortie n'est pas occupée en sens inverse.
+  Ces règles ne font que restreindre les propositions (attendre est toujours sûr) : D10 tient.
+  La route proche du servi n'a pas été remise.
+
+Sur les 30 problèmes d'étude par configuration :
+
+| version | total des coûts moyens | écarts à D10 |
+|---|---|---|
+| règle retenue (D9, sans D10) | **3 170** | (non vérifiés) |
+| D10 sans les règles à la main | 3 263 sur 10 problèmes, face-à-face nombreux | — |
+| D10, avec engagement seulement après ceux qui précèdent (`ENGAGE=1`) | 3 394 | quelques-uns |
+| D10, poussées non vérifiées par D10 | 3 244 | 43 propositions non sûres (toutes de drones poussés), 13 arrivées hors ordre |
+| **D10 à la lettre** (poussées vérifiées, arrivées après ceux qui précèdent) | 3 348 | **aucun** |
+
+Aucune collision dans tous les cas.
+
+**Bilan.** La règle D10 à la lettre fonctionne, est entièrement couverte (aucun écart), mais
+coûte 6 % de plus que la règle retenue, surtout sur `3x3` (2 drones : 29,0 contre 18,0). La
+cause est dans la théorie : `Accessible` interdit de **traverser** le but d'un drone qui
+précède, même avant qu'il y soit arrivé. Un drone poussé devant le servi ne peut donc pas
+passer par le but du servi, ce que la règle retenue autorise (c'était le premier défaut corrigé
+à 2 drones). Pour que D10 ne coûte rien, il faut affiner D9 : permettre de traverser un but
+encore libre quand on y passe avant son propriétaire.

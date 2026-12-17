@@ -108,6 +108,10 @@ Résultats :
   inverse, chacun d'un bout à l'autre, ne s'y trouvent jamais en même temps : l'un en sort
   avant que l'autre n'y entre. Hypothèse : aucun croisement de face non détecté (vérifié
   sur les cartes par `cartes.py`).
+* **D22** (`division_point`, `division_zone`, `division_arrivee`, `couloir_general`,
+  `division_couloir`, `borne_cardinale`, `certificat`) : la borne de la recherche est une
+  garantie. Chaque division de la recherche par conflits est complète, la borne d'un nœud est
+  valide, et le minimum de la frontière minore le coût optimal.
 * **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
   locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
   messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la

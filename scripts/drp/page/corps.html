@@ -1,0 +1,70 @@
+<div class="page">
+  <header>
+    <span class="eyebrow">Théorie des AMAS · application 24 · DRP Challenge et preuve en Lean 4</span>
+    <h1>Des drones livreurs qui coopèrent par leur surcoût</h1>
+    <p class="lede">Des drones livrent chacun un colis sur un réseau de couloirs aériens. Deux drones trop proches entrent en collision, et l'épisode s'arrête. Chaque drone connaît une seule chose des autres : <strong>combien leur présence lui fait perdre</strong>. C'est sa criticité. Une seule règle les fait coopérer : un groupe de drones ne change ses plans que si la somme de leurs criticités baisse. <strong>Peut-on approcher l'optimum ainsi, et le garantir ?</strong></p>
+    <div class="links">
+      <a href="#simulation">La simulation</a><a href="#regle-title">La règle</a><a href="#exemple-title">Un exemple</a><a href="#props-title">Ce qui est prouvé</a><a href="#s-face-a-l-optimum">Face à l'optimum</a>
+      <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Drones.lean" target="_blank" rel="noopener">Drones.lean</a><a href="https://github.com/DrpChallenge/main" target="_blank" rel="noopener">Le DRP Challenge</a><a href="https://nverstaevel.github.io/AAMAS_LEAN/applications.html">Les autres applications</a>
+    </div>
+  </header>
+
+  <section id="simulation" class="jeu duel" aria-label="La simulation">
+    <div class="carte barre">
+      <div class="segs"><button type="button" id="b-pause">Pause</button><button type="button" id="b-neuf">Autre problème</button><button type="button" id="b-revoir">Rejouer</button><button type="button" id="b-couloir">Exemple : le couloir</button></div>
+      <div class="segs">
+        <label class="sous" for="s-carte">Carte</label><select id="s-carte" aria-label="Carte"></select>
+        <label class="sous" for="s-n">Drones</label><select id="s-n" aria-label="Nombre de drones"></select>
+      </div>
+    </div>
+    <div class="camps">
+      <div class="camp"><select id="s-0" aria-label="Politique de gauche"></select><div class="points" id="p-0"></div><div class="salle"><canvas id="c-0" role="img" aria-label="Carte de gauche : réseau, drones, plans"></canvas></div><div class="equipe" id="f-0"></div><p class="note etat" id="d-0"></p></div>
+      <div class="camp"><select id="s-1" aria-label="Politique de droite"></select><div class="points" id="p-1"></div><div class="salle"><canvas id="c-1" role="img" aria-label="Carte de droite : réseau, drones, plans"></canvas></div><div class="equipe" id="f-1"></div><p class="note etat" id="d-1"></p></div>
+    </div>
+    <div class="reglages">
+      <div class="carte">
+        <span class="sous">Afficher</span><div class="segs" id="g-vue" role="group" aria-label="Ce que montre la carte"></div>
+        <p class="note">Deux disques qui se touchent : deux drones à moins de 5, en conflit. Les pointillés : le plan réservé de chaque drone. Le carré : son but.</p>
+      </div>
+      <div class="carte">
+        <div class="ctl"><label for="r-vitesse">Vitesse</label><input type="range" id="r-vitesse" min="1" max="10" step="1" value="4"></div>
+        <p class="note" id="n-calcul">Chaque côté calcule dans son propre fil.</p>
+      </div>
+      <div class="carte">
+        <span class="sous">Somme des criticités, pas après pas</span>
+        <canvas id="c-somme" class="courbe" role="img" aria-label="Somme des criticités de chaque côté au fil des pas"></canvas>
+        <p class="note">Au départ, chacun reste sur place. Avec la règle de l'AMAS, chaque réparation la fait baisser, et rien ne la fait monter (D20). Trait plein : gauche ; tirets : droite.</p>
+      </div>
+    </div>
+    <div class="carte">
+      <span class="sous">Journal des réparations</span>
+      <ol class="journal" id="journal" aria-live="polite"></ol>
+    </div>
+  </section>
+
+  <section class="props" aria-labelledby="regle-title">
+    <h2 id="regle-title">Une criticité, une règle</h2>
+    <div class="paires">
+      <div><b>Le plan</b>Chaque drone réserve sa position à chaque pas futur, jusqu'au pas 100. Les plans réservés ne sont jamais en conflit : la sûreté tient à tout instant, quelles que soient les décisions (D17).</div>
+      <div><b>La criticité</b>Son surcoût : le coût de son plan moins le coût qu'il aurait seul sur la carte. Un drone qui file droit est à 0 ; un drone qui attend 6 pas est à 6 ; un drone qui n'arrive pas, à 100 moins son trajet seul.</div>
+      <div><b>La règle</b>Un groupe ne change ses plans que s'ils restent sans conflit et que <strong>la somme de leurs criticités baisse strictement</strong>. Comme cette somme est le coût total moins une constante, la baisser, c'est baisser le score (D20).</div>
+    </div>
+    <p>Les choix qui restent passent tous par la criticité. Le plus critique cherche d'abord seul un meilleur plan. S'il n'en trouve pas, il s'adjoint ses <strong>gêneurs</strong>, ceux dont les plans croisent le chemin qu'il prendrait seul ; en dernier recours, tous les drones encore en route. Le groupe cherche alors ses nouveaux plans : chacun à son tour, le plus critique d'abord, puis une recherche par conflits, où chaque conflit ouvre deux branches dont l'une contient forcément toute bonne solution (D22). À chaque pas, les réparations s'enchaînent tant que l'une baisse la somme, puis chacun avance d'un pas.</p>
+    <div class="table-wrap"><table class="fiche">
+      <tbody>
+        <tr><th scope="row">Agents</th><td>Les drones. Chacun tient son plan et ne le change que par une réparation de groupe.</td></tr>
+        <tr><th scope="row">Criticité</th><td>Coût du plan (pas d'arrivée, ou 100) moins coût seul (pas d'arrivée sans personne).</td></tr>
+        <tr><th scope="row">Situation non coopérative</th><td>Une criticité positive : un autre drone occupe le chemin, ou l'a coupé en arrivant sur son but.</td></tr>
+        <tr><th scope="row">Échanges</th><td>Les plans réservés (où sera chacun, à chaque pas) et les criticités.</td></tr>
+        <tr><th scope="row">Ce qui n'est pas local</th><td>La table des plans est commune, et le groupe de dernier recours contient tous les drones en route.</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="props" aria-labelledby="exemple-title">
+    <h2 id="exemple-title">Un exemple : le couloir</h2>
+    <p>Sur la carte aoba01, le drone 1 doit aller au nœud 12, et le drone 4 doit passer par ce nœud pour continuer sa route. Un drone arrivé reste sur son but : si le drone 1 arrive d'abord, le drone 4 ne passe plus par là. Au départ, chacun reste sur place, et tous sont à leur criticité la plus haute. Chacun replanifie seul, le plus critique d'abord, en évitant les plans déjà faits. Venu après le drone 1, le drone 4 ne trouve qu'un long détour : 29 pas de surcoût. Il est alors le plus critique, et forme un groupe avec son gêneur, le drone 1. Le groupe trouve mieux : le drone 1 cède le passage et arrive 28 pas plus tard, le drone 4 passe sans détour. La somme des criticités baisse de 29 à 28, et la règle l'accepte. Personne n'a écrit « laisse passer celui qui doit traverser ton but » : c'est la criticité qui le fait émerger. Le journal des réparations, sous la simulation, montre ces étapes.</p>
+    <p><button type="button" id="b-couloir-2">Voir cet exemple</button> La solution trouvée coûte 101 au total. La recherche avec la division par couloir (D21, D22) démontre qu'aucune ne fait mieux, sauf peut-être une solution où deux drones resteraient bloqués face à face dans une arête jusqu'à la fin, le seul cas que cette division ne couvre pas.</p>
+  </section>
+
+<!--SUITE-->
+</div>

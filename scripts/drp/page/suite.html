@@ -1,0 +1,57 @@
+  <section class="props" aria-labelledby="props-title">
+    <h2 id="props-title">Ce qui est prouvé, ce qui est mesuré</h2>
+    <p>Tout est démontré en Lean 4, sans Mathlib, dans <a href="https://github.com/nverstaevel/AAMAS_LEAN/blob/main/AMAS/Drones.lean" target="_blank" rel="noopener">Drones.lean</a>. Le modèle est celui de l'environnement officiel : chaque arête est découpée en points espacés d'au plus 5, la distance parcourue en un pas ; deux drones sont en conflit à moins de 5, à la fin d'un pas. Le simulateur de cette page rejoue la politique Python ligne à ligne : sur les 270 problèmes d'étude, il donne exactement les mêmes coûts.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Propriété</th><th scope="col">Théorème Lean</th><th scope="col">Portée</th></tr></thead>
+      <tbody>
+        <tr><td><strong>D17.</strong> Des plans permis et sans conflit à chaque pas suffisent à la sûreté ; un drone arrivé reste sur son but ; replanifier ne peut pas échouer</td><td class="lean">plans_valides, arrivee_tenue, inserer, garder_plan</td><td><span class="badge b-proved">Prouvé</span> pour tout réseau et tout nombre de drones</td></tr>
+        <tr><td><strong>D20.</strong> La somme des criticités est le coût total moins une constante. Une réparation ne touche que les plans du groupe, garde les plans valides et baisse cette somme : c'est une dynamique d'AMAS, et elle s'arrête</td><td class="lean">somme_criticites, reparations_locales, reparations_progres, reparations_potentiel, reparations_convergent</td><td><span class="badge b-proved">Prouvé</span> pour des coûts entiers et des plans valides</td></tr>
+        <tr><td><strong>D20.</strong> Si tout groupe peut se former, l'état où plus aucune réparation n'est possible est optimal</td><td class="lean">stable_optimal, optimum_atteint</td><td><span class="badge b-proved">Prouvé</span> si chaque groupe trouve son meilleur plan joint, ce qu'un budget de recherche ne garantit pas</td></tr>
+        <tr><td><strong>D21.</strong> Une arête est un couloir : deux drones qui la prennent en sens inverse ne s'y trouvent jamais ensemble</td><td class="lean">couloir</td><td><span class="badge b-proved">Prouvé</span> si aucun croisement de face n'échappe au test de collision ; vérifié sur les trois cartes</td></tr>
+        <tr><td><strong>D22.</strong> Chaque division de la recherche est complète : toute solution sans conflit est dans l'une des deux branches</td><td class="lean">division_point, division_zone, division_arrivee, couloir_general, division_couloir</td><td><span class="badge b-proved">Prouvé</span> ; le couloir ne couvre pas deux drones bloqués face à face jusqu'à la fin</td></tr>
+        <tr><td><strong>D22.</strong> La borne rendue par la recherche minore le coût optimal</td><td class="lean">borne_cardinale, certificat, depart, developper, ecarter, ameliorer</td><td><span class="badge b-proved">Prouvé</span> si le plan d'un drone seul sous contraintes est optimal (A* dans l'espace-temps)</td></tr>
+        <tr><td>Approcher l'optimum, sur les problèmes du concours</td><td class="lean">aucun</td><td><span class="badge b-measured">Mesuré</span> ci-dessous</td></tr>
+      </tbody></table></div>
+
+    <h3 id="s-les-politiques-comparees">Les politiques comparées</h3>
+    <p>Les 270 problèmes d'étude (graine 2000) : 30 par configuration du concours. Coût moyen par problème : le pas d'arrivée de chaque drone, ou 100 s'il n'arrive pas, comme dans le concours. Plus bas est meilleur.</p>
+<!--TABLE-->
+    <div class="notes"><ul>
+      <li><strong>Les groupes font l'essentiel du gain.</strong> La même règle, sans groupe, coûte 2 970,6 au total, contre 2 541,4 avec : un drone seul ne peut pas demander à un autre de s'écarter.</li>
+      <li><strong>Les priorités fixes ne sont pas sûres ici.</strong> Un drone peut voir son départ traversé par un plus prioritaire avant d'avoir bougé : 12 collisions sur 270 problèmes. Les plans de l'AMAS n'en ont aucune, parce que chaque réparation garde tous les plans sans conflit (D17).</li>
+      <li><strong>La réservation pas à pas est sûre, mais se bloque</strong> : sans plan, deux drones face à face dans une arête ne bougent plus (D4), et un tiers des drones n'arrive pas sur shibuya.</li>
+      <li>Ces chiffres sont mesurés une fois, sur les problèmes d'étude ; ce ne sont pas des problèmes réservés.</li>
+    </ul></div>
+
+    <h3 id="s-face-a-l-optimum">Face à l'optimum</h3>
+    <p>On ne connaît pas l'optimum, et on ne le calcule pas avec un solveur extérieur : on le borne avec la théorie. La recherche par conflits, lancée longtemps depuis la solution de la politique, rend une borne inférieure démontrée (D22). L'écart à l'optimum est au plus (politique − borne) / borne.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">Configuration</th><th scope="col">Politique</th><th scope="col">Borne démontrée</th><th scope="col">Écart à l'optimum, au plus</th></tr></thead>
+      <tbody>
+        <tr><td>3x3, 2 à 4 drones</td><td>17,3 · 25,8 · 35,3</td><td>les mêmes</td><td><strong>0 %</strong> : les 90 problèmes sont résolus à l'optimum</td></tr>
+        <tr><td>aoba01, 4 drones</td><td>154,7</td><td>149,4</td><td><strong>3,5 %</strong> (2,0 % avec le couloir)</td></tr>
+        <tr><td>aoba01, 6 drones</td><td>244,0</td><td>219,4</td><td><strong>11,2 %</strong> (8,5 % avec le couloir)</td></tr>
+        <tr><td>aoba01, 8 drones</td><td>384,5</td><td>311,9</td><td><strong>23,3 %</strong> (18,6 % avec le couloir)</td></tr>
+        <tr><td>shibuya, 8 drones</td><td>429,6</td><td>392,7 (coûts seuls)</td><td><strong>9,4 %</strong></td></tr>
+        <tr><td>shibuya, 10 drones</td><td>554,2</td><td>490,6 (coûts seuls)</td><td><strong>13,0 %</strong></td></tr>
+        <tr><td>shibuya, 12 drones</td><td>696,0</td><td>591,4 (coûts seuls)</td><td><strong>17,7 %</strong></td></tr>
+      </tbody></table></div>
+    <div class="notes"><ul>
+      <li><strong>Ce sont des majorants.</strong> L'écart réel est sans doute bien plus petit : en lançant la recherche 70 fois plus longtemps, on ne trouve mieux que la politique que sur quelques problèmes, et de moins de 1 % en moyenne.</li>
+      <li><strong>Sur shibuya, la borne est la plus simple</strong> : la somme des coûts seuls. L'écart garanti y est donc exactement la somme des criticités de la politique.</li>
+      <li><strong>Au classement du concours</strong>, trois équipes sont à égalité à 8 255 sur les 30 problèmes cachés, et la base apprise fournie par les organisateurs est à 11 383. Une version antérieure de cette approche, mesurée sur 30 problèmes réservés (graine 10 000), faisait 2 518, contre 3 359 pour cette base. Rapportée au classement, elle serait vers 8 560, soit 3,7 % au-dessus des premiers : sans doute pas l'optimum, mais à quelques pour cent.</li>
+    </ul></div>
+
+    <h3 id="s-ou-se-perd-le-cout">Où se perd le coût</h3>
+    <p>Presque tout l'écart restant vient des drones qui n'arrivent pas : un drone perdu coûte 100 au lieu de 35 à 80. Sur aoba01 avec 8 drones, ils font 58 points de surcoût par problème, sur 94. Aucun n'est perdu d'avance : il n'y a jamais deux buts en conflit, ni de chemin coupé par le but d'un seul autre. Le cas courant est un drone coupé par <strong>plusieurs</strong> buts : une fois les autres arrivés, leurs buts ferment tous ses chemins, et il aurait dû passer avant. Le faire passer d'abord, en planifiant les autres après lui, ne gagne pourtant que 3,4 points par problème sur aoba01 à 8 drones : ces drones ne se récupèrent pas par un simple changement de priorité.</p>
+
+    <h3 id="s-ce-qu-il-faut-retenir-honnetement">Ce qu'il faut retenir, honnêtement</h3>
+    <div class="notes"><ul>
+      <li><strong>Une seule règle, une seule criticité.</strong> Aucune règle propre aux drones : le surcoût porte toute la coopération, et la règle est celle de la dynamique des AMAS, avec la somme des criticités pour potentiel. La courbe de la simulation le montre : elle ne fait que baisser.</li>
+      <li><strong>Jamais de collision</strong>, sur toutes les mesures, parce que la sûreté est un théorème sur les plans (D17), pas une précaution.</li>
+      <li><strong>L'optimum est atteint sur les petites cartes</strong> et approché à quelques pour cent sur les grandes, avec une garantie démontrée, sans solveur.</li>
+      <li><strong>Ce n'est pas tout à fait local.</strong> La table des plans est commune, et le groupe de dernier recours contient tous les drones en route : c'est alors une décision collective. Une table répartie aux nœuds est prouvée (D18), mais n'a pas encore été remise dans ce cadre.</li>
+      <li><strong>Le budget limite l'optimalité.</strong> D20 garantit l'optimum si chaque groupe trouve son meilleur plan. La recherche d'un groupe s'arrête à 300 nœuds : au-delà, on s'arrête dans un minimum local, sans savoir s'il en existe un meilleur.</li>
+      <li><strong>Le classement n'est pas gagné.</strong> Les premières équipes font environ 3,7 % mieux, sans doute avec un planificateur central optimal.</li>
+    </ul></div>
+  </section>

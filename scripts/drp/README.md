@@ -1427,3 +1427,18 @@ Garanties sur les problèmes d'étude (graine 2000). L'écart est majoré par
 
 Sur shibuya, la recherche longue n'a pas été lancée : la borne est la plus simple, la somme des
 coûts seuls (D20), c'est-à-dire la somme des criticités comme écart.
+
+## La page du site (`docs/drp.html`, 17 décembre 2026)
+
+`page/` : `export.py` exporte les cartes (`cartes.js`) et les épisodes de référence de la
+politique Python (`etude-2000.json`). `coeur.js` est la politique temporelle portée en
+JavaScript, ligne à ligne. `essai.js` vérifie qu'elle donne les mêmes coûts que Python sur les
+270 problèmes d'étude : c'est le cas, problème par problème. Avec `autres`, il mesure aussi les
+politiques de comparaison (`comparaison.json`). `assemble.py` écrit la page, puis on lance
+`scripts/menu.py`.
+
+En portant le moteur, j'ai trouvé un défaut, corrigé dans les deux moteurs (`debut`) : un drone
+qui n'avait jamais changé de plan, et qui en changeait à partir du pas 2, recevait un plan
+décalé d'un pas. Les coûts de la politique de l'AMAS n'ont pas changé (0 problème sur 270),
+et l'essai dans l'environnement officiel ne montre toujours aucune collision ni aucun écart.
+Seule la variante sans groupe en était touchée.

@@ -58,6 +58,12 @@ class Temporelle:
         p = self.plan[d] if plan is None else plan
         return p[t] if t < len(p) else p[-1]
 
+    @staticmethod
+    def debut(plan, t):
+        """Les pas 0 … t − 1 d'un plan, prolongé par son dernier point s'il est plus court : un
+        nouveau plan qui part du pas t s'y raccorde sans décalage."""
+        return plan[:t] + [plan[-1]] * (t - len(plan))
+
     def cout(self, d, plan=None):
         """Pas d'arrivée du plan (il reste ensuite sur son but), ou 100."""
         p = self.plan[d] if plan is None else plan
@@ -207,7 +213,7 @@ class Temporelle:
 
         def plan_de(x, inter):
             p = self.planifier(x, t, pos[x], autres, inter)
-            return None if p is None else sauve[x][:t] + p
+            return None if p is None else self.debut(sauve[x], t) + p
 
         # première solution, par rang de criticité
         meilleur = None
@@ -217,7 +223,7 @@ class Temporelle:
             p = self.planifier(x, t, pos[x], autres + faits)
             if p is None:
                 break
-            self.plan[x] = sauve[x][:t] + p
+            self.plan[x] = self.debut(sauve[x], t) + p
             faits.append(x)
         if len(faits) == len(G):
             meilleur = (sum(self.cout(x) for x in G), {x: self.plan[x] for x in G})
@@ -352,7 +358,7 @@ class Temporelle:
             p = self.planifier(x, t, pos[x], fixes)
             if p is None:
                 continue
-            p = self.plan[x][:t] + p
+            p = self.debut(self.plan[x], t) + p
             for e in range(self.n):
                 if e in G or e in fixes or e in gene:
                     continue

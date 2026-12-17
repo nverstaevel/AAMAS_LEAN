@@ -1,0 +1,218 @@
+{
+ "map_3x3 2": {
+  "amas": {
+   "cout": 17.333333333333332,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 1
+  },
+  "seul": {
+   "cout": 17.333333333333332,
+   "arrives": 1,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 17.7,
+   "arrives": 1,
+   "collisions": 0
+  },
+  "reservation": {
+   "cout": 37.93333333333333,
+   "arrives": 0.8833333333333333,
+   "collisions": 0
+  },
+  "seuls": 17.266666666666666
+ },
+ "map_3x3 3": {
+  "amas": {
+   "cout": 25.766666666666666,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 1
+  },
+  "seul": {
+   "cout": 26.833333333333332,
+   "arrives": 1,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 27.066666666666666,
+   "arrives": 1,
+   "collisions": 0
+  },
+  "reservation": {
+   "cout": 104.86666666666666,
+   "arrives": 0.7000000000000001,
+   "collisions": 0
+  },
+  "seuls": 25.233333333333334
+ },
+ "map_3x3 4": {
+  "amas": {
+   "cout": 35.266666666666666,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 1
+  },
+  "seul": {
+   "cout": 59.333333333333336,
+   "arrives": 0.9333333333333333,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 76,
+   "arrives": 0.8916666666666667,
+   "collisions": 2
+  },
+  "reservation": {
+   "cout": 141.3,
+   "arrives": 0.7,
+   "collisions": 0
+  },
+  "seuls": 33.63333333333333
+ },
+ "map_aoba01 4": {
+  "amas": {
+   "cout": 154.7,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 0.9916666666666667
+  },
+  "seul": {
+   "cout": 168.33333333333334,
+   "arrives": 0.9,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 167.8,
+   "arrives": 0.9833333333333333,
+   "collisions": 0
+  },
+  "reservation": {
+   "cout": 213.1,
+   "arrives": 0.6583333333333333,
+   "collisions": 0
+  },
+  "seuls": 138.2
+ },
+ "map_aoba01 6": {
+  "amas": {
+   "cout": 243.96666666666667,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 0.9222222222222222
+  },
+  "seul": {
+   "cout": 282.96666666666664,
+   "arrives": 0.7833333333333333,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 288.5,
+   "arrives": 0.8611111111111112,
+   "collisions": 1
+  },
+  "reservation": {
+   "cout": 330.6666666666667,
+   "arrives": 0.6333333333333333,
+   "collisions": 0
+  },
+  "seuls": 202.53333333333333
+ },
+ "map_aoba01 8": {
+  "amas": {
+   "cout": 384.53333333333336,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 0.8541666666666666
+  },
+  "seul": {
+   "cout": 498.6333333333333,
+   "arrives": 0.5541666666666667,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 458.6,
+   "arrives": 0.7833333333333333,
+   "collisions": 2
+  },
+  "reservation": {
+   "cout": 551.5333333333333,
+   "arrives": 0.425,
+   "collisions": 0
+  },
+  "seuls": 292.3333333333333
+ },
+ "map_shibuya 8": {
+  "amas": {
+   "cout": 429.6,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 0.9333333333333333
+  },
+  "seul": {
+   "cout": 468.3333333333333,
+   "arrives": 0.8083333333333333,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 471.5,
+   "arrives": 0.8958333333333334,
+   "collisions": 1
+  },
+  "reservation": {
+   "cout": 546.2666666666667,
+   "arrives": 0.55,
+   "collisions": 0
+  },
+  "seuls": 392.73333333333335
+ },
+ "map_shibuya 10": {
+  "amas": {
+   "cout": 554.1666666666666,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 0.8966666666666667
+  },
+  "seul": {
+   "cout": 603.5,
+   "arrives": 0.77,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 619.5,
+   "arrives": 0.8699999999999999,
+   "collisions": 1
+  },
+  "reservation": {
+   "cout": 717.7333333333333,
+   "arrives": 0.4633333333333334,
+   "collisions": 0
+  },
+  "seuls": 490.56666666666666
+ },
+ "map_shibuya 12": {
+  "amas": {
+   "cout": 696.0333333333333,
+   "ecarts": 0,
+   "collisions": 0,
+   "arrives": 0.8388888888888889
+  },
+  "seul": {
+   "cout": 845.3,
+   "arrives": 0.5194444444444445,
+   "collisions": 0
+  },
+  "priorites": {
+   "cout": 835.2666666666667,
+   "arrives": 0.6944444444444445,
+   "collisions": 5
+  },
+  "reservation": {
+   "cout": 934.9666666666667,
+   "arrives": 0.3416666666666666,
+   "collisions": 0
+  },
+  "seuls": 591.4
+ }
+}

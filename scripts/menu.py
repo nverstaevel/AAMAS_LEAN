@@ -32,6 +32,7 @@ THEMES = [
     ('vitesse.html', 'Conseiller une vitesse', "Rouler sûr, et savoir rendre la main"),
     ('essaim.html', 'Essaim qui se répare', "Des milliers de robots tiennent une forme"),
     ('entrepot.html', 'Entrepôt robotisé', "Des robots qui se cèdent le passage"),
+    ('drp.html', 'Drones livreurs', "Une seule règle : baisser la somme des surcoûts"),
     ('simulation.html', 'Patrouille', "Garder un terrain sans oublier de case"),
     ('fourmis.html', 'Fourmis fourrageuses', "Finir le travail sans compter sur le hasard"),
     ('secours.html', 'Secours sur un incendie', "Évacuer les victimes à temps")]),

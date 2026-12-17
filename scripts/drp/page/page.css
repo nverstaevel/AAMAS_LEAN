@@ -1,0 +1,50 @@
+/* DRP : deux cartes côte à côte (deux politiques, même problème), les drones sous chacune, les réglages et la courbe dessous */
+.duel { display: flex; flex-direction: column; gap: 16px; }
+.camps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 18px; }
+.camp { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.camp select { width: 100%; min-height: 44px; font-family: var(--font-display); font-weight: 600; font-size: 1.02rem; }
+.camp .points { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.camp .points b { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; color: var(--fg); }
+.camp .points .mal { color: var(--contra); font-weight: 600; }
+.camp .etat { margin: 0; min-height: 3em; }
+.salle { border-radius: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.salle canvas { display: block; width: 100%; height: auto; }
+.equipe { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+.equipe .ligne { display: grid; grid-template-columns: 1.1em 4.6em 1fr 6.4em 7.6em; align-items: center; gap: 8px; min-height: 26px; }
+.equipe .pastille { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.equipe .nom { font-weight: 600; }
+.equipe .jauge { display: block; height: 7px; background: var(--cell); border-radius: 4px; overflow: hidden; }
+.equipe .jauge i { display: block; height: 100%; background: var(--warn); }
+.equipe .jauge i.zero { background: var(--good); }
+.equipe .jauge i.haut { background: var(--contra); }
+.equipe .cout { color: var(--muted); text-align: right; }
+.equipe .quoi { color: var(--muted); }
+.equipe .quoi.ok { color: var(--good); }
+.equipe .quoi.mal { color: var(--contra); }
+.equipe .tete { color: var(--muted); font-size: 0.75rem; min-height: 20px; }
+.reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.carte.barre { flex-direction: row; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding: 10px 14px; }
+.carte.barre select { min-height: 40px; }
+.carte p.note { margin: 0; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.segs button[aria-pressed="true"] { background: var(--series-1); border-color: var(--series-1); color: var(--on-series); }
+.sous { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+.carte .ctl { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.carte .ctl input { flex: 1; min-width: 0; }
+canvas.courbe { width: 100%; height: 130px; display: block; }
+.journal { margin: 0; padding-left: 1.2em; max-height: 11em; overflow-y: auto; font-size: 0.85rem; font-variant-numeric: tabular-nums; display: flex; flex-direction: column; gap: 3px; }
+.journal li::marker { color: var(--muted); }
+.journal .cote { font-weight: 600; }
+.journal:empty::before { content: "Aucune réparation pour l'instant."; color: var(--muted); margin-left: -1.2em; }
+.paires { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.paires div { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 13px; font-size: 0.9rem; }
+.paires b { display: block; font-family: var(--font-display); font-size: 1rem; margin-bottom: 3px; }
+table.fiche { min-width: 0; }
+table.fiche th { width: 11em; white-space: normal; vertical-align: top; }
+@media (max-width: 560px) {
+  table.fiche, table.fiche tbody, table.fiche tr, table.fiche th, table.fiche td { display: block; width: auto; }
+  table.fiche th { padding-bottom: 0; border-bottom: 0; }
+  .equipe .ligne { grid-template-columns: 1.1em 4.2em 1fr 5.6em; }
+  .equipe .quoi { grid-column: 2 / -1; margin-top: -4px; }
+}

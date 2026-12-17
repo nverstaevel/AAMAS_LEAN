@@ -11,8 +11,8 @@ Politiques comparées, sur les mêmes problèmes :
   - `minimale`     : contraintes = théorèmes, choix = criticité, vue globale (`minimale.py`) ;
   - `locale`       : verrous de D15 aux nœuds, criticité héritée, stigmergie, portée 10
                      (`localite.py`, STOCKAGE=noeud, INSCRIPTION=critique, COMM=10) ;
-  - `temporelle`   : plans dans l'espace-temps, criticité = coût de céder (D17, `temporelle.py`) ;
-  - `temporelle_locale` : la même, table répartie aux nœuds (D18), vue d'un pas de retard ;
+  - `temporelle`   : plans dans l'espace-temps, somme des criticités pour potentiel (D17, D20,
+    `temporelle.py`) ;
   - `reservation`  : plus court chemin et règle de réservation de D1, sans criticité ;
   - `ai_baseline`  : `example/ai_baseline_policy.py` du dépôt officiel ;
   - `hasard`       : `policy/policy.py` du dépôt officiel (actions au hasard, graine fixée).
@@ -43,7 +43,6 @@ INTERNES = {
     "minimale": (minimale.Minimale, minimale.verifie),
     "locale": (localite.Locale, localite.verifie),
     "temporelle": (temporelle.Temporelle, temporelle.verifie),
-    "temporelle_locale": (temporelle.TemporelleLocale, temporelle.verifie),
     "reservation": (essai.Reservation, essai.verifie_reservation),
 }
 

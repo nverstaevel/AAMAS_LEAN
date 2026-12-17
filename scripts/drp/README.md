@@ -1200,3 +1200,48 @@ Non couvert :
 - **Le coût d'un plan.** C'est un paramètre, borné par le coût seul.
 
 D19 reste juste, mais il n'est plus nécessaire à la politique.
+
+## La politique temporelle réécrite autour de D20 (17 décembre 2026)
+
+`temporelle.py` n'a plus qu'une criticité, une règle et un mécanisme :
+
+- *La criticité.* Celle d'un drone est son surcoût : son pas d'arrivée, ou 100, moins le pas
+  où il arriverait seul.
+- *La règle.* Une réparation n'est faite que si la somme des criticités baisse.
+- *Le groupe.* Le plus critique cherche d'abord seul. Sinon, il cherche avec ceux qui le
+  gênent (leurs réservations croisent son chemin seul), puis avec tous les drones non arrivés,
+  car D20 demande que tout groupe puisse se former.
+- *La réparation.* Le groupe cherche son meilleur plan joint. Il part d'une première solution,
+  par ordre de criticité (`par_rang`), puis une recherche par conflits l'améliore, avec au
+  plus `NOEUDS` = 300 nœuds. Quand un drone est déjà sur son but, l'une des branches oblige
+  l'autre à éviter ce but pour toujours (les arrivés y restent).
+
+Supprimés : l'ordre de départ, les quatre ordres de négociation, l'arbre, les paires, le prix
+des arrivées, et la table locale (D18), à refaire dans ce cadre.
+
+| version (30 problèmes d'étude) | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total | s / épisode (shibuya 12) |
+|---|---|---|---|---|---|
+| ancienne politique | 17,3 / 26,2 / 44,1 | 154,6 / 243,7 / 386,5 | 430,0 / 553,7 / 695,8 | 2 552 | 2,2 |
+| **D20** | **17,3 / 25,8 / 35,3** | 154,7 / 244,0 / 384,5 | 429,6 / 554,2 / 696,0 | **2 541** | 16,9 |
+
+Aucune collision, aucun écart à D17, aucun pas infidèle. Une première version, dont les
+groupes ne s'étendaient pas à tous, faisait 43,7 sur 3x3 à 4 drones : les drones qui
+bloquaient vraiment n'entraient jamais dans le groupe.
+
+**Écart à l'optimum** (`optimum.py`). Pour chaque problème, on prend les plans de la politique
+au premier pas. On cherche mieux avec la même recherche par conflits, sur tous les drones, avec
+20 000 nœuds. La recherche va du moins coûteux au plus coûteux : le moindre coût des branches
+ouvertes est une borne inférieure de l'optimum. Tout est dans le modèle des plans.
+
+| configuration | politique | meilleur trouvé | borne inférieure | prouvés optimaux |
+|---|---|---|---|---|
+| 3x3, 2 / 3 / 4 | 17,3 / 25,8 / 35,3 | idem | 17,3 / 25,8 / 35,3 | 30 / 30 / 30 |
+| aoba01, 4 | 154,7 | 154,7 | 147,8 | 17 / 30 |
+| aoba01, 6 | 244,0 | 243,3 | 215,3 | 9 / 30 |
+| aoba01, 8 | 384,5 | 384,5 | 306,2 | 0 / 30 |
+
+- *Sur 3x3.* La politique est prouvée optimale sur les 90 problèmes.
+- *Sur aoba01.* La recherche n'améliore la politique que deux fois, et de peu : 0,7 de moyenne
+  à 6 drones. L'écart réel reste encadré : au plus 4,5 % à 4 drones, 12 % à 6 et 20 % à 8.
+  La borne est faible quand des drones n'arrivent pas : à 100 pas, les branches ne se
+  départagent plus. C'est une hypothèse, pas encore vérifiée. Sur shibuya, rien n'est mesuré.

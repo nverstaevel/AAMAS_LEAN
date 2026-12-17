@@ -1,0 +1,962 @@
+{
+ "map_3x3 2": {
+  "problemes": 30,
+  "politique": 17.3,
+  "meilleur_trouve": 17.3,
+  "borne_inferieure": 17.3,
+  "prouves_optimaux": 30,
+  "secondes_par_probleme": 0.0,
+  "detail": [
+   {
+    "politique": 10,
+    "meilleur": 10,
+    "borne": 10
+   },
+   {
+    "politique": 12,
+    "meilleur": 12,
+    "borne": 12
+   },
+   {
+    "politique": 18,
+    "meilleur": 18,
+    "borne": 18
+   },
+   {
+    "politique": 12,
+    "meilleur": 12,
+    "borne": 12
+   },
+   {
+    "politique": 25,
+    "meilleur": 25,
+    "borne": 25
+   },
+   {
+    "politique": 8,
+    "meilleur": 8,
+    "borne": 8
+   },
+   {
+    "politique": 21,
+    "meilleur": 21,
+    "borne": 21
+   },
+   {
+    "politique": 8,
+    "meilleur": 8,
+    "borne": 8
+   },
+   {
+    "politique": 17,
+    "meilleur": 17,
+    "borne": 17
+   },
+   {
+    "politique": 19,
+    "meilleur": 19,
+    "borne": 19
+   },
+   {
+    "politique": 23,
+    "meilleur": 23,
+    "borne": 23
+   },
+   {
+    "politique": 9,
+    "meilleur": 9,
+    "borne": 9
+   },
+   {
+    "politique": 30,
+    "meilleur": 30,
+    "borne": 30
+   },
+   {
+    "politique": 19,
+    "meilleur": 19,
+    "borne": 19
+   },
+   {
+    "politique": 18,
+    "meilleur": 18,
+    "borne": 18
+   },
+   {
+    "politique": 25,
+    "meilleur": 25,
+    "borne": 25
+   },
+   {
+    "politique": 14,
+    "meilleur": 14,
+    "borne": 14
+   },
+   {
+    "politique": 15,
+    "meilleur": 15,
+    "borne": 15
+   },
+   {
+    "politique": 13,
+    "meilleur": 13,
+    "borne": 13
+   },
+   {
+    "politique": 12,
+    "meilleur": 12,
+    "borne": 12
+   },
+   {
+    "politique": 18,
+    "meilleur": 18,
+    "borne": 18
+   },
+   {
+    "politique": 18,
+    "meilleur": 18,
+    "borne": 18
+   },
+   {
+    "politique": 22,
+    "meilleur": 22,
+    "borne": 22
+   },
+   {
+    "politique": 8,
+    "meilleur": 8,
+    "borne": 8
+   },
+   {
+    "politique": 17,
+    "meilleur": 17,
+    "borne": 17
+   },
+   {
+    "politique": 25,
+    "meilleur": 25,
+    "borne": 25
+   },
+   {
+    "politique": 11,
+    "meilleur": 11,
+    "borne": 11
+   },
+   {
+    "politique": 18,
+    "meilleur": 18,
+    "borne": 18
+   },
+   {
+    "politique": 26,
+    "meilleur": 26,
+    "borne": 26
+   },
+   {
+    "politique": 29,
+    "meilleur": 29,
+    "borne": 29
+   }
+  ]
+ },
+ "map_3x3 3": {
+  "problemes": 30,
+  "politique": 25.8,
+  "meilleur_trouve": 25.8,
+  "borne_inferieure": 25.8,
+  "prouves_optimaux": 30,
+  "secondes_par_probleme": 0.0,
+  "detail": [
+   {
+    "politique": 31,
+    "meilleur": 31,
+    "borne": 31
+   },
+   {
+    "politique": 31,
+    "meilleur": 31,
+    "borne": 31
+   },
+   {
+    "politique": 17,
+    "meilleur": 17,
+    "borne": 17
+   },
+   {
+    "politique": 32,
+    "meilleur": 32,
+    "borne": 32
+   },
+   {
+    "politique": 39,
+    "meilleur": 39,
+    "borne": 39
+   },
+   {
+    "politique": 33,
+    "meilleur": 33,
+    "borne": 33
+   },
+   {
+    "politique": 29,
+    "meilleur": 29,
+    "borne": 29
+   },
+   {
+    "politique": 31,
+    "meilleur": 31,
+    "borne": 31
+   },
+   {
+    "politique": 31,
+    "meilleur": 31,
+    "borne": 31
+   },
+   {
+    "politique": 13,
+    "meilleur": 13,
+    "borne": 13
+   },
+   {
+    "politique": 35,
+    "meilleur": 35,
+    "borne": 35
+   },
+   {
+    "politique": 37,
+    "meilleur": 37,
+    "borne": 37
+   },
+   {
+    "politique": 19,
+    "meilleur": 19,
+    "borne": 19
+   },
+   {
+    "politique": 27,
+    "meilleur": 27,
+    "borne": 27
+   },
+   {
+    "politique": 29,
+    "meilleur": 29,
+    "borne": 29
+   },
+   {
+    "politique": 25,
+    "meilleur": 25,
+    "borne": 25
+   },
+   {
+    "politique": 16,
+    "meilleur": 16,
+    "borne": 16
+   },
+   {
+    "politique": 21,
+    "meilleur": 21,
+    "borne": 21
+   },
+   {
+    "politique": 28,
+    "meilleur": 28,
+    "borne": 28
+   },
+   {
+    "politique": 15,
+    "meilleur": 15,
+    "borne": 15
+   },
+   {
+    "politique": 20,
+    "meilleur": 20,
+    "borne": 20
+   },
+   {
+    "politique": 37,
+    "meilleur": 37,
+    "borne": 37
+   },
+   {
+    "politique": 22,
+    "meilleur": 22,
+    "borne": 22
+   },
+   {
+    "politique": 13,
+    "meilleur": 13,
+    "borne": 13
+   },
+   {
+    "politique": 29,
+    "meilleur": 29,
+    "borne": 29
+   },
+   {
+    "politique": 26,
+    "meilleur": 26,
+    "borne": 26
+   },
+   {
+    "politique": 34,
+    "meilleur": 34,
+    "borne": 34
+   },
+   {
+    "politique": 22,
+    "meilleur": 22,
+    "borne": 22
+   },
+   {
+    "politique": 12,
+    "meilleur": 12,
+    "borne": 12
+   },
+   {
+    "politique": 19,
+    "meilleur": 19,
+    "borne": 19
+   }
+  ]
+ },
+ "map_3x3 4": {
+  "problemes": 30,
+  "politique": 35.3,
+  "meilleur_trouve": 35.3,
+  "borne_inferieure": 35.3,
+  "prouves_optimaux": 30,
+  "secondes_par_probleme": 0.0,
+  "detail": [
+   {
+    "politique": 49,
+    "meilleur": 49,
+    "borne": 49
+   },
+   {
+    "politique": 41,
+    "meilleur": 41,
+    "borne": 41
+   },
+   {
+    "politique": 31,
+    "meilleur": 31,
+    "borne": 31
+   },
+   {
+    "politique": 35,
+    "meilleur": 35,
+    "borne": 35
+   },
+   {
+    "politique": 34,
+    "meilleur": 34,
+    "borne": 34
+   },
+   {
+    "politique": 39,
+    "meilleur": 39,
+    "borne": 39
+   },
+   {
+    "politique": 36,
+    "meilleur": 36,
+    "borne": 36
+   },
+   {
+    "politique": 36,
+    "meilleur": 36,
+    "borne": 36
+   },
+   {
+    "politique": 38,
+    "meilleur": 38,
+    "borne": 38
+   },
+   {
+    "politique": 28,
+    "meilleur": 28,
+    "borne": 28
+   },
+   {
+    "politique": 43,
+    "meilleur": 43,
+    "borne": 43
+   },
+   {
+    "politique": 29,
+    "meilleur": 29,
+    "borne": 29
+   },
+   {
+    "politique": 39,
+    "meilleur": 39,
+    "borne": 39
+   },
+   {
+    "politique": 19,
+    "meilleur": 19,
+    "borne": 19
+   },
+   {
+    "politique": 30,
+    "meilleur": 30,
+    "borne": 30
+   },
+   {
+    "politique": 48,
+    "meilleur": 48,
+    "borne": 48
+   },
+   {
+    "politique": 45,
+    "meilleur": 45,
+    "borne": 45
+   },
+   {
+    "politique": 30,
+    "meilleur": 30,
+    "borne": 30
+   },
+   {
+    "politique": 25,
+    "meilleur": 25,
+    "borne": 25
+   },
+   {
+    "politique": 29,
+    "meilleur": 29,
+    "borne": 29
+   },
+   {
+    "politique": 34,
+    "meilleur": 34,
+    "borne": 34
+   },
+   {
+    "politique": 27,
+    "meilleur": 27,
+    "borne": 27
+   },
+   {
+    "politique": 33,
+    "meilleur": 33,
+    "borne": 33
+   },
+   {
+    "politique": 36,
+    "meilleur": 36,
+    "borne": 36
+   },
+   {
+    "politique": 31,
+    "meilleur": 31,
+    "borne": 31
+   },
+   {
+    "politique": 31,
+    "meilleur": 31,
+    "borne": 31
+   },
+   {
+    "politique": 46,
+    "meilleur": 46,
+    "borne": 46
+   },
+   {
+    "politique": 43,
+    "meilleur": 43,
+    "borne": 43
+   },
+   {
+    "politique": 28,
+    "meilleur": 28,
+    "borne": 28
+   },
+   {
+    "politique": 45,
+    "meilleur": 45,
+    "borne": 45
+   }
+  ]
+ },
+ "map_aoba01 4": {
+  "problemes": 30,
+  "politique": 154.7,
+  "meilleur_trouve": 154.7,
+  "borne_inferieure": 147.8,
+  "prouves_optimaux": 17,
+  "secondes_par_probleme": 4.1,
+  "detail": [
+   {
+    "politique": 170,
+    "meilleur": 170,
+    "borne": 170
+   },
+   {
+    "politique": 252,
+    "meilleur": 252,
+    "borne": 231
+   },
+   {
+    "politique": 182,
+    "meilleur": 182,
+    "borne": 162
+   },
+   {
+    "politique": 102,
+    "meilleur": 102,
+    "borne": 102
+   },
+   {
+    "politique": 159,
+    "meilleur": 159,
+    "borne": 149
+   },
+   {
+    "politique": 147,
+    "meilleur": 147,
+    "borne": 147
+   },
+   {
+    "politique": 93,
+    "meilleur": 93,
+    "borne": 93
+   },
+   {
+    "politique": 101,
+    "meilleur": 101,
+    "borne": 87
+   },
+   {
+    "politique": 145,
+    "meilleur": 145,
+    "borne": 145
+   },
+   {
+    "politique": 147,
+    "meilleur": 147,
+    "borne": 147
+   },
+   {
+    "politique": 162,
+    "meilleur": 162,
+    "borne": 136
+   },
+   {
+    "politique": 159,
+    "meilleur": 159,
+    "borne": 149
+   },
+   {
+    "politique": 166,
+    "meilleur": 166,
+    "borne": 148
+   },
+   {
+    "politique": 109,
+    "meilleur": 109,
+    "borne": 109
+   },
+   {
+    "politique": 122,
+    "meilleur": 122,
+    "borne": 122
+   },
+   {
+    "politique": 140,
+    "meilleur": 140,
+    "borne": 120
+   },
+   {
+    "politique": 130,
+    "meilleur": 130,
+    "borne": 130
+   },
+   {
+    "politique": 175,
+    "meilleur": 175,
+    "borne": 175
+   },
+   {
+    "politique": 167,
+    "meilleur": 167,
+    "borne": 150
+   },
+   {
+    "politique": 214,
+    "meilleur": 214,
+    "borne": 214
+   },
+   {
+    "politique": 125,
+    "meilleur": 125,
+    "borne": 123
+   },
+   {
+    "politique": 161,
+    "meilleur": 161,
+    "borne": 161
+   },
+   {
+    "politique": 192,
+    "meilleur": 192,
+    "borne": 177
+   },
+   {
+    "politique": 178,
+    "meilleur": 178,
+    "borne": 178
+   },
+   {
+    "politique": 165,
+    "meilleur": 165,
+    "borne": 165
+   },
+   {
+    "politique": 207,
+    "meilleur": 207,
+    "borne": 177
+   },
+   {
+    "politique": 205,
+    "meilleur": 205,
+    "borne": 201
+   },
+   {
+    "politique": 118,
+    "meilleur": 118,
+    "borne": 118
+   },
+   {
+    "politique": 146,
+    "meilleur": 146,
+    "borne": 146
+   },
+   {
+    "politique": 102,
+    "meilleur": 102,
+    "borne": 102
+   }
+  ]
+ },
+ "map_aoba01 6": {
+  "problemes": 30,
+  "politique": 244.0,
+  "meilleur_trouve": 243.3,
+  "borne_inferieure": 215.3,
+  "prouves_optimaux": 9,
+  "secondes_par_probleme": 8.3,
+  "detail": [
+   {
+    "politique": 194,
+    "meilleur": 194,
+    "borne": 184
+   },
+   {
+    "politique": 177,
+    "meilleur": 177,
+    "borne": 177
+   },
+   {
+    "politique": 253,
+    "meilleur": 253,
+    "borne": 253
+   },
+   {
+    "politique": 212,
+    "meilleur": 212,
+    "borne": 212
+   },
+   {
+    "politique": 265,
+    "meilleur": 265,
+    "borne": 235
+   },
+   {
+    "politique": 205,
+    "meilleur": 205,
+    "borne": 205
+   },
+   {
+    "politique": 254,
+    "meilleur": 254,
+    "borne": 251
+   },
+   {
+    "politique": 217,
+    "meilleur": 217,
+    "borne": 170
+   },
+   {
+    "politique": 289,
+    "meilleur": 289,
+    "borne": 208
+   },
+   {
+    "politique": 167,
+    "meilleur": 167,
+    "borne": 165
+   },
+   {
+    "politique": 242,
+    "meilleur": 242,
+    "borne": 218
+   },
+   {
+    "politique": 301,
+    "meilleur": 285,
+    "borne": 269
+   },
+   {
+    "politique": 222,
+    "meilleur": 222,
+    "borne": 222
+   },
+   {
+    "politique": 253,
+    "meilleur": 253,
+    "borne": 227
+   },
+   {
+    "politique": 232,
+    "meilleur": 232,
+    "borne": 219
+   },
+   {
+    "politique": 270,
+    "meilleur": 270,
+    "borne": 201
+   },
+   {
+    "politique": 343,
+    "meilleur": 340,
+    "borne": 299
+   },
+   {
+    "politique": 290,
+    "meilleur": 290,
+    "borne": 176
+   },
+   {
+    "politique": 293,
+    "meilleur": 293,
+    "borne": 249
+   },
+   {
+    "politique": 145,
+    "meilleur": 145,
+    "borne": 145
+   },
+   {
+    "politique": 293,
+    "meilleur": 293,
+    "borne": 231
+   },
+   {
+    "politique": 232,
+    "meilleur": 232,
+    "borne": 232
+   },
+   {
+    "politique": 236,
+    "meilleur": 236,
+    "borne": 206
+   },
+   {
+    "politique": 199,
+    "meilleur": 199,
+    "borne": 199
+   },
+   {
+    "politique": 277,
+    "meilleur": 277,
+    "borne": 224
+   },
+   {
+    "politique": 216,
+    "meilleur": 216,
+    "borne": 216
+   },
+   {
+    "politique": 251,
+    "meilleur": 251,
+    "borne": 222
+   },
+   {
+    "politique": 305,
+    "meilleur": 305,
+    "borne": 199
+   },
+   {
+    "politique": 235,
+    "meilleur": 235,
+    "borne": 213
+   },
+   {
+    "politique": 251,
+    "meilleur": 251,
+    "borne": 231
+   }
+  ]
+ },
+ "map_aoba01 8": {
+  "problemes": 30,
+  "politique": 384.5,
+  "meilleur_trouve": 384.5,
+  "borne_inferieure": 306.2,
+  "prouves_optimaux": 0,
+  "secondes_par_probleme": 13.2,
+  "detail": [
+   {
+    "politique": 358,
+    "meilleur": 358,
+    "borne": 269
+   },
+   {
+    "politique": 370,
+    "meilleur": 370,
+    "borne": 301
+   },
+   {
+    "politique": 440,
+    "meilleur": 440,
+    "borne": 380
+   },
+   {
+    "politique": 355,
+    "meilleur": 355,
+    "borne": 229
+   },
+   {
+    "politique": 428,
+    "meilleur": 428,
+    "borne": 356
+   },
+   {
+    "politique": 338,
+    "meilleur": 338,
+    "borne": 258
+   },
+   {
+    "politique": 445,
+    "meilleur": 445,
+    "borne": 347
+   },
+   {
+    "politique": 346,
+    "meilleur": 346,
+    "borne": 276
+   },
+   {
+    "politique": 438,
+    "meilleur": 438,
+    "borne": 312
+   },
+   {
+    "politique": 450,
+    "meilleur": 450,
+    "borne": 382
+   },
+   {
+    "politique": 478,
+    "meilleur": 478,
+    "borne": 312
+   },
+   {
+    "politique": 369,
+    "meilleur": 369,
+    "borne": 334
+   },
+   {
+    "politique": 362,
+    "meilleur": 362,
+    "borne": 289
+   },
+   {
+    "politique": 400,
+    "meilleur": 400,
+    "borne": 251
+   },
+   {
+    "politique": 298,
+    "meilleur": 298,
+    "borne": 277
+   },
+   {
+    "politique": 386,
+    "meilleur": 386,
+    "borne": 325
+   },
+   {
+    "politique": 470,
+    "meilleur": 470,
+    "borne": 355
+   },
+   {
+    "politique": 231,
+    "meilleur": 231,
+    "borne": 218
+   },
+   {
+    "politique": 352,
+    "meilleur": 352,
+    "borne": 276
+   },
+   {
+    "politique": 444,
+    "meilleur": 444,
+    "borne": 401
+   },
+   {
+    "politique": 401,
+    "meilleur": 401,
+    "borne": 363
+   },
+   {
+    "politique": 456,
+    "meilleur": 456,
+    "borne": 318
+   },
+   {
+    "politique": 342,
+    "meilleur": 342,
+    "borne": 286
+   },
+   {
+    "politique": 288,
+    "meilleur": 288,
+    "borne": 233
+   },
+   {
+    "politique": 464,
+    "meilleur": 464,
+    "borne": 346
+   },
+   {
+    "politique": 315,
+    "meilleur": 315,
+    "borne": 265
+   },
+   {
+    "politique": 401,
+    "meilleur": 401,
+    "borne": 371
+   },
+   {
+    "politique": 379,
+    "meilleur": 379,
+    "borne": 307
+   },
+   {
+    "politique": 352,
+    "meilleur": 352,
+    "borne": 242
+   },
+   {
+    "politique": 380,
+    "meilleur": 380,
+    "borne": 308
+   }
+  ]
+ }
+}

@@ -474,3 +474,4 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.reparations_convergent
 #print axioms AMAS.Drones.stable_optimal
 #print axioms AMAS.Drones.optimum_atteint
+#print axioms AMAS.Drones.couloir

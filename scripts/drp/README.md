@@ -1302,3 +1302,26 @@ Chercher plus profondément ne rattrape rien. Les groupes trouvent déjà, dans 
 le meilleur plan qu'ils savent atteindre. L'écart restant vient donc d'ailleurs : des
 groupes qui se forment, des couloirs, ou d'une différence entre notre modèle des plans et
 l'environnement.
+
+## D21 : les couloirs (17 décembre 2026)
+
+L'environnement ne teste les collisions qu'à la fin de chaque pas (`collision_detect` :
+distance < 5). Les drones avancent de 5 par pas, et deux points voisins d'une arête sont
+souvent à 5 l'un de l'autre, donc hors conflit. Deux drones face à face pourraient alors
+se croiser entre deux pas sans être détectés. `cartes.py` compte ces croisements de face non
+détectés, avec le tracé réel des arêtes dans les deux sens. Il n'y en a aucun sur `3x3`,
+`aoba01` et `shibuya` (`resultats/cartes.json`) : une arête est bien un couloir à une voie.
+
+D21 (`couloir`, `AMAS/Drones.lean`). Deux drones parcourent une même arête en sens inverse,
+chacun d'un bout à l'autre et sans demi-tour. Deux hypothèses :
+
+- au même point, il y a conflit ;
+- deux drones face à face ne se croisent pas entre deux pas sans conflit, ce qui est le
+  constat de `cartes.py`.
+
+Alors, sans conflit pendant leur fenêtre commune, l'un sort de l'arête avant que l'autre n'y
+entre. Pour la recherche d'une réparation, deux branches suffisent donc : « a traverse avant
+que b n'entre », et l'inverse. Elles remplacent les retards pas par pas.
+
+Non couvert : un drone qui entre dans l'arête et s'y arrête pour toujours (il n'arrive pas,
+coût 100) ; un drone qui parcourt plusieurs fois la même arête.

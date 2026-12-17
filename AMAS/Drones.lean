@@ -104,6 +104,10 @@ Résultats :
   replanifie, sans conflit) n'est faite que si elle fait baisser cette somme : c'est la
   dynamique des AMAS (`Dynamique`), avec cette somme pour potentiel. Elle converge ; si tout
   groupe peut se former, l'état atteint est optimal.
+* **D21** (`couloir`) : une arête est un couloir. Deux drones qui la parcourent en sens
+  inverse, chacun d'un bout à l'autre, ne s'y trouvent jamais en même temps : l'un en sort
+  avant que l'autre n'y entre. Hypothèse : aucun croisement de face non détecté (vérifié
+  sur les cartes par `cartes.py`).
 * **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
   locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
   messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la
@@ -2083,6 +2087,132 @@ theorem optimum_atteint (htous : K.Admis (fun _ => True)) (x : E.Drone → Nat �
   exact ⟨y, hy, hv, stable_optimal K htous y hv hc⟩
 
 end Somme
+
+/-! ## D21 : les couloirs
+
+Une arête relie les nœuds `u` et `v`. Le drone `a` la parcourt de `u` à `v`, entre les pas
+`ai` (il est en `u`) et `ao` (il est en `v`), sans reculer (pas de demi-tour sur une arête).
+Le drone `b` la parcourt de `v` à `u`, entre `bi` et `bo`. On repère chacun par sa distance
+à `u` le long de l'arête : `pa`, `pb`, de `0` en `u` à `L` en `v`.
+
+Hypothèses géométriques, sur leur fenêtre commune (`C t` : conflit au pas `t`) :
+
+* au même point, il y a conflit ;
+* deux drones qui se font face ne se croisent pas entre deux pas sans conflit à l'un des deux.
+
+La seconde est une propriété des cartes : la vitesse (5) et le seuil de conflit (5) pourraient
+permettre un saut de l'un par-dessus l'autre, mais `cartes.py` compte ces croisements de face
+non détectés, et il n'y en a aucun sur `3x3`, `aoba01` et `shibuya`.
+
+* `couloir` : s'il n'y a aucun conflit pendant leur fenêtre commune, les fenêtres ne se
+  chevauchent pas : `a` est sorti avant que `b` n'entre, ou l'inverse.
+
+Pour la recherche d'une réparation : au lieu de retarder un drone pas par pas dans un couloir,
+deux branches, « `a` traverse avant que `b` n'entre » et « `b` traverse avant que `a` n'entre »,
+couvrent toutes les solutions sans conflit où les deux traversent l'arête.
+
+Non couvert : un drone qui entre dans l'arête et n'en sort jamais (il s'arrête au milieu et
+n'arrive pas, coût 100) ; un drone qui parcourt plusieurs fois la même arête. -/
+
+section Couloir
+
+variable (pa pb : Nat → Int) (L : Int) (ai ao bi bo : Nat) (C : Nat → Prop)
+
+theorem monte_jusqua (h : ∀ t, ai ≤ t → t < ao → pa t ≤ pa (t + 1)) :
+    ∀ k t, ai ≤ t → t + k ≤ ao → pa t ≤ pa (t + k) := by
+  intro k
+  induction k with
+  | zero => intro t _ _; exact Int.le_refl _
+  | succ k ih =>
+    intro t ht hk
+    have h1 := ih t ht (by omega)
+    have h2 := h (t + k) (by omega) (by omega)
+    rw [← Nat.add_assoc]
+    exact Int.le_trans h1 h2
+
+theorem descend_jusqua (h : ∀ t, bi ≤ t → t < bo → pb (t + 1) ≤ pb t) :
+    ∀ k t, bi ≤ t → t + k ≤ bo → pb (t + k) ≤ pb t := by
+  intro k
+  induction k with
+  | zero => intro t _ _; exact Int.le_refl _
+  | succ k ih =>
+    intro t ht hk
+    have h1 := ih t ht (by omega)
+    have h2 := h (t + k) (by omega) (by omega)
+    rw [← Nat.add_assoc]
+    exact Int.le_trans h2 h1
+
+/-- **D21 (couloir)** : deux drones qui parcourent une arête en sens inverse, chacun d'un bout
+à l'autre, sans conflit pendant leur fenêtre commune, ne s'y trouvent jamais en même temps. -/
+theorem couloir
+    (ha0 : pa ai = 0) (haL : pa ao = L) (hai : ai ≤ ao)
+    (ha : ∀ t, ai ≤ t → t < ao → pa t ≤ pa (t + 1))
+    (hb0 : pb bi = L) (hbL : pb bo = 0) (hbi : bi ≤ bo)
+    (hb : ∀ t, bi ≤ t → t < bo → pb (t + 1) ≤ pb t)
+    (h_meme : ∀ t, ai ≤ t → t ≤ ao → bi ≤ t → t ≤ bo → pa t = pb t → C t)
+    (h_saut : ∀ t, ai ≤ t → t + 1 ≤ ao → bi ≤ t → t + 1 ≤ bo →
+      pa t < pb t → pb (t + 1) < pa (t + 1) → C t ∨ C (t + 1))
+    (h_libre : ∀ t, ai ≤ t → t ≤ ao → bi ≤ t → t ≤ bo → ¬ C t) :
+    ao < bi ∨ bo < ai := by
+  apply Classical.byContradiction
+  intro hno
+  have h1 : bi ≤ ao := by omega
+  have h2 : ai ≤ bo := by omega
+  -- début et fin de la fenêtre commune
+  let s := max ai bi
+  let e := min ao bo
+  have hse : s ≤ e := by omega
+  -- au début, a est avant b (ou au même point)
+  have hdeb : pa s ≤ pb s := by
+    by_cases hab : bi ≤ ai
+    · have hs : s = ai := by omega
+      have := descend_jusqua pb bi bo hb (bo - s) s (by omega) (by omega)
+      rw [show s + (bo - s) = bo by omega, hbL] at this
+      rw [hs] at this ⊢
+      rw [ha0]; exact this
+    · have hs : s = bi := by omega
+      have := monte_jusqua pa ai ao ha (ao - s) s (by omega) (by omega)
+      rw [show s + (ao - s) = ao by omega, haL] at this
+      rw [hs] at this ⊢
+      rw [hb0]; exact this
+  -- à la fin, a est après b (ou au même point)
+  have hfin : pb e ≤ pa e := by
+    by_cases hab : ao ≤ bo
+    · have he : e = ao := by omega
+      have := descend_jusqua pb bi bo hb (e - bi) bi (Nat.le_refl _) (by omega)
+      rw [show bi + (e - bi) = e by omega, hb0] at this
+      rw [he] at this ⊢
+      rw [haL]; exact this
+    · have he : e = bo := by omega
+      have := monte_jusqua pa ai ao ha (e - ai) ai (Nat.le_refl _) (by omega)
+      rw [show ai + (e - ai) = e by omega, ha0] at this
+      rw [he] at this ⊢
+      rw [hbL]; exact this
+  -- sans conflit, a reste strictement avant b sur toute la fenêtre commune
+  have hav : ∀ k, s + k ≤ e → pa (s + k) < pb (s + k) := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      rcases Int.lt_or_eq_of_le hdeb with h | h
+      · exact h
+      · exact absurd (h_meme s (by omega) (by omega) (by omega) (by omega) h)
+          (h_libre s (by omega) (by omega) (by omega) (by omega))
+    | succ k ih =>
+      intro hk
+      have hp := ih (by omega)
+      rcases Int.lt_trichotomy (pa (s + k + 1)) (pb (s + k + 1)) with h | h | h
+      · exact h
+      · exact absurd (h_meme _ (by omega) (by omega) (by omega) (by omega) h)
+          (h_libre _ (by omega) (by omega) (by omega) (by omega))
+      · rcases h_saut (s + k) (by omega) (by omega) (by omega) (by omega) hp h with hc | hc
+        · exact absurd hc (h_libre _ (by omega) (by omega) (by omega) (by omega))
+        · exact absurd hc (h_libre _ (by omega) (by omega) (by omega) (by omega))
+  have := hav (e - s) (by omega)
+  rw [show s + (e - s) = e by omega] at this
+  omega
+
+end Couloir
 
 end Drones
 end AMAS

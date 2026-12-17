@@ -1133,3 +1133,27 @@ essayant les deux réponses plutôt qu'en l'estimant.
 Aucune collision, aucun écart à D17. L'arbre gagne 2 % avec 200 nœuds, et presque rien
 au-delà. Il triple le temps de calcul à 12 drones. L'arbre est un calcul central, fait au
 départ : il n'est pas encore local (D18).
+
+## D19 : l'arbitrage par paires (17 décembre 2026)
+
+L'arbre de priorités choisit par une recherche centrale, pas par la criticité des drones. D19
+garde son idée, « a passe avant b » décidé au conflit, mais la décision revient aux deux drones
+en conflit :
+
+- *Au conflit.* Chacun calcule seul ce que lui coûterait de céder (D17), et le moins critique
+  cède. Il passe sous l'autre et replanifie en évitant tous ceux qui sont au-dessus de lui.
+- *La cascade.* Ceux qui étaient sous lui replanifient aussi.
+- *L'arrêt.* On recommence tant qu'il reste un conflit.
+
+Démontré en Lean (`AMAS/Drones.lean`, D19) :
+
+- `conflit_sans_priorite` : tant que chacun évite ceux qui sont au-dessus de lui, deux drones
+  en conflit n'ont aucune priorité entre eux. Chaque arbitrage ajoute une priorité nouvelle.
+- `cascade_garde` : si ceux qui replanifient forment un ensemble fermé vers le bas et évitent
+  chacun ceux qui sont au-dessus d'eux, chacun évite encore tous ceux qui sont au-dessus de lui.
+- `arbitrage_fini` : au plus n² arbitrages pour n drones. Le processus s'arrête, sans conflit :
+  `plans_valides` (D17) s'applique.
+
+Qui cède est libre : c'est la criticité, et aucun théorème ne la contraint. Non couvert :
+l'existence d'un plan qui évite tous ceux qui sont au-dessus ; le calcul des plans et des
+criticités ; la qualité de la solution.

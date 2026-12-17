@@ -93,6 +93,10 @@ Résultats :
 * **D18** (`ecrire_puis_lire`, `reservations_locales`) : la table de réservations répartie aux
   nœuds. Écrire ses marques au voisinage, puis lire chez soi : deux réservations en conflit ne
   réussissent jamais toutes les deux, sans verrou global ni horloge commune.
+* **D19** (`conflit_sans_priorite`, `cascade_garde`, `arbitrage_fini`) : l'arbitrage par
+  paires. Au conflit, le moins critique des deux cède : il passe sous l'autre et replanifie,
+  avec ceux qui sont sous lui. Les priorités ne font que croître, chaque arbitrage en ajoute
+  une nouvelle, et il y a au plus n² arbitrages. Qui cède est libre : c'est la criticité.
 * **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
   locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
   messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la
@@ -1736,6 +1740,160 @@ theorem reservations_locales (P : Protocole18 E) (Pl : E.Drone → Nat → R.Poi
   exact ecrire_puis_lire P a b (Pl a t, t) (Pl b t, t) hab ⟨rfl, hcf⟩ (h a t ht) (h b t ht)
 
 end Locale
+
+/-! ## D19 : l'arbitrage par paires
+
+Au premier pas, les drones planifient ; des plans peuvent être en conflit. Un conflit entre
+`a` et `b` se règle **entre eux deux** : chacun calcule seul ce que lui coûterait de céder
+(D17), et le moins critique cède. Céder, c'est passer sous l'autre : une priorité `a` au-dessus
+de `b` est ajoutée, et `b` replanifie en évitant tous ceux qui sont au-dessus de lui. Ceux qui
+étaient sous `b` replanifient aussi (la cascade). On recommence tant qu'il reste un conflit.
+
+Les priorités forment une relation `Au` (`Au a b` : `a` est au-dessus de `b`), partielle et
+construite en ligne : c'est `par_rang` (D17) sans ordre fixé d'avance.
+
+* `conflit_sans_priorite` : tant que chacun évite ceux qui sont au-dessus de lui, deux drones
+  en conflit n'ont aucune priorité entre eux. Chaque arbitrage ajoute donc une priorité
+  **nouvelle**, et ne contredit aucune des anciennes entre ces deux drones.
+* `cascade_garde` : après un arbitrage, si ceux qui replanifient forment un ensemble fermé
+  vers le bas (tout drone sous l'un d'eux en fait partie) et évitent chacun tous ceux qui sont
+  au-dessus de lui, alors chacun évite encore tous ceux qui sont au-dessus de lui.
+* `arbitrage_fini` : des priorités qui ne font que croître, avec une nouvelle à chaque
+  arbitrage, donnent au plus `n²` arbitrages pour `n` drones. Le processus s'arrête.
+
+À l'arrêt, il n'y a plus de conflit : les plans sont compatibles, et `plans_valides` (D17)
+s'applique. Qui cède dans chaque conflit est libre : aucun théorème ne le contraint, c'est le
+choix par criticité. Le calcul se fait entre les drones en conflit et ceux qui sont sous eux,
+sans recherche sur tous les ordres.
+
+Non couvert : l'existence d'un plan permis qui évite tous ceux qui sont au-dessus (sinon
+l'autre drone cède, ou le drone garde son plan, `garder_plan`) ; le calcul des plans et des
+criticités ; la qualité de la solution. -/
+
+section Arbitrage
+
+open Classical
+
+variable {E}
+
+/-- Les plans de `a` et `b` ne sont jamais en conflit à partir de `t0`. -/
+def Evite (P : E.Drone → Nat → R.Point) (t0 : Nat) (a b : E.Drone) : Prop :=
+  ∀ t, t0 ≤ t → ¬ R.conflit (P a t) (P b t)
+
+/-- Chacun évite ceux qui sont au-dessus de lui. -/
+def Respecte (Au : E.Drone → E.Drone → Prop) (P : E.Drone → Nat → R.Point) (t0 : Nat) : Prop :=
+  ∀ a b, Au a b → Evite P t0 a b
+
+/-- **D19** : deux drones en conflit n'ont aucune priorité entre eux. -/
+theorem conflit_sans_priorite (Au : E.Drone → E.Drone → Prop) (P : E.Drone → Nat → R.Point)
+    (t0 : Nat) (h : Respecte Au P t0) (a b : E.Drone) (t : Nat) (ht : t0 ≤ t)
+    (hc : R.conflit (P a t) (P b t)) : ¬ Au a b ∧ ¬ Au b a :=
+  ⟨fun hab => h a b hab t ht hc, fun hba => h b a hba t ht (R.symm _ _ hc)⟩
+
+/-- **D19** : la cascade garde l'évitement. `S` : ceux qui replanifient ; les nouvelles
+priorités `Au'` portent sur des anciennes ou sur un drone de `S`. -/
+theorem cascade_garde (Au Au' : E.Drone → E.Drone → Prop) (S : E.Drone → Prop)
+    (P P' : E.Drone → Nat → R.Point) (t0 : Nat)
+    (h_avant : Respecte Au P t0)
+    (h_nouv : ∀ a x, Au' a x → Au a x ∨ S x)
+    (h_bas : ∀ a x, Au' a x → S a → S x)
+    (h_replan : ∀ x, S x → ∀ a, Au' a x → Evite P' t0 a x)
+    (h_reste : ∀ x, ¬ S x → ∀ t, t0 ≤ t → P' x t = P x t) :
+    Respecte Au' P' t0 := by
+  intro a x h t ht
+  by_cases hx : S x
+  · exact h_replan x hx a h t ht
+  · rcases h_nouv a x h with hold | hs
+    · have ha : ¬ S a := fun hs => hx (h_bas a x h hs)
+      rw [h_reste x hx t ht, h_reste a ha t ht]
+      exact h_avant a x hold t ht
+    · exact absurd hs hx
+
+/-- Les paires d'éléments de deux listes. -/
+def paires {α : Type} : List α → List α → List (α × α)
+  | [], _ => []
+  | x :: xs, L => L.map (fun y => (x, y)) ++ paires xs L
+
+theorem paires_longueur {α : Type} (l L : List α) :
+    (paires l L).length = l.length * L.length := by
+  induction l with
+  | nil => simp [paires]
+  | cons x xs ih => simp [paires, ih, Nat.succ_mul, Nat.add_comm]
+
+theorem paires_mem {α : Type} (l L : List α) (x y : α) (hx : x ∈ l) (hy : y ∈ L) :
+    (x, y) ∈ paires l L := by
+  induction l with
+  | nil => simp at hx
+  | cons z zs ih =>
+    simp only [paires, List.mem_append, List.mem_map]
+    rcases List.mem_cons.mp hx with h | h
+    · exact Or.inl ⟨y, hy, by rw [h]⟩
+    · exact Or.inr (ih h)
+
+/-- Le nombre d'éléments d'une liste qui vérifient `Q`. -/
+noncomputable def compte {β : Type} (Q : β → Prop) : List β → Nat
+  | [] => 0
+  | p :: l => (if Q p then 1 else 0) + compte Q l
+
+theorem compte_le {β : Type} (Q : β → Prop) (l : List β) : compte Q l ≤ l.length := by
+  induction l with
+  | nil => simp [compte]
+  | cons p l ih => simp only [compte, List.length_cons]; split <;> omega
+
+theorem compte_mono {β : Type} (Q Q' : β → Prop) (l : List β)
+    (h : ∀ p, p ∈ l → Q p → Q' p) : compte Q l ≤ compte Q' l := by
+  induction l with
+  | nil => simp [compte]
+  | cons p l ih =>
+    have ih' := ih (fun q hq => h q (List.mem_cons_of_mem _ hq))
+    simp only [compte]
+    by_cases hq : Q p
+    · have hq' := h p (List.mem_cons_self ..) hq
+      simp [hq, hq']; omega
+    · by_cases hq' : Q' p <;> simp [hq, hq'] <;> omega
+
+theorem compte_strict {β : Type} (Q Q' : β → Prop) (l : List β)
+    (h : ∀ p, p ∈ l → Q p → Q' p) (p0 : β) (h0 : p0 ∈ l) (hq0 : Q' p0) (hn0 : ¬ Q p0) :
+    compte Q l < compte Q' l := by
+  induction l with
+  | nil => simp at h0
+  | cons p l ih =>
+    have hm := compte_mono Q Q' l (fun q hq => h q (List.mem_cons_of_mem _ hq))
+    simp only [compte]
+    rcases List.mem_cons.mp h0 with he | he
+    · subst he; simp [hq0, hn0]; omega
+    · have ih' := ih (fun q hq => h q (List.mem_cons_of_mem _ hq)) he
+      by_cases hq : Q p
+      · have hq' := h p (List.mem_cons_self ..) hq
+        simp [hq, hq']; omega
+      · by_cases hq' : Q' p <;> simp [hq, hq'] <;> omega
+
+/-- **D19** : des priorités qui croissent, avec une nouvelle à chacun des `m` arbitrages,
+donnent `m ≤ n²`, où la liste `L` contient les `n` drones. -/
+theorem arbitrage_fini (L : List E.Drone) (hL : ∀ d, d ∈ L)
+    (Au : Nat → E.Drone → E.Drone → Prop) (m : Nat)
+    (h_croit : ∀ k a b, Au k a b → Au (k + 1) a b)
+    (h_nouv : ∀ k, k < m → ∃ a b, Au (k + 1) a b ∧ ¬ Au k a b) :
+    m ≤ L.length * L.length := by
+  let c : Nat → Nat := fun k => compte (fun p => Au k p.1 p.2) (paires L L)
+  have hk : ∀ k, k ≤ m → k ≤ c k := by
+    intro k
+    induction k with
+    | zero => intro _; exact Nat.zero_le _
+    | succ k ih =>
+      intro hkm
+      obtain ⟨a, b, hn, ho⟩ := h_nouv k (by omega)
+      have hs : c k < c (k + 1) :=
+        compte_strict _ _ (paires L L) (fun p _ hp => h_croit k p.1 p.2 hp) (a, b)
+          (paires_mem L L a b (hL a) (hL b)) hn ho
+      have := ih (by omega)
+      omega
+  have h1 := hk m (Nat.le_refl _)
+  have h2 := compte_le (fun p => Au m p.1 p.2) (paires L L)
+  rw [paires_longueur] at h2
+  exact Nat.le_trans h1 h2
+
+end Arbitrage
 
 end Drones
 end AMAS

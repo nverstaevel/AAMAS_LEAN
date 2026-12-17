@@ -1245,3 +1245,60 @@ ouvertes est une borne inférieure de l'optimum. Tout est dans le modèle des pl
   à 6 drones. L'écart réel reste encadré : au plus 4,5 % à 4 drones, 12 % à 6 et 20 % à 8.
   La borne est faible quand des drones n'arrivent pas : à 100 pas, les branches ne se
   départagent plus. C'est une hypothèse, pas encore vérifiée. Sur shibuya, rien n'est mesuré.
+
+**Une borne plus forte** (`optimum.py`, options `ZONE` et `CARDINAL`, réservées au calcul de
+l'optimum). Deux changements dans la recherche :
+
+- *La branche par zone.* Au conflit, a évite toute la zone de conflit autour de b, ou b n'est
+  pas à son point. Toute solution sans conflit vérifie l'une des deux.
+- *Les conflits inévitables.* Ce sont ceux dont les deux branches coûtent au moins 1. Ils sont
+  traités d'abord, et ceux qui ne partagent aucun drone s'ajoutent à la borne.
+
+| aoba01 | politique | borne avant | borne renforcée | prouvés optimaux |
+|---|---|---|---|---|
+| 4 | 154,7 | 147,8 | 149,4 | 17 → 18 |
+| 6 | 244,0 | 215,3 | 219,4 | 9 → 11 |
+| 8 | 384,5 | 306,2 | 311,9 | 0 → 1 |
+
+Le gain est faible. Le frein principal, ce sont les couloirs : deux drones doivent prendre en
+sens inverse une arête à une voie. La recherche retarde alors l'un d'eux pas par pas, au lieu
+de décider qui passe d'abord. Dans un exemple à 4 drones, le but de l'un est au bout de
+l'arête que l'autre doit traverser. L'ordre est donc forcé, et la politique le trouve (101),
+mais la borne reste vers 90.
+
+**Le classement par configuration** (relevé le 17 décembre 2026). Trois équipes sont
+maintenant ex aequo en tête, à 8 255. Le classement donne le coût de chacun des 30 problèmes
+cachés. On les regroupe par configuration, dans l'ordre d'`EVAL_SPEC` ; les totaux retombent
+exactement sur 8 255 et 11 383.
+
+| configuration | tête | AI_Baseline | tête / AI | nous / AI (graine 10000) | nous, estimé | écart estimé |
+|---|---|---|---|---|---|---|
+| 3x3, 2 | 37 | 54 | 0,685 | 0,873 | 47 | +10 |
+| 3x3, 3 | 94 | 98 | 0,959 | 0,719 | 70 | −24 |
+| 3x3, 4 | 100 | 105 | 0,952 | 0,599 | 63 | −37 |
+| aoba01, 4 | 552 | 858 | 0,643 | 0,785 | 673 | +121 |
+| aoba01, 6 | 854 | 1 101 | 0,776 | 0,720 | 792 | −62 |
+| aoba01, 8 | 1 254 | 1 826 | 0,687 | 0,714 | 1 304 | +50 |
+| shibuya, 8 | 1 430 | 1 827 | 0,783 | 0,794 | 1 450 | +20 |
+| shibuya, 10 | 2 027 | 3 049 | 0,665 | 0,756 | 2 306 | +279 |
+| shibuya, 12 | 1 907 | 2 465 | 0,774 | 0,752 | 1 855 | −52 |
+| **total** | **8 255** | **11 383** | 0,725 | | **8 561** | **+306** |
+
+On estime notre coût en appliquant à `AI_Baseline` notre rapport à elle, mesuré sur nos
+propres problèmes. Par configuration, cette estimation ne vaut rien : avec 3 ou 4 problèmes,
+`AI_Baseline` est presque optimale sur 3x3 à 3 et 4 drones, et faible sur les nôtres. Nous
+« battrions » ainsi la tête sur 3x3, ce qui est impossible si la tête est optimale. Seul le
+total garde un sens : environ 3,7 % au-dessus de la tête.
+
+**Un plus grand budget de réparation** (30 problèmes d'étude) :
+
+| `NOEUDS` | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total | s / épisode (shibuya 12) |
+|---|---|---|---|---|---|
+| 300 (défaut) | 17,3 / 25,8 / 35,3 | 154,7 / 244,0 / 384,5 | 429,6 / 554,2 / 696,0 | 2 541,4 | 16,9 |
+| 1 000 | idem | idem | 429,6 / 554,2 / 695,2 | 2 540,6 | 61,7 |
+| 3 000 | idem | idem | 429,6 / 554,2 / (arrêté) | – | – |
+
+Chercher plus profondément ne rattrape rien. Les groupes trouvent déjà, dans leur budget,
+le meilleur plan qu'ils savent atteindre. L'écart restant vient donc d'ailleurs : des
+groupes qui se forment, des couloirs, ou d'une différence entre notre modèle des plans et
+l'environnement.

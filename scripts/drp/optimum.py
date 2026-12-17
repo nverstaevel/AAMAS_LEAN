@@ -31,6 +31,8 @@ if __name__ == "__main__":
     voulues = set(sys.argv[3:]) or {"map_3x3"}
     budget_politique = temporelle.NOEUDS
     budget_optimum = int(os.environ.get("NOEUDS_OPT", "20000"))
+    # branche par zone de conflit et conflits inévitables dans la borne (voir `reparer`)
+    BORNE_FORTE = os.environ.get("BORNE_FORTE", "1") == "1"
     rng = random.Random(graine)
     bilan = {}
     for carte in CARTES:
@@ -46,10 +48,12 @@ if __name__ == "__main__":
             for depart, but in problemes:
                 pos = [("n", s) for s in depart]
                 temporelle.NOEUDS = budget_politique
+                temporelle.ZONE = temporelle.CARDINAL = False
                 A = temporelle.Temporelle(R, but)
                 A.decide(pos)
                 politique = sum(A.cout(d) for d in range(n))
                 temporelle.NOEUDS = budget_optimum
+                temporelle.ZONE = temporelle.CARDINAL = BORNE_FORTE
                 O = temporelle.Temporelle(R, but)
                 O.plan = [[p] for p in pos]
                 r = O.reparer(set(range(n)), 0, pos, (politique, {d: A.plan[d] for d in range(n)}))
@@ -62,5 +66,6 @@ if __name__ == "__main__":
                           "secondes_par_probleme": round((time.time() - t0) / par, 1),
                           "detail": lignes}
             print(cle, {k: v for k, v in bilan[cle].items() if k != "detail"}, flush=True)
-    with open(os.path.join(ICI, "resultats", f"optimum-{graine}.json"), "w") as f:
+    suffixe = "" if BORNE_FORTE else "-simple"
+    with open(os.path.join(ICI, "resultats", f"optimum-{graine}{suffixe}.json"), "w") as f:
         json.dump(bilan, f, indent=1, ensure_ascii=False)

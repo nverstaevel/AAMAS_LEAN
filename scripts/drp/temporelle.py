@@ -38,6 +38,8 @@ from collections import Counter
 from pousse import K, LIMITE
 
 NOEUDS = int(os.environ.get("NOEUDS", "300"))          # budget d'une réparation (nœuds)
+CARDINAL = os.environ.get("CARDINAL", "0") == "1"   # conflits inévitables d'abord, et dans la borne
+ZONE = os.environ.get("ZONE", "0") == "1"           # branche forte : toute la zone de conflit
 GROUPE_MAX = int(os.environ.get("GROUPE_MAX", "0"))    # 0 : sans borne
 
 
@@ -180,51 +182,94 @@ class Temporelle:
             if p is None:
                 return meilleur
             racine[x] = p
-        num = 0
-        tas = [(sum(self.cout(x, racine[x]) for x in G), num, {x: {} for x in G}, racine)]
-        noeuds = 0
-        while tas and noeuds < NOEUDS:
-            c, _, inter, plans = heapq.heappop(tas)
-            if meilleur is not None and c >= meilleur[0]:
-                tas = []
-                break
-            noeuds += 1
-            conflit = None
+        def conflits(plans):
+            """Le premier conflit de chaque paire, par pas croissant."""
+            res = {}
             for u in range(t, LIMITE + 1):
                 q = {x: self.ou(x, u, plans[x]) for x in G}
                 for i, a in enumerate(G):
                     for b in G[i + 1:]:
-                        if q[b] in self.R.conf[q[a]]:
-                            conflit = (a, b, u, q[a], q[b])
-                            break
-                    if conflit:
-                        break
-                if conflit:
+                        if (a, b) not in res and q[b] in self.R.conf[q[a]]:
+                            res[(a, b)] = (a, b, u, q[a], q[b])
+                if not CARDINAL and res:
                     break
-            if conflit is None:
-                meilleur = (c, plans)
-                tas = []
-                break
-            a, b, u, qa, qb = conflit
+            return sorted(res.values(), key=lambda k: k[2])
+
+        def branches_de(k, plans):
+            a, b, u, qa, qb = k
             arrive = {x: self.cout(x, plans[x]) <= u for x in (a, b)}
             if arrive[b] and not arrive[a]:
-                branches = [(b, {u: {qb}}), (a, {v: self.R.conf[qb] for v in range(u, LIMITE + 1)})]
-            elif arrive[a] and not arrive[b]:
-                branches = [(a, {u: {qa}}), (b, {v: self.R.conf[qa] for v in range(u, LIMITE + 1)})]
-            else:
-                branches = [(a, {u: {qa}}), (b, {u: {qb}})]
-            for x, ajout in branches:
+                return [(b, {u: {qb}}), (a, {v: self.R.conf[qb] for v in range(u, LIMITE + 1)})]
+            if arrive[a] and not arrive[b]:
+                return [(a, {u: {qa}}), (b, {v: self.R.conf[qa] for v in range(u, LIMITE + 1)})]
+            if ZONE:
+                # a évite toute la zone de conflit de qb, ou b n'est pas en qb : toute
+                # solution sans conflit vérifie l'une des deux (si a est dans la zone, b
+                # n'est pas en qb)
+                return [(a, {u: self.R.conf[qb]}), (b, {u: {qb}})]
+            return [(a, {u: {qa}}), (b, {u: {qb}})]
+
+        def enfants_de(k, inter, plans):
+            res = []
+            for x, ajout in branches_de(k, plans):
                 inter2 = dict(inter)
-                inter2[x] = {k: set(v) for k, v in inter[x].items()}
+                inter2[x] = {v: set(s) for v, s in inter[x].items()}
                 for v, s in ajout.items():
                     inter2[x].setdefault(v, set()).update(s)
                 p = plan_de(x, inter2[x])
                 if p is None:
+                    res.append(None)
                     continue
                 plans2 = dict(plans)
                 plans2[x] = p
+                res.append((sum(self.cout(y, plans2[y]) for y in G), inter2, plans2))
+            return res
+
+        num = 0
+        c0 = sum(self.cout(x, racine[x]) for x in G)
+        tas = [(c0, c0, num, {x: {} for x in G}, racine, None)]
+        noeuds = 0
+        while tas and noeuds < NOEUDS:
+            f, c, _, inter, plans, choisis = heapq.heappop(tas)
+            if meilleur is not None and f >= meilleur[0]:
+                tas = []
+                break
+            noeuds += 1
+            if choisis is None:
+                ks = conflits(plans)
+                if not ks:
+                    meilleur = (c, plans)
+                    tas = []
+                    break
+                if not CARDINAL:
+                    choisis = enfants_de(ks[0], inter, plans)
+                else:
+                    # conflits inévitables (cardinaux) : chaque branche coûte au moins 1 ;
+                    # des conflits cardinaux sans drone commun coûtent chacun au moins 1 à
+                    # toute solution sous ce nœud : leur nombre s'ajoute à la borne
+                    pris, h, choix_semi = set(), 0, None
+                    for k in ks:
+                        ens = enfants_de(k, inter, plans)
+                        hausses = [e is None or e[0] > c for e in ens]
+                        if all(hausses):
+                            if choisis is None:
+                                choisis = ens
+                            if k[0] not in pris and k[1] not in pris:
+                                pris |= {k[0], k[1]}
+                                h += 1
+                        elif any(hausses) and choix_semi is None:
+                            choix_semi = ens
+                    if choisis is None:
+                        choisis = choix_semi if choix_semi is not None else enfants_de(ks[0], inter, plans)
+                    if h > 0:
+                        num += 1
+                        heapq.heappush(tas, (c + h, c, num, inter, plans, choisis))
+                        continue
+            for e in choisis:
+                if e is None:
+                    continue
                 num += 1
-                heapq.heappush(tas, (sum(self.cout(y, plans2[y]) for y in G), num, inter2, plans2))
+                heapq.heappush(tas, (e[0], e[0], num, e[1], e[2], None))
         self.stats["noeuds"] += noeuds
         self.stats["optimale" if not tas else "budget"] += 1
         self.borne = tas[0][0] if tas else (meilleur[0] if meilleur else None)

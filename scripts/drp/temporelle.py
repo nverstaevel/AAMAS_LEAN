@@ -40,6 +40,7 @@ PRIX = os.environ.get("PRIX", "0") == "1"     # étude : l'arrivée paie ce qu'e
 GROUPE = os.environ.get("GROUPE", "1") == "1"  # négociation de groupe : plusieurs ordres
 POINT_FIXE = os.environ.get("POINT_FIXE", "1") == "1"   # recommencer jusqu'à ce que plus personne ne cède
 ORDRES0 = int(os.environ.get("ORDRES0", "1"))  # étude : ordres essayés pour la première planification
+ARBRE = int(os.environ.get("ARBRE", "0"))      # arbre de priorités au départ : nœuds au plus (0 : non)
 LOCALE = os.environ.get("LOCALE", "0") == "1"   # table répartie (D18) : vues en retard, validation
 RETARD = int(os.environ.get("RETARD", "1"))     # âge, en pas, de la vue que chacun a des autres
 ESSAIS = int(os.environ.get("ESSAIS", "3"))     # essais par pas : un refus apprend la réservation en conflit
@@ -268,9 +269,101 @@ class Temporelle:
                 self.ceder(d, t, pos)
             if self.echanges == avant or not POINT_FIXE:
                 break
+        # 3. au premier pas, l'arbre de priorités cherche mieux que la négociation
+        if ARBRE and t == 0:
+            sol = self.arbre(pos, 0, sum(self.cout(d) for d in range(n)))
+            if sol is not None:
+                self.plan = sol
+                self.version += 1
         y = [self.ou(d, t + 1) for d in range(n)]
         self.t += 1
         return y, y, {d for d in range(n) if y[d] != pos[d]}, None
+
+    # --- arbre de priorités (de type PBS) ---------------------------------------------------
+    def arbre(self, pos, t, borne=None):
+        """Arbre de priorités. Chaque nœud porte des priorités partielles (« a passe avant b »)
+        et un plan par drone, calculé en évitant seulement les réservations des drones plus
+        prioritaires. Au premier conflit entre a et b, deux branches : a avant b, ou b avant a ;
+        on replanifie le moins prioritaire et ceux qui passent après lui. Chaque branche est un
+        `par_rang` (D17) ; une feuille sans conflit est un ensemble de plans compatibles.
+        Profondeur d'abord, la branche la moins coûteuse d'abord, ARBRE nœuds au plus. Ajouter
+        une priorité ne fait que monter les coûts : une branche qui coûte déjà au moins la
+        meilleure solution connue (ou `borne`) est abandonnée. C'est la criticité « coût de
+        céder », calculée en essayant les deux réponses. Renvoie la meilleure solution sous
+        `borne`, ou None."""
+        n = self.n
+        sauve = self.plan
+        fixes = {e for e in range(n) if pos[e] == ("n", self.but[e])}
+
+        def dessus(prio, a):
+            vus, pile = set(), list(prio.get(a, ()))
+            while pile:
+                x = pile.pop()
+                if x not in vus:
+                    vus.add(x)
+                    pile.extend(prio.get(x, ()))
+            return vus
+
+        def planifier_sous(plans, prio, a):
+            self.plan = plans
+            haut = dessus(prio, a) | fixes
+            r = self.planifier(a, t, pos[a], set(range(n)) - haut - {a})
+            return None if not r or not r[0] else plans[a][:t] + r[0]
+
+        def premier_conflit(plans):
+            self.plan = plans
+            for u in range(t, LIMITE + 1):
+                q = [self.ou(e, u) for e in range(n)]
+                for a in range(n):
+                    for b in range(a + 1, n):
+                        if q[b] in self.R.conf[q[a]]:
+                            return a, b
+            return None
+
+        racine = [list(p) for p in sauve]
+        for a in range(n):
+            if a not in fixes:
+                p = planifier_sous(racine, {}, a)
+                if p is None:
+                    self.plan = sauve
+                    return None
+                racine[a] = p
+        def total(pl):
+            return sum(self.cout(e, pl[e]) for e in range(n))
+        meilleur = borne if borne is not None else float("inf")
+        pile, noeuds, sol = [({}, racine)], 0, None
+        while pile and noeuds < ARBRE:
+            prio, plans = pile.pop()
+            if total(plans) >= meilleur:
+                continue
+            noeuds += 1
+            c = premier_conflit(plans)
+            if c is None:
+                sol, meilleur = plans, total(plans)
+                continue
+            enfants = []
+            for haut, bas in (c, c[::-1]):
+                if bas in fixes or bas in dessus(prio, haut):
+                    continue
+                p2 = {k: set(v) for k, v in prio.items()}
+                p2.setdefault(bas, set()).add(haut)
+                a_refaire = [x for x in range(n) if x == bas or bas in dessus(p2, x)]
+                a_refaire.sort(key=lambda x: len(dessus(p2, x)))
+                pl = [list(p) for p in plans]
+                ok = True
+                for x in a_refaire:
+                    p = planifier_sous(pl, p2, x)
+                    if p is None:
+                        ok = False
+                        break
+                    pl[x] = p
+                if ok and total(pl) < meilleur:
+                    enfants.append((total(pl), p2, pl))
+            for cout, p2, pl in sorted(enfants, key=lambda e: -e[0]):
+                pile.append((p2, pl))
+        self.noeuds_arbre = noeuds
+        self.plan = sauve
+        return sol
 
     def decide_local(self, pos):
         """D18. Chaque drone décide sur une vue des réservations vieille de RETARD pas (les

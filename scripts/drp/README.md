@@ -1084,3 +1084,52 @@ Non couvert :
   au nœud d'attache.
 - **La négociation de groupe.** Elle est validée en bloc, comme si les membres du groupe
   s'accordaient sans délai.
+
+## Mesure de la table locale sur la graine réservée 10000 (16 décembre 2026)
+
+Une seule mesure, après le commit `168ecd7`, sans réglage ensuite. Graine **10000**, jamais
+utilisée. 100 problèmes par configuration, les mêmes pour les quatre politiques. La table
+locale est mesurée avec une vue d'un pas de retard.
+
+| carte, drones | table commune (D17) | **table locale (D18)** | AMAS retenu | AI_Baseline |
+|---|---|---|---|---|
+| 3x3, 2 / 3 / 4 | 17,2 / 25,3 / 38,2 | 17,4 / 28,0 / 56,9 | 20,2 / 30,7 / 75,7 | 19,7 / 35,2 / 63,8 |
+| aoba01, 4 / 6 / 8 | 163,9 / 267,8 / 379,2 | 168,9 / 277,5 / 397,1 | 202,8 / 342,7 / 510,6 | 208,9 / 372,1 / 530,9 |
+| shibuya, 8 / 10 / 12 | 423,1 / 541,8 / 661,6 | 435,7 / 560,9 / 693,7 | 490,2 / 648,5 / 813,3 | 533,0 / 716,4 / 879,3 |
+| **total** | **2 518** | **2 636** | 3 135 | 3 359 |
+
+Aucune collision, aucun écart à D17. La table locale coûte **21,5 % de moins qu'`AI_Baseline`**
+et 16 % de moins que l'AMAS retenu, qui a pourtant la vue globale. Elle coûte 4,7 % de plus que
+la table commune (3,7 % sur l'étude). La table commune confirme la graine 9000 : 25 % sous
+`AI_Baseline`. Le coût de la localité tient surtout au départ simultané, et il pèse le plus
+sur `3x3` à 4 drones (56,9 contre 38,2). Temps : 4 s par épisode à 12 drones pour la table
+locale, 1,9 s pour la commune.
+
+## Arbre de priorités au premier pas (`ARBRE`, option)
+
+Presque tout se décide au premier pas : sur les essais, les plans ne changent presque plus
+ensuite. Au premier pas, après la négociation, un **arbre de priorités** cherche mieux
+(`Temporelle.arbre`, de type PBS) :
+
+- *Les nœuds.* Chaque nœud porte des priorités partielles (« a passe avant b »). Chaque drone
+  y planifie en évitant seulement les réservations des plus prioritaires.
+- *Les branches.* Au premier conflit entre a et b, deux branches : a avant b, ou b avant a. On
+  replanifie le moins prioritaire et ceux qui passent après lui.
+- *La recherche.* En profondeur d'abord, la branche la moins chère d'abord. Une branche qui
+  coûte déjà au moins la meilleure solution connue est abandonnée : ajouter une priorité ne
+  fait que monter les coûts. Au plus `ARBRE` nœuds.
+
+Chaque branche est un `par_rang` (D17), et une feuille sans conflit est un ensemble de plans
+compatibles : pas de nouvelle théorie. C'est la criticité « coût de céder », calculée en
+essayant les deux réponses plutôt qu'en l'estimant.
+
+| version (30 problèmes d'étude) | 3x3 2 / 3 / 4 | aoba01 4 / 6 / 8 | shibuya 8 / 10 / 12 | total | s / épisode (shibuya 12) |
+|---|---|---|---|---|---|
+| négociation seule (défaut) | 17,3 / 26,2 / 44,1 | 154,6 / 243,7 / 386,5 | 430,0 / 553,7 / 695,8 | 2 552 | 2,2 |
+| arbre au départ, première feuille, gardée si moins chère (étude) | 17,3 / 25,8 / 35,6 | 156,1 / 240,8 / 379,8 | 428,3 / 549,7 / 690,2 | 2 524 | 2,3 |
+| **arbre après la négociation, avec borne, 200 nœuds** | 17,3 / 25,8 / 35,5 | 153,7 / 240,1 / 370,0 | 427,4 / 546,8 / 685,7 | **2 502** | 6,5 |
+| arbre après la négociation, avec borne, 1 000 nœuds | 17,3 / 25,8 / 35,5 | 153,7 / 240,1 / 370,0 | 427,4 / 546,8 / 684,3 | 2 501 | 13,2 |
+
+Aucune collision, aucun écart à D17. L'arbre gagne 2 % avec 200 nœuds, et presque rien
+au-delà. Il triple le temps de calcul à 12 drones. L'arbre est un calcul central, fait au
+départ : il n'est pas encore local (D18).

@@ -1,0 +1,298 @@
+{
+ "map_3x3 2": {
+  "temporelle_locale": {
+   "cout_moyen": 17.4,
+   "part_des_drones_arrives": 1.0,
+   "collisions": 0,
+   "secondes_par_episode": 0.007,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 17.2,
+   "part_des_drones_arrives": 1.0,
+   "collisions": 0,
+   "secondes_par_episode": 0.007,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 20.2,
+   "part_des_drones_arrives": 0.995,
+   "collisions": 0,
+   "secondes_par_episode": 0.006,
+   "ecarts_aux_theoremes": {
+    "D8:attente_un_pas": 1,
+    "D8:poussee_impossible": 85
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 19.7,
+   "part_des_drones_arrives": 1.0,
+   "collisions": 0,
+   "secondes_par_episode": 0.005
+  }
+ },
+ "map_3x3 3": {
+  "temporelle_locale": {
+   "cout_moyen": 28.0,
+   "part_des_drones_arrives": 0.993,
+   "collisions": 0,
+   "secondes_par_episode": 0.012,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 25.3,
+   "part_des_drones_arrives": 1.0,
+   "collisions": 0,
+   "secondes_par_episode": 0.01,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 30.7,
+   "part_des_drones_arrives": 0.993,
+   "collisions": 0,
+   "secondes_par_episode": 0.006,
+   "ecarts_aux_theoremes": {
+    "D8:attente_un_pas": 4
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 35.2,
+   "part_des_drones_arrives": 0.99,
+   "collisions": 0,
+   "secondes_par_episode": 0.007
+  }
+ },
+ "map_3x3 4": {
+  "temporelle_locale": {
+   "cout_moyen": 56.9,
+   "part_des_drones_arrives": 0.938,
+   "collisions": 0,
+   "secondes_par_episode": 0.031,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 38.2,
+   "part_des_drones_arrives": 0.99,
+   "collisions": 0,
+   "secondes_par_episode": 0.014,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 75.7,
+   "part_des_drones_arrives": 0.91,
+   "collisions": 0,
+   "secondes_par_episode": 0.013,
+   "ecarts_aux_theoremes": {
+    "D8:poussee_impossible": 1577,
+    "D8:attente_un_pas": 71
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 63.8,
+   "part_des_drones_arrives": 0.945,
+   "collisions": 0,
+   "secondes_par_episode": 0.007
+  }
+ },
+ "map_aoba01 4": {
+  "temporelle_locale": {
+   "cout_moyen": 168.9,
+   "part_des_drones_arrives": 0.935,
+   "collisions": 0,
+   "secondes_par_episode": 0.181,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 163.9,
+   "part_des_drones_arrives": 0.975,
+   "collisions": 0,
+   "secondes_par_episode": 0.099,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 202.8,
+   "part_des_drones_arrives": 0.848,
+   "collisions": 0,
+   "secondes_par_episode": 0.033,
+   "ecarts_aux_theoremes": {
+    "D8:attente_un_pas": 22,
+    "D8:poussee_impossible": 411
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 208.9,
+   "part_des_drones_arrives": 0.815,
+   "collisions": 0,
+   "secondes_par_episode": 0.015
+  }
+ },
+ "map_aoba01 6": {
+  "temporelle_locale": {
+   "cout_moyen": 277.5,
+   "part_des_drones_arrives": 0.903,
+   "collisions": 0,
+   "secondes_par_episode": 0.543,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 267.8,
+   "part_des_drones_arrives": 0.935,
+   "collisions": 0,
+   "secondes_par_episode": 0.29,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 342.7,
+   "part_des_drones_arrives": 0.757,
+   "collisions": 0,
+   "secondes_par_episode": 0.048,
+   "ecarts_aux_theoremes": {
+    "D8:poussee_impossible": 999,
+    "D8:attente_un_pas": 71
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 372.1,
+   "part_des_drones_arrives": 0.67,
+   "collisions": 0,
+   "secondes_par_episode": 0.03
+  }
+ },
+ "map_aoba01 8": {
+  "temporelle_locale": {
+   "cout_moyen": 397.1,
+   "part_des_drones_arrives": 0.836,
+   "collisions": 0,
+   "secondes_par_episode": 1.073,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 379.2,
+   "part_des_drones_arrives": 0.868,
+   "collisions": 0,
+   "secondes_par_episode": 0.588,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 510.6,
+   "part_des_drones_arrives": 0.639,
+   "collisions": 0,
+   "secondes_par_episode": 0.079,
+   "ecarts_aux_theoremes": {
+    "D8:attente_un_pas": 88,
+    "D8:poussee_impossible": 1748,
+    "D9:sans_ordre_sur": 121
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 530.9,
+   "part_des_drones_arrives": 0.565,
+   "collisions": 0,
+   "secondes_par_episode": 0.033
+  }
+ },
+ "map_shibuya 8": {
+  "temporelle_locale": {
+   "cout_moyen": 435.7,
+   "part_des_drones_arrives": 0.896,
+   "collisions": 0,
+   "secondes_par_episode": 1.388,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 423.1,
+   "part_des_drones_arrives": 0.938,
+   "collisions": 0,
+   "secondes_par_episode": 0.666,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 490.2,
+   "part_des_drones_arrives": 0.77,
+   "collisions": 0,
+   "secondes_par_episode": 0.117,
+   "ecarts_aux_theoremes": {
+    "D8:attente_un_pas": 28,
+    "D8:poussee_impossible": 185
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 533.0,
+   "part_des_drones_arrives": 0.657,
+   "collisions": 0,
+   "secondes_par_episode": 0.038
+  }
+ },
+ "map_shibuya 10": {
+  "temporelle_locale": {
+   "cout_moyen": 560.9,
+   "part_des_drones_arrives": 0.857,
+   "collisions": 0,
+   "secondes_par_episode": 2.4,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 541.8,
+   "part_des_drones_arrives": 0.896,
+   "collisions": 0,
+   "secondes_par_episode": 1.144,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 648.5,
+   "part_des_drones_arrives": 0.7,
+   "collisions": 0,
+   "secondes_par_episode": 0.181,
+   "ecarts_aux_theoremes": {
+    "D8:poussee_impossible": 474,
+    "D8:attente_un_pas": 24,
+    "D9:sans_ordre_sur": 25
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 716.4,
+   "part_des_drones_arrives": 0.55,
+   "collisions": 0,
+   "secondes_par_episode": 0.049
+  }
+ },
+ "map_shibuya 12": {
+  "temporelle_locale": {
+   "cout_moyen": 693.7,
+   "part_des_drones_arrives": 0.803,
+   "collisions": 0,
+   "secondes_par_episode": 4.025,
+   "ecarts_aux_theoremes": {}
+  },
+  "temporelle": {
+   "cout_moyen": 661.6,
+   "part_des_drones_arrives": 0.867,
+   "collisions": 0,
+   "secondes_par_episode": 1.868,
+   "ecarts_aux_theoremes": {}
+  },
+  "pousse": {
+   "cout_moyen": 813.3,
+   "part_des_drones_arrives": 0.614,
+   "collisions": 0,
+   "secondes_par_episode": 0.294,
+   "ecarts_aux_theoremes": {
+    "D8:attente_un_pas": 30,
+    "D8:poussee_impossible": 965,
+    "D9:sans_ordre_sur": 6
+   }
+  },
+  "ai_baseline": {
+   "cout_moyen": 879.3,
+   "part_des_drones_arrives": 0.482,
+   "collisions": 0,
+   "secondes_par_episode": 0.092
+  }
+ },
+ "total_des_couts_moyens": {
+  "temporelle_locale": 2636.1,
+  "temporelle": 2518.1,
+  "pousse": 3134.7,
+  "ai_baseline": 3359.3
+ }
+}

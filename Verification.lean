@@ -467,3 +467,10 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.conflit_sans_priorite
 #print axioms AMAS.Drones.cascade_garde
 #print axioms AMAS.Drones.arbitrage_fini
+#print axioms AMAS.Drones.somme_criticites
+#print axioms AMAS.Drones.reparations_locales
+#print axioms AMAS.Drones.reparations_progres
+#print axioms AMAS.Drones.reparations_potentiel
+#print axioms AMAS.Drones.reparations_convergent
+#print axioms AMAS.Drones.stable_optimal
+#print axioms AMAS.Drones.optimum_atteint

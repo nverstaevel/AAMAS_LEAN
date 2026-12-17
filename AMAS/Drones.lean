@@ -97,6 +97,13 @@ Résultats :
   paires. Au conflit, le moins critique des deux cède : il passe sous l'autre et replanifie,
   avec ceux qui sont sous lui. Les priorités ne font que croître, chaque arbitrage en ajoute
   une nouvelle, et il y a au plus n² arbitrages. Qui cède est libre : c'est la criticité.
+* **D20** (`somme_criticites`, `reparations_locales`, `reparations_progres`,
+  `reparations_potentiel`, `reparations_convergent`, `stable_optimal`, `optimum_atteint`) :
+  la somme des criticités. La criticité d'un drone est son surcoût (ce que les autres lui font
+  perdre) ; leur somme est le coût total à une constante près. Une réparation (un groupe
+  replanifie, sans conflit) n'est faite que si elle fait baisser cette somme : c'est la
+  dynamique des AMAS (`Dynamique`), avec cette somme pour potentiel. Elle converge ; si tout
+  groupe peut se former, l'état atteint est optimal.
 * **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
   locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
   messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la
@@ -1894,6 +1901,188 @@ theorem arbitrage_fini (L : List E.Drone) (hL : ∀ d, d ∈ L)
   exact Nat.le_trans h1 h2
 
 end Arbitrage
+
+/-! ## D20 : la somme des criticités, potentiel de la dynamique
+
+Seule la criticité porte la coopération, et le progrès est la baisse, dans le temps, de la
+somme des criticités. On l'écrit avec la dynamique générale des AMAS (`Dynamique`) :
+
+* les **agents** sont les drones, l'**état local** d'un drone est son plan (D17) ;
+* la **criticité** d'un drone est son surcoût : le coût de son plan moins son coût seul, ce
+  que les autres lui font perdre ;
+* une **réparation** : un groupe de drones admis (`Admis`) replanifie, les autres gardent
+  leur plan, les plans restent permis et compatibles (D17), et la somme des criticités baisse ;
+* un drone est en **SNC** s'il appartient à un groupe qui a une telle réparation.
+
+* `somme_criticites` : la somme des criticités est le coût total moins la somme des coûts
+  seuls, qui ne dépend de personne. Faire baisser l'une, c'est faire baisser l'autre.
+* `reparations_locales`, `reparations_progres`, `reparations_potentiel` : les hypothèses de
+  la dynamique (localité, progrès, potentiel) sont vraies, par construction.
+* `reparations_convergent` : depuis tout état, une suite finie de réparations mène à un
+  milieu intérieur coopératif (`Dynamique.convergence`), et les plans restent valides.
+* `stable_optimal` : si tout groupe est admis, un état valide sans SNC a le coût total
+  minimal parmi tous les plans valides.
+* `optimum_atteint` : depuis des plans valides, les réparations atteignent l'optimum.
+
+Le temps : la suite d'un plan valide reste valide au pas suivant (`garder_plan`), et son coût
+ne change pas ; la somme des criticités ne monte donc jamais sans réparation, et chaque
+réparation la fait baisser.
+
+Non couvert : le calcul d'une réparation (trouver le meilleur plan joint d'un groupe est
+difficile en général : c'est là, et seulement là, qu'est le coût) ; quels groupes se forment
+(le théorème vaut pour toute famille `Admis` ; l'optimum demande que tout groupe puisse se
+former, au besoin en grandissant) ; la définition du coût (paramètre `c`, borné par le coût
+seul `solo`). -/
+
+section Somme
+
+open Classical
+
+variable {E}
+
+/-- Des plans valides à partir de `t0` : permis et compatibles (D17). -/
+def Valides (t0 : Nat) (x : E.Drone → Nat → R.Point) : Prop :=
+  (∀ d, PlanPermis E x t0 d) ∧ Compatibles E x t0
+
+theorem somme_sous {α : Type} (l : List α) (f g : α → Nat) (h : ∀ a, g a ≤ f a) :
+    somme l (fun a => f a - g a) + somme l g = somme l f := by
+  induction l with
+  | nil => simp [somme]
+  | cons a l ih => have := h a; simp only [somme]; omega
+
+theorem somme_le {α : Type} (l : List α) (f g : α → Nat) (h : ∀ a, f a ≤ g a) :
+    somme l f ≤ somme l g := by
+  induction l with
+  | nil => simp [somme]
+  | cons a l ih => have := h a; simp only [somme]; omega
+
+/-- Le cadre : la liste des drones, le coût d'un plan, le coût seul (une borne inférieure
+du coût de tout plan valide), le pas de départ, et les groupes admis. -/
+structure Cadre20 where
+  L      : List E.Drone
+  complet : ∀ d, d ∈ L
+  c      : E.Drone → (Nat → R.Point) → Nat
+  solo   : E.Drone → Nat
+  t0     : Nat
+  borne  : ∀ x, Valides t0 x → ∀ d, solo d ≤ c d (x d)
+  Admis  : (E.Drone → Prop) → Prop
+
+variable (K : Cadre20 (E := E))
+
+/-- La criticité d'un drone : son surcoût. -/
+def Cadre20.cr (x : E.Drone → Nat → R.Point) (d : E.Drone) : Nat := K.c d (x d) - K.solo d
+
+/-- La somme des criticités. -/
+def Cadre20.somme_cr (x : E.Drone → Nat → R.Point) : Nat := somme K.L (K.cr x)
+
+/-- Le coût total. -/
+def Cadre20.total (x : E.Drone → Nat → R.Point) : Nat := somme K.L (fun d => K.c d (x d))
+
+/-- Une réparation de `x` en `y` par le groupe `G`. -/
+def Cadre20.Reparation (G : E.Drone → Prop) (x y : E.Drone → Nat → R.Point) : Prop :=
+  K.Admis G ∧ Valides K.t0 y ∧ (∀ e, ¬ G e → y e = x e) ∧ K.somme_cr y < K.somme_cr x
+
+/-- L'environnement : la fonction est l'ensemble des plans ; elle est adéquate si elle est
+valide et de coût total minimal. -/
+def Cadre20.env : Environnement where
+  Fonction := E.Drone → Nat → R.Point
+  adequat x := Valides K.t0 x ∧ ∀ z, Valides K.t0 z → K.total x ≤ K.total z
+
+/-- La dynamique des drones : un drone n'a d'action utile que s'il n'est dans aucun groupe
+qui a une réparation. -/
+def Cadre20.dyn : Dynamique K.env where
+  Agent       := E.Drone
+  Signal      := Unit
+  Local       := Nat → R.Point
+  percoit     := fun _ _ _ => True
+  comprend    := fun _ _ _ => True
+  conclut     := fun _ _ _ => True
+  actionUtile := fun x a _ => ¬ ∃ G y, G a ∧ K.Reparation G x y
+  fonction    := fun x => x
+  pas         := fun x y => ∃ G, K.Reparation G x y
+
+theorem Cadre20.snc_iff (x : E.Drone → Nat → R.Point) (a : E.Drone) :
+    (∃ s, SNC (K.dyn.config x) a s) ↔ ∃ G y, G a ∧ K.Reparation G x y := by
+  constructor
+  · rintro ⟨_, _, h⟩
+    rcases h with h | h | h
+    · exact absurd trivial h
+    · exact absurd trivial h
+    · exact Classical.byContradiction h
+  · intro h
+    exact ⟨(), trivial, Or.inr (Or.inr (fun hu => hu h))⟩
+
+/-- **D20** : la somme des criticités est le coût total moins la somme des coûts seuls. -/
+theorem somme_criticites (x : E.Drone → Nat → R.Point) (hx : Valides K.t0 x) :
+    K.somme_cr x + somme K.L K.solo = K.total x :=
+  somme_sous K.L (fun d => K.c d (x d)) K.solo (K.borne x hx)
+
+/-- **D20** : seul un drone en SNC change de plan (localité). -/
+theorem reparations_locales : K.dyn.Locale := by
+  rintro x y ⟨G, hr⟩ a ha
+  refine (K.snc_iff x a).mpr ⟨G, y, ?_, hr⟩
+  exact Classical.byContradiction (fun hg => ha (hr.2.2.1 a hg))
+
+/-- **D20** : tant qu'un drone est en SNC, une réparation est possible (progrès). -/
+theorem reparations_progres : K.dyn.Progres := by
+  intro x hx
+  apply Classical.byContradiction
+  intro hno
+  apply hx
+  intro a s hs
+  obtain ⟨G, y, _, hr⟩ := (K.snc_iff x a).mp ⟨s, hs⟩
+  exact hno ⟨y, G, hr⟩
+
+/-- **D20** : la somme des criticités baisse à chaque réparation (potentiel). -/
+theorem reparations_potentiel : K.dyn.Potentiel K.somme_cr := by
+  rintro x y ⟨G, hr⟩
+  exact hr.2.2.2
+
+/-- Les réparations gardent les plans valides. -/
+theorem atteint_valides : ∀ (x y : E.Drone → Nat → R.Point), K.dyn.Atteint x y →
+    Valides K.t0 x → Valides K.t0 y
+  | _, _, .refl _, hx => hx
+  | _, _, .pas hxy h, _ => atteint_valides _ _ h (hxy.choose_spec.2.1)
+
+/-- **D20** : depuis des plans valides, une suite finie de réparations mène à des plans
+valides où aucun drone n'est en SNC (`Dynamique.convergence`). -/
+theorem reparations_convergent (x : E.Drone → Nat → R.Point) (hx : Valides K.t0 x) :
+    ∃ y, K.dyn.Atteint x y ∧ Valides K.t0 y ∧ MilieuInterieurCooperatif (K.dyn.config y) := by
+  obtain ⟨y, hy, hc⟩ :=
+    Dynamique.convergence (reparations_progres K) K.somme_cr (reparations_potentiel K) x
+  exact ⟨y, hy, atteint_valides K x y hy hx, hc⟩
+
+/-- **D20** : si tout groupe est admis, des plans valides sans SNC ont le coût total minimal
+parmi tous les plans valides. -/
+theorem stable_optimal (htous : K.Admis (fun _ => True)) (x : E.Drone → Nat → R.Point)
+    (hx : Valides K.t0 x) (hc : MilieuInterieurCooperatif (K.dyn.config x))
+    (z : E.Drone → Nat → R.Point) (hz : Valides K.t0 z) : K.total x ≤ K.total z := by
+  have hs : K.somme_cr x ≤ K.somme_cr z := by
+    apply Classical.byContradiction
+    intro hlt
+    obtain ⟨a⟩ : Nonempty E.Drone := by
+      cases hL : K.L with
+      | nil =>
+        -- sans drone, les deux sommes sont nulles
+        simp [Cadre20.somme_cr, hL, somme] at hlt
+      | cons a _ => exact ⟨a⟩
+    have hr : K.Reparation (fun _ => True) x z :=
+      ⟨htous, hz, fun _ h => absurd trivial h, by omega⟩
+    exact hc a () ((K.snc_iff x a).mpr ⟨_, z, trivial, hr⟩).choose_spec
+  have h1 := somme_criticites K x hx
+  have h2 := somme_criticites K z hz
+  omega
+
+/-- **D20** : depuis des plans valides, si tout groupe est admis, les réparations atteignent
+des plans valides de coût total minimal : l'optimum. -/
+theorem optimum_atteint (htous : K.Admis (fun _ => True)) (x : E.Drone → Nat → R.Point)
+    (hx : Valides K.t0 x) :
+    ∃ y, K.dyn.Atteint x y ∧ Valides K.t0 y ∧
+      ∀ z, Valides K.t0 z → K.total y ≤ K.total z := by
+  obtain ⟨y, hy, hv, hc⟩ := reparations_convergent K x hx
+  exact ⟨y, hy, hv, stable_optimal K htous y hv hc⟩
+
+end Somme
 
 end Drones
 end AMAS

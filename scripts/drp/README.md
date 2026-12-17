@@ -1157,3 +1157,46 @@ Démontré en Lean (`AMAS/Drones.lean`, D19) :
 Qui cède est libre : c'est la criticité, et aucun théorème ne la contraint. Non couvert :
 l'existence d'un plan qui évite tous ceux qui sont au-dessus ; le calcul des plans et des
 criticités ; la qualité de la solution.
+
+## Recadrage : la somme des criticités (D20, 17 décembre 2026)
+
+Depuis D17, chaque mécanisme ajouté gagnait environ 1 % pour une règle de plus. Sur les 30
+problèmes d'étude :
+
+| version | total |
+|---|---|
+| défaut | 2 552 |
+| arbitrage par paires au départ (D19, `PAIRES`) | 2 528 |
+| … avec le coût de céder hérité de la cascade (`HERITE`) | 2 521 |
+| … sans les quatre ordres de négociation | 2 527 |
+| paires à chaque pas, sans négociation | 2 596 |
+
+Aucune n'est fausse, mais la politique n'est plus un théorème. On repart du cadre de la
+théorie : seule la criticité porte la coopération, et le progrès est la baisse, dans le temps,
+de la somme des criticités.
+
+D20 (`AMAS/Drones.lean`) écrit les drones dans la dynamique générale des AMAS (`Dynamique`).
+Les agents sont les drones, et l'état local d'un drone est son plan (D17).
+
+- *La criticité.* Celle d'un drone est son surcoût : ce que les autres lui font perdre. Par
+  `somme_criticites`, leur somme est le coût total moins la somme des coûts seuls, qui ne
+  dépend de personne. C'est l'objectif de la compétition, à une constante près.
+- *Une réparation.* Un groupe admis replanifie, les autres gardent leur plan, et les plans
+  restent permis et compatibles (D17). Elle n'est faite que si la somme des criticités baisse.
+- *Une SNC.* Un drone est en SNC s'il appartient à un groupe qui a une telle réparation.
+- *Les hypothèses de la dynamique.* Localité, progrès et potentiel sont vrais par
+  construction (`reparations_locales`, `reparations_progres`, `reparations_potentiel`).
+  `reparations_convergent` en tire, par `Dynamique.convergence`, une suite finie de
+  réparations qui mène à un milieu intérieur coopératif, avec des plans valides.
+- *L'optimum.* Si tout groupe peut se former, un état sans SNC a le coût total minimal
+  (`stable_optimal`), et les réparations l'atteignent (`optimum_atteint`).
+
+Non couvert :
+
+- **Le calcul d'une réparation.** Trouver le meilleur plan joint d'un groupe est difficile en
+  général. C'est là, et seulement là, qu'est le coût.
+- **Les groupes qui se forment.** Le théorème vaut pour toute famille de groupes admis ;
+  l'optimum demande que tout groupe puisse se former, au besoin en grandissant.
+- **Le coût d'un plan.** C'est un paramètre, borné par le coût seul.
+
+D19 reste juste, mais il n'est plus nécessaire à la politique.

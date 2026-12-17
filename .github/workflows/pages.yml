@@ -71,6 +71,7 @@ jobs:
           envelopper docs/commande.html _site/commande.html
           envelopper docs/drone.html _site/drone.html
           envelopper docs/vitesse.html _site/vitesse.html
+          envelopper docs/drp.html _site/drp.html
           envelopper docs/entrepot.html _site/entrepot.html
           envelopper docs/presentation.html _site/presentation.html
           envelopper docs/synthese.html _site/synthese.html

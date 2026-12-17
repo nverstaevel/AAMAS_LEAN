@@ -1442,3 +1442,10 @@ qui n'avait jamais changé de plan, et qui en changeait à partir du pas 2, rece
 décalé d'un pas. Les coûts de la politique de l'AMAS n'ont pas changé (0 problème sur 270),
 et l'essai dans l'environnement officiel ne montre toujours aucune collision ni aucun écart.
 Seule la variante sans groupe en était touchée.
+
+Cartes aléatoires (page) : `construire` dans `coeur.js` refait une carte à partir de ses nœuds
+et arêtes comme l'environnement (5 par pas, arrondi au centième, conflit à moins de 5). Il
+redonne exactement 3x3 et shibuya ; sur aoba01 seul l'ordre des voisins diffère, sans changer
+un coût sur les problèmes d'étude à 4 et 6 drones. `aleatoire(n, graine)` tire n nœuds à 14
+au moins l'un de l'autre, relie le graphe de voisinage relatif plus la moitié des arêtes de
+Gabriel restantes. Ce ne sont pas des cartes du concours : rien n'y est mesuré.

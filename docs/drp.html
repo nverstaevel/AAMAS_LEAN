@@ -222,6 +222,10 @@ table.fiche th { width: 11em; white-space: normal; vertical-align: top; }
 /* Le tableau des politiques : les repères (borne, criticité restante) séparés des politiques */
 tbody.reperes th { text-align: left; font-size: 0.8rem; font-weight: 600; color: var(--muted); padding-top: 14px; border-top: 2px solid var(--line); }
 tbody.reperes td { color: var(--muted); }
+/* La carte aléatoire : nombre de nœuds et nouvelle carte */
+.alea { display: inline-flex; align-items: center; gap: 6px; }
+.alea[hidden] { display: none; }
+.alea input { width: 4.5em; font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
 </style>
 <style id="site-nav-style">
 /* Menu commun : quelques liens, et un panneau qui range les applications par thème */
@@ -327,6 +331,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <div class="segs"><button type="button" id="b-pause">Pause</button><button type="button" id="b-neuf">Autre problème</button><button type="button" id="b-revoir">Rejouer</button><button type="button" id="b-couloir">Exemple : le couloir</button></div>
       <div class="segs">
         <label class="sous" for="s-carte">Carte</label><select id="s-carte" aria-label="Carte"></select>
+        <span class="alea" id="g-alea" hidden><label class="sous" for="s-noeuds">Nœuds</label><input type="number" id="s-noeuds" min="6" max="60" step="1" value="20" aria-label="Nombre de nœuds de la carte aléatoire"><button type="button" id="b-carte">Autre carte</button></span>
         <label class="sous" for="s-n">Drones</label><select id="s-n" aria-label="Nombre de drones"></select>
       </div>
     </div>
@@ -814,13 +819,73 @@ const DRP = (() => {
     return { pas, premier, n, R, but: pb, depart: pd, A };
   }
 
+  // --- une carte à partir de ses nœuds et de ses arêtes, comme l'environnement officiel -------
+  // Un drone va en ligne droite de 5 par pas, position arrondie au centième, jusqu'à être à 5 au
+  // plus du nœud visé : ses positions de fin de pas sont les points de l'arête. Deux points sont
+  // en conflit à moins de 5 l'un de l'autre. Même ordre des points que l'export Python.
+  const r2 = v => Math.round(v * 100) / 100;
+  function construire(noeuds, aretes) {
+    const pos = noeuds.map(p => [r2(p[0]), r2(p[1])]), N = pos.length;
+    const points = pos.map(p => p.slice()), noeud_de = pos.map((_, i) => i), arete_de = pos.map(() => null);
+    const voisins = pos.map(() => []), trace = new Map();
+    for (const [u, v] of aretes) { voisins[u].push(v); voisins[v].push(u); }
+    for (const [u, v] of aretes) for (const [a, b] of [[u, v], [v, u]]) {
+      const ids = []; let [x, y] = pos[a]; const [gx, gy] = pos[b];
+      for (let k = 0; k < 1000; k++) {
+        const dx = gx - x, dy = gy - y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d <= 5) break;
+        x = r2(x + 5 * dx / d); y = r2(y + 5 * dy / d);
+        ids.push(points.length); points.push([x, y]); noeud_de.push(-1); arete_de.push([a, b]);
+      }
+      trace.set(a + ',' + b, ids);
+    }
+    const succ = points.map(() => []);
+    for (let n = 0; n < N; n++) for (const v of voisins[n]) { const t = trace.get(n + ',' + v); succ[n].push(t.length ? t[0] : v); }
+    for (const [key, ids] of trace) { const b = +key.split(',')[1]; ids.forEach((p, k) => succ[p].push(k + 1 < ids.length ? ids[k + 1] : b)); }
+    const conf = points.map(p => { const c = []; points.forEach((q, j) => { if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 5) c.push(j); }); return c; });
+    const point_du_noeud = {}; for (let n = 0; n < N; n++) point_du_noeud[n] = n;
+    return { noeuds: pos, aretes, points, noeud_de, arete_de, point_du_noeud, succ, conf, drones: [] };
+  }
+
+  // --- une carte aléatoire de nN nœuds, reproductible par sa graine ---------------------------
+  // Nœuds tirés dans un carré, à 14 au moins l'un de l'autre ; arêtes du graphe de voisinage
+  // relatif (connexe, sans croisement, comme un réseau de rues), plus la moitié des arêtes de
+  // Gabriel restantes, pour qu'il y ait des boucles et donc des choix de chemin.
+  function alea(graine) {
+    let s = graine >>> 0;
+    return () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+  function aleatoire(nN, graine) {
+    const rnd = alea(graine), L = 24 * Math.sqrt(nN), P = [];
+    let dmin = 14;
+    while (P.length < nN) {
+      let ok = false;
+      for (let essai = 0; essai < 2000 && !ok; essai++) {
+        const p = [rnd() * L, rnd() * L];
+        if (P.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= dmin)) { P.push(p); ok = true; }
+      }
+      if (!ok) dmin *= 0.9;
+    }
+    const d2 = (a, b) => (P[a][0] - P[b][0]) ** 2 + (P[a][1] - P[b][1]) ** 2, aretes = [];
+    for (let a = 0; a < nN; a++) for (let b = a + 1; b < nN; b++) {
+      let rng = true, gab = true; const dab = d2(a, b), mx = (P[a][0] + P[b][0]) / 2, my = (P[a][1] + P[b][1]) / 2;
+      for (let c = 0; c < nN && (rng || gab); c++) {
+        if (c === a || c === b) continue;
+        if (Math.max(d2(a, c), d2(b, c)) < dab) rng = false;
+        if ((P[c][0] - mx) ** 2 + (P[c][1] - my) ** 2 < dab / 4) gab = false;
+      }
+      if (rng || (gab && rnd() < 0.5)) aretes.push([a, b]);
+    }
+    const C = construire(P, aretes); C.graine = graine; return C;
+  }
+
   // tirer un problème comme le générateur officiel : 2n nœuds distincts, départs puis buts
   function tirer(carte, n, alea) {
     const C = DRP_CARTES[carte], N = C.noeuds.length, noeuds = [...Array(N).keys()];
     for (let i = 0; i < 2 * n; i++) { const j = i + Math.floor(alea() * (N - i)); [noeuds[i], noeuds[j]] = [noeuds[j], noeuds[i]]; }
     return { depart: noeuds.slice(0, n), but: noeuds.slice(n, 2 * n) };
   }
-  return { LIMITE, episode, tirer, reseau, POLITIQUES };
+  return { LIMITE, episode, tirer, reseau, POLITIQUES, construire, aleatoire };
 })();
 
 // fil de calcul : un épisode par fil, une image par pas
@@ -829,7 +894,7 @@ if (typeof window === 'undefined' && typeof importScripts === 'function') {
   self.onmessage = e => {
     const m = e.data;
     if (m.cartes) { self.DRP_CARTES = m.cartes; return; }
-    if (m.ouvre) { ep = DRP.episode(m.ouvre.carte, m.ouvre.depart, m.ouvre.but, m.ouvre.mode); self.postMessage({ id: m.id, im: ep.premier() }); return; }
+    if (m.ouvre) { if (m.ouvre.def) self.DRP_CARTES[m.ouvre.carte] = m.ouvre.def; ep = DRP.episode(m.ouvre.carte, m.ouvre.depart, m.ouvre.but, m.ouvre.mode); self.postMessage({ id: m.id, im: ep.premier() }); return; }
     if (m.pas && ep) self.postMessage({ id: m.id, im: ep.pas() });
   };
 }
@@ -847,10 +912,11 @@ const DIT = {
   priorites: 'Chacun planifie une fois, dans l\'ordre des numéros, en évitant les plans de ceux d\'avant. Aucune criticité, aucune réparation. Un drone dont le départ est traversé par un plus prioritaire reste sur place, et il peut y avoir collision.',
   reservation: 'Chacun propose le pas suivant de son plus court chemin, et ne le fait que s\'il n\'entre en conflit avec personne (règle de D1). Sûr, mais sans plan ni criticité : les drones se bloquent.'
 };
-const NOM_CARTE = { map_3x3: '3x3', map_aoba01: 'aoba01', map_shibuya: 'shibuya' };
+const NOM_CARTE = { map_3x3: '3x3', map_aoba01: 'aoba01', map_shibuya: 'shibuya', alea: 'Aléatoire' };
+const MAX_DRONES = 12;
 const COULOIR = { carte: 'map_aoba01', depart: [2, 7, 16, 11], but: [12, 15, 17, 3] };
 const EXTRA = ['#7a5c3e', '#0b8a8a', '#9c2fa8', '#5b6f00'];
-let carte = 'map_aoba01', n = 4, prob = null, mode = ['amas', 'priorites'], pause = calme, vitesse = 4;
+let carte = 'map_aoba01', enAlea = false, aleaN = 20, n = 4, prob = null, mode = ['amas', 'priorites'], pause = calme, vitesse = 4;
 const vues = { plans: true, zones: true, buts: true };
 const T = [$('c-0'), $('c-1')], X = T.map(c => c.getContext('2d'));
 const S = [0, 1].map(() => ({ imgs: [], i: 0, frac: 0, gen: 0, attente: false, mx: 0, somme: [] }));
@@ -893,7 +959,7 @@ function nourrir(k) {
 }
 function relance(k) {
   const s = S[k]; s.gen++; s.imgs = []; s.i = 0; s.frac = 0; s.attente = false; s.mx = 0; s.somme = [];
-  demande(k, { ouvre: { carte, depart: prob.depart, but: prob.but, mode: mode[k] } });
+  demande(k, { ouvre: { carte, depart: prob.depart, but: prob.but, mode: mode[k], def: enAlea ? DRP_CARTES[carte] : undefined } });
   $('d-' + k).textContent = DIT[mode[k]];
   $('journal').innerHTML = ''; jn = 0;
 }
@@ -905,15 +971,25 @@ function nouveau(p) {
 
 /* réglages */
 function remplir(sel, items, val) { sel.innerHTML = ''; for (const [v, t] of items) { const o = document.createElement('option'); o.value = v; o.textContent = t; if (String(v) === String(val)) o.selected = true; sel.appendChild(o); } }
-remplir($('s-carte'), Object.entries(NOM_CARTE), carte);
-const remplirN = () => remplir($('s-n'), DRP_CARTES[carte].drones.map(k => [k, k]), n);
+// carte aléatoire : un nom par carte tirée (le moteur garde le réseau de chaque nom)
+function carteAlea() { const g = Math.floor(Math.random() * 1e9); carte = 'alea-' + aleaN + '-' + g; DRP_CARTES[carte] = DRP.aleatoire(aleaN, g); }
+const choixN = () => enAlea ? Array.from({ length: Math.min(MAX_DRONES, Math.floor(aleaN / 2)) }, (_, i) => i + 1) : DRP_CARTES[carte].drones;
+const remplirC = () => { remplir($('s-carte'), Object.entries(NOM_CARTE), enAlea ? 'alea' : carte); $('g-alea').hidden = !enAlea; };
+remplirC();
+const remplirN = () => { const c = choixN(); if (!c.includes(n)) n = Math.min(n, c[c.length - 1]); remplir($('s-n'), c.map(k => [k, k]), n); };
 remplirN();
 [0, 1].forEach(k => { remplir($('s-' + k), Object.entries(NOMS), mode[k]); $('s-' + k).onchange = e => { mode[k] = e.target.value; relance(k); }; });
-$('s-carte').onchange = e => { carte = e.target.value; n = DRP_CARTES[carte].drones[0]; remplirN(); nouveau(); };
+$('s-carte').onchange = e => {
+  enAlea = e.target.value === 'alea';
+  if (enAlea) carteAlea(); else { carte = e.target.value; n = DRP_CARTES[carte].drones[0]; }
+  remplirC(); remplirN(); nouveau();
+};
+$('s-noeuds').onchange = e => { aleaN = Math.max(6, Math.min(60, Math.round(+e.target.value) || 20)); e.target.value = aleaN; carteAlea(); remplirN(); nouveau(); };
+$('b-carte').onclick = () => { carteAlea(); nouveau(); };
 $('s-n').onchange = e => { n = +e.target.value; nouveau(); };
 $('b-neuf').onclick = () => nouveau();
 $('b-revoir').onclick = () => nouveau(prob);
-const couloir = () => { carte = COULOIR.carte; n = 4; remplir($('s-carte'), Object.entries(NOM_CARTE), carte); remplirN(); nouveau({ depart: COULOIR.depart, but: COULOIR.but }); $('simulation').scrollIntoView({ behavior: calme ? 'auto' : 'smooth' }); };
+const couloir = () => { enAlea = false; carte = COULOIR.carte; n = 4; remplirC(); remplirN(); nouveau({ depart: COULOIR.depart, but: COULOIR.but }); $('simulation').scrollIntoView({ behavior: calme ? 'auto' : 'smooth' }); };
 $('b-couloir').onclick = couloir; $('b-couloir-2').onclick = couloir;
 const bp = $('b-pause'); const majPause = () => { bp.textContent = pause ? 'Reprendre' : 'Pause'; bp.setAttribute('aria-pressed', pause); }; majPause();
 bp.onclick = () => { pause = !pause; majPause(); };

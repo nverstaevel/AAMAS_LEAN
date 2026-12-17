@@ -332,13 +332,73 @@ const DRP = (() => {
     return { pas, premier, n, R, but: pb, depart: pd, A };
   }
 
+  // --- une carte à partir de ses nœuds et de ses arêtes, comme l'environnement officiel -------
+  // Un drone va en ligne droite de 5 par pas, position arrondie au centième, jusqu'à être à 5 au
+  // plus du nœud visé : ses positions de fin de pas sont les points de l'arête. Deux points sont
+  // en conflit à moins de 5 l'un de l'autre. Même ordre des points que l'export Python.
+  const r2 = v => Math.round(v * 100) / 100;
+  function construire(noeuds, aretes) {
+    const pos = noeuds.map(p => [r2(p[0]), r2(p[1])]), N = pos.length;
+    const points = pos.map(p => p.slice()), noeud_de = pos.map((_, i) => i), arete_de = pos.map(() => null);
+    const voisins = pos.map(() => []), trace = new Map();
+    for (const [u, v] of aretes) { voisins[u].push(v); voisins[v].push(u); }
+    for (const [u, v] of aretes) for (const [a, b] of [[u, v], [v, u]]) {
+      const ids = []; let [x, y] = pos[a]; const [gx, gy] = pos[b];
+      for (let k = 0; k < 1000; k++) {
+        const dx = gx - x, dy = gy - y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d <= 5) break;
+        x = r2(x + 5 * dx / d); y = r2(y + 5 * dy / d);
+        ids.push(points.length); points.push([x, y]); noeud_de.push(-1); arete_de.push([a, b]);
+      }
+      trace.set(a + ',' + b, ids);
+    }
+    const succ = points.map(() => []);
+    for (let n = 0; n < N; n++) for (const v of voisins[n]) { const t = trace.get(n + ',' + v); succ[n].push(t.length ? t[0] : v); }
+    for (const [key, ids] of trace) { const b = +key.split(',')[1]; ids.forEach((p, k) => succ[p].push(k + 1 < ids.length ? ids[k + 1] : b)); }
+    const conf = points.map(p => { const c = []; points.forEach((q, j) => { if (Math.hypot(p[0] - q[0], p[1] - q[1]) < 5) c.push(j); }); return c; });
+    const point_du_noeud = {}; for (let n = 0; n < N; n++) point_du_noeud[n] = n;
+    return { noeuds: pos, aretes, points, noeud_de, arete_de, point_du_noeud, succ, conf, drones: [] };
+  }
+
+  // --- une carte aléatoire de nN nœuds, reproductible par sa graine ---------------------------
+  // Nœuds tirés dans un carré, à 14 au moins l'un de l'autre ; arêtes du graphe de voisinage
+  // relatif (connexe, sans croisement, comme un réseau de rues), plus la moitié des arêtes de
+  // Gabriel restantes, pour qu'il y ait des boucles et donc des choix de chemin.
+  function alea(graine) {
+    let s = graine >>> 0;
+    return () => { s = (s + 0x6D2B79F5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  }
+  function aleatoire(nN, graine) {
+    const rnd = alea(graine), L = 24 * Math.sqrt(nN), P = [];
+    let dmin = 14;
+    while (P.length < nN) {
+      let ok = false;
+      for (let essai = 0; essai < 2000 && !ok; essai++) {
+        const p = [rnd() * L, rnd() * L];
+        if (P.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= dmin)) { P.push(p); ok = true; }
+      }
+      if (!ok) dmin *= 0.9;
+    }
+    const d2 = (a, b) => (P[a][0] - P[b][0]) ** 2 + (P[a][1] - P[b][1]) ** 2, aretes = [];
+    for (let a = 0; a < nN; a++) for (let b = a + 1; b < nN; b++) {
+      let rng = true, gab = true; const dab = d2(a, b), mx = (P[a][0] + P[b][0]) / 2, my = (P[a][1] + P[b][1]) / 2;
+      for (let c = 0; c < nN && (rng || gab); c++) {
+        if (c === a || c === b) continue;
+        if (Math.max(d2(a, c), d2(b, c)) < dab) rng = false;
+        if ((P[c][0] - mx) ** 2 + (P[c][1] - my) ** 2 < dab / 4) gab = false;
+      }
+      if (rng || (gab && rnd() < 0.5)) aretes.push([a, b]);
+    }
+    const C = construire(P, aretes); C.graine = graine; return C;
+  }
+
   // tirer un problème comme le générateur officiel : 2n nœuds distincts, départs puis buts
   function tirer(carte, n, alea) {
     const C = DRP_CARTES[carte], N = C.noeuds.length, noeuds = [...Array(N).keys()];
     for (let i = 0; i < 2 * n; i++) { const j = i + Math.floor(alea() * (N - i)); [noeuds[i], noeuds[j]] = [noeuds[j], noeuds[i]]; }
     return { depart: noeuds.slice(0, n), but: noeuds.slice(n, 2 * n) };
   }
-  return { LIMITE, episode, tirer, reseau, POLITIQUES };
+  return { LIMITE, episode, tirer, reseau, POLITIQUES, construire, aleatoire };
 })();
 
 // fil de calcul : un épisode par fil, une image par pas
@@ -347,7 +407,7 @@ if (typeof window === 'undefined' && typeof importScripts === 'function') {
   self.onmessage = e => {
     const m = e.data;
     if (m.cartes) { self.DRP_CARTES = m.cartes; return; }
-    if (m.ouvre) { ep = DRP.episode(m.ouvre.carte, m.ouvre.depart, m.ouvre.but, m.ouvre.mode); self.postMessage({ id: m.id, im: ep.premier() }); return; }
+    if (m.ouvre) { if (m.ouvre.def) self.DRP_CARTES[m.ouvre.carte] = m.ouvre.def; ep = DRP.episode(m.ouvre.carte, m.ouvre.depart, m.ouvre.but, m.ouvre.mode); self.postMessage({ id: m.id, im: ep.premier() }); return; }
     if (m.pas && ep) self.postMessage({ id: m.id, im: ep.pas() });
   };
 }

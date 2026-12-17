@@ -7,10 +7,11 @@ const DIT = {
   priorites: 'Chacun planifie une fois, dans l\'ordre des numéros, en évitant les plans de ceux d\'avant. Aucune criticité, aucune réparation. Un drone dont le départ est traversé par un plus prioritaire reste sur place, et il peut y avoir collision.',
   reservation: 'Chacun propose le pas suivant de son plus court chemin, et ne le fait que s\'il n\'entre en conflit avec personne (règle de D1). Sûr, mais sans plan ni criticité : les drones se bloquent.'
 };
-const NOM_CARTE = { map_3x3: '3x3', map_aoba01: 'aoba01', map_shibuya: 'shibuya' };
+const NOM_CARTE = { map_3x3: '3x3', map_aoba01: 'aoba01', map_shibuya: 'shibuya', alea: 'Aléatoire' };
+const MAX_DRONES = 12;
 const COULOIR = { carte: 'map_aoba01', depart: [2, 7, 16, 11], but: [12, 15, 17, 3] };
 const EXTRA = ['#7a5c3e', '#0b8a8a', '#9c2fa8', '#5b6f00'];
-let carte = 'map_aoba01', n = 4, prob = null, mode = ['amas', 'priorites'], pause = calme, vitesse = 4;
+let carte = 'map_aoba01', enAlea = false, aleaN = 20, n = 4, prob = null, mode = ['amas', 'priorites'], pause = calme, vitesse = 4;
 const vues = { plans: true, zones: true, buts: true };
 const T = [$('c-0'), $('c-1')], X = T.map(c => c.getContext('2d'));
 const S = [0, 1].map(() => ({ imgs: [], i: 0, frac: 0, gen: 0, attente: false, mx: 0, somme: [] }));
@@ -53,7 +54,7 @@ function nourrir(k) {
 }
 function relance(k) {
   const s = S[k]; s.gen++; s.imgs = []; s.i = 0; s.frac = 0; s.attente = false; s.mx = 0; s.somme = [];
-  demande(k, { ouvre: { carte, depart: prob.depart, but: prob.but, mode: mode[k] } });
+  demande(k, { ouvre: { carte, depart: prob.depart, but: prob.but, mode: mode[k], def: enAlea ? DRP_CARTES[carte] : undefined } });
   $('d-' + k).textContent = DIT[mode[k]];
   $('journal').innerHTML = ''; jn = 0;
 }
@@ -65,15 +66,25 @@ function nouveau(p) {
 
 /* réglages */
 function remplir(sel, items, val) { sel.innerHTML = ''; for (const [v, t] of items) { const o = document.createElement('option'); o.value = v; o.textContent = t; if (String(v) === String(val)) o.selected = true; sel.appendChild(o); } }
-remplir($('s-carte'), Object.entries(NOM_CARTE), carte);
-const remplirN = () => remplir($('s-n'), DRP_CARTES[carte].drones.map(k => [k, k]), n);
+// carte aléatoire : un nom par carte tirée (le moteur garde le réseau de chaque nom)
+function carteAlea() { const g = Math.floor(Math.random() * 1e9); carte = 'alea-' + aleaN + '-' + g; DRP_CARTES[carte] = DRP.aleatoire(aleaN, g); }
+const choixN = () => enAlea ? Array.from({ length: Math.min(MAX_DRONES, Math.floor(aleaN / 2)) }, (_, i) => i + 1) : DRP_CARTES[carte].drones;
+const remplirC = () => { remplir($('s-carte'), Object.entries(NOM_CARTE), enAlea ? 'alea' : carte); $('g-alea').hidden = !enAlea; };
+remplirC();
+const remplirN = () => { const c = choixN(); if (!c.includes(n)) n = Math.min(n, c[c.length - 1]); remplir($('s-n'), c.map(k => [k, k]), n); };
 remplirN();
 [0, 1].forEach(k => { remplir($('s-' + k), Object.entries(NOMS), mode[k]); $('s-' + k).onchange = e => { mode[k] = e.target.value; relance(k); }; });
-$('s-carte').onchange = e => { carte = e.target.value; n = DRP_CARTES[carte].drones[0]; remplirN(); nouveau(); };
+$('s-carte').onchange = e => {
+  enAlea = e.target.value === 'alea';
+  if (enAlea) carteAlea(); else { carte = e.target.value; n = DRP_CARTES[carte].drones[0]; }
+  remplirC(); remplirN(); nouveau();
+};
+$('s-noeuds').onchange = e => { aleaN = Math.max(6, Math.min(60, Math.round(+e.target.value) || 20)); e.target.value = aleaN; carteAlea(); remplirN(); nouveau(); };
+$('b-carte').onclick = () => { carteAlea(); nouveau(); };
 $('s-n').onchange = e => { n = +e.target.value; nouveau(); };
 $('b-neuf').onclick = () => nouveau();
 $('b-revoir').onclick = () => nouveau(prob);
-const couloir = () => { carte = COULOIR.carte; n = 4; remplir($('s-carte'), Object.entries(NOM_CARTE), carte); remplirN(); nouveau({ depart: COULOIR.depart, but: COULOIR.but }); $('simulation').scrollIntoView({ behavior: calme ? 'auto' : 'smooth' }); };
+const couloir = () => { enAlea = false; carte = COULOIR.carte; n = 4; remplirC(); remplirN(); nouveau({ depart: COULOIR.depart, but: COULOIR.but }); $('simulation').scrollIntoView({ behavior: calme ? 'auto' : 'smooth' }); };
 $('b-couloir').onclick = couloir; $('b-couloir-2').onclick = couloir;
 const bp = $('b-pause'); const majPause = () => { bp.textContent = pause ? 'Reprendre' : 'Pause'; bp.setAttribute('aria-pressed', pause); }; majPause();
 bp.onclick = () => { pause = !pause; majPause(); };

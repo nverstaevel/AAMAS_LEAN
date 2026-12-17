@@ -1352,3 +1352,31 @@ et shibuya 12 de 696.0 à 693.8. Aucune collision ni écart aux théorèmes. Le 
 
 L'écart restant est surtout une question de borne : sur aoba01 6, la politique est à 8,5 % au
 plus de l'optimum, et sur aoba01 8 à 19 % au plus.
+
+## Les drones qui n'arrivent pas (`diag_non_arrives.py`, 17 décembre 2026)
+
+Sur les problèmes d'étude, presque tout le surcoût d'aoba01 8 et de shibuya 12 vient des
+drones qui n'arrivent pas (coût 100 au lieu de 35 à 80). Le diagnostic les classe :
+
+| configuration | non arrivés | coupés à plusieurs | autre | surcoût des non arrivés / problème |
+|---|---|---|---|---|
+| aoba01 6 | 14 | 12 | 2 | 25.1 |
+| aoba01 8 | 35 | 33 | 2 | 57.8 |
+| shibuya 10 | 31 | 18 | 13 | 24.2 |
+| shibuya 12 | 58 | 45 | 13 | 52.1 |
+
+- Aucun cas de buts en conflit, de départ sur un but ou de chemin coupé par un seul but :
+  aucun drone n'est perdu d'avance, et une précédence entre deux drones n'aurait rien à saisir.
+- « Coupé à plusieurs » : une fois les autres arrivés, leurs buts lui ferment tous les chemins.
+  Il devait passer avant certains d'entre eux.
+- « Autre » (surtout shibuya) : des trajets seuls de 40 à 98 pas, que l'encombrement pousse
+  au-delà de 100.
+
+Faire passer d'abord le drone coupé : une estimation optimiste (les drones qui l'ont coupé
+attendent hors de leur but, rien d'autre ne gêne) le jugeait rentable dans la plupart des cas.
+Un essai réel est bien plus modeste. On planifie d'abord le drone coupé, puis les autres dans
+un ordre fixe. Le meilleur des ordres essayés gagne, en moyenne par problème : 0.2 sur
+aoba01 6, 3.4 sur aoba01 8, 0.9 sur shibuya 10. L'ordre par criticité, celui de la première
+solution de `reparer`, ne gagne rien. Les non-arrivés ne sont donc, pour la plupart, pas
+récupérables par un simple changement de priorité. L'écart à la borne (60 sur aoba01 8)
+reste à attribuer : borne faible, ou meilleures solutions hors de portée de ces essais.

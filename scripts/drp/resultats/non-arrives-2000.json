@@ -1,0 +1,1540 @@
+{
+ "map_3x3 4": {
+  "non_arrives": 0,
+  "causes": {},
+  "surcout_des_non_arrives": 0.0,
+  "surcout_par_cause": {},
+  "coupes_qui_valaient_le_retard": 0,
+  "coupes_ou_sacrifier_est_moins_cher": 0,
+  "cas": []
+ },
+ "map_aoba01 4": {
+  "non_arrives": 1,
+  "causes": {
+   "coupé à plusieurs": 1
+  },
+  "surcout_des_non_arrives": 1.1,
+  "surcout_par_cause": {
+   "coupé à plusieurs": 1.1
+  },
+  "coupes_qui_valaient_le_retard": 1,
+  "coupes_ou_sacrifier_est_moins_cher": 0,
+  "cas": [
+   {
+    "probleme": 22,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 68,
+    "retards": {
+     "2": 15
+    },
+    "retard_total": 15,
+    "gain": 32
+   }
+  ]
+ },
+ "map_aoba01 6": {
+  "non_arrives": 14,
+  "causes": {
+   "coupé à plusieurs": 12,
+   "autre": 2
+  },
+  "surcout_des_non_arrives": 25.1,
+  "surcout_par_cause": {
+   "coupé à plusieurs": 22.5,
+   "autre": 2.6
+  },
+  "coupes_qui_valaient_le_retard": 12,
+  "coupes_ou_sacrifier_est_moins_cher": 0,
+  "cas": [
+   {
+    "probleme": 7,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 39,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 61
+   },
+   {
+    "probleme": 8,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 25,
+    "retards": {
+     "0": 6
+    },
+    "retard_total": 6,
+    "gain": 75
+   },
+   {
+    "probleme": 11,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 70,
+    "retards": {
+     "5": 6
+    },
+    "retard_total": 6,
+    "gain": 30
+   },
+   {
+    "probleme": 14,
+    "drone": 2,
+    "cause": "autre",
+    "seul": 66
+   },
+   {
+    "probleme": 15,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 46,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 54
+   },
+   {
+    "probleme": 16,
+    "drone": 4,
+    "cause": "autre",
+    "seul": 56
+   },
+   {
+    "probleme": 17,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 25,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 75
+   },
+   {
+    "probleme": 17,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 47,
+    "retards": {
+     "2": 3
+    },
+    "retard_total": 3,
+    "gain": 53
+   },
+   {
+    "probleme": 18,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 55,
+    "retards": {
+     "4": 14
+    },
+    "retard_total": 14,
+    "gain": 45
+   },
+   {
+    "probleme": 20,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 34,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 66
+   },
+   {
+    "probleme": 24,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 39,
+    "retards": {
+     "3": 4
+    },
+    "retard_total": 4,
+    "gain": 61
+   },
+   {
+    "probleme": 27,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 42,
+    "retards": {
+     "1": 15
+    },
+    "retard_total": 15,
+    "gain": 58
+   },
+   {
+    "probleme": 27,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 36,
+    "retards": {
+     "0": 1
+    },
+    "retard_total": 1,
+    "gain": 64
+   },
+   {
+    "probleme": 29,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 66,
+    "retards": {
+     "4": 24
+    },
+    "retard_total": 24,
+    "gain": 34
+   }
+  ]
+ },
+ "map_aoba01 8": {
+  "non_arrives": 35,
+  "causes": {
+   "coupé à plusieurs": 33,
+   "autre": 2
+  },
+  "surcout_des_non_arrives": 57.8,
+  "surcout_par_cause": {
+   "coupé à plusieurs": 53.9,
+   "autre": 3.9
+  },
+  "coupes_qui_valaient_le_retard": 30,
+  "coupes_ou_sacrifier_est_moins_cher": 3,
+  "cas": [
+   {
+    "probleme": 0,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 40,
+    "retards": {
+     "4": 18
+    },
+    "retard_total": 18,
+    "gain": 60
+   },
+   {
+    "probleme": 1,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 53,
+    "retards": {
+     "0": 17
+    },
+    "retard_total": 17,
+    "gain": 47
+   },
+   {
+    "probleme": 1,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 68,
+    "retards": {
+     "5": 19,
+     "6": 27
+    },
+    "retard_total": 46,
+    "gain": 32
+   },
+   {
+    "probleme": 2,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 63,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 37
+   },
+   {
+    "probleme": 3,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 35,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 65
+   },
+   {
+    "probleme": 3,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 46,
+    "retards": {
+     "5": 1,
+     "6": 33
+    },
+    "retard_total": 34,
+    "gain": 54
+   },
+   {
+    "probleme": 4,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 53,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 47
+   },
+   {
+    "probleme": 5,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 22,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 78
+   },
+   {
+    "probleme": 9,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 53,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 47
+   },
+   {
+    "probleme": 9,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 88,
+    "retards": {
+     "0": 21,
+     "4": 18
+    },
+    "retard_total": 39,
+    "gain": 12
+   },
+   {
+    "probleme": 10,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 45,
+    "retards": {
+     "2": 15
+    },
+    "retard_total": 15,
+    "gain": 55
+   },
+   {
+    "probleme": 10,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 50,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 50
+   },
+   {
+    "probleme": 10,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 56,
+    "retards": {
+     "2": 3
+    },
+    "retard_total": 3,
+    "gain": 44
+   },
+   {
+    "probleme": 12,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 36,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 64
+   },
+   {
+    "probleme": 13,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 46,
+    "retards": {
+     "0": 5
+    },
+    "retard_total": 5,
+    "gain": 54
+   },
+   {
+    "probleme": 13,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 32,
+    "retards": {
+     "5": 3
+    },
+    "retard_total": 3,
+    "gain": 68
+   },
+   {
+    "probleme": 13,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 53,
+    "retards": {
+     "5": 13
+    },
+    "retard_total": 13,
+    "gain": 47
+   },
+   {
+    "probleme": 16,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 62,
+    "retards": {
+     "2": 18
+    },
+    "retard_total": 18,
+    "gain": 38
+   },
+   {
+    "probleme": 16,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 47,
+    "retards": {
+     "5": 10
+    },
+    "retard_total": 10,
+    "gain": 53
+   },
+   {
+    "probleme": 16,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 70,
+    "retards": {
+     "4": 17
+    },
+    "retard_total": 17,
+    "gain": 30
+   },
+   {
+    "probleme": 18,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 30,
+    "retards": {
+     "7": 6
+    },
+    "retard_total": 6,
+    "gain": 70
+   },
+   {
+    "probleme": 20,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 88,
+    "retards": {
+     "0": 26,
+     "1": 21,
+     "6": 18,
+     "7": 40
+    },
+    "retard_total": 105,
+    "gain": 12
+   },
+   {
+    "probleme": 20,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 58,
+    "retards": {
+     "6": 15
+    },
+    "retard_total": 15,
+    "gain": 42
+   },
+   {
+    "probleme": 21,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 66,
+    "retards": {
+     "7": 12
+    },
+    "retard_total": 12,
+    "gain": 34
+   },
+   {
+    "probleme": 21,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 25,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 75
+   },
+   {
+    "probleme": 23,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 29,
+    "retards": {
+     "1": 3
+    },
+    "retard_total": 3,
+    "gain": 71
+   },
+   {
+    "probleme": 24,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 68,
+    "retards": {
+     "7": 12
+    },
+    "retard_total": 12,
+    "gain": 32
+   },
+   {
+    "probleme": 24,
+    "drone": 1,
+    "cause": "autre",
+    "seul": 49
+   },
+   {
+    "probleme": 24,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 54,
+    "retards": {
+     "3": 6
+    },
+    "retard_total": 6,
+    "gain": 46
+   },
+   {
+    "probleme": 25,
+    "drone": 4,
+    "cause": "autre",
+    "seul": 34
+   },
+   {
+    "probleme": 26,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 66,
+    "retards": {
+     "1": 7,
+     "4": 1,
+     "5": 14
+    },
+    "retard_total": 22,
+    "gain": 34
+   },
+   {
+    "probleme": 27,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 50,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 50
+   },
+   {
+    "probleme": 28,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 50,
+    "retards": {
+     "5": 28
+    },
+    "retard_total": 28,
+    "gain": 50
+   },
+   {
+    "probleme": 28,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 36,
+    "retards": {
+     "2": 7
+    },
+    "retard_total": 7,
+    "gain": 64
+   },
+   {
+    "probleme": 29,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 45,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 55
+   }
+  ]
+ },
+ "map_shibuya 8": {
+  "non_arrives": 16,
+  "causes": {
+   "autre": 8,
+   "coupé à plusieurs": 8
+  },
+  "surcout_des_non_arrives": 9.7,
+  "surcout_par_cause": {
+   "autre": 4.5,
+   "coupé à plusieurs": 5.2
+  },
+  "coupes_qui_valaient_le_retard": 2,
+  "coupes_ou_sacrifier_est_moins_cher": 5,
+  "cas": [
+   {
+    "probleme": 0,
+    "drone": 4,
+    "cause": "autre",
+    "seul": 76
+   },
+   {
+    "probleme": 1,
+    "drone": 3,
+    "cause": "autre",
+    "seul": 68
+   },
+   {
+    "probleme": 9,
+    "drone": 2,
+    "cause": "autre",
+    "seul": 98
+   },
+   {
+    "probleme": 9,
+    "drone": 7,
+    "cause": "autre",
+    "seul": 87
+   },
+   {
+    "probleme": 11,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 89,
+    "retards": {
+     "5": 44
+    },
+    "retard_total": 44,
+    "gain": 11
+   },
+   {
+    "probleme": 11,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 83,
+    "retards": {
+     "4": 34
+    },
+    "retard_total": 34,
+    "gain": 17
+   },
+   {
+    "probleme": 16,
+    "drone": 1,
+    "cause": "autre",
+    "seul": 94
+   },
+   {
+    "probleme": 17,
+    "drone": 1,
+    "cause": "autre",
+    "seul": 68
+   },
+   {
+    "probleme": 18,
+    "drone": 1,
+    "cause": "autre",
+    "seul": 89
+   },
+   {
+    "probleme": 19,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 102
+   },
+   {
+    "probleme": 20,
+    "drone": 7,
+    "cause": "autre",
+    "seul": 85
+   },
+   {
+    "probleme": 22,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 69,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 31
+   },
+   {
+    "probleme": 24,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 94,
+    "retards": {
+     "4": 35,
+     "5": 1
+    },
+    "retard_total": 36,
+    "gain": 6
+   },
+   {
+    "probleme": 28,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 48,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 52
+   },
+   {
+    "probleme": 28,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 86,
+    "retards": {
+     "6": 28
+    },
+    "retard_total": 28,
+    "gain": 14
+   },
+   {
+    "probleme": 29,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 74,
+    "retards": {
+     "2": 29
+    },
+    "retard_total": 29,
+    "gain": 26
+   }
+  ]
+ },
+ "map_shibuya 10": {
+  "non_arrives": 31,
+  "causes": {
+   "autre": 13,
+   "coupé à plusieurs": 18
+  },
+  "surcout_des_non_arrives": 24.2,
+  "surcout_par_cause": {
+   "autre": 12.8,
+   "coupé à plusieurs": 11.4
+  },
+  "coupes_qui_valaient_le_retard": 9,
+  "coupes_ou_sacrifier_est_moins_cher": 8,
+  "cas": [
+   {
+    "probleme": 0,
+    "drone": 5,
+    "cause": "autre",
+    "seul": 86
+   },
+   {
+    "probleme": 5,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 75,
+    "retards": {
+     "4": 35
+    },
+    "retard_total": 35,
+    "gain": 25
+   },
+   {
+    "probleme": 6,
+    "drone": 8,
+    "cause": "autre",
+    "seul": 49
+   },
+   {
+    "probleme": 7,
+    "drone": 0,
+    "cause": "autre",
+    "seul": 88
+   },
+   {
+    "probleme": 7,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 71,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 29
+   },
+   {
+    "probleme": 7,
+    "drone": 4,
+    "cause": "autre",
+    "seul": 80
+   },
+   {
+    "probleme": 8,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 73,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 27
+   },
+   {
+    "probleme": 8,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 98,
+    "retards": {
+     "9": 20
+    },
+    "retard_total": 20,
+    "gain": 2
+   },
+   {
+    "probleme": 10,
+    "drone": 3,
+    "cause": "autre",
+    "seul": 42
+   },
+   {
+    "probleme": 10,
+    "drone": 7,
+    "cause": "autre",
+    "seul": 76
+   },
+   {
+    "probleme": 12,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 87,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 13
+   },
+   {
+    "probleme": 12,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 90,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 10
+   },
+   {
+    "probleme": 12,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 69,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 31
+   },
+   {
+    "probleme": 13,
+    "drone": 0,
+    "cause": "autre",
+    "seul": 88
+   },
+   {
+    "probleme": 13,
+    "drone": 1,
+    "cause": "autre",
+    "seul": 70
+   },
+   {
+    "probleme": 13,
+    "drone": 8,
+    "cause": "autre",
+    "seul": 74
+   },
+   {
+    "probleme": 14,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 94,
+    "retards": {
+     "0": 64
+    },
+    "retard_total": 64,
+    "gain": 6
+   },
+   {
+    "probleme": 16,
+    "drone": 4,
+    "cause": "autre",
+    "seul": 87
+   },
+   {
+    "probleme": 17,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 87,
+    "retards": {
+     "5": 47,
+     "8": 21
+    },
+    "retard_total": 68,
+    "gain": 13
+   },
+   {
+    "probleme": 18,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 89,
+    "retards": {
+     "9": 30
+    },
+    "retard_total": 30,
+    "gain": 11
+   },
+   {
+    "probleme": 20,
+    "drone": 4,
+    "cause": "autre",
+    "seul": 73
+   },
+   {
+    "probleme": 21,
+    "drone": 5,
+    "cause": "autre",
+    "seul": 44
+   },
+   {
+    "probleme": 22,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 85,
+    "retards": {
+     "4": 19
+    },
+    "retard_total": 19,
+    "gain": 15
+   },
+   {
+    "probleme": 22,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 94,
+    "retards": {
+     "3": 47
+    },
+    "retard_total": 47,
+    "gain": 6
+   },
+   {
+    "probleme": 22,
+    "drone": 8,
+    "cause": "coupé à plusieurs",
+    "seul": 68,
+    "retards": {
+     "5": 16
+    },
+    "retard_total": 16,
+    "gain": 32
+   },
+   {
+    "probleme": 23,
+    "drone": 6,
+    "cause": "autre",
+    "seul": 58
+   },
+   {
+    "probleme": 24,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 76,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 24
+   },
+   {
+    "probleme": 25,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 81,
+    "retards": {
+     "0": 19,
+     "8": 45
+    },
+    "retard_total": 64,
+    "gain": 19
+   },
+   {
+    "probleme": 25,
+    "drone": 9,
+    "cause": "coupé à plusieurs",
+    "seul": 103
+   },
+   {
+    "probleme": 26,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 73,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 27
+   },
+   {
+    "probleme": 26,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 49,
+    "retards": {
+     "7": 5
+    },
+    "retard_total": 5,
+    "gain": 51
+   }
+  ]
+ },
+ "map_shibuya 12": {
+  "non_arrives": 58,
+  "causes": {
+   "coupé à plusieurs": 45,
+   "autre": 13
+  },
+  "surcout_des_non_arrives": 52.1,
+  "surcout_par_cause": {
+   "coupé à plusieurs": 37.4,
+   "autre": 14.7
+  },
+  "coupes_qui_valaient_le_retard": 28,
+  "coupes_ou_sacrifier_est_moins_cher": 14,
+  "cas": [
+   {
+    "probleme": 1,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 94,
+    "retards": {
+     "3": 25,
+     "7": 17
+    },
+    "retard_total": 42,
+    "gain": 6
+   },
+   {
+    "probleme": 2,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 90,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 10
+   },
+   {
+    "probleme": 2,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 86,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 14
+   },
+   {
+    "probleme": 3,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 77,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 23
+   },
+   {
+    "probleme": 3,
+    "drone": 11,
+    "cause": "coupé à plusieurs",
+    "seul": 76,
+    "retards": {
+     "10": 36
+    },
+    "retard_total": 36,
+    "gain": 24
+   },
+   {
+    "probleme": 4,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 94,
+    "retards": {
+     "3": 55,
+     "10": 8
+    },
+    "retard_total": 63,
+    "gain": 6
+   },
+   {
+    "probleme": 4,
+    "drone": 11,
+    "cause": "coupé à plusieurs",
+    "seul": 76,
+    "retards": {
+     "4": 8,
+     "5": 17
+    },
+    "retard_total": 25,
+    "gain": 24
+   },
+   {
+    "probleme": 5,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 74,
+    "retards": {
+     "8": 41
+    },
+    "retard_total": 41,
+    "gain": 26
+   },
+   {
+    "probleme": 5,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 103
+   },
+   {
+    "probleme": 5,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 43,
+    "retards": {
+     "8": 22
+    },
+    "retard_total": 22,
+    "gain": 57
+   },
+   {
+    "probleme": 6,
+    "drone": 2,
+    "cause": "autre",
+    "seul": 58
+   },
+   {
+    "probleme": 6,
+    "drone": 3,
+    "cause": "autre",
+    "seul": 66
+   },
+   {
+    "probleme": 6,
+    "drone": 9,
+    "cause": "autre",
+    "seul": 64
+   },
+   {
+    "probleme": 7,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 81,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 19
+   },
+   {
+    "probleme": 8,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 79,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 21
+   },
+   {
+    "probleme": 8,
+    "drone": 10,
+    "cause": "autre",
+    "seul": 9
+   },
+   {
+    "probleme": 9,
+    "drone": 1,
+    "cause": "autre",
+    "seul": 86
+   },
+   {
+    "probleme": 9,
+    "drone": 7,
+    "cause": "coupé à plusieurs",
+    "seul": 88,
+    "retards": {
+     "4": 9,
+     "5": 3
+    },
+    "retard_total": 12,
+    "gain": 12
+   },
+   {
+    "probleme": 9,
+    "drone": 10,
+    "cause": "coupé à plusieurs",
+    "seul": 68,
+    "retards": {
+     "3": 21
+    },
+    "retard_total": 21,
+    "gain": 32
+   },
+   {
+    "probleme": 9,
+    "drone": 11,
+    "cause": "autre",
+    "seul": 74
+   },
+   {
+    "probleme": 10,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 80,
+    "retards": {
+     "9": 31,
+     "10": 26
+    },
+    "retard_total": 57,
+    "gain": 20
+   },
+   {
+    "probleme": 10,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 48,
+    "retards": {
+     "10": 19
+    },
+    "retard_total": 19,
+    "gain": 52
+   },
+   {
+    "probleme": 10,
+    "drone": 7,
+    "cause": "autre",
+    "seul": 58
+   },
+   {
+    "probleme": 11,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 61,
+    "retards": {
+     "7": 9
+    },
+    "retard_total": 9,
+    "gain": 39
+   },
+   {
+    "probleme": 11,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 80,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 20
+   },
+   {
+    "probleme": 12,
+    "drone": 9,
+    "cause": "coupé à plusieurs",
+    "seul": 68,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 32
+   },
+   {
+    "probleme": 13,
+    "drone": 0,
+    "cause": "coupé à plusieurs",
+    "seul": 102
+   },
+   {
+    "probleme": 13,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 90,
+    "retards": {
+     "6": 24
+    },
+    "retard_total": 24,
+    "gain": 10
+   },
+   {
+    "probleme": 14,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 86,
+    "retards": {
+     "1": 11
+    },
+    "retard_total": 11,
+    "gain": 14
+   },
+   {
+    "probleme": 14,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 70,
+    "retards": {
+     "5": 20,
+     "9": 34
+    },
+    "retard_total": 54,
+    "gain": 30
+   },
+   {
+    "probleme": 14,
+    "drone": 4,
+    "cause": "autre",
+    "seul": 57
+   },
+   {
+    "probleme": 14,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 58,
+    "retards": {
+     "9": 12,
+     "10": 8
+    },
+    "retard_total": 20,
+    "gain": 42
+   },
+   {
+    "probleme": 14,
+    "drone": 8,
+    "cause": "autre",
+    "seul": 46
+   },
+   {
+    "probleme": 15,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 103
+   },
+   {
+    "probleme": 16,
+    "drone": 0,
+    "cause": "autre",
+    "seul": 79
+   },
+   {
+    "probleme": 16,
+    "drone": 8,
+    "cause": "coupé à plusieurs",
+    "seul": 76,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 24
+   },
+   {
+    "probleme": 18,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 62,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 38
+   },
+   {
+    "probleme": 19,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 73,
+    "retards": {
+     "7": 31
+    },
+    "retard_total": 31,
+    "gain": 27
+   },
+   {
+    "probleme": 19,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 86,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 14
+   },
+   {
+    "probleme": 20,
+    "drone": 5,
+    "cause": "autre",
+    "seul": 90
+   },
+   {
+    "probleme": 20,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 84,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 16
+   },
+   {
+    "probleme": 20,
+    "drone": 8,
+    "cause": "autre",
+    "seul": 94
+   },
+   {
+    "probleme": 20,
+    "drone": 10,
+    "cause": "coupé à plusieurs",
+    "seul": 25,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 75
+   },
+   {
+    "probleme": 21,
+    "drone": 5,
+    "cause": "coupé à plusieurs",
+    "seul": 68,
+    "retards": {
+     "8": 10
+    },
+    "retard_total": 10,
+    "gain": 32
+   },
+   {
+    "probleme": 22,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 73,
+    "retards": {
+     "5": 34
+    },
+    "retard_total": 34,
+    "gain": 27
+   },
+   {
+    "probleme": 22,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 75,
+    "retards": {
+     "4": 7
+    },
+    "retard_total": 7,
+    "gain": 25
+   },
+   {
+    "probleme": 22,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 88,
+    "retards": {
+     "5": 36,
+     "10": 34
+    },
+    "retard_total": 70,
+    "gain": 12
+   },
+   {
+    "probleme": 22,
+    "drone": 11,
+    "cause": "coupé à plusieurs",
+    "seul": 85,
+    "retards": {
+     "2": 8,
+     "5": 64,
+     "10": 7
+    },
+    "retard_total": 79,
+    "gain": 15
+   },
+   {
+    "probleme": 23,
+    "drone": 6,
+    "cause": "coupé à plusieurs",
+    "seul": 61,
+    "retards": {
+     "2": 24
+    },
+    "retard_total": 24,
+    "gain": 39
+   },
+   {
+    "probleme": 24,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 80,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 20
+   },
+   {
+    "probleme": 26,
+    "drone": 9,
+    "cause": "coupé à plusieurs",
+    "seul": 69,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 31
+   },
+   {
+    "probleme": 27,
+    "drone": 1,
+    "cause": "coupé à plusieurs",
+    "seul": 94,
+    "retards": {
+     "2": 36
+    },
+    "retard_total": 36,
+    "gain": 6
+   },
+   {
+    "probleme": 27,
+    "drone": 3,
+    "cause": "coupé à plusieurs",
+    "seul": 70,
+    "retards": {
+     "9": 23
+    },
+    "retard_total": 23,
+    "gain": 30
+   },
+   {
+    "probleme": 27,
+    "drone": 8,
+    "cause": "coupé à plusieurs",
+    "seul": 64,
+    "retards": {},
+    "retard_total": 0,
+    "gain": 36
+   },
+   {
+    "probleme": 27,
+    "drone": 10,
+    "cause": "autre",
+    "seul": 77
+   },
+   {
+    "probleme": 28,
+    "drone": 4,
+    "cause": "coupé à plusieurs",
+    "seul": 60,
+    "retards": {
+     "11": 17
+    },
+    "retard_total": 17,
+    "gain": 40
+   },
+   {
+    "probleme": 29,
+    "drone": 2,
+    "cause": "coupé à plusieurs",
+    "seul": 64,
+    "retards": {
+     "0": 17
+    },
+    "retard_total": 17,
+    "gain": 36
+   },
+   {
+    "probleme": 29,
+    "drone": 11,
+    "cause": "coupé à plusieurs",
+    "seul": 54,
+    "retards": {
+     "8": 10
+    },
+    "retard_total": 10,
+    "gain": 46
+   }
+  ]
+ }
+}

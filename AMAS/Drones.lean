@@ -2214,5 +2214,313 @@ theorem couloir
 
 end Couloir
 
+/-! ## D22 : la borne de la recherche est une garantie
+
+La recherche de réparation (`reparer` dans `temporelle.py`) rend une borne inférieure du coût
+optimal d'un groupe. Pour que « la politique est à au plus X de l'optimum » soit un résultat,
+chaque pièce de cette borne doit être démontrée. On les prend une à une, sur des plans
+quelconques `sol : D → Nat → P` (la position de chaque drone à la fin de chaque pas) et une
+relation de conflit `conf` (distance < 5) :
+
+* **les divisions sont complètes** : à chaque conflit, la recherche ouvre deux branches ;
+  toute solution sans conflit vérifie l'une des deux.
+  - `division_point` : a n'est pas en qa au pas u, ou b n'est pas en qb ;
+  - `division_zone` : a évite toute la zone de conflit de qb au pas u, ou b n'est pas en qb ;
+  - `division_arrivee` : si qb est le but de b (un drone arrivé y reste), b n'est pas en qb
+    au pas u, ou a évite la zone de qb à partir de u ;
+  - `division_couloir` : D21, généralisé (`couloir_general`) au cas où un seul des deux
+    ressort de l'arête avant la fin ;
+* **la borne d'un nœud** : chaque drone coûte au moins son meilleur plan sous les contraintes
+  du nœud ; des conflits inévitables (cardinaux) sans drone commun ajoutent chacun au moins 1
+  (`borne_cardinale`) ;
+* **la frontière** : tant que toute solution est sous un nœud ouvert ou coûte au moins la
+  meilleure connue, le moindre des deux minore le coût de toute solution (`certificat`).
+  Développer un nœud par une division complète (`developper`), écarter un nœud dont la borne
+  atteint la meilleure solution (`ecarter`), ou améliorer celle-ci (`ameliorer`) préservent
+  cet invariant, qui vaut au départ (`depart`).
+
+Hypothèses qui restent, et ce qu'elles couvrent dans le script :
+
+* le meilleur plan d'un drone sous contraintes est exact (A* dans l'espace-temps, avec la
+  distance seule pour heuristique, qui ne surestime jamais) ;
+* le « plus tôt » d'un couloir minore le pas où le drone atteint l'autre bout (`plus_tot`
+  relâche les contraintes : il ignore qu'un drone arrivé reste sur son but) ;
+* non couvert : deux drones face à face dans la même arête qui n'en sortent ni l'un ni
+  l'autre avant la fin (tous deux à 100). La division par couloir les exclut ; les autres
+  divisions, non. -/
+
+section Garantie
+
+open Classical
+
+variable {D P : Type} (conf : P → P → Prop) (sol : D → Nat → P)
+
+/-- Des plans sans conflit : deux drones distincts ne sont jamais, à la fin d'un même pas, à
+des points en conflit. -/
+def SansConflitPlans : Prop := ∀ a b, a ≠ b → ∀ t, ¬ conf (sol a t) (sol b t)
+
+variable {conf sol}
+
+/-- **D22, division par points** : au conflit de a (en qa) et b (en qb) au pas u. -/
+theorem division_point (h : SansConflitPlans conf sol) {a b : D} (hab : a ≠ b) {u : Nat} {qa qb : P}
+    (hq : conf qa qb) : sol a u ≠ qa ∨ sol b u ≠ qb := by
+  by_cases h1 : sol a u = qa
+  · by_cases h2 : sol b u = qb
+    · exact absurd (h1 ▸ h2 ▸ hq) (h a b hab u)
+    · exact Or.inr h2
+  · exact Or.inl h1
+
+/-- **D22, division par zone** : a évite toute la zone de conflit de qb, ou b n'est pas
+en qb. -/
+theorem division_zone (h : SansConflitPlans conf sol) {a b : D} (hab : a ≠ b) (u : Nat) (qb : P) :
+    ¬ conf (sol a u) qb ∨ sol b u ≠ qb := by
+  by_cases hb : sol b u = qb
+  · exact Or.inl (fun hc => h a b hab u (hb ▸ hc))
+  · exact Or.inr hb
+
+/-- **D22, division à l'arrivée** : g est le but de b, où il reste une fois arrivé. -/
+theorem division_arrivee (h : SansConflitPlans conf sol) {a b : D} (hab : a ≠ b) (u : Nat) (g : P)
+    (reste : ∀ v, u ≤ v → sol b u = g → sol b v = g) :
+    sol b u ≠ g ∨ ∀ v, u ≤ v → ¬ conf (sol a v) g := by
+  by_cases hb : sol b u = g
+  · exact Or.inr (fun v hv hc => h a b hab v ((reste v hv hb) ▸ hc))
+  · exact Or.inl hb
+
+end Garantie
+
+section CouloirGeneral
+
+variable (pa pb : Nat → Int) (L : Int) (ai ao bi bo : Nat) (C : Nat → Prop)
+
+/-- D21 généralisé. `[ai, ao]` est la présence de a dans l'arête (il y entre par le bout 0),
+`[bi, bo]` celle de b (il entre par le bout L) ; les positions restent entre 0 et L. Il suffit
+que celui dont la présence finit la première soit sorti par l'autre bout : l'autre peut rester
+dans l'arête jusqu'à la fin. Pas besoin d'avancer sans reculer : seuls comptent le point de
+départ, le point d'arrivée, et l'absence de saut l'un par-dessus l'autre. -/
+theorem couloir_general
+    (ha0 : pa ai = 0) (hai : ai ≤ ao) (hpa : ∀ t, ai ≤ t → t ≤ ao → 0 ≤ pa t ∧ pa t ≤ L)
+    (hb0 : pb bi = L) (hbi : bi ≤ bo) (hpb : ∀ t, bi ≤ t → t ≤ bo → 0 ≤ pb t ∧ pb t ≤ L)
+    (haL : ao ≤ bo → pa ao = L) (hbL : bo ≤ ao → pb bo = 0)
+    (h_meme : ∀ t, ai ≤ t → t ≤ ao → bi ≤ t → t ≤ bo → pa t = pb t → C t)
+    (h_saut : ∀ t, ai ≤ t → t + 1 ≤ ao → bi ≤ t → t + 1 ≤ bo →
+      pa t < pb t → pb (t + 1) < pa (t + 1) → C t ∨ C (t + 1))
+    (h_libre : ∀ t, ai ≤ t → t ≤ ao → bi ≤ t → t ≤ bo → ¬ C t) :
+    ao < bi ∨ bo < ai := by
+  apply Classical.byContradiction
+  intro hno
+  let s := max ai bi
+  let e := min ao bo
+  have hse : s ≤ e := by omega
+  have hdeb : pa s ≤ pb s := by
+    by_cases hab : bi ≤ ai
+    · have hs : s = ai := by omega
+      have := (hpb s (by omega) (by omega)).1
+      rw [hs] at this ⊢; rw [ha0]; exact this
+    · have hs : s = bi := by omega
+      have := (hpa s (by omega) (by omega)).2
+      rw [hs] at this ⊢; rw [hb0]; exact this
+  have hfin : pb e ≤ pa e := by
+    by_cases hab : ao ≤ bo
+    · have he : e = ao := by omega
+      have := (hpb e (by omega) (by omega)).2
+      rw [he] at this ⊢; rw [haL hab]; exact this
+    · have he : e = bo := by omega
+      have := (hpa e (by omega) (by omega)).1
+      rw [he] at this ⊢; rw [hbL (by omega)]; exact this
+  have hav : ∀ k, s + k ≤ e → pa (s + k) < pb (s + k) := by
+    intro k
+    induction k with
+    | zero =>
+      intro _
+      rcases Int.lt_or_eq_of_le hdeb with h | h
+      · exact h
+      · exact absurd (h_meme s (by omega) (by omega) (by omega) (by omega) h)
+          (h_libre s (by omega) (by omega) (by omega) (by omega))
+    | succ k ih =>
+      intro hk
+      have hp := ih (by omega)
+      rcases Int.lt_trichotomy (pa (s + k + 1)) (pb (s + k + 1)) with h | h | h
+      · exact h
+      · exact absurd (h_meme _ (by omega) (by omega) (by omega) (by omega) h)
+          (h_libre _ (by omega) (by omega) (by omega) (by omega))
+      · rcases h_saut (s + k) (by omega) (by omega) (by omega) (by omega) hp h with hc | hc
+        · exact absurd hc (h_libre _ (by omega) (by omega) (by omega) (by omega))
+        · exact absurd hc (h_libre _ (by omega) (by omega) (by omega) (by omega))
+  have := hav (e - s) (by omega)
+  rw [show s + (e - s) = e by omega] at this
+  omega
+
+/-- **D22, division par couloir.** La recherche interdit à b l'arête (sens y → x) jusqu'au
+pas `min ea H`, ou à a l'arête (sens x → y) jusqu'au pas `min eb H` ; `ea` minore le pas où a
+atteint y, `eb` celui où b atteint x, `H` est la fin. Dans une solution sans conflit, si b est
+dans l'arête au pas `s` et a au pas `s'`, l'une des deux interdictions est respectée. Les
+hypothèses `hea` et `heb` disent : chacun sort au plus tôt à son « plus tôt », ou reste
+jusqu'à la fin. -/
+theorem division_couloir (ea eb H s s' : Nat)
+    (ha0 : pa ai = 0) (hai : ai ≤ ao) (hpa : ∀ t, ai ≤ t → t ≤ ao → 0 ≤ pa t ∧ pa t ≤ L)
+    (hb0 : pb bi = L) (hbi : bi ≤ bo) (hpb : ∀ t, bi ≤ t → t ≤ bo → 0 ≤ pb t ∧ pb t ≤ L)
+    (haL : ao ≤ bo → pa ao = L) (hbL : bo ≤ ao → pb bo = 0)
+    (h_meme : ∀ t, ai ≤ t → t ≤ ao → bi ≤ t → t ≤ bo → pa t = pb t → C t)
+    (h_saut : ∀ t, ai ≤ t → t + 1 ≤ ao → bi ≤ t → t + 1 ≤ bo →
+      pa t < pb t → pb (t + 1) < pa (t + 1) → C t ∨ C (t + 1))
+    (h_libre : ∀ t, ai ≤ t → t ≤ ao → bi ≤ t → t ≤ bo → ¬ C t)
+    (hea : min ea H ≤ ao) (heb : min eb H ≤ bo)
+    (hs : bi ≤ s) (hs' : ai ≤ s') :
+    min ea H < s ∨ min eb H < s' := by
+  have := couloir_general pa pb L ai ao bi bo C ha0 hai hpa hb0 hbi hpb haL hbL
+    h_meme h_saut h_libre
+  omega
+
+end CouloirGeneral
+
+section Frontiere
+
+open Classical
+
+/-- Retirer 1 au coût d'un drone de la liste retire au moins 1 à la somme. -/
+theorem somme_retire {D : Type} (L : List D) (c c' : D → Nat) (x : D) (hx : x ∈ L)
+    (hc : ∀ d, c' d ≤ c d) (hxc : c' x + 1 ≤ c x) : somme L c' + 1 ≤ somme L c := by
+  induction L with
+  | nil => cases hx
+  | cons d l ih =>
+    simp only [somme]
+    have hl : somme l c' ≤ somme l c := somme_le l c' c hc
+    by_cases hd : d = x
+    · subst hd; omega
+    · have hx' : x ∈ l := by
+        cases hx with
+        | head => exact absurd rfl hd
+        | tail _ h => exact h
+      have := ih hx'
+      have := hc d
+      omega
+
+/-- Deux conflits sans drone commun. -/
+def Disjoints {D : Type} (p q : D × D) : Prop :=
+  p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2
+
+/-- **D22, borne d'un nœud** : chaque drone coûte au moins `m d` (son meilleur plan sous les
+contraintes du nœud). Chaque conflit inévitable (cardinal) de la liste `M` force l'un de ses
+deux drones à coûter au moins 1 de plus ; s'ils n'ont aucun drone en commun, la somme des
+coûts dépasse celle des `m` d'au moins leur nombre. -/
+theorem borne_cardinale {D : Type} (L : List D) (hL : ∀ d, d ∈ L) (m : D → Nat) :
+    ∀ (M : List (D × D)) (c : D → Nat), (∀ d, m d ≤ c d) → M.Pairwise Disjoints →
+      (∀ p ∈ M, m p.1 + 1 ≤ c p.1 ∨ m p.2 + 1 ≤ c p.2) →
+      somme L m + M.length ≤ somme L c := by
+  intro M
+  induction M with
+  | nil => intro c hm _ _; simpa using somme_le L m c hm
+  | cons p M ih =>
+    intro c hm hdis hcard
+    rw [List.pairwise_cons] at hdis
+    -- le drone de p qui paie au moins 1
+    obtain ⟨x, hx, hxp⟩ : ∃ x, m x + 1 ≤ c x ∧ (x = p.1 ∨ x = p.2) := by
+      rcases hcard p (List.mem_cons_self ..) with h | h
+      · exact ⟨p.1, h, Or.inl rfl⟩
+      · exact ⟨p.2, h, Or.inr rfl⟩
+    let c' : D → Nat := fun d => if d = x then c d - 1 else c d
+    have hm' : ∀ d, m d ≤ c' d := by
+      intro d
+      by_cases h : d = x
+      · subst h; simp only [c', ite_true]; omega
+      · simp only [c', h, ite_false]; exact hm d
+    have hcard' : ∀ q ∈ M, m q.1 + 1 ≤ c' q.1 ∨ m q.2 + 1 ≤ c' q.2 := by
+      intro q hq
+      have hd := hdis.1 q hq
+      have h1 : q.1 ≠ x := by
+        rcases hxp with h | h <;> rw [h] <;> intro e
+        · exact hd.1 e.symm
+        · exact hd.2.2.1 e.symm
+      have h2 : q.2 ≠ x := by
+        rcases hxp with h | h <;> rw [h] <;> intro e
+        · exact hd.2.1 e.symm
+        · exact hd.2.2.2 e.symm
+      simp only [c', h1, h2, ite_false]
+      exact hcard q (List.mem_cons_of_mem _ hq)
+    have h1 := ih c' hm' hdis.2 hcard'
+    have h2 : somme L c' + 1 ≤ somme L c := by
+      apply somme_retire L c c' x (hL x)
+      · intro d
+        by_cases h : d = x
+        · subst h; simp only [c', ite_true]; omega
+        · simp only [c', h, ite_false]; exact Nat.le_refl _
+      · simp only [c', ite_true]; omega
+    simp only [List.length_cons]
+    omega
+
+variable {N S : Type} (Sol : N → S → Prop) (f : N → Nat) (cout : S → Nat) (racine : S → Prop)
+
+/-- L'invariant de la recherche : toute solution (de la racine) coûte au moins la meilleure
+connue `B`, ou se trouve sous un nœud ouvert de la frontière `F`. -/
+def Couvre (F : List N) (B : Nat) : Prop :=
+  ∀ σ, racine σ → B ≤ cout σ ∨ ∃ n, n ∈ F ∧ Sol n σ
+
+/-- La borne rendue : la meilleure solution connue, ou la moindre borne d'un nœud ouvert. -/
+def bas (F : List N) (B : Nat) : Nat := F.foldr (fun n acc => min (f n) acc) B
+
+theorem bas_le_B (F : List N) (B : Nat) : bas f F B ≤ B := by
+  induction F with
+  | nil => exact Nat.le_refl _
+  | cons n F ih => simp only [bas, List.foldr] at ih ⊢; omega
+
+theorem bas_le_f (F : List N) (B : Nat) (n : N) (hn : n ∈ F) : bas f F B ≤ f n := by
+  induction F with
+  | nil => cases hn
+  | cons k F ih =>
+    simp only [bas, List.foldr] at ih ⊢
+    cases hn with
+    | head => omega
+    | tail _ h => have := ih h; omega
+
+variable {Sol f cout racine}
+
+/-- **D22, certificat** : si chaque nœud minore le coût de ses solutions, la borne rendue
+minore le coût de toute solution, donc l'optimum. -/
+theorem certificat (hmin : ∀ n σ, Sol n σ → f n ≤ cout σ) {F : List N} {B : Nat}
+    (hinv : Couvre Sol cout racine F B) (σ : S) (hσ : racine σ) : bas f F B ≤ cout σ := by
+  rcases hinv σ hσ with h | ⟨n, hn, hs⟩
+  · exact Nat.le_trans (bas_le_B f F B) h
+  · exact Nat.le_trans (bas_le_f f F B n hn) (hmin n σ hs)
+
+/-- Au départ : la racine seule, et une solution connue (ou une valeur quelconque). -/
+theorem depart (n0 : N) (h0 : ∀ σ, racine σ → Sol n0 σ) (B : Nat) :
+    Couvre Sol cout racine [n0] B :=
+  fun σ hσ => Or.inr ⟨n0, List.mem_singleton.mpr rfl, h0 σ hσ⟩
+
+/-- Développer un nœud par une division complète préserve l'invariant. -/
+theorem developper {n : N} {F enfants : List N} {B : Nat}
+    (hinv : Couvre Sol cout racine (n :: F) B)
+    (hdiv : ∀ σ, Sol n σ → ∃ k, k ∈ enfants ∧ Sol k σ) :
+    Couvre Sol cout racine (enfants ++ F) B := by
+  intro σ hσ
+  rcases hinv σ hσ with h | ⟨k, hk, hs⟩
+  · exact Or.inl h
+  · cases hk with
+    | head =>
+      obtain ⟨j, hj, hs'⟩ := hdiv σ hs
+      exact Or.inr ⟨j, List.mem_append_left _ hj, hs'⟩
+    | tail _ h => exact Or.inr ⟨k, List.mem_append_right _ h, hs⟩
+
+/-- Écarter un nœud dont la borne atteint la meilleure solution connue. -/
+theorem ecarter (hmin : ∀ n σ, Sol n σ → f n ≤ cout σ) {n : N} {F : List N} {B : Nat}
+    (hinv : Couvre Sol cout racine (n :: F) B) (hB : B ≤ f n) :
+    Couvre Sol cout racine F B := by
+  intro σ hσ
+  rcases hinv σ hσ with h | ⟨k, hk, hs⟩
+  · exact Or.inl h
+  · cases hk with
+    | head => exact Or.inl (Nat.le_trans hB (hmin _ σ hs))
+    | tail _ h => exact Or.inr ⟨k, h, hs⟩
+
+/-- Une meilleure solution connue. -/
+theorem ameliorer {F : List N} {B B' : Nat} (hinv : Couvre Sol cout racine F B) (h : B' ≤ B) :
+    Couvre Sol cout racine F B' := by
+  intro σ hσ
+  rcases hinv σ hσ with h' | h'
+  · exact Or.inl (Nat.le_trans h h')
+  · exact Or.inr h'
+
+end Frontiere
+
 end Drones
 end AMAS

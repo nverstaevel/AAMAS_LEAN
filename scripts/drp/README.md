@@ -1380,3 +1380,50 @@ aoba01 6, 3.4 sur aoba01 8, 0.9 sur shibuya 10. L'ordre par criticité, celui de
 solution de `reparer`, ne gagne rien. Les non-arrivés ne sont donc, pour la plupart, pas
 récupérables par un simple changement de priorité. L'écart à la borne (60 sur aoba01 8)
 reste à attribuer : borne faible, ou meilleures solutions hors de portée de ces essais.
+
+## D22 : la borne de la recherche est une garantie (17 décembre 2026)
+
+Pas de solveur : la qualité de la politique se garantit par la théorie. La recherche de
+réparation (`reparer`) rend une borne inférieure de l'optimum. D22 (`AMAS/Drones.lean`)
+démontre chacune de ses pièces.
+
+- **Divisions complètes.** Toute solution sans conflit vérifie l'une des deux branches :
+  - par points (`division_point`) ;
+  - par zone (`division_zone`) ;
+  - à l'arrivée, quand un drone arrivé reste sur son but (`division_arrivee`) ;
+  - par couloir (`division_couloir`, à partir de `couloir_general`). Celui-ci généralise D21 :
+    il suffit que l'un des deux drones ressorte de l'arête.
+- **Borne d'un nœud.** Chaque drone coûte au moins son meilleur plan sous les contraintes du
+  nœud. Des conflits inévitables sans drone commun ajoutent chacun au moins 1
+  (`borne_cardinale`).
+- **Frontière.** Toute solution est sous un nœud ouvert ou coûte au moins la meilleure
+  connue. Cet invariant vaut au départ (`depart`). Développer un nœud (`developper`), l'écarter
+  (`ecarter`) ou améliorer la meilleure solution (`ameliorer`) le préservent. Le minimum rendu
+  minore alors l'optimum (`certificat`).
+
+Hypothèses qui restent, côté script :
+
+- le plan d'un drone sous contraintes est optimal (A* dans l'espace-temps, avec une
+  heuristique qui ne surestime pas) ;
+- `plus_tot` minore le pas où un drone atteint l'autre bout d'une arête ;
+- le modèle des points et des conflits est fidèle à l'environnement (vérifié par `essai.py`) ;
+- aucun croisement de face non détecté (`cartes.py`).
+
+Non couvert, et seulement avec l'option `COULOIR` : deux drones face à face dans une arête qui
+n'en sortent ni l'un ni l'autre avant la fin (tous deux à 100).
+
+Garanties sur les problèmes d'étude (graine 2000). L'écart est majoré par
+(politique − borne) / borne :
+
+| configuration | politique | borne démontrée | écart à l'optimum, au plus | avec `COULOIR` |
+|---|---|---|---|---|
+| 3x3 2, 3, 4 | 17.3, 25.8, 35.3 | idem | 0 % (90/90 optimaux) | |
+| aoba01 4 | 154.7 | 149.4 | 3.5 % | 2.0 % (151.6) |
+| aoba01 6 | 244.0 | 219.4 | 11.2 % | 8.5 % (224.9) |
+| aoba01 8 | 384.5 | 311.9 | 23.3 % | 18.6 % (324.1) |
+| shibuya 8 | 429.6 | 392.7 (coûts seuls) | 9.4 % | |
+| shibuya 10 | 554.2 | 490.6 (coûts seuls) | 13.0 % | |
+| shibuya 12 | 696.0 | 591.4 (coûts seuls) | 17.7 % | |
+
+Sur shibuya, la recherche longue n'a pas été lancée : la borne est la plus simple, la somme des
+coûts seuls (D20), c'est-à-dire la somme des criticités comme écart.

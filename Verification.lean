@@ -475,3 +475,14 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.stable_optimal
 #print axioms AMAS.Drones.optimum_atteint
 #print axioms AMAS.Drones.couloir
+#print axioms AMAS.Drones.division_point
+#print axioms AMAS.Drones.division_zone
+#print axioms AMAS.Drones.division_arrivee
+#print axioms AMAS.Drones.couloir_general
+#print axioms AMAS.Drones.division_couloir
+#print axioms AMAS.Drones.borne_cardinale
+#print axioms AMAS.Drones.certificat
+#print axioms AMAS.Drones.depart
+#print axioms AMAS.Drones.developper
+#print axioms AMAS.Drones.ecarter
+#print axioms AMAS.Drones.ameliorer

@@ -112,6 +112,11 @@ Résultats :
   `division_couloir`, `borne_cardinale`, `certificat`) : la borne de la recherche est une
   garantie. Chaque division de la recherche par conflits est complète, la borne d'un nœud est
   valide, et le minimum de la frontière minore le coût optimal.
+* **D23** (`lex_potentiel`, `somme_criticites23`, `reparations23_convergent`,
+  `stable23_optimal`, `optimum23_atteint`) : ne pas couper le chemin d'un autre. Une
+  réparation baisse d'abord le nombre de drones qui n'arrivent pas, puis la somme des
+  criticités (ordre lexicographique, un seul potentiel entier) ; la criticité peut dépendre
+  de tous les plans.
 * **D16** (`herite_tour`, `herite_atteinte`, `herite_chaine`, `heritier_gagne`, `rang_herite`) : criticité
   locale, échangée et héritée. Le bloqueur prend la criticité de celui qu'il bloque, par
   messages de voisin en voisin ; la valeur ne surestime jamais. Après assez de tours, la
@@ -2525,6 +2530,205 @@ theorem ameliorer {F : List N} {B B' : Nat} (hinv : Couvre Sol cout racine F B) 
   · exact Or.inr h'
 
 end Frontiere
+
+/-! ## D23 : ne pas couper le chemin d'un autre, un ordre lexicographique
+
+D20 suppose que le coût d'un drone ne dépend que de son plan. Un drone qui n'a pas de plan qui
+arrive coûte déjà le maximum : quand un autre choisit un plan qui finit sur un but placé sur
+son seul chemin, sa criticité ne bouge pas, et la somme ne voit pas la coupure. Or la décision
+de l'un change ce que l'autre peut encore espérer.
+
+On rend donc la criticité d'un drone dépendante de **tous** les plans, et on ajoute ce qui est
+pire que tout surcoût : être **coupé** de son but. Une réparation doit faire baisser, dans
+l'ordre, le nombre de drones coupés, puis la somme des criticités (ordre lexicographique).
+Couper un drone n'est jamais coopératif tant qu'une autre solution existe.
+
+* `lex_potentiel` : avec un plafond `P` du coût, l'ordre lexicographique est celui d'un seul
+  potentiel entier, `coupes · M + somme des criticités`, où `M` dépasse toute somme possible ;
+* `somme_criticites23` : la somme des criticités reste le coût total moins les coûts seuls ;
+* `reparations23_locales`, `reparations23_progres`, `reparations23_potentiel` : les hypothèses
+  de la dynamique ;
+* `reparations23_convergent` : une suite finie de réparations mène à un milieu intérieur
+  coopératif, avec des plans valides ;
+* `stable23_optimal` : si tout groupe est admis, un état valide sans SNC a le moins de drones
+  coupés parmi tous les plans valides, et parmi ceux qui en ont autant, le coût total minimal ;
+* `optimum23_atteint` : depuis des plans valides, les réparations atteignent cet optimum.
+
+Dans le programme (`temporelle.py`), un drone compte dans `coupes` si son plan réel n'arrive
+pas : céder sa place n'a de valeur que si l'autre arrive vraiment, pas s'il garde seulement
+une possibilité qu'il n'aura pas le temps d'utiliser. La possibilité (pourrait-il encore
+arriver si tous les drones en route s'écartaient ?) sert seulement à choisir qui consulter :
+si une réparation coupe un drone de son but, ce drone entre dans le groupe, qui cherche une
+solution où il arrive. C'est un choix de groupes (`Admis`), que le théorème laisse libre.
+
+Non couvert : le calcul de chaque réparation (comme en D20) ; l'écart entre cet optimum et
+celui du concours : faire arriver un drone de plus peut coûter plus de pas aux autres que ce
+qu'il gagne. -/
+
+section Lexico
+
+open Classical
+
+variable {E}
+
+/-- Le cadre : comme `Cadre20`, mais le coût d'un drone et le fait d'être coupé dépendent de
+tous les plans ; le coût est plafonné par `P`. -/
+structure Cadre23 where
+  L       : List E.Drone
+  complet : ∀ d, d ∈ L
+  c       : (E.Drone → Nat → R.Point) → E.Drone → Nat
+  coupe   : (E.Drone → Nat → R.Point) → E.Drone → Bool
+  solo    : E.Drone → Nat
+  t0      : Nat
+  borne   : ∀ x, Valides t0 x → ∀ d, solo d ≤ c x d
+  P       : Nat
+  plafond : ∀ x d, c x d ≤ P
+  Admis   : (E.Drone → Prop) → Prop
+
+variable (K : Cadre23 (E := E))
+
+/-- La criticité d'un drone : son surcoût, qui peut dépendre des plans des autres. -/
+def Cadre23.cr (x : E.Drone → Nat → R.Point) (d : E.Drone) : Nat := K.c x d - K.solo d
+
+def Cadre23.somme_cr (x : E.Drone → Nat → R.Point) : Nat := somme K.L (K.cr x)
+
+def Cadre23.total (x : E.Drone → Nat → R.Point) : Nat := somme K.L (K.c x)
+
+/-- Le nombre de drones coupés de leur but. -/
+def Cadre23.coupes (x : E.Drone → Nat → R.Point) : Nat :=
+  somme K.L (fun d => if K.coupe x d then 1 else 0)
+
+/-- L'ordre lexicographique : moins de drones coupés, puis une somme de criticités plus basse. -/
+def Lex (a b a' b' : Nat) : Prop := a < a' ∨ (a = a' ∧ b < b')
+
+/-- Une réparation : le groupe admis replanifie, les plans restent valides, et le couple
+(coupés, somme des criticités) baisse dans l'ordre lexicographique. -/
+def Cadre23.Reparation (G : E.Drone → Prop) (x y : E.Drone → Nat → R.Point) : Prop :=
+  K.Admis G ∧ Valides K.t0 y ∧ (∀ e, ¬ G e → y e = x e) ∧
+    Lex (K.coupes y) (K.somme_cr y) (K.coupes x) (K.somme_cr x)
+
+/-- Un majorant strict de toute somme de criticités. -/
+def Cadre23.M : Nat := somme K.L (fun _ => K.P) + 1
+
+/-- Le potentiel : les drones coupés pèsent plus que toute somme de criticités. -/
+def Cadre23.pot (x : E.Drone → Nat → R.Point) : Nat := K.coupes x * K.M + K.somme_cr x
+
+theorem Cadre23.somme_lt_M (x : E.Drone → Nat → R.Point) : K.somme_cr x < K.M := by
+  have h : K.somme_cr x ≤ somme K.L (fun _ => K.P) :=
+    somme_le K.L _ _ (fun d => Nat.le_trans (Nat.sub_le _ _) (K.plafond x d))
+  unfold Cadre23.M; omega
+
+/-- **D23** : l'ordre lexicographique est celui du potentiel entier `pot`. -/
+theorem lex_potentiel (x y : E.Drone → Nat → R.Point)
+    (h : Lex (K.coupes y) (K.somme_cr y) (K.coupes x) (K.somme_cr x)) : K.pot y < K.pot x := by
+  have hy := K.somme_lt_M y
+  unfold Cadre23.pot
+  rcases h with h | ⟨he, hs⟩
+  · have hm : (K.coupes y + 1) * K.M ≤ K.coupes x * K.M := Nat.mul_le_mul_right _ h
+    rw [Nat.succ_mul] at hm
+    omega
+  · rw [he]; omega
+
+/-- L'environnement : la fonction est l'ensemble des plans ; elle est adéquate si elle est
+valide, coupe le moins de drones, et à égalité a le coût total minimal. -/
+def Cadre23.env : Environnement where
+  Fonction := E.Drone → Nat → R.Point
+  adequat x := Valides K.t0 x ∧ ∀ z, Valides K.t0 z →
+    K.coupes x ≤ K.coupes z ∧ (K.coupes z = K.coupes x → K.total x ≤ K.total z)
+
+def Cadre23.dyn : Dynamique K.env where
+  Agent       := E.Drone
+  Signal      := Unit
+  Local       := Nat → R.Point
+  percoit     := fun _ _ _ => True
+  comprend    := fun _ _ _ => True
+  conclut     := fun _ _ _ => True
+  actionUtile := fun x a _ => ¬ ∃ G y, G a ∧ K.Reparation G x y
+  fonction    := fun x => x
+  pas         := fun x y => ∃ G, K.Reparation G x y
+
+theorem Cadre23.snc_iff (x : E.Drone → Nat → R.Point) (a : E.Drone) :
+    (∃ s, SNC (K.dyn.config x) a s) ↔ ∃ G y, G a ∧ K.Reparation G x y := by
+  constructor
+  · rintro ⟨_, _, h⟩
+    rcases h with h | h | h
+    · exact absurd trivial h
+    · exact absurd trivial h
+    · exact Classical.byContradiction h
+  · intro h
+    exact ⟨(), trivial, Or.inr (Or.inr (fun hu => hu h))⟩
+
+/-- **D23** : la somme des criticités est le coût total moins la somme des coûts seuls. -/
+theorem somme_criticites23 (x : E.Drone → Nat → R.Point) (hx : Valides K.t0 x) :
+    K.somme_cr x + somme K.L K.solo = K.total x :=
+  somme_sous K.L (K.c x) K.solo (K.borne x hx)
+
+/-- **D23** : seul un drone en SNC change de plan (localité). -/
+theorem reparations23_locales : K.dyn.Locale := by
+  rintro x y ⟨G, hr⟩ a ha
+  refine (K.snc_iff x a).mpr ⟨G, y, ?_, hr⟩
+  exact Classical.byContradiction (fun hg => ha (hr.2.2.1 a hg))
+
+/-- **D23** : tant qu'un drone est en SNC, une réparation est possible (progrès). -/
+theorem reparations23_progres : K.dyn.Progres := by
+  intro x hx
+  apply Classical.byContradiction
+  intro hno
+  apply hx
+  intro a s hs
+  obtain ⟨G, y, _, hr⟩ := (K.snc_iff x a).mp ⟨s, hs⟩
+  exact hno ⟨y, G, hr⟩
+
+/-- **D23** : le potentiel baisse à chaque réparation. -/
+theorem reparations23_potentiel : K.dyn.Potentiel K.pot := by
+  rintro x y ⟨G, hr⟩
+  exact lex_potentiel K x y hr.2.2.2
+
+theorem atteint23_valides : ∀ (x y : E.Drone → Nat → R.Point), K.dyn.Atteint x y →
+    Valides K.t0 x → Valides K.t0 y
+  | _, _, .refl _, hx => hx
+  | _, _, .pas hxy h, _ => atteint23_valides _ _ h (hxy.choose_spec.2.1)
+
+/-- **D23** : depuis des plans valides, une suite finie de réparations mène à des plans
+valides où aucun drone n'est en SNC. -/
+theorem reparations23_convergent (x : E.Drone → Nat → R.Point) (hx : Valides K.t0 x) :
+    ∃ y, K.dyn.Atteint x y ∧ Valides K.t0 y ∧ MilieuInterieurCooperatif (K.dyn.config y) := by
+  obtain ⟨y, hy, hc⟩ :=
+    Dynamique.convergence (reparations23_progres K) K.pot (reparations23_potentiel K) x
+  exact ⟨y, hy, atteint23_valides K x y hy hx, hc⟩
+
+/-- **D23** : si tout groupe est admis, des plans valides sans SNC ont le moins de drones
+coupés, et à égalité le coût total minimal, parmi tous les plans valides. -/
+theorem stable23_optimal (htous : K.Admis (fun _ => True)) (x : E.Drone → Nat → R.Point)
+    (hx : Valides K.t0 x) (hc : MilieuInterieurCooperatif (K.dyn.config x))
+    (z : E.Drone → Nat → R.Point) (hz : Valides K.t0 z) :
+    K.coupes x ≤ K.coupes z ∧ (K.coupes z = K.coupes x → K.total x ≤ K.total z) := by
+  have hno : ¬ Lex (K.coupes z) (K.somme_cr z) (K.coupes x) (K.somme_cr x) := by
+    intro hlt
+    obtain ⟨a⟩ : Nonempty E.Drone := by
+      cases hL : K.L with
+      | nil => simp [Lex, Cadre23.coupes, Cadre23.somme_cr, hL, somme] at hlt
+      | cons a _ => exact ⟨a⟩
+    have hr : K.Reparation (fun _ => True) x z := ⟨htous, hz, fun _ h => absurd trivial h, hlt⟩
+    exact hc a () ((K.snc_iff x a).mpr ⟨_, z, trivial, hr⟩).choose_spec
+  have h1 := somme_criticites23 K x hx
+  have h2 := somme_criticites23 K z hz
+  unfold Lex at hno
+  refine ⟨by omega, fun he => ?_⟩
+  have : K.somme_cr x ≤ K.somme_cr z := by
+    apply Classical.byContradiction; intro hlt; exact hno (Or.inr ⟨he, by omega⟩)
+  omega
+
+/-- **D23** : depuis des plans valides, si tout groupe est admis, les réparations atteignent
+des plans valides qui coupent le moins de drones, au coût total minimal parmi ceux-là. -/
+theorem optimum23_atteint (htous : K.Admis (fun _ => True)) (x : E.Drone → Nat → R.Point)
+    (hx : Valides K.t0 x) :
+    ∃ y, K.dyn.Atteint x y ∧ Valides K.t0 y ∧ ∀ z, Valides K.t0 z →
+      K.coupes y ≤ K.coupes z ∧ (K.coupes z = K.coupes y → K.total y ≤ K.total z) := by
+  obtain ⟨y, hy, hv, hc⟩ := reparations23_convergent K x hx
+  exact ⟨y, hy, hv, stable23_optimal K htous y hv hc⟩
+
+end Lexico
 
 end Drones
 end AMAS

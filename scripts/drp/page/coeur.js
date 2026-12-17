@@ -42,6 +42,7 @@ const DRP = (() => {
   class Temporelle {
     constructor(R, but) {          // but : points des buts
       this.R = R; this.but = but; this.n = but.length; this.t = 0; this.plan = null;
+      this.lexico = true;           // D23 ; false : D20
       this.version = 0; this.tente = new Map(); this.journal = []; this.noeuds = 0;
       this.B = new Uint8Array((LIMITE + 1) * R.n); this.marques = [];
     }
@@ -54,6 +55,49 @@ const DRP = (() => {
     }
     seul(d, pos, t) { const v = this.R.distVers(this.but[d])[pos[d]]; return Math.min(t + (v === Infinity ? K : v), LIMITE); }
     crit(d, pos, t) { return this.cout(d) - this.seul(d, pos, t); }
+    // --- D23 : ne pas couper le chemin d'un autre --------------------------------------------
+    // coupé : son plan n'arrive pas, et il ne pourrait plus atteindre son but avant la limite
+    // même si tous les drones en route s'écartaient (seuls les buts des drones dont le plan
+    // arrive font obstacle, à partir de leur pas d'arrivée). Sert à savoir qui consulter.
+    coupe(d, t, pos, plans) {
+      if (this.cout(d, plans[d]) < LIMITE) return false;
+      const R = this.R, arr = [];
+      for (let e = 0; e < this.n; e++) if (e !== d) { const a = this.cout(e, plans[e]); if (a < LIMITE) arr.push([a, this.but[e]]); }
+      arr.sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+      const cle = d + '|' + t + '|' + pos[d] + '|' + arr.join(';');
+      if (!this._coupe) this._coupe = new Map();
+      if (this._coupe.has(cle)) return this._coupe.get(cle);
+      let front = new Set([pos[d]]), res = true;
+      for (let u = t; u <= LIMITE; u++) {
+        if (front.has(this.but[d])) { res = false; break; }
+        if (!front.size) break;
+        const s = new Set(); for (const [a, b] of arr) if (a <= u + 1) for (const q of R.confSet[b]) s.add(q);
+        const f2 = new Set(); for (const p of front) { if (!s.has(p)) f2.add(p); for (const q of R.succ[p]) if (!s.has(q)) f2.add(q); }
+        front = f2;
+      }
+      this._coupe.set(cle, res); return res;
+    }
+    coupes(t, pos, plans) { const c = new Set(); for (let d = 0; d < this.n; d++) if (this.coupe(d, t, pos, plans)) c.add(d); return c; }
+    // la clé de D23 : (drones dont le plan réel n'arrive pas, coût total)
+    cle(plans) { let na = 0, s = 0; for (let d = 0; d < this.n; d++) { const c = this.cout(d, plans[d]); if (c >= LIMITE) na++; s += c; } return [na, s]; }
+    avec(nouveaux) { const p = this.plan.slice(); for (const [x, q] of nouveaux) p[x] = q; return p; }
+    // la réparation r du groupe G, ou mieux : r si elle baisse la clé ; si elle coupe des drones
+    // de leur but, ils sont consultés (le groupe s'élargit à eux), et leur solution est prise si
+    // elle fait mieux encore. Renvoie les nouveaux plans, ou null.
+    accepte(G, t, pos, r) {
+      if (r === null) return null;
+      if (!this.lexico) { let av = 0; for (const x of G) av += this.cout(x); return r[0] < av ? r[1] : null; }
+      const lt = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+      const p1 = this.avec(r[1]), k1 = this.cle(p1);
+      if (!lt(k1, this.cle(this.plan))) return null;
+      const avant = this.coupes(t, pos, this.plan), cc = [];
+      for (const d of this.coupes(t, pos, p1)) if (!avant.has(d) && !G.has(d)) cc.push(d);
+      if (cc.length) {
+        const G2 = new Set([...G, ...cc]), r2 = this.reparer(G2, t, pos);
+        if (r2 !== null && lt(this.cle(this.avec(r2[1])), k1)) return r2[1];
+      }
+      return r[1];
+    }
 
     // meilleur plan permis de d depuis p0 au pas t0, sans conflit avec les réservations des
     // autres ni ses points interdits ; A* dans l'espace-temps (planifier en Python)
@@ -195,10 +239,10 @@ const DRP = (() => {
         let repare = false;
         for (const d of ordre) {
           if (crit.get(d) <= 0) continue;
-          const r = this.reparer(new Set([d]), t, pos);
-          if (r !== null && r[0] < this.cout(d)) {
-            const avant = somme(); this.plan[d] = r[1].get(d); this.version++; repare = true;
-            this.journal.push({ t, groupe: [d], avant, apres: somme(), par: d });
+          const nv = this.accepte(new Set([d]), t, pos, this.reparer(new Set([d]), t, pos));
+          if (nv !== null) {
+            const avant = somme(), na0 = this.cle(this.plan)[0]; for (const [x, p] of nv) this.plan[x] = p; this.version++; repare = true;
+            this.journal.push({ t, groupe: [...nv.keys()].sort((a, b) => a - b), avant, apres: somme(), par: d, na: [na0, this.cle(this.plan)[0]] });
             break;
           }
         }
@@ -208,12 +252,11 @@ const DRP = (() => {
           this.tente.set(d, this.version);
           const G = new Set([d]);
           for (;;) {
-            let avant = 0; for (const x of G) avant += this.cout(x);
-            const r = this.reparer(G, t, pos);
-            if (r !== null && r[0] < avant) {
-              const s0 = somme(); for (const [x, p] of r[1]) this.plan[x] = p;
+            const nv = this.accepte(G, t, pos, this.reparer(G, t, pos));
+            if (nv !== null) {
+              const s0 = somme(), na0 = this.cle(this.plan)[0]; for (const [x, p] of nv) this.plan[x] = p;
               this.version++; repare = true;
-              this.journal.push({ t, groupe: [...G].sort((a, b) => a - b), avant: s0, apres: somme(), par: d });
+              this.journal.push({ t, groupe: [...new Set([...G, ...nv.keys()])].sort((a, b) => a - b), avant: s0, apres: somme(), par: d, na: [na0, this.cle(this.plan)[0]] });
               break;
             }
             let nouveaux = this.geneurs(G, t, pos, fixes);
@@ -233,6 +276,8 @@ const DRP = (() => {
 
   // --- les autres politiques de la page ------------------------------------------------------
   // seul : chacun ne répare que seul (pas de groupe)
+  // D20 : une seule somme (le coût total), sans l'ordre des arrivées ni la consultation
+  class SommeSeule extends Temporelle { constructor(R, but) { super(R, but); this.lexico = false; } }
   class Seul extends Temporelle {
     decide(pos) {
       const n = this.n, t = this.t;
@@ -291,7 +336,7 @@ const DRP = (() => {
       return y;
     }
   }
-  const POLITIQUES = { amas: Temporelle, seul: Seul, priorites: Priorites, reservation: Reservation };
+  const POLITIQUES = { amas: Temporelle, amas20: SommeSeule, seul: Seul, priorites: Priorites, reservation: Reservation };
 
   // --- un épisode, pas à pas -----------------------------------------------------------------
   const reseaux = {};

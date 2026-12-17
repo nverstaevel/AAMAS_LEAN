@@ -1449,3 +1449,41 @@ redonne exactement 3x3 et shibuya ; sur aoba01 seul l'ordre des voisins diffère
 un coût sur les problèmes d'étude à 4 et 6 drones. `aleatoire(n, graine)` tire n nœuds à 14
 au moins l'un de l'autre, relie le graphe de voisinage relatif plus la moitié des arêtes de
 Gabriel restantes. Ce ne sont pas des cartes du concours : rien n'y est mesuré.
+
+## D23 : ne pas couper le chemin d'un autre (17 décembre 2026)
+
+Avec D20, un drone qui n'a pas de plan qui arrive coûte déjà 100 : quand un autre choisit un
+plan qui finit sur un but placé sur son seul chemin, sa criticité ne bouge pas, et la coupure
+ne coûte rien. Sur les problèmes d'étude, presque tous les drones non arrivés étaient coupés
+ainsi (13 sur 14 sur aoba01 6, 34 sur 35 sur aoba01 8).
+
+D23 (`AMAS/Drones.lean`, section `Lexico`) : une réparation baisse d'abord le nombre de drones
+qui n'arrivent pas, puis la somme des criticités. C'est un seul potentiel entier
+(`lex_potentiel`), la dynamique converge, et si tout groupe peut se former, l'état stable a le
+moins de drones non arrivés, puis le coût minimal (`stable23_optimal`). La criticité peut
+dépendre de tous les plans.
+
+Dans `temporelle.py` (`LEXICO=1`, par défaut) : la clé est (drones dont le plan réel n'arrive
+pas, coût total). Céder sa place ne compte que si l'autre arrive vraiment. Si une réparation
+coupe un drone de son but (il ne pourrait plus arriver même si tous les drones en route
+s'écartaient : seuls les buts des drones dont le plan arrive font obstacle, à partir de leur
+arrivée), ce drone est consulté : le groupe s'élargit à lui, et sa solution est prise si elle
+fait mieux. Un premier essai, qui comptait les drones coupés au sens de cette possibilité,
+faisait céder pour rien (le protégé n'avait pas le temps d'arriver) : abandonné.
+
+Sur les problèmes d'étude (graine 2000), une seule mesure :
+
+| configuration | non arrivés D20 | D23 | coût D20 | D23 |
+|---|---|---|---|---|
+| 3x3 4 | 0 | 0 | 35.3 | 35.3 |
+| aoba01 4 | 1 | 0 | 154.7 | 154.8 |
+| aoba01 6 | 14 | 5 | 244.0 | 246.9 |
+| aoba01 8 | 35 | 22 | 384.5 | 388.3 |
+| shibuya 8 | 16 | 5 | 429.6 | 437.1 |
+| shibuya 10 | 31 | 10 | 554.2 | 569.0 |
+| shibuya 12 | 58 | 27 | 696.0 | 708.1 |
+
+Drones laissés en route : 155 → 69 ; coût : +1,6 %. Pour le score du concours, D20 reste
+meilleur ; D23 refuse de sacrifier un drone. Essai dans l'environnement officiel : aucune
+collision, aucun pas infidèle, aucun écart aux théorèmes (`resultats/essai-temporelle-2000.json` ;
+D20 dans `essai-temporelle-2000-d20.json`). `LEXICO=0` redonne D20.

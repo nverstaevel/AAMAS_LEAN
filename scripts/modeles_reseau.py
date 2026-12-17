@@ -127,4 +127,4 @@ N['drone'] = ([('Agent contexte', 'A', "apprend l'écart au modèle faux ; oubli
 N['drp'] = ([('Réseau de couloirs', 'P', "points, arêtes, distance de sûreté : rien ne se croise à moins de 5", "—"),
              ('Drone', 'AR', "tient un plan dans l'espace-temps jusqu'au pas 100, avance d'un pas", "surcoût : coût de son plan − coût seul")],
             [(0, 1, 'voit', "chemins possibles et coût seul"), (1, 1, 'msg', "plans réservés et criticités"),
-             (1, 1, 'aide', "s'écarter, attendre, céder le passage : en groupe, si la somme des criticités baisse")])
+             (1, 1, 'aide', "s'écarter, attendre, céder : en groupe, si plus de drones arrivent, ou si la somme baisse")])

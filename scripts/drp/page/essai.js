@@ -23,7 +23,7 @@ for (const [cle, lignes] of Object.entries(etude)) {
   const res = { amas: { cout: tot / lignes.length, ecarts, collisions: coll } };
   let s = `${cle} JS ${(tot / lignes.length).toFixed(1)} Python ${(ref / lignes.length).toFixed(1)} problèmes différents ${ecarts} collisions ${coll} ` +
     `${((Date.now() - t0) / lignes.length / 1000).toFixed(2)} s/épisode, pas le plus long ${mx} ms`;
-  if (autres) for (const m of ['seul', 'priorites', 'reservation']) {
+  if (autres) for (const m of ['amas20', 'seul', 'priorites', 'reservation']) {
     let tt = 0, cc = 0, arr = 0; for (const l of lignes) { const r = joue(carte, l, m); tt += r.arrivee.reduce((a, x) => a + (x === null ? 100 : x), 0); cc += r.coll; arr += r.arrivee.filter(x => x !== null).length; }
     s += ` | ${m} ${(tt / lignes.length).toFixed(1)} (arrivés ${(100 * arr / lignes.length / lignes[0].depart.length).toFixed(0)} %, collisions ${cc})`;
     res[m] = { cout: tt / lignes.length, arrives: arr / lignes.length / lignes[0].depart.length, collisions: cc };

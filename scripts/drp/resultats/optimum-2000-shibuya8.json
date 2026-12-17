@@ -1,0 +1,162 @@
+{
+ "map_shibuya 8": {
+  "problemes": 30,
+  "politique": 429.6,
+  "meilleur_trouve": 429.3,
+  "borne_inferieure": 419.5,
+  "prouves_optimaux": 17,
+  "secondes_par_probleme": 310.1,
+  "detail": [
+   {
+    "politique": 434,
+    "meilleur": 434,
+    "borne": 429
+   },
+   {
+    "politique": 448,
+    "meilleur": 448,
+    "borne": 417
+   },
+   {
+    "politique": 402,
+    "meilleur": 402,
+    "borne": 402
+   },
+   {
+    "politique": 421,
+    "meilleur": 421,
+    "borne": 421
+   },
+   {
+    "politique": 366,
+    "meilleur": 366,
+    "borne": 366
+   },
+   {
+    "politique": 373,
+    "meilleur": 373,
+    "borne": 373
+   },
+   {
+    "politique": 445,
+    "meilleur": 445,
+    "borne": 445
+   },
+   {
+    "politique": 434,
+    "meilleur": 434,
+    "borne": 409
+   },
+   {
+    "politique": 406,
+    "meilleur": 406,
+    "borne": 403
+   },
+   {
+    "politique": 460,
+    "meilleur": 460,
+    "borne": 460
+   },
+   {
+    "politique": 391,
+    "meilleur": 391,
+    "borne": 391
+   },
+   {
+    "politique": 518,
+    "meilleur": 509,
+    "borne": 474
+   },
+   {
+    "politique": 397,
+    "meilleur": 397,
+    "borne": 397
+   },
+   {
+    "politique": 381,
+    "meilleur": 381,
+    "borne": 340
+   },
+   {
+    "politique": 400,
+    "meilleur": 400,
+    "borne": 400
+   },
+   {
+    "politique": 466,
+    "meilleur": 466,
+    "borne": 466
+   },
+   {
+    "politique": 561,
+    "meilleur": 561,
+    "borne": 550
+   },
+   {
+    "politique": 414,
+    "meilleur": 414,
+    "borne": 358
+   },
+   {
+    "politique": 402,
+    "meilleur": 402,
+    "borne": 402
+   },
+   {
+    "politique": 471,
+    "meilleur": 471,
+    "borne": 467
+   },
+   {
+    "politique": 490,
+    "meilleur": 490,
+    "borne": 486
+   },
+   {
+    "politique": 393,
+    "meilleur": 393,
+    "borne": 393
+   },
+   {
+    "politique": 496,
+    "meilleur": 496,
+    "borne": 481
+   },
+   {
+    "politique": 457,
+    "meilleur": 457,
+    "borne": 457
+   },
+   {
+    "politique": 381,
+    "meilleur": 381,
+    "borne": 381
+   },
+   {
+    "politique": 364,
+    "meilleur": 364,
+    "borne": 364
+   },
+   {
+    "politique": 394,
+    "meilleur": 394,
+    "borne": 391
+   },
+   {
+    "politique": 377,
+    "meilleur": 377,
+    "borne": 377
+   },
+   {
+    "politique": 469,
+    "meilleur": 469,
+    "borne": 409
+   },
+   {
+    "politique": 477,
+    "meilleur": 477,
+    "borne": 477
+   }
+  ]
+ }
+}

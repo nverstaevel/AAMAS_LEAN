@@ -486,3 +486,11 @@ Lancer : `lake env lean Verification.lean` -/
 #print axioms AMAS.Drones.developper
 #print axioms AMAS.Drones.ecarter
 #print axioms AMAS.Drones.ameliorer
+#print axioms AMAS.Drones.lex_potentiel
+#print axioms AMAS.Drones.somme_criticites23
+#print axioms AMAS.Drones.reparations23_locales
+#print axioms AMAS.Drones.reparations23_progres
+#print axioms AMAS.Drones.reparations23_potentiel
+#print axioms AMAS.Drones.reparations23_convergent
+#print axioms AMAS.Drones.stable23_optimal
+#print axioms AMAS.Drones.optimum23_atteint

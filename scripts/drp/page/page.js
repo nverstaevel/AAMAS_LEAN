@@ -1,9 +1,10 @@
 (() => {
 const $ = id => document.getElementById(id), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const NOMS = { amas: 'AMAS : somme des criticités (D20)', seul: 'AMAS sans groupe : chacun répare seul', priorites: 'Priorités fixes, sans criticité', reservation: 'Plus court chemin et réservation, sans plan' };
+const NOMS = { amas: 'AMAS : arrivées, puis somme des criticités (D23)', amas20: 'AMAS : somme des criticités seule (D20)', seul: 'AMAS sans groupe : chacun répare seul', priorites: 'Priorités fixes, sans criticité', reservation: 'Plus court chemin et réservation, sans plan' };
 const DIT = {
-  amas: 'Le plus critique répare d\'abord seul, puis avec ses gêneurs, puis avec tous les drones en route. Une réparation n\'est acceptée que si la somme des criticités baisse.',
-  seul: 'La même règle, mais sans groupe : chacun ne peut changer que son propre plan. Personne ne peut demander à un autre de s\'écarter.',
+  amas: 'Le plus critique répare d\'abord seul, puis avec ses gêneurs, puis avec tous les drones en route. Une réparation n\'est acceptée que si elle fait arriver plus de drones, ou autant pour une somme des criticités plus basse. Si elle couperait un drone de son but, ce drone est consulté : le groupe s\'élargit à lui.',
+  amas20: 'Le même AMAS, mais une réparation est acceptée dès que la somme des criticités baisse, comme le score du concours. Un drone qui n\'arrive pas compte 100, sans plus : couper son chemin est accepté si ça rapporte plus de pas, et ne coûte rien s\'il n\'a pas encore de plan qui arrive.',
+  seul: 'La règle de D20, mais sans groupe : chacun ne peut changer que son propre plan. Personne ne peut demander à un autre de s\'écarter.',
   priorites: 'Chacun planifie une fois, dans l\'ordre des numéros, en évitant les plans de ceux d\'avant. Aucune criticité, aucune réparation. Un drone dont le départ est traversé par un plus prioritaire reste sur place, et il peut y avoir collision.',
   reservation: 'Chacun propose le pas suivant de son plus court chemin, et ne le fait que s\'il n\'entre en conflit avec personne (règle de D1). Sûr, mais sans plan ni criticité : les drones se bloquent.'
 };
@@ -11,7 +12,7 @@ const NOM_CARTE = { map_3x3: '3x3', map_aoba01: 'aoba01', map_shibuya: 'shibuya'
 const MAX_DRONES = 12;
 const COULOIR = { carte: 'map_aoba01', depart: [2, 7, 16, 11], but: [12, 15, 17, 3] };
 const EXTRA = ['#7a5c3e', '#0b8a8a', '#9c2fa8', '#5b6f00'];
-let carte = 'map_aoba01', enAlea = false, aleaN = 20, n = 4, prob = null, mode = ['amas', 'priorites'], pause = calme, vitesse = 4;
+let carte = 'map_aoba01', enAlea = false, aleaN = 20, n = 4, prob = null, mode = ['amas', 'amas20'], pause = calme, vitesse = 4;
 const vues = { plans: true, zones: true, buts: true };
 const T = [$('c-0'), $('c-1')], X = T.map(c => c.getContext('2d'));
 const S = [0, 1].map(() => ({ imgs: [], i: 0, frac: 0, gen: 0, attente: false, mx: 0, somme: [] }));
@@ -43,7 +44,9 @@ function recu(k, id, im) {
   s.attente = false; s.imgs.push(im); s.mx = Math.max(s.mx, im.ms || 0);
   // la courbe : chaque réparation (avant, après) au pas de sa décision, puis la somme après le pas
   const J = im.journal || [];
-  J.forEach((r, i) => { const x = r.t + 0.6 * i / J.length; if (!i) s.somme.push([x, r.avant]); s.somme.push([r.t + 0.6 * (i + 1) / J.length, r.apres]); });
+  // au pas 0, les réparations s'étalent sur [0, 1) ; ensuite, sur [t, t + 0.6)
+  const lg = im.t === 0 ? 0.95 : 0.6;
+  J.forEach((r, i) => { const x = r.t + lg * i / J.length; if (!i) s.somme.push([x, r.avant]); s.somme.push([r.t + lg * (i + 1) / J.length, r.apres]); });
   if (im.t > 0) s.somme.push([im.t, im.crit.reduce((a, b) => a + b, 0)]);
   aMaj = true; nourrir(k);
 }
@@ -175,20 +178,27 @@ function tableau(k) {
   $('f-' + k).innerHTML = h;
 }
 
-/* courbe de la somme des criticités */
+/* courbe de la somme des criticités : les réparations du départ (pas 0) à gauche, une marche
+   chacune ; puis les pas. Axe vertical en racine carrée, pour voir les petites valeurs. */
 function courbe() {
   const c = $('c-somme'), dpr = window.devicePixelRatio || 1, w = c.clientWidth * dpr, h = c.clientHeight * dpr;
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const x = c.getContext('2d'); x.clearRect(0, 0, w, h);
-  const L = S.map(s => { const tt = s.imgs[s.i] ? s.imgs[s.i].t : 0; return s.somme.filter(p => p[0] <= tt); }), mx = Math.max(10, ...L.flat().filter((v, i) => i % 2)), tm = Math.max(20, ...L.map(l => l.length ? l[l.length - 1][0] : 0));
-  const pad = 6 * dpr, gx = 34 * dpr;
-  x.strokeStyle = coul.line; x.lineWidth = 1 * dpr; x.beginPath(); x.moveTo(gx, pad); x.lineTo(gx, h - pad); x.lineTo(w - pad, h - pad); x.stroke();
-  x.fillStyle = coul.muted; x.font = `${11 * dpr}px ${getComputedStyle(document.body).fontFamily}`; x.textAlign = 'right'; x.textBaseline = 'middle';
-  x.fillText(mx, gx - 4 * dpr, pad + 5 * dpr); x.fillText(0, gx - 4 * dpr, h - pad);
+  const L = S.map(s => { const tt = s.imgs[s.i] ? s.imgs[s.i].t : 0; return s.somme.filter(p => p[0] <= Math.max(tt, 0.99)); });
+  const mx = Math.max(10, ...L.flat().map(p => p[1])), tm = Math.max(20, ...L.map(l => l.length ? l[l.length - 1][0] : 0));
+  const pad = 6 * dpr, gx = 34 * dpr, bas = h - 16 * dpr, Z = 0.2 * (w - pad - gx);
+  const X = u => gx + (u < 1 ? Z * u : Z + (w - pad - gx - Z) * (u - 1) / Math.max(1, tm - 1));
+  const Y = v => bas - (bas - pad) * Math.sqrt(Math.max(0, v) / mx);
+  x.strokeStyle = coul.line; x.lineWidth = 1 * dpr; x.beginPath(); x.moveTo(gx, pad); x.lineTo(gx, bas); x.lineTo(w - pad, bas); x.stroke();
+  x.setLineDash([2 * dpr, 3 * dpr]); x.beginPath(); x.moveTo(gx + Z, pad); x.lineTo(gx + Z, bas); x.stroke(); x.setLineDash([]);
+  x.fillStyle = coul.muted; x.font = `${11 * dpr}px ${getComputedStyle(document.body).fontFamily}`; x.textBaseline = 'middle'; x.textAlign = 'right';
+  for (const v of [mx, Math.round(mx / 4), Math.round(mx / 25), 0]) x.fillText(v, gx - 4 * dpr, Y(v));
+  x.textAlign = 'center'; x.textBaseline = 'top';
+  x.fillText('départ', gx + Z / 2, bas + 3 * dpr); x.fillText('pas ' + Math.round(tm), w - pad - 16 * dpr, bas + 3 * dpr); x.fillText('pas 1', gx + Z + 14 * dpr, bas + 3 * dpr);
   [coul.s1, coul.s2].forEach((col, k) => {
     const l = L[k]; if (!l.length) return;
     x.strokeStyle = col; x.lineWidth = 2 * dpr; x.setLineDash(k ? [5 * dpr, 3 * dpr] : []); x.beginPath();
-    l.forEach(([u, v], i) => { const X0 = gx + (w - pad - gx) * u / tm, Y0 = h - pad - (h - 2 * pad) * v / mx; i ? x.lineTo(X0, Y0) : x.moveTo(X0, Y0); });
+    l.forEach(([u, v], i) => { i ? x.lineTo(X(u), Y(v)) : x.moveTo(X(u), Y(v)); });
     x.stroke(); x.setLineDash([]);
   });
 }
@@ -202,7 +212,7 @@ function journal(k, im) {
     const li = document.createElement('li'), g = r.groupe.map(d => d + 1);
     li.innerHTML = `<span class="cote" style="color:${k ? coul.s2 : coul.s1}">${k ? 'Droite' : 'Gauche'}</span>, pas ${r.t} : ` +
       (g.length === 1 ? `le drone ${g[0]} replanifie seul` : `le drone ${r.par + 1} forme un groupe avec ${g.filter(d => d !== r.par + 1).join(', ')}`) +
-      `. Somme des criticités : ${r.avant} → ${r.apres}.`;
+      (r.na && r.na[1] < r.na[0] ? `. Drones qui n'arrivent pas : ${r.na[0]} → ${r.na[1]} ; somme des criticités : ${r.avant} → ${r.apres}.` : `. Somme des criticités : ${r.avant} → ${r.apres}.`);
     ol.appendChild(li); jn++;
     if (jn > 60) { ol.removeChild(ol.firstChild); jn--; }
   }

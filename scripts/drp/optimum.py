@@ -43,6 +43,8 @@ if __name__ == "__main__":
             problemes = [_sample_problem(R.G, n, rng) for _ in range(par)]
             if carte not in voulues:
                 continue
+            if os.environ.get("DRONES") and str(n) not in os.environ["DRONES"].split(","):
+                continue
             t0 = time.time()
             lignes = []
             for depart, but in problemes:
@@ -67,6 +69,10 @@ if __name__ == "__main__":
                           "secondes_par_probleme": round((time.time() - t0) / par, 1),
                           "detail": lignes}
             print(cle, {k: v for k, v in bilan[cle].items() if k != "detail"}, flush=True)
-    suffixe = "" if BORNE_FORTE else "-simple"
-    with open(os.path.join(ICI, "resultats", f"optimum-{graine}{suffixe}.json"), "w") as f:
-        json.dump(bilan, f, indent=1, ensure_ascii=False)
+    # les configurations calculées remplacent les leurs, les autres sont gardées
+    suffixe = ("" if BORNE_FORTE else "-simple") + os.environ.get("SUFFIXE", "")
+    sortie = os.path.join(ICI, "resultats", f"optimum-{graine}{suffixe}.json")
+    tout = json.load(open(sortie)) if os.path.exists(sortie) else {}
+    tout.update(bilan)
+    with open(sortie, "w") as f:
+        json.dump(tout, f, indent=1, ensure_ascii=False)

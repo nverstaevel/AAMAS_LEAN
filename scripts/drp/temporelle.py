@@ -42,6 +42,7 @@ CARDINAL = os.environ.get("CARDINAL", "0") == "1"   # conflits inévitables d'ab
 COULOIR = os.environ.get("COULOIR", "0") == "1"     # branches de couloir (D21)
 ZONE = os.environ.get("ZONE", "0") == "1"           # branche forte : toute la zone de conflit
 GROUPE_MAX = int(os.environ.get("GROUPE_MAX", "0"))    # 0 : sans borne
+LEXICO = os.environ.get("LEXICO", "1") == "1"       # D23 : moins de drones coupés, puis la somme
 
 
 class Temporelle:
@@ -123,6 +124,79 @@ class Temporelle:
                         suivant.add(q)
             front = suivant
         return K
+
+    # --- D23 : être coupé de son but -------------------------------------------------------
+    def coupe(self, d, t, pos, plans):
+        """d est coupé : son plan n'arrive pas, et il ne pourrait plus atteindre son but avant
+        la limite même si tous les drones en route s'écartaient. Les seuls obstacles sont les
+        buts des drones dont le plan arrive, chacun à partir de son pas d'arrivée (un drone
+        arrivé ne bouge plus)."""
+        if self.cout(d, plans[d]) < LIMITE:
+            return False
+        R = self.R
+        arrivees = []                   # (pas d'arrivée, but) des autres drones dont le plan arrive
+        for e in range(self.n):
+            if e != d:
+                a = self.cout(e, plans[e])
+                if a < LIMITE:
+                    arrivees.append((a, self.but[e]))
+        cle = (d, t, pos[d], tuple(sorted(arrivees)))
+        if not hasattr(self, "_coupe"):
+            self._coupe = {}
+        if cle in self._coupe:
+            return self._coupe[cle]
+        fermes = [(a, R.conf[("n", b)]) for a, b in arrivees]
+        g, front = ("n", self.but[d]), {pos[d]}
+        res = True
+        for u in range(t, LIMITE + 1):
+            if g in front:
+                res = False
+                break
+            if not front:
+                break
+            s = set()
+            for a, c in fermes:
+                if a <= u + 1:
+                    s |= c
+            front = {q for p in front for q in [p] + list(R.succ[p]) if q not in s}
+        self._coupe[cle] = res
+        return res
+
+    def coupes(self, t, pos, plans):
+        """Les drones coupés de leur but, sous ces plans (relâchement : sert à savoir qui
+        consulter)."""
+        return {d for d in range(self.n) if self.coupe(d, t, pos, plans)}
+
+    def cle(self, plans):
+        """D23 : (drones dont le plan n'arrive pas, coût total). Céder sa place ne compte que
+        si l'autre arrive vraiment : seul le plan réel de chacun entre dans la clé."""
+        c = [self.cout(d, plans[d]) for d in range(self.n)]
+        return (sum(x >= LIMITE for x in c), sum(c))
+
+    def avec(self, nouveaux):
+        plans = list(self.plan)
+        for x, p in nouveaux.items():
+            plans[x] = p
+        return plans
+
+    def accepte(self, G, t, pos, r):
+        """La réparation r du groupe G, ou mieux. Sans LEXICO : r si elle baisse la somme
+        (D20). Avec LEXICO (D23) : r si elle baisse la clé ; si elle coupe des drones de leur
+        but, ceux-ci sont consultés : le groupe s'élargit à eux, et sa solution est prise si
+        elle fait mieux encore (ils arrivent vraiment). Renvoie les nouveaux plans, ou None."""
+        if r is None:
+            return None
+        if not LEXICO:
+            return r[1] if r[0] < sum(self.cout(x) for x in G) else None
+        if not self.cle(self.avec(r[1])) < self.cle(self.plan):
+            return None
+        coupes = self.coupes(t, pos, self.avec(r[1])) - self.coupes(t, pos, self.plan) - set(G)
+        if coupes:
+            r2 = self.reparer(set(G) | coupes, t, pos)
+            if r2 is not None and self.cle(self.avec(r2[1])) < self.cle(self.avec(r[1])):
+                self.stats["consultes"] += 1
+                return r2[1]
+        return r[1]
 
     def seul(self, d, pos, t):
         """Coût seul : le pas où il arriverait sans personne (borne inférieure du coût)."""
@@ -382,9 +456,10 @@ class Temporelle:
             for d in sorted(crit, key=lambda d: (-crit[d], d)):
                 if crit[d] <= 0:
                     continue
-                r = self.reparer({d}, t, pos)
-                if r is not None and r[0] < self.cout(d):
-                    self.plan[d] = r[1][d]
+                nouveaux = self.accepte({d}, t, pos, self.reparer({d}, t, pos))
+                if nouveaux is not None:
+                    for x, p in nouveaux.items():
+                        self.plan[x] = p
                     self.version += 1
                     self.stats["reparations_seul"] += 1
                     repare = True
@@ -397,10 +472,9 @@ class Temporelle:
                 self.tente[d] = self.version
                 G = {d}
                 while True:
-                    avant = sum(self.cout(x) for x in G)
-                    r = self.reparer(G, t, pos)
-                    if r is not None and r[0] < avant:
-                        for x, p in r[1].items():
+                    nouv = self.accepte(G, t, pos, self.reparer(G, t, pos))
+                    if nouv is not None:
+                        for x, p in nouv.items():
                             self.plan[x] = p
                         self.version += 1
                         self.stats["reparations"] += 1

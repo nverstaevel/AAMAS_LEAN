@@ -6,6 +6,11 @@
    "collisions": 0,
    "arrives": 1
   },
+  "amas20": {
+   "cout": 17.333333333333332,
+   "arrives": 1,
+   "collisions": 0
+  },
   "seul": {
    "cout": 17.333333333333332,
    "arrives": 1,
@@ -29,6 +34,11 @@
    "ecarts": 0,
    "collisions": 0,
    "arrives": 1
+  },
+  "amas20": {
+   "cout": 25.766666666666666,
+   "arrives": 1,
+   "collisions": 0
   },
   "seul": {
    "cout": 26.833333333333332,
@@ -54,6 +64,11 @@
    "collisions": 0,
    "arrives": 1
   },
+  "amas20": {
+   "cout": 35.266666666666666,
+   "arrives": 1,
+   "collisions": 0
+  },
   "seul": {
    "cout": 59.333333333333336,
    "arrives": 0.9333333333333333,
@@ -73,10 +88,15 @@
  },
  "map_aoba01 4": {
   "amas": {
-   "cout": 154.7,
+   "cout": 154.83333333333334,
    "ecarts": 0,
    "collisions": 0,
-   "arrives": 0.9916666666666667
+   "arrives": 1
+  },
+  "amas20": {
+   "cout": 154.7,
+   "arrives": 0.9916666666666667,
+   "collisions": 0
   },
   "seul": {
    "cout": 168.33333333333334,
@@ -97,10 +117,15 @@
  },
  "map_aoba01 6": {
   "amas": {
-   "cout": 243.96666666666667,
+   "cout": 246.86666666666667,
    "ecarts": 0,
    "collisions": 0,
-   "arrives": 0.9222222222222222
+   "arrives": 0.9722222222222222
+  },
+  "amas20": {
+   "cout": 243.96666666666667,
+   "arrives": 0.9222222222222222,
+   "collisions": 0
   },
   "seul": {
    "cout": 282.96666666666664,
@@ -121,10 +146,15 @@
  },
  "map_aoba01 8": {
   "amas": {
-   "cout": 384.53333333333336,
+   "cout": 388.26666666666665,
    "ecarts": 0,
    "collisions": 0,
-   "arrives": 0.8541666666666666
+   "arrives": 0.9083333333333333
+  },
+  "amas20": {
+   "cout": 384.53333333333336,
+   "arrives": 0.8541666666666666,
+   "collisions": 0
   },
   "seul": {
    "cout": 498.6333333333333,
@@ -145,10 +175,15 @@
  },
  "map_shibuya 8": {
   "amas": {
-   "cout": 429.6,
+   "cout": 437.1,
    "ecarts": 0,
    "collisions": 0,
-   "arrives": 0.9333333333333333
+   "arrives": 0.9791666666666666
+  },
+  "amas20": {
+   "cout": 429.6,
+   "arrives": 0.9333333333333333,
+   "collisions": 0
   },
   "seul": {
    "cout": 468.3333333333333,
@@ -169,10 +204,15 @@
  },
  "map_shibuya 10": {
   "amas": {
-   "cout": 554.1666666666666,
+   "cout": 568.9666666666667,
    "ecarts": 0,
    "collisions": 0,
-   "arrives": 0.8966666666666667
+   "arrives": 0.9666666666666666
+  },
+  "amas20": {
+   "cout": 554.1666666666666,
+   "arrives": 0.8966666666666667,
+   "collisions": 0
   },
   "seul": {
    "cout": 603.5,
@@ -193,10 +233,15 @@
  },
  "map_shibuya 12": {
   "amas": {
-   "cout": 696.0333333333333,
+   "cout": 708.1,
    "ecarts": 0,
    "collisions": 0,
-   "arrives": 0.8388888888888889
+   "arrives": 0.9249999999999999
+  },
+  "amas20": {
+   "cout": 696.0333333333333,
+   "arrives": 0.8388888888888889,
+   "collisions": 0
   },
   "seul": {
    "cout": 845.3,

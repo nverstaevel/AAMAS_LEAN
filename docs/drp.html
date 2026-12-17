@@ -219,6 +219,9 @@ table.fiche th { width: 11em; white-space: normal; vertical-align: top; }
   .equipe .ligne { grid-template-columns: 1.1em 4.2em 1fr 5.6em; }
   .equipe .quoi { grid-column: 2 / -1; margin-top: -4px; }
 }
+/* Le tableau des politiques : les repères (borne, criticité restante) séparés des politiques */
+tbody.reperes th { text-align: left; font-size: 0.8rem; font-weight: 600; color: var(--muted); padding-top: 14px; border-top: 2px solid var(--line); }
+tbody.reperes td { color: var(--muted); }
 </style>
 <style id="site-nav-style">
 /* Menu commun : quelques liens, et un panneau qui range les applications par thème */
@@ -429,9 +432,14 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
         <tr><td>AMAS sans groupe</td><td>17,3</td><td>26,8</td><td>59,3</td><td>168,3</td><td>283,0</td><td>498,6</td><td>468,3</td><td>603,5</td><td>845,3</td><td>2970,6</td></tr>
         <tr><td>Priorités fixes, sans criticité <span class="sous">(12 collisions)</span></td><td>17,7</td><td>27,1</td><td>76,0</td><td>167,8</td><td>288,5</td><td>458,6</td><td>471,5</td><td>619,5</td><td>835,3</td><td>2961,9</td></tr>
         <tr><td>Plus court chemin et réservation</td><td>37,9</td><td>104,9</td><td>141,3</td><td>213,1</td><td>330,7</td><td>551,5</td><td>546,3</td><td>717,7</td><td>935,0</td><td>3578,4</td></tr>
-        <tr><td>Somme des coûts seuls (borne de D20)</td><td>17,3</td><td>25,2</td><td>33,6</td><td>138,2</td><td>202,5</td><td>292,3</td><td>392,7</td><td>490,6</td><td>591,4</td><td>2183,9</td></tr>
+      </tbody>
+      <tbody class="reperes">
+        <tr><th scope="rowgroup" colspan="11">Repères, pas des politiques</th></tr>
+        <tr><td>Borne : chaque drone seul sur la carte <span class="sous">(inatteignable dès que des drones se croisent)</span></td><td>17,3</td><td>25,2</td><td>33,6</td><td>138,2</td><td>202,5</td><td>292,3</td><td>392,7</td><td>490,6</td><td>591,4</td><td>2183,9</td></tr>
+        <tr><td>Criticité restante de l'AMAS <span class="sous">(son coût moins la borne)</span></td><td>0,1</td><td>0,5</td><td>1,6</td><td>16,5</td><td>41,4</td><td>92,2</td><td>36,9</td><td>63,6</td><td>104,6</td><td>357,5</td></tr>
       </tbody></table></div>
     <div class="notes"><ul>
+      <li><strong>Les deux dernières lignes ne sont pas des politiques.</strong> La borne additionne le coût de chaque drone comme s'il était seul : personne n'attend, personne ne fait de détour. Aucune politique ne fait mieux, et dès que deux drones doivent passer au même endroit, aucune ne l'atteint. La criticité restante est ce que l'AMAS garde de surcoût quand plus aucune réparation ne baisse la somme. Elle mêle l'inévitable et ce que laisse la recherche bornée : sur 3x3, l'AMAS atteint l'optimum sur les 90 problèmes et garde pourtant 0,1, 0,5 et 1,6 de criticité à 2, 3 et 4 drones. La part due à la recherche est bornée plus bas, <a href="#s-face-a-l-optimum">face à l'optimum</a>.</li>
       <li><strong>Les groupes font l'essentiel du gain.</strong> La même règle, sans groupe, coûte 2 970,6 au total, contre 2 541,4 avec : un drone seul ne peut pas demander à un autre de s'écarter.</li>
       <li><strong>Les priorités fixes ne sont pas sûres ici.</strong> Un drone peut voir son départ traversé par un plus prioritaire avant d'avoir bougé : 12 collisions sur 270 problèmes. Les plans de l'AMAS n'en ont aucune, parce que chaque réparation garde tous les plans sans conflit (D17).</li>
       <li><strong>La réservation pas à pas est sûre, mais se bloque</strong> : sans plan, deux drones face à face dans une arête ne bougent plus (D4), et un tiers des drones n'arrive pas sur shibuya.</li>

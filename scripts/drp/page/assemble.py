@@ -21,8 +21,12 @@ def tableau():
         tot = sum(c[k][m]['cout'] for k in cles); col = sum(c[k][m].get('collisions', 0) for k in cles)
         cel = ''.join(f'<td>{"<strong>" if gras else ""}{v(c[k][m]["cout"])}{"</strong>" if gras else ""}</td>' for k in cles)
         h += f'        <tr><td>{nom}{f" <span class=\"sous\">({col} collision{"s" if col > 1 else ""})</span>" if col else ""}</td>{cel}<td>{"<strong>" if gras else ""}{v(tot)}{"</strong>" if gras else ""}</td></tr>\n'
+    # des repères, pas des politiques : la borne de D20 et ce qui reste de criticité à l'AMAS
+    h += f'      </tbody>\n      <tbody class="reperes">\n        <tr><th scope="rowgroup" colspan="{len(cles) + 2}">Repères, pas des politiques</th></tr>\n'
     so = ''.join(f'<td>{v(c[k]["seuls"])}</td>' for k in cles)
-    h += f'        <tr><td>Somme des coûts seuls (borne de D20)</td>{so}<td>{v(sum(c[k]["seuls"] for k in cles))}</td></tr>\n'
+    h += f'        <tr><td>Borne : chaque drone seul sur la carte <span class="sous">(inatteignable dès que des drones se croisent)</span></td>{so}<td>{v(sum(c[k]["seuls"] for k in cles))}</td></tr>\n'
+    re_ = ''.join(f'<td>{v(c[k]["amas"]["cout"] - c[k]["seuls"])}</td>' for k in cles)
+    h += f'        <tr><td>Criticité restante de l\'AMAS <span class="sous">(son coût moins la borne)</span></td>{re_}<td>{v(sum(c[k]["amas"]["cout"] - c[k]["seuls"] for k in cles))}</td></tr>\n'
     return h + '      </tbody></table></div>\n'
 corps = r('corps.html').replace('<!--SUITE-->\n', r('suite.html').replace('<!--TABLE-->\n', tableau()))
 open(D + 'drp.html', 'w').write(css + corps + '<script id="drp-core">\n' + r('coeur.js') + '</script>\n<script>\n' + r('cartes.js') + '</script>\n<script>\n' + r('page.js') + '</script>\n')

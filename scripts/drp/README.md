@@ -1325,3 +1325,30 @@ que b n'entre », et l'inverse. Elles remplacent les retards pas par pas.
 
 Non couvert : un drone qui entre dans l'arête et s'y arrête pour toujours (il n'arrive pas,
 coût 100) ; un drone qui parcourt plusieurs fois la même arête.
+
+### Les couloirs dans la recherche (option `COULOIR`)
+
+À un conflit de face sur une arête x–y, deux branches (D21) :
+
+- b n'entre pas dans l'arête avant le plus tôt où a peut atteindre y ;
+- a n'entre pas avant le plus tôt où b peut atteindre x.
+
+Ce « plus tôt » est calculé sous les contraintes déjà posées sur le drone. Ces contraintes ne
+font que s'ajouter plus bas dans l'arbre, c'est donc une borne sûre. La branche ne s'applique
+que si le conflit a lieu avant ces deux instants, sinon on garde la division par zone.
+
+Écart à l'optimum sur aoba01 (graine 2000, 20 000 nœuds), avant → avec couloirs :
+
+| drones | prouvés optimaux | borne inférieure | meilleur trouvé | politique |
+|---|---|---|---|---|
+| 4 | 18 → 22 / 30 | 149.4 → 151.6 | 154.6 | 154.7 |
+| 6 | 11 → 13 / 30 | 219.4 → 224.9 | 243.3 → 242.6 | 244.0 |
+| 8 | 1 → 1 / 30 | 311.9 → 324.1 | 384.5 | 384.5 |
+
+La politique avec couloirs (`COULOIR=1`, 300 nœuds) donne 2 536.8 sur les 30 problèmes
+d'étude, contre 2 541.4 sans : aoba01 8 passe de 384.5 à 382.3, shibuya 10 de 554.2 à 554.0
+et shibuya 12 de 696.0 à 693.8. Aucune collision ni écart aux théorèmes. Le temps par
+épisode est de 22.4 s sur shibuya 12, contre 16.9 s sans.
+
+L'écart restant est surtout une question de borne : sur aoba01 6, la politique est à 8,5 % au
+plus de l'optimum, et sur aoba01 8 à 19 % au plus.

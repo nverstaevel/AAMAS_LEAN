@@ -39,6 +39,7 @@ from pousse import K, LIMITE
 
 NOEUDS = int(os.environ.get("NOEUDS", "300"))          # budget d'une réparation (nœuds)
 CARDINAL = os.environ.get("CARDINAL", "0") == "1"   # conflits inévitables d'abord, et dans la borne
+COULOIR = os.environ.get("COULOIR", "0") == "1"     # branches de couloir (D21)
 ZONE = os.environ.get("ZONE", "0") == "1"           # branche forte : toute la zone de conflit
 GROUPE_MAX = int(os.environ.get("GROUPE_MAX", "0"))    # 0 : sans borne
 
@@ -67,6 +68,55 @@ class Temporelle:
         while T > 0 and p[T - 1] == g:
             T -= 1
         return min(T, LIMITE)
+
+    def interieur(self, x, y):
+        """Les points intérieurs de l'arête orientée x → y."""
+        cle = (x, y)
+        if not hasattr(self, "_interieur"):
+            self._interieur = {}
+        if cle not in self._interieur:
+            self._interieur[cle] = {p for p in self.R.points
+                                    if p[0] == "e" and p[1] == x and p[2] == y}
+        return self._interieur[cle]
+
+    @staticmethod
+    def sorte_conflit(qa, qb):
+        """Pour le diagnostic : où a lieu un conflit."""
+        if qa[0] == "n" and qb[0] == "n":
+            return "noeud-noeud"
+        if qa[0] == "n" or qb[0] == "n":
+            e, nd = (qb, qa) if qa[0] == "n" else (qa, qb)
+            return "noeud-extremite" if nd[1] in e[1:3] else "noeud-autre"
+        if qa[1:3] == qb[1:3]:
+            return "meme-arete-meme-sens"
+        if qa[1:3] == (qb[2], qb[1]):
+            return "meme-arete-sens-inverse"
+        if set(qa[1:3]) & set(qb[1:3]):
+            return "aretes-voisines"
+        return "aretes-distinctes"
+
+    def plus_tot(self, d, t0, p0, cible, autres, interdits):
+        """Le premier pas où d peut être au nœud `cible`, en partant de p0 au pas t0, sans
+        conflit avec les réservations de `autres` ni ses points interdits (K si jamais)."""
+        R, g = self.R, ("n", cible)
+        front, vus = {p0}, set()
+        for u in range(t0, LIMITE + 1):
+            if g in front:
+                return u
+            if not front:
+                return K
+            s = set()
+            for e in autres:
+                s |= R.conf[self.ou(e, u + 1)]
+            if interdits and (u + 1) in interdits:
+                s = s | interdits[u + 1]
+            suivant = set()
+            for p in front:
+                for q in [p] + list(R.succ[p]):
+                    if q not in s:
+                        suivant.add(q)
+            front = suivant
+        return K
 
     def seul(self, d, pos, t):
         """Coût seul : le pas où il arriverait sans personne (borne inférieure du coût)."""
@@ -197,11 +247,26 @@ class Temporelle:
 
         def branches_de(k, plans):
             a, b, u, qa, qb = k
+            self.stats["sorte:" + self.sorte_conflit(qa, qb)] += 1
             arrive = {x: self.cout(x, plans[x]) <= u for x in (a, b)}
             if arrive[b] and not arrive[a]:
                 return [(b, {u: {qb}}), (a, {v: self.R.conf[qb] for v in range(u, LIMITE + 1)})]
             if arrive[a] and not arrive[b]:
                 return [(a, {u: {qa}}), (b, {v: self.R.conf[qa] for v in range(u, LIMITE + 1)})]
+            if COULOIR and qa[0] == "e" and qb[0] == "e" and qa[1:3] == (qb[2], qb[1]):
+                # couloir (D21) : a et b sont dans la même arête, en sens inverse. Si a
+                # traverse avant que b n'entre, b n'est pas dans l'arête avant la première
+                # sortie possible de a (ea) ; et inversement. Pour que chaque branche exclue
+                # les plans courants, il faut u ≤ ea et u ≤ eb.
+                x, y = qa[1], qa[2]
+                # au plus tôt où chacun peut atteindre l'autre bout, sous ses contraintes :
+                # elles ne font que s'ajouter plus bas, c'est donc une borne pour la branche
+                ea = self.plus_tot(a, t, pos[a], y, autres, inter_courant[a])
+                eb = self.plus_tot(b, t, pos[b], x, autres, inter_courant[b])
+                if u <= min(ea, eb, LIMITE):
+                    self.stats["couloirs"] += 1
+                    return [(b, {v: self.interieur(y, x) for v in range(t, min(ea, LIMITE) + 1)}),
+                            (a, {v: self.interieur(x, y) for v in range(t, min(eb, LIMITE) + 1)})]
             if ZONE:
                 # a évite toute la zone de conflit de qb, ou b n'est pas en qb : toute
                 # solution sans conflit vérifie l'une des deux (si a est dans la zone, b
@@ -209,7 +274,11 @@ class Temporelle:
                 return [(a, {u: self.R.conf[qb]}), (b, {u: {qb}})]
             return [(a, {u: {qa}}), (b, {u: {qb}})]
 
+        inter_courant = {}
+
         def enfants_de(k, inter, plans):
+            inter_courant.clear()
+            inter_courant.update(inter)
             res = []
             for x, ajout in branches_de(k, plans):
                 inter2 = dict(inter)

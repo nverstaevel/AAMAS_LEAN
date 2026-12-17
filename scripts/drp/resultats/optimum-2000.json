@@ -482,10 +482,10 @@
  "map_aoba01 4": {
   "problemes": 30,
   "politique": 154.7,
-  "meilleur_trouve": 154.7,
-  "borne_inferieure": 149.4,
-  "prouves_optimaux": 18,
-  "secondes_par_probleme": 7.0,
+  "meilleur_trouve": 154.6,
+  "borne_inferieure": 151.6,
+  "prouves_optimaux": 22,
+  "secondes_par_probleme": 8.8,
   "detail": [
    {
     "politique": 170,
@@ -495,12 +495,12 @@
    {
     "politique": 252,
     "meilleur": 252,
-    "borne": 239
+    "borne": 242
    },
    {
     "politique": 182,
     "meilleur": 182,
-    "borne": 165
+    "borne": 168
    },
    {
     "politique": 102,
@@ -510,7 +510,7 @@
    {
     "politique": 159,
     "meilleur": 159,
-    "borne": 152
+    "borne": 159
    },
    {
     "politique": 147,
@@ -525,7 +525,7 @@
    {
     "politique": 101,
     "meilleur": 101,
-    "borne": 90
+    "borne": 101
    },
    {
     "politique": 145,
@@ -540,17 +540,17 @@
    {
     "politique": 162,
     "meilleur": 162,
-    "borne": 138
+    "borne": 145
    },
    {
     "politique": 159,
     "meilleur": 159,
-    "borne": 152
+    "borne": 159
    },
    {
     "politique": 166,
     "meilleur": 166,
-    "borne": 160
+    "borne": 161
    },
    {
     "politique": 109,
@@ -565,7 +565,7 @@
    {
     "politique": 140,
     "meilleur": 140,
-    "borne": 122
+    "borne": 125
    },
    {
     "politique": 130,
@@ -579,8 +579,8 @@
    },
    {
     "politique": 167,
-    "meilleur": 167,
-    "borne": 153
+    "meilleur": 165,
+    "borne": 165
    },
    {
     "politique": 214,
@@ -600,7 +600,7 @@
    {
     "politique": 192,
     "meilleur": 192,
-    "borne": 179
+    "borne": 190
    },
    {
     "politique": 178,
@@ -620,7 +620,7 @@
    {
     "politique": 205,
     "meilleur": 205,
-    "borne": 204
+    "borne": 205
    },
    {
     "politique": 118,
@@ -642,10 +642,10 @@
  "map_aoba01 6": {
   "problemes": 30,
   "politique": 244.0,
-  "meilleur_trouve": 243.3,
-  "borne_inferieure": 219.4,
-  "prouves_optimaux": 11,
-  "secondes_par_probleme": 61.0,
+  "meilleur_trouve": 242.6,
+  "borne_inferieure": 224.9,
+  "prouves_optimaux": 13,
+  "secondes_par_probleme": 45.4,
   "detail": [
    {
     "politique": 194,
@@ -670,7 +670,7 @@
    {
     "politique": 265,
     "meilleur": 265,
-    "borne": 238
+    "borne": 248
    },
    {
     "politique": 205,
@@ -685,12 +685,12 @@
    {
     "politique": 217,
     "meilleur": 217,
-    "borne": 172
+    "borne": 177
    },
    {
     "politique": 289,
     "meilleur": 289,
-    "borne": 236
+    "borne": 241
    },
    {
     "politique": 167,
@@ -700,12 +700,12 @@
    {
     "politique": 242,
     "meilleur": 242,
-    "borne": 228
+    "borne": 242
    },
    {
     "politique": 301,
     "meilleur": 285,
-    "borne": 272
+    "borne": 278
    },
    {
     "politique": 222,
@@ -715,32 +715,32 @@
    {
     "politique": 253,
     "meilleur": 253,
-    "borne": 231
+    "borne": 243
    },
    {
     "politique": 232,
     "meilleur": 232,
-    "borne": 222
+    "borne": 224
    },
    {
     "politique": 270,
     "meilleur": 270,
-    "borne": 217
+    "borne": 220
    },
    {
     "politique": 343,
     "meilleur": 340,
-    "borne": 302
+    "borne": 329
    },
    {
     "politique": 290,
     "meilleur": 290,
-    "borne": 179
+    "borne": 191
    },
    {
     "politique": 293,
     "meilleur": 293,
-    "borne": 264
+    "borne": 266
    },
    {
     "politique": 145,
@@ -750,7 +750,7 @@
    {
     "politique": 293,
     "meilleur": 293,
-    "borne": 234
+    "borne": 251
    },
    {
     "politique": 232,
@@ -759,8 +759,8 @@
    },
    {
     "politique": 236,
-    "meilleur": 236,
-    "borne": 209
+    "meilleur": 215,
+    "borne": 215
    },
    {
     "politique": 199,
@@ -770,7 +770,7 @@
    {
     "politique": 277,
     "meilleur": 277,
-    "borne": 233
+    "borne": 237
    },
    {
     "politique": 216,
@@ -785,17 +785,17 @@
    {
     "politique": 305,
     "meilleur": 305,
-    "borne": 203
+    "borne": 217
    },
    {
     "politique": 235,
     "meilleur": 235,
-    "borne": 216
+    "borne": 225
    },
    {
     "politique": 251,
     "meilleur": 251,
-    "borne": 234
+    "borne": 251
    }
   ]
  },
@@ -803,49 +803,49 @@
   "problemes": 30,
   "politique": 384.5,
   "meilleur_trouve": 384.5,
-  "borne_inferieure": 311.9,
+  "borne_inferieure": 324.1,
   "prouves_optimaux": 1,
-  "secondes_par_probleme": 144.1,
+  "secondes_par_probleme": 124.9,
   "detail": [
    {
     "politique": 358,
     "meilleur": 358,
-    "borne": 274
+    "borne": 291
    },
    {
     "politique": 370,
     "meilleur": 370,
-    "borne": 306
+    "borne": 336
    },
    {
     "politique": 440,
     "meilleur": 440,
-    "borne": 391
+    "borne": 396
    },
    {
     "politique": 355,
     "meilleur": 355,
-    "borne": 231
+    "borne": 241
    },
    {
     "politique": 428,
     "meilleur": 428,
-    "borne": 358
+    "borne": 375
    },
    {
     "politique": 338,
     "meilleur": 338,
-    "borne": 261
+    "borne": 271
    },
    {
     "politique": 445,
     "meilleur": 445,
-    "borne": 350
+    "borne": 371
    },
    {
     "politique": 346,
     "meilleur": 346,
-    "borne": 281
+    "borne": 293
    },
    {
     "politique": 438,
@@ -855,42 +855,42 @@
    {
     "politique": 450,
     "meilleur": 450,
-    "borne": 395
+    "borne": 413
    },
    {
     "politique": 478,
     "meilleur": 478,
-    "borne": 314
+    "borne": 331
    },
    {
     "politique": 369,
     "meilleur": 369,
-    "borne": 338
+    "borne": 350
    },
    {
     "politique": 362,
     "meilleur": 362,
-    "borne": 291
+    "borne": 295
    },
    {
     "politique": 400,
     "meilleur": 400,
-    "borne": 254
+    "borne": 253
    },
    {
     "politique": 298,
     "meilleur": 298,
-    "borne": 294
+    "borne": 296
    },
    {
     "politique": 386,
     "meilleur": 386,
-    "borne": 330
+    "borne": 335
    },
    {
     "politique": 470,
     "meilleur": 470,
-    "borne": 359
+    "borne": 372
    },
    {
     "politique": 231,
@@ -900,12 +900,12 @@
    {
     "politique": 352,
     "meilleur": 352,
-    "borne": 278
+    "borne": 303
    },
    {
     "politique": 444,
     "meilleur": 444,
-    "borne": 404
+    "borne": 426
    },
    {
     "politique": 401,
@@ -915,47 +915,47 @@
    {
     "politique": 456,
     "meilleur": 456,
-    "borne": 320
+    "borne": 342
    },
    {
     "politique": 342,
     "meilleur": 342,
-    "borne": 290
+    "borne": 311
    },
    {
     "politique": 288,
     "meilleur": 288,
-    "borne": 234
+    "borne": 236
    },
    {
     "politique": 464,
     "meilleur": 464,
-    "borne": 348
+    "borne": 368
    },
    {
     "politique": 315,
     "meilleur": 315,
-    "borne": 268
+    "borne": 274
    },
    {
     "politique": 401,
     "meilleur": 401,
-    "borne": 389
+    "borne": 390
    },
    {
     "politique": 379,
     "meilleur": 379,
-    "borne": 318
+    "borne": 330
    },
    {
     "politique": 352,
     "meilleur": 352,
-    "borne": 245
+    "borne": 260
    },
    {
     "politique": 380,
     "meilleur": 380,
-    "borne": 313
+    "borne": 340
    }
   ]
  }

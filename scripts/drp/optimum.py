@@ -31,7 +31,7 @@ if __name__ == "__main__":
     voulues = set(sys.argv[3:]) or {"map_3x3"}
     budget_politique = temporelle.NOEUDS
     budget_optimum = int(os.environ.get("NOEUDS_OPT", "20000"))
-    # branche par zone de conflit et conflits inévitables dans la borne (voir `reparer`)
+    # branche par zone de conflit, conflits inévitables dans la borne, couloirs (voir `reparer`)
     BORNE_FORTE = os.environ.get("BORNE_FORTE", "1") == "1"
     rng = random.Random(graine)
     bilan = {}
@@ -49,11 +49,12 @@ if __name__ == "__main__":
                 pos = [("n", s) for s in depart]
                 temporelle.NOEUDS = budget_politique
                 temporelle.ZONE = temporelle.CARDINAL = False
+                temporelle.COULOIR = os.environ.get("COULOIR", "0") == "1"
                 A = temporelle.Temporelle(R, but)
                 A.decide(pos)
                 politique = sum(A.cout(d) for d in range(n))
                 temporelle.NOEUDS = budget_optimum
-                temporelle.ZONE = temporelle.CARDINAL = BORNE_FORTE
+                temporelle.ZONE = temporelle.CARDINAL = temporelle.COULOIR = BORNE_FORTE
                 O = temporelle.Temporelle(R, but)
                 O.plan = [[p] for p in pos]
                 r = O.reparer(set(range(n)), 0, pos, (politique, {d: A.plan[d] for d in range(n)}))

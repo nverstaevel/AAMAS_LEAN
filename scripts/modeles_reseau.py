@@ -124,3 +124,7 @@ N['drone'] = ([('Agent contexte', 'A', "apprend l'écart au modèle faux ; oubli
               [(0, 1, 'msg', "prédiction et erreur annoncée"), (1, 2, 'msg', "plan et marge composée"),
                (2, 1, 'msg', "jeu, criticité, multiplicateur"), (1, 3, 'msg', "le relais : rend la main"),
                (0, 0, 'msg', "les plus proches votent")])
+N['drp'] = ([('Réseau de couloirs', 'P', "points, arêtes, distance de sûreté : rien ne se croise à moins de 5", "—"),
+             ('Drone', 'AR', "tient un plan dans l'espace-temps jusqu'au pas 100, avance d'un pas", "surcoût : coût de son plan − coût seul")],
+            [(0, 1, 'voit', "chemins possibles et coût seul"), (1, 1, 'msg', "plans réservés et criticités"),
+             (1, 1, 'aide', "s'écarter, attendre, céder le passage : en groupe, si la somme des criticités baisse")])

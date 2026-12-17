@@ -27,3 +27,6 @@ def tableau():
 corps = r('corps.html').replace('<!--SUITE-->\n', r('suite.html').replace('<!--TABLE-->\n', tableau()))
 open(D + 'drp.html', 'w').write(css + corps + '<script id="drp-core">\n' + r('coeur.js') + '</script>\n<script>\n' + r('cartes.js') + '</script>\n<script>\n' + r('page.js') + '</script>\n')
 print('ok', os.path.getsize(D + 'drp.html') // 1024, 'Ko')
+# la section « Le modèle AMAS » (schéma et fiches), écrite par scripts/modeles.py
+import sys; sys.path.insert(0, S + '../..'); os.chdir(S + '../../..')
+import modeles; modeles.inserer('drp')

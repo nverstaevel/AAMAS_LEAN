@@ -1,4 +1,4 @@
-# Modèles AMAS des vingt-trois applications : schéma commun et fiches d'agents.
+# Modèles AMAS des vingt-quatre applications : schéma commun et fiches d'agents.
 # Usage, depuis la racine du dépôt : python3 scripts/modeles.py
 #  - insère la section « Le modèle AMAS » dans chaque page d'application ;
 #  - écrit la page d'ensemble docs/modeles.html ;
@@ -269,8 +269,19 @@ M['vitesse'] = dict(page='vitesse.html', titre='Conduite partagée',
   c(AG, 'Accélérateur, manœuvre', "Prédictions, jeu et criticité de chaque règle, bande du volant.", "Le plan sur 10 s et son statut.", "Choisir vitesse et voie.", "Comparer les plans par leurs criticités.", "Avec les contraintes, les coûts et le volant, à chaque pas.", "<b>Incompétence</b> : aucun plan ne tient les dures ; il aide la plus critique."),
   c(AG + ' et aidé', 'Volant', "Trajectoire et bande de vitesse de l'AMAS vitesse ; réponse au volant.", "Son plan sur 2,5 s, la marge du tube.", "Choisir l'angle ; imposer une vitesse plafond.", "Comparer sa criticité à celle de l'AMAS vitesse.", "Avec l'AMAS vitesse, un pas de décalage.", "<b>Incompétence</b> : il ne garantit plus son couloir ; il demande de ralentir."),
   c(AI, 'Contraintes et coûts', cp="Vitesse permise, feu, stop, céder, devant, insertion, tenue ; énergie, confort, progrès, gêne. Critiques quand le plan ne leur laisse plus de jeu, ou les sert mal.")])
+M['drp'] = dict(page='drp.html', titre='Drones livreurs',
+ env="Un réseau de couloirs (3x3, aoba01, shibuya) ; chaque drone a un départ et un but.", adequat="aucun conflit, et la somme des pas d'arrivée la plus basse.",
+ acteur='Drone', a=[], aide='Drone', b=[('Criticité', "surcoût : coût du plan − coût seul")],
+ percoit='', aidepar='',
+ regle="Un groupe ne change ses plans que s'ils restent sans conflit et que la somme de leurs criticités baisse strictement. Le plus critique répare d'abord seul, puis avec ses gêneurs, puis avec tous les drones en route.",
+ forme="Descente : la somme des criticités est le coût total à une constante près.", loc="Globale : la table des plans est commune, le dernier groupe compte tous les drones en route.",
+ ecart="La preuve suppose que tout groupe peut se former et trouver son meilleur plan ; la recherche est bornée, et son écart à l'optimum est borné par un certificat (D22).",
+ aria="Modèle AMAS des drones livreurs : chaque drone tient un plan dans l'espace-temps, sa criticité est son surcoût, et un groupe ne change ses plans que si la somme des criticités baisse.",
+ avant='  <section class="props" aria-labelledby="exemple-title">', lien='<a href="#exemple-title">',
+ cartes=[c(AG + ' et aidé', 'Drone', "Sa position, son but, le réseau de couloirs ; les plans réservés des autres.", "Son plan : où il sera à chaque pas jusqu'au pas 100 ; son coût seul.", "Avancer d'un point, attendre ; planifier dans l'espace-temps en évitant les plans réservés.", "Chercher un plan moins coûteux, seul ou en groupe, par une recherche par conflits dont chaque division est démontrée complète.", "Directes : il lit les plans et les criticités de tous, et forme un groupe avec ceux qui le gênent.", "<b>Conflit</b> : deux plans au même endroit au même pas, interdit ; la recherche en ouvre deux branches. <b>Concurrence</b> : un autre drone occupe son chemin ou l'a coupé en arrivant ; ils réparent ensemble si la somme baisse. <b>Improductivité</b> : sans plan qui arrive, il garde sa criticité la plus haute et répare le premier."),
+  c(EP, 'Réseau de couloirs', cp="Il n'agit pas. Il fixe les chemins possibles, et les points trop proches l'un de l'autre pour être occupés en même temps.")])
 for _k in M: M[_k]['net'] = N[_k]
-ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier', 'survie', 'brasier', 'commande', 'drone', 'vitesse']
+ORDRE = ['patrouille', 'recharge', 'edt', 'feux', 'symbiose', 'secours', 'tarif', 'gp', 'classif', 'ctx', 'entrepot', 'fourmis', 'essaim', 'cache', 'cuisine', 'colonie', 'apprenti', 'brigade', 'atelier', 'survie', 'brasier', 'commande', 'drone', 'vitesse', 'drp']
 CSS = '''<style id="modele-style">
 /* Modèle AMAS : schéma commun et fiches d'agents */
 .modele-fig { margin: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -312,10 +323,12 @@ def section(k):
 def inserer(k):
     f = 'docs/' + M[k]['page']; s = open(f).read()
     s = re.sub(r'  <!-- modele:debut -->.*?<!-- modele:fin -->\n\n', '', s, flags=re.S)
-    if '<!-- criticite:debut -->' in s: i = s.index('  <!-- criticite:debut -->')
+    if 'avant' in M[k]: i = s.index(M[k]['avant'])
+    elif '<!-- criticite:debut -->' in s: i = s.index('  <!-- criticite:debut -->')
     else: i = s.rindex('\n', 0, s.rindex('<section', 0, s.index('id="criticite"'))) + 1
     s = s[:i] + section(k) + s[i:]
-    if 'href="#modele"' not in s: s = s.replace('<a href="#criticite">', '<a href="#modele">Le modèle AMAS</a>\n      <a href="#criticite">', 1)
+    lien = M[k].get('lien', '<a href="#criticite">')
+    if 'href="#modele"' not in s: s = s.replace(lien, '<a href="#modele">Le modèle AMAS</a>\n      ' + lien, 1)
     open(f, 'w').write(s)
 def ensemble():
     src = open('docs/entrepot.html').read(); css = src[:src.index('<style id="site-nav-style">')]
@@ -337,9 +350,9 @@ details > summary { cursor: pointer; font-weight: 500; padding: 6px 0; } details
   </section>''' % (k, k, k, M[k]['titre'], B, M[k]['page'], B, M[k]['page'], figure(k), fiches(k)) for k in ORDRE)
     body = '''<div class="page">
   <header>
-    <span class="eyebrow">Théorie des AMAS · vingt-trois applications</span>
+    <span class="eyebrow">Théorie des AMAS · vingt-quatre applications</span>
     <h1>Le modèle AMAS de chaque application</h1>
-    <p class="lede">Le même gabarit pour les vingt-trois applications (le drone, qui prolonge la commande apprise, a son propre schéma) : ce que juge l'environnement, tous les agents avec leur criticité, ce qu'ils s'échangent, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
+    <p class="lede">Le même gabarit pour les vingt-quatre applications (le drone, qui prolonge la commande apprise, a son propre schéma) : ce que juge l'environnement, tous les agents avec leur criticité, ce qu'ils s'échangent, la règle coopérative, et l'écart entre ce qui est démontré et ce qui est simulé.</p>
     <nav class="sommaire" aria-label="Applications">%s</nav>
   </header>
   <section class="props" aria-labelledby="lire">

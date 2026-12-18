@@ -368,7 +368,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <div><b>La règle</b>Un groupe ne change ses plans que s'ils restent sans conflit et qu'ils font <strong>arriver plus de drones, ou autant avec une somme de criticités plus basse</strong> (D23). La somme est le coût total moins une constante : à arrivées égales, la baisser, c'est baisser le score (D20).</div>
     </div>
     <p>Les choix qui restent passent tous par la criticité. Le plus critique cherche d'abord seul un meilleur plan. S'il n'en trouve pas, il s'adjoint ses <strong>gêneurs</strong>, ceux dont les plans croisent le chemin qu'il prendrait seul ; en dernier recours, tous les drones encore en route. Le groupe cherche alors ses nouveaux plans : chacun à son tour, le plus critique d'abord, puis une recherche par conflits, où chaque conflit ouvre deux branches dont l'une contient forcément toute bonne solution (D22). À chaque pas, les réparations s'enchaînent tant que l'une est acceptée, puis chacun avance d'un pas.</p>
-    <p><strong>Ne pas couper le chemin d'un autre.</strong> Un drone arrivé reste sur son but. Si ce but est sur le seul chemin d'un autre drone, l'arrivée le coupe pour toujours. Avec la seule somme (D20), cette coupure peut ne rien coûter : un drone qui n'a pas encore de plan qui arrive compte déjà 100, et sa criticité ne bouge pas. D23 compte d'abord les drones qui n'arrivent pas. Une réparation qui couperait un drone le consulte : il entre dans le groupe, qui cherche une solution où il arrive aussi. Céder sa place ne compte que si l'autre arrive vraiment, pas s'il garde seulement une possibilité qu'il n'aura pas le temps d'utiliser. Le simulateur montre les deux règles côte à côte, D23 à gauche et D20 à droite.</p>
+    <p><strong>Ne pas couper le chemin d'un autre.</strong> Un drone arrivé reste sur son but. Si ce but est sur le seul chemin d'un autre drone, l'arrivée le coupe pour toujours. Avec la seule somme (D20), cette coupure peut ne rien coûter : un drone qui n'a pas encore de plan qui arrive compte déjà 100, et sa criticité ne bouge pas. D23 compte d'abord les drones qui n'arrivent pas. Une réparation qui couperait un drone le consulte : il entre dans le groupe, qui cherche une solution où il arrive aussi. Céder sa place ne compte que si l'autre arrive vraiment, pas s'il garde seulement une possibilité qu'il n'aura pas le temps d'utiliser. La recherche du groupe minimise la même clé, et fait planifier d'abord le drone qui n'a pas encore de plan qui arrive et le moins de marge avant la limite : le plus loin de son but est le plus critique. Le simulateur montre les deux règles côte à côte, D23 à gauche et D20 à droite.</p>
     <div class="table-wrap"><table class="fiche">
       <tbody>
         <tr><th scope="row">Agents</th><td>Les drones. Chacun tient son plan et ne le change que par une réparation de groupe.</td></tr>
@@ -435,7 +435,7 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Politique</th><th scope="col">3x3 2</th><th scope="col">3x3 3</th><th scope="col">3x3 4</th><th scope="col">aoba01 4</th><th scope="col">aoba01 6</th><th scope="col">aoba01 8</th><th scope="col">shibuya 8</th><th scope="col">shibuya 10</th><th scope="col">shibuya 12</th><th scope="col">Total</th></tr></thead>
       <tbody>
-        <tr><td>AMAS : arrivées, puis somme des criticités (D23)</td><td><strong>17,3</strong></td><td><strong>25,8</strong></td><td><strong>35,3</strong></td><td><strong>154,8</strong></td><td><strong>246,9</strong></td><td><strong>388,3</strong></td><td><strong>437,1</strong></td><td><strong>569,0</strong></td><td><strong>708,1</strong></td><td><strong>2582,5</strong></td></tr>
+        <tr><td>AMAS : arrivées, puis somme des criticités (D23)</td><td><strong>17,3</strong></td><td><strong>25,8</strong></td><td><strong>35,3</strong></td><td><strong>154,7</strong></td><td><strong>246,9</strong></td><td><strong>388,0</strong></td><td><strong>437,6</strong></td><td><strong>574,2</strong></td><td><strong>717,6</strong></td><td><strong>2597,5</strong></td></tr>
         <tr><td>AMAS : somme des criticités seule (D20)</td><td>17,3</td><td>25,8</td><td>35,3</td><td>154,7</td><td>244,0</td><td>384,5</td><td>429,6</td><td>554,2</td><td>696,0</td><td>2541,4</td></tr>
         <tr><td>AMAS sans groupe (règle de D20)</td><td>17,3</td><td>26,8</td><td>59,3</td><td>168,3</td><td>283,0</td><td>498,6</td><td>468,3</td><td>603,5</td><td>845,3</td><td>2970,6</td></tr>
         <tr><td>Priorités fixes, sans criticité <span class="sous">(12 collisions)</span></td><td>17,7</td><td>27,1</td><td>76,0</td><td>167,8</td><td>288,5</td><td>458,6</td><td>471,5</td><td>619,5</td><td>835,3</td><td>2961,9</td></tr>
@@ -444,16 +444,16 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <tbody class="reperes">
         <tr><th scope="rowgroup" colspan="11">Repères, pas des politiques</th></tr>
         <tr><td>Borne : chaque drone seul sur la carte <span class="sous">(inatteignable dès que des drones se croisent)</span></td><td>17,3</td><td>25,2</td><td>33,6</td><td>138,2</td><td>202,5</td><td>292,3</td><td>392,7</td><td>490,6</td><td>591,4</td><td>2183,9</td></tr>
-        <tr><td>Criticité restante de l'AMAS (D23) <span class="sous">(son coût moins la borne)</span></td><td>0,1</td><td>0,5</td><td>1,6</td><td>16,6</td><td>44,3</td><td>95,9</td><td>44,4</td><td>78,4</td><td>116,7</td><td>398,6</td></tr>
+        <tr><td>Criticité restante de l'AMAS (D23) <span class="sous">(son coût moins la borne)</span></td><td>0,1</td><td>0,5</td><td>1,6</td><td>16,5</td><td>44,3</td><td>95,7</td><td>44,9</td><td>83,7</td><td>126,2</td><td>413,6</td></tr>
       </tbody>
       <tbody class="reperes">
         <tr><th scope="rowgroup" colspan="11">Drones qui n'arrivent pas, sur les 30 problèmes</th></tr>
-        <tr><td>D23</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5</td><td>22</td><td>5</td><td>10</td><td>27</td><td>69</td></tr>
+        <tr><td>D23</td><td>0</td><td>0</td><td>0</td><td>0</td><td>5</td><td>21</td><td>3</td><td>6</td><td>21</td><td>56</td></tr>
         <tr><td>D20</td><td>0</td><td>0</td><td>0</td><td>1</td><td>14</td><td>35</td><td>16</td><td>31</td><td>58</td><td>155</td></tr>
       </tbody></table></div>
     <div class="notes"><ul>
       <li><strong>Les deux dernières lignes ne sont pas des politiques.</strong> La borne additionne le coût de chaque drone comme s'il était seul : personne n'attend, personne ne fait de détour. Aucune politique ne fait mieux, et dès que deux drones doivent passer au même endroit, aucune ne l'atteint. La criticité restante est ce que l'AMAS garde de surcoût quand plus aucune réparation ne baisse la somme. Elle mêle l'inévitable, ce que laisse la recherche bornée et, pour D23, le prix des arrivées en plus : sur 3x3, l'AMAS atteint l'optimum sur les 90 problèmes et garde pourtant 0,1, 0,5 et 1,6 de criticité à 2, 3 et 4 drones. La part due à la recherche est bornée plus bas, <a href="#s-face-a-l-optimum">face à l'optimum</a>.</li>
-      <li><strong>D23 contre D20 : moins de drones laissés en route, un peu plus de pas.</strong> D23 laisse 69 drones en route sur les 270 problèmes, contre 155 pour D20 (55 % de moins). Le coût total passe de 2541,4 à 2582,5 (+1,6 %) : faire arriver un drone de plus coûte parfois aux autres plus de pas qu'il n'en gagne. Pour le score du concours, D20 reste meilleur.</li>
+      <li><strong>D23 contre D20 : moins de drones laissés en route, un peu plus de pas.</strong> D23 laisse 56 drones en route sur les 270 problèmes, contre 155 pour D20 (64 % de moins). Le coût total passe de 2541,4 à 2597,5 (+2,2 %) : faire arriver un drone de plus coûte parfois aux autres plus de pas qu'il n'en gagne. Pour le score du concours, D20 reste meilleur.</li>
       <li><strong>Les groupes font l'essentiel du gain.</strong> La règle de D20, sans groupe, coûte 2970,6 au total, contre 2541,4 avec : un drone seul ne peut pas demander à un autre de s'écarter.</li>
       <li><strong>Les priorités fixes ne sont pas sûres ici.</strong> Un drone peut voir son départ traversé par un plus prioritaire avant d'avoir bougé : 12 collisions sur 270 problèmes. Les plans de l'AMAS n'en ont aucune, parce que chaque réparation garde tous les plans sans conflit (D17).</li>
       <li><strong>La réservation pas à pas est sûre, mais se bloque</strong> : sans plan, deux drones face à face dans une arête ne bougent plus (D4), et un tiers des drones n'arrive pas sur shibuya.</li>
@@ -466,21 +466,21 @@ html.pe-bloque, html.pe-bloque body { overflow: hidden; }
       <thead><tr><th scope="col">Configuration</th><th scope="col">D23</th><th scope="col">D20</th><th scope="col">Borne démontrée</th><th scope="col">Écart à l'optimum, au plus : D23</th><th scope="col">D20</th></tr></thead>
       <tbody>
         <tr><td>3x3, 2 à 4 drones</td><td>17,3 · 25,8 · 35,3</td><td>17,3 · 25,8 · 35,3</td><td>les mêmes</td><td><strong>0 %</strong></td><td><strong>0 %</strong> : les 90 problèmes à l'optimum</td></tr>
-        <tr><td>aoba01, 4 drones</td><td>154,8</td><td>154,7</td><td>149,4 (151,6)</td><td><strong>3,6 %</strong> (2,1 %)</td><td><strong>3,5 %</strong> (2,0 %)</td></tr>
+        <tr><td>aoba01, 4 drones</td><td>154,7</td><td>154,7</td><td>149,4 (151,6)</td><td><strong>3,5 %</strong> (2,0 %)</td><td><strong>3,5 %</strong> (2,0 %)</td></tr>
         <tr><td>aoba01, 6 drones</td><td>246,9</td><td>244,0</td><td>219,4 (224,9)</td><td><strong>12,5 %</strong> (9,8 %)</td><td><strong>11,2 %</strong> (8,5 %)</td></tr>
-        <tr><td>aoba01, 8 drones</td><td>388,3</td><td>384,5</td><td>311,9 (324,1)</td><td><strong>24,5 %</strong> (19,8 %)</td><td><strong>23,3 %</strong> (18,6 %)</td></tr>
-        <tr><td>shibuya, 8 drones</td><td>437,1</td><td>429,6</td><td>392,7 (coûts seuls) (419,5)</td><td><strong>11,3 %</strong> (4,2 %)</td><td><strong>9,4 %</strong> (2,4 %)</td></tr>
-        <tr><td>shibuya, 10 drones</td><td>569,0</td><td>554,2</td><td>490,6 (coûts seuls)</td><td><strong>16,0 %</strong></td><td><strong>13,0 %</strong></td></tr>
-        <tr><td>shibuya, 12 drones</td><td>708,1</td><td>696,0</td><td>591,4 (coûts seuls)</td><td><strong>19,7 %</strong></td><td><strong>17,7 %</strong></td></tr>
+        <tr><td>aoba01, 8 drones</td><td>388,0</td><td>384,5</td><td>311,9 (324,1)</td><td><strong>24,4 %</strong> (19,7 %)</td><td><strong>23,3 %</strong> (18,6 %)</td></tr>
+        <tr><td>shibuya, 8 drones</td><td>437,6</td><td>429,6</td><td>392,7 (coûts seuls) (419,5)</td><td><strong>11,4 %</strong> (4,3 %)</td><td><strong>9,4 %</strong> (2,4 %)</td></tr>
+        <tr><td>shibuya, 10 drones</td><td>574,2</td><td>554,2</td><td>490,6 (coûts seuls) (526,7)</td><td><strong>17,0 %</strong> (9,0 %)</td><td><strong>13,0 %</strong> (5,2 %)</td></tr>
+        <tr><td>shibuya, 12 drones</td><td>717,6</td><td>696,0</td><td>591,4 (coûts seuls) (627,0)</td><td><strong>21,3 %</strong> (14,4 %)</td><td><strong>17,7 %</strong> (11,0 %)</td></tr>
       </tbody></table></div>
     <div class="notes"><ul>
       <li><strong>Ce sont des majorants.</strong> L'écart réel est sans doute bien plus petit : en lançant la recherche 70 fois plus longtemps, on ne trouve mieux que la politique que sur quelques problèmes, et de moins de 1 % en moyenne.</li>
-      <li><strong>Sur shibuya, la première borne est la plus simple</strong> : la somme des coûts seuls, et l'écart garanti y est la somme des criticités de la politique. La recherche longue, avec les couloirs, la resserre : à 8 drones, de 392,7 à 419,5, et 17 problèmes sur 30 sont prouvés optimaux. Elle tourne encore à 10 et 12 drones (environ 5 minutes par problème).</li>
+      <li><strong>Sur shibuya, la première borne est la plus simple</strong> : la somme des coûts seuls, et l'écart garanti y est la somme des criticités de la politique. La recherche longue, avec les couloirs, la resserre : de 392,7 à 419,5 à 8 drones (17 problèmes sur 30 prouvés optimaux), de 490,6 à 526,7 à 10 drones (6 prouvés optimaux), de 591,4 à 627,0 à 12 drones (aucun), pour 5 à 14 minutes par problème.</li>
       <li><strong>Au classement du concours</strong>, trois équipes sont à égalité à 8 255 sur les 30 problèmes cachés, et la base apprise fournie par les organisateurs est à 11 383. Une version antérieure de cette approche, mesurée sur 30 problèmes réservés (graine 10 000), faisait 2 518, contre 3 359 pour cette base. Rapportée au classement, elle serait vers 8 560, soit 3,7 % au-dessus des premiers : sans doute pas l'optimum, mais à quelques pour cent.</li>
     </ul></div>
 
     <h3 id="s-ou-se-perd-le-cout">Où se perd le coût</h3>
-    <p>Avec D20, presque tout l'écart restant vient des drones qui n'arrivent pas : un drone perdu coûte 100 au lieu de 35 à 80. Sur aoba01 avec 8 drones, ils font 58 points de surcoût par problème, sur 94. Aucun n'est perdu d'avance : il n'y a jamais deux buts en conflit, ni de chemin coupé par le but d'un seul autre. Le cas courant est un drone coupé par <strong>plusieurs</strong> buts : une fois les autres arrivés, leurs buts ferment tous ses chemins, et il aurait dû passer avant. Le faire passer d'abord, en planifiant les autres après lui, ne gagne pourtant que 3,4 points par problème sur aoba01 à 8 drones : ces drones ne se récupèrent pas par un simple changement de priorité. C'est ce qui a conduit à D23 : compter d'abord les drones qui n'arrivent pas, et consulter celui qu'une réparation couperait. Sur aoba01 à 8 drones, il en reste 22 au lieu de 35.</p>
+    <p>Avec D20, presque tout l'écart restant vient des drones qui n'arrivent pas : un drone perdu coûte 100 au lieu de 35 à 80. Sur aoba01 avec 8 drones, ils font 58 points de surcoût par problème, sur 94. Aucun n'est perdu d'avance : il n'y a jamais deux buts en conflit, ni de chemin coupé par le but d'un seul autre. Le cas courant est un drone coupé par <strong>plusieurs</strong> buts : une fois les autres arrivés, leurs buts ferment tous ses chemins, et il aurait dû passer avant. Le faire passer d'abord, en planifiant les autres après lui, ne gagne pourtant que 3,4 points par problème sur aoba01 à 8 drones : ces drones ne se récupèrent pas par un simple changement de priorité. C'est ce qui a conduit à D23 : compter d'abord les drones qui n'arrivent pas, et consulter celui qu'une réparation couperait. Sur aoba01 à 8 drones, il en reste 21 au lieu de 35. Les drones que D23 laisse encore en route n'ont jamais eu de plan qui arrive : la plupart sont coupés par le but d'un drone qui aurait pu arriver plus tard. Deux changements en ont récupéré 13 sur 69 : la recherche du groupe minimise la clé de D23 et non la seule somme (sinon elle écarte un drone lointain qui n'arriverait qu'au pas 95, pour 5 points de gain), et parmi les drones dont le plan n'arrive pas, celui qui a le moins de marge avant la limite planifie d'abord.</p>
 
     <h3 id="s-ce-qu-il-faut-retenir-honnetement">Ce qu'il faut retenir, honnêtement</h3>
     <div class="notes"><ul>
@@ -655,14 +655,23 @@ const DRP = (() => {
       const planDe = (x, inter) => { const p = this.planifier(x, t, pos[x], autres, inter); return p === null ? null : debut(sauve.get(x), t).concat(p); };
       let meilleur = null;
       // première solution, par rang de criticité
-      const ordre = G.slice().sort((a, b) => { const ca = -(this.cout(a) - this.seul(a, pos, t)), cb = -(this.cout(b) - this.seul(b, pos, t)); return ca - cb || a - b; });
+      // D23 : un drone dont le plan n'arrive pas passe d'abord, d'autant plus tôt qu'il lui reste
+      // peu de marge avant la limite (criticité anticipée) ; sinon par criticité décroissante
+      const cleRang = x => {
+        const c = this.cout(x), s = this.seul(x, pos, t);
+        if (this.lexico && c >= LIMITE) return [0, LIMITE - s];
+        return [this.lexico ? 1 : 0, -(c - s)];
+      };
+      const ordre = G.slice().sort((a, b) => { const ka = cleRang(a), kb = cleRang(b); return ka[0] - kb[0] || ka[1] - kb[1] || a - b; });
+      // D23 : la recherche minimise le potentiel démontré (M par drone qui n'arrive pas, plus la somme)
+      const poids = c => c + (this.lexico && c >= LIMITE ? LIMITE * n + 1 : 0);
       const faits = [];
       for (const x of ordre) {
         const p = this.planifier(x, t, pos[x], autres.concat(faits), null);
         if (p === null) break;
         this.plan[x] = debut(sauve.get(x), t).concat(p); faits.push(x);
       }
-      if (faits.length === G.length) meilleur = [G.reduce((s, x) => s + this.cout(x), 0), new Map(G.map(x => [x, this.plan[x]]))];
+      if (faits.length === G.length) meilleur = [G.reduce((s, x) => s + poids(this.cout(x)), 0), new Map(G.map(x => [x, this.plan[x]]))];
       for (const x of G) this.plan[x] = sauve.get(x);
       // recherche par conflits
       const racine = new Map();
@@ -690,10 +699,10 @@ const DRP = (() => {
         const p = planDe(x, ix);
         if (p === null) return null;
         const plans2 = new Map(plans); plans2.set(x, p);
-        return [G.reduce((s, y) => s + this.cout(y, plans2.get(y)), 0), inter2, plans2];
+        return [G.reduce((s, y) => s + poids(this.cout(y, plans2.get(y))), 0), inter2, plans2];
       });
       let num = 0;
-      const c0 = G.reduce((s, x) => s + this.cout(x, racine.get(x)), 0);
+      const c0 = G.reduce((s, x) => s + poids(this.cout(x, racine.get(x))), 0);
       const tas = new Tas((x, y) => lex([x[0], x[1], x[2]], [y[0], y[1], y[2]]));
       tas.push([c0, c0, num, new Map(G.map(x => [x, new Map()])), racine]);
       let noeuds = 0;
@@ -776,6 +785,7 @@ const DRP = (() => {
   // D20 : une seule somme (le coût total), sans l'ordre des arrivées ni la consultation
   class SommeSeule extends Temporelle { constructor(R, but) { super(R, but); this.lexico = false; } }
   class Seul extends Temporelle {
+    constructor(R, but) { super(R, but); this.lexico = false; }   // la règle de D20, sans groupe
     decide(pos) {
       const n = this.n, t = this.t;
       if (this.plan === null) { this.plan = pos.map(p => [p]); this.solo0 = pos.map((p, d) => this.seul(d, pos, 0)); }

@@ -43,6 +43,8 @@ COULOIR = os.environ.get("COULOIR", "0") == "1"     # branches de couloir (D21)
 ZONE = os.environ.get("ZONE", "0") == "1"           # branche forte : toute la zone de conflit
 GROUPE_MAX = int(os.environ.get("GROUPE_MAX", "0"))    # 0 : sans borne
 LEXICO = os.environ.get("LEXICO", "1") == "1"       # D23 : moins de drones coupés, puis la somme
+POIDS = os.environ.get("POIDS", "1") == "1"         # D23 : la recherche de groupe minimise la clé
+MARGE = os.environ.get("MARGE", "1") == "1"         # rang : marge avant la limite pour qui n'arrive pas
 
 
 class Temporelle:
@@ -198,6 +200,12 @@ class Temporelle:
                 return r2[1]
         return r[1]
 
+    def poids(self, c):
+        """Le coût d'un drone dans la recherche de groupe. Avec LEXICO (D23), le potentiel
+        démontré : M par drone qui n'arrive pas, plus son coût (M dépasse toute somme de coûts
+        du groupe) ; la recherche minimise alors la clé de D23, et non la seule somme."""
+        return c + (LIMITE * self.n + 1 if LEXICO and POIDS and c >= LIMITE else 0)
+
     def seul(self, d, pos, t):
         """Coût seul : le pas où il arriverait sans personne (borne inférieure du coût)."""
         return min(t + self.R.dist_vers(self.but[d]).get(pos[d], K), LIMITE)
@@ -291,7 +299,14 @@ class Temporelle:
 
         # première solution, par rang de criticité
         meilleur = None
-        ordre = sorted(G, key=lambda x: (-(self.cout(x) - self.seul(x, pos, t)), x))
+        if LEXICO and MARGE:
+            # criticité anticipée : un drone dont le plan n'arrive pas est d'autant plus
+            # critique qu'il lui reste peu de marge avant la limite (LIMITE − coût seul)
+            ordre = sorted(G, key=lambda x: (self.cout(x) < LIMITE, LIMITE - self.seul(x, pos, t)
+                                             if self.cout(x) >= LIMITE else
+                                             -(self.cout(x) - self.seul(x, pos, t)), x))
+        else:
+            ordre = sorted(G, key=lambda x: (-(self.cout(x) - self.seul(x, pos, t)), x))
         faits = []
         for x in ordre:
             p = self.planifier(x, t, pos[x], autres + faits)
@@ -300,7 +315,7 @@ class Temporelle:
             self.plan[x] = self.debut(sauve[x], t) + p
             faits.append(x)
         if len(faits) == len(G):
-            meilleur = (sum(self.cout(x) for x in G), {x: self.plan[x] for x in G})
+            meilleur = (sum(self.poids(self.cout(x)) for x in G), {x: self.plan[x] for x in G})
         if connu is not None and (meilleur is None or connu[0] < meilleur[0]):
             meilleur = connu
         for x in G:
@@ -371,11 +386,11 @@ class Temporelle:
                     continue
                 plans2 = dict(plans)
                 plans2[x] = p
-                res.append((sum(self.cout(y, plans2[y]) for y in G), inter2, plans2))
+                res.append((sum(self.poids(self.cout(y, plans2[y])) for y in G), inter2, plans2))
             return res
 
         num = 0
-        c0 = sum(self.cout(x, racine[x]) for x in G)
+        c0 = sum(self.poids(self.cout(x, racine[x])) for x in G)
         tas = [(c0, c0, num, {x: {} for x in G}, racine, None)]
         noeuds = 0
         while tas and noeuds < NOEUDS:

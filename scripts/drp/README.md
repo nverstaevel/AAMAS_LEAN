@@ -1487,3 +1487,25 @@ Drones laissés en route : 155 → 69 ; coût : +1,6 %. Pour le score du concour
 meilleur ; D23 refuse de sacrifier un drone. Essai dans l'environnement officiel : aucune
 collision, aucun pas infidèle, aucun écart aux théorèmes (`resultats/essai-temporelle-2000.json` ;
 D20 dans `essai-temporelle-2000-d20.json`). `LEXICO=0` redonne D20.
+
+### Les drones que D23 laisse en route (18 décembre 2026)
+
+`diag_restants.py` : pour chacun des 69 drones non arrivés, pourquoi. Aucun n'a jamais eu de plan
+qui arrive (aucun ne l'a perdu en route), et aucun n'a un seul chemin qui passe par le but d'un
+autre. 5 sont trop loin même seuls ; 33 sont coupés par le but d'un seul drone, qui aurait pu
+arriver plus tard ; 19 par plusieurs buts ensemble ; 12 ne sont gênés que par des drones en
+route. Un budget de recherche dix fois plus grand ne change rien sur aoba01 6.
+
+La cause : la recherche de groupe minimisait la somme, pas la clé de D23 ; elle écartait la
+solution où un drone lointain arrive au pas 95 (5 points de gain) si les autres y perdaient
+plus. Deux changements, par défaut avec `LEXICO=1` :
+
+- `POIDS` : la recherche minimise le potentiel démontré, M par drone qui n'arrive pas plus la
+  somme (M = 100 n + 1) ; il croît avec les contraintes, la recherche reste exacte ;
+- `MARGE` : la première solution fait planifier d'abord les drones dont le plan n'arrive pas,
+  par marge croissante avant la limite (100 − coût seul) ; c'est un ordre, libre pour les
+  théorèmes. Avant, le plus proche de son but passait en premier.
+
+Une seule mesure, problèmes d'étude : drones non arrivés 69 → 56 (aoba01 8 : 22 → 21 ;
+shibuya 8, 10, 12 : 5 → 3, 10 → 6, 27 → 21), coût total 2582,5 → 2597,4. Essai officiel :
+aucune collision, aucun pas infidèle, aucun écart aux théorèmes.

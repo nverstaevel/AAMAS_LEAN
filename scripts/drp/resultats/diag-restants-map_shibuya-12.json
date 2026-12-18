@@ -1,0 +1,427 @@
+[
+ {
+  "drone": 0,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 1,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   6
+  ],
+  "arrivee_bloqueurs": [
+   56
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 94,
+  "consultations": [],
+  "probleme": 1
+ },
+ {
+  "drone": 0,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 35,
+  "coupe_par_les_buts": false,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 56,
+  "consultations": [],
+  "probleme": 3
+ },
+ {
+  "drone": 1,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   0,
+   10
+  ],
+  "arrivee_bloqueurs": [
+   42,
+   71
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 94,
+  "consultations": [],
+  "probleme": 4
+ },
+ {
+  "drone": 4,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 74,
+  "consultations": [],
+  "probleme": 5
+ },
+ {
+  "drone": 6,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   3,
+   9
+  ],
+  "arrivee_bloqueurs": [
+   61,
+   98
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 100,
+  "consultations": [],
+  "probleme": 5
+ },
+ {
+  "drone": 7,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 43,
+  "consultations": [],
+  "probleme": 5
+ },
+ {
+  "drone": 9,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   0,
+   2,
+   6,
+   7
+  ],
+  "arrivee_bloqueurs": [
+   24,
+   62,
+   34,
+   25
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 64,
+  "consultations": [],
+  "probleme": 6
+ },
+ {
+  "drone": 7,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 10,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   0
+  ],
+  "arrivee_bloqueurs": [
+   64
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 79,
+  "consultations": [],
+  "probleme": 8
+ },
+ {
+  "drone": 1,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 15,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   4,
+   9,
+   11
+  ],
+  "arrivee_bloqueurs": [
+   24,
+   58,
+   95
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 86,
+  "consultations": [],
+  "probleme": 9
+ },
+ {
+  "drone": 7,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 88,
+  "consultations": [],
+  "probleme": 9
+ },
+ {
+  "drone": 0,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 6,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   6,
+   10
+  ],
+  "arrivee_bloqueurs": [
+   75,
+   19
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 80,
+  "consultations": [],
+  "probleme": 10
+ },
+ {
+  "drone": 2,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   10
+  ],
+  "arrivee_bloqueurs": [
+   19
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 48,
+  "consultations": [],
+  "probleme": 10
+ },
+ {
+  "drone": 7,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 33,
+  "coupe_par_les_buts": false,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 58,
+  "consultations": [],
+  "probleme": 10
+ },
+ {
+  "drone": 0,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   2,
+   7
+  ],
+  "arrivee_bloqueurs": [
+   48,
+   31
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 61,
+  "consultations": [],
+  "probleme": 11
+ },
+ {
+  "drone": 6,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 17,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 80,
+  "consultations": [],
+  "probleme": 11
+ },
+ {
+  "drone": 0,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 100,
+  "consultations": [],
+  "probleme": 13
+ },
+ {
+  "drone": 4,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 100,
+  "consultations": [],
+  "probleme": 15
+ },
+ {
+  "drone": 8,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 17,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   1,
+   11
+  ],
+  "arrivee_bloqueurs": [
+   52,
+   61
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 76,
+  "consultations": [],
+  "probleme": 16
+ },
+ {
+  "drone": 1,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 31,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 62,
+  "consultations": [],
+  "probleme": 18
+ },
+ {
+  "drone": 5,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": false,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 90,
+  "consultations": [],
+  "probleme": 20
+ },
+ {
+  "drone": 6,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 41,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 84,
+  "consultations": [],
+  "probleme": 20
+ },
+ {
+  "drone": 5,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 68,
+  "consultations": [],
+  "probleme": 21
+ },
+ {
+  "drone": 11,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   5,
+   8
+  ],
+  "arrivee_bloqueurs": [
+   53,
+   58
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 85,
+  "consultations": [],
+  "probleme": 22
+ },
+ {
+  "drone": 1,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 0,
+  "coupe_par_les_buts": false,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 94,
+  "consultations": [],
+  "probleme": 27
+ },
+ {
+  "drone": 5,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 35,
+  "coupe_par_les_buts": false,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 66,
+  "consultations": [],
+  "probleme": 27
+ },
+ {
+  "drone": 10,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 54,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [
+   4,
+   6,
+   8
+  ],
+  "arrivee_bloqueurs": [
+   79,
+   57,
+   64
+  ],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 77,
+  "consultations": [],
+  "probleme": 27
+ },
+ {
+  "drone": 2,
+  "jamais_arrive": true,
+  "perdu": null,
+  "coupe_au_pas": 1,
+  "coupe_par_les_buts": true,
+  "bloqueurs": [],
+  "arrivee_bloqueurs": [],
+  "seul_chemin_par": [],
+  "seul_sur_carte": 64,
+  "consultations": [],
+  "probleme": 29
+ }
+]

@@ -1,6 +1,6 @@
 {
  "map_aoba01 4": {
-  "d23": 154.8,
+  "d23": 154.7,
   "d20": 154.7,
   "borne": 149.4,
   "borne_couloir": 151.6
@@ -12,28 +12,30 @@
   "borne_couloir": 224.9
  },
  "map_aoba01 8": {
-  "d23": 388.3,
+  "d23": 388.0,
   "d20": 384.5,
   "borne": 311.9,
   "borne_couloir": 324.1
  },
  "map_shibuya 8": {
-  "d23": 437.1,
+  "d23": 437.6,
   "d20": 429.6,
   "borne": 392.7,
   "seuls": true,
   "borne_couloir": 419.5
  },
  "map_shibuya 10": {
-  "d23": 569.0,
+  "d23": 574.2,
   "d20": 554.2,
   "borne": 490.6,
-  "seuls": true
+  "seuls": true,
+  "borne_couloir": 526.7
  },
  "map_shibuya 12": {
-  "d23": 708.1,
+  "d23": 717.6,
   "d20": 696.0,
   "borne": 591.4,
-  "seuls": true
+  "seuls": true,
+  "borne_couloir": 627.0
  }
 }

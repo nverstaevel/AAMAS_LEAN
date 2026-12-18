@@ -2561,6 +2561,12 @@ arriver si tous les drones en route s'écartaient ?) sert seulement à choisir q
 si une réparation coupe un drone de son but, ce drone entre dans le groupe, qui cherche une
 solution où il arrive. C'est un choix de groupes (`Admis`), que le théorème laisse libre.
 
+La recherche de groupe minimise ce même potentiel, `coupes * M + somme` : sinon elle écarte des
+réparations que la règle accepterait (faire arriver un drone lointain au pas 95 ne fait gagner
+que 5 à la somme). Sa première solution fait planifier d'abord les drones dont le plan n'arrive
+pas, par marge croissante avant la limite (criticité anticipée) : c'est un ordre, que les
+théorèmes laissent libre.
+
 Non couvert : le calcul de chaque réparation (comme en D20) ; l'écart entre cet optimum et
 celui du concours : faire arriver un drone de plus peut coûter plus de pas aux autres que ce
 qu'il gagne. -/

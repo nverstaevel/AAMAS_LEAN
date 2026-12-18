@@ -158,14 +158,23 @@ const DRP = (() => {
       const planDe = (x, inter) => { const p = this.planifier(x, t, pos[x], autres, inter); return p === null ? null : debut(sauve.get(x), t).concat(p); };
       let meilleur = null;
       // première solution, par rang de criticité
-      const ordre = G.slice().sort((a, b) => { const ca = -(this.cout(a) - this.seul(a, pos, t)), cb = -(this.cout(b) - this.seul(b, pos, t)); return ca - cb || a - b; });
+      // D23 : un drone dont le plan n'arrive pas passe d'abord, d'autant plus tôt qu'il lui reste
+      // peu de marge avant la limite (criticité anticipée) ; sinon par criticité décroissante
+      const cleRang = x => {
+        const c = this.cout(x), s = this.seul(x, pos, t);
+        if (this.lexico && c >= LIMITE) return [0, LIMITE - s];
+        return [this.lexico ? 1 : 0, -(c - s)];
+      };
+      const ordre = G.slice().sort((a, b) => { const ka = cleRang(a), kb = cleRang(b); return ka[0] - kb[0] || ka[1] - kb[1] || a - b; });
+      // D23 : la recherche minimise le potentiel démontré (M par drone qui n'arrive pas, plus la somme)
+      const poids = c => c + (this.lexico && c >= LIMITE ? LIMITE * n + 1 : 0);
       const faits = [];
       for (const x of ordre) {
         const p = this.planifier(x, t, pos[x], autres.concat(faits), null);
         if (p === null) break;
         this.plan[x] = debut(sauve.get(x), t).concat(p); faits.push(x);
       }
-      if (faits.length === G.length) meilleur = [G.reduce((s, x) => s + this.cout(x), 0), new Map(G.map(x => [x, this.plan[x]]))];
+      if (faits.length === G.length) meilleur = [G.reduce((s, x) => s + poids(this.cout(x)), 0), new Map(G.map(x => [x, this.plan[x]]))];
       for (const x of G) this.plan[x] = sauve.get(x);
       // recherche par conflits
       const racine = new Map();
@@ -193,10 +202,10 @@ const DRP = (() => {
         const p = planDe(x, ix);
         if (p === null) return null;
         const plans2 = new Map(plans); plans2.set(x, p);
-        return [G.reduce((s, y) => s + this.cout(y, plans2.get(y)), 0), inter2, plans2];
+        return [G.reduce((s, y) => s + poids(this.cout(y, plans2.get(y))), 0), inter2, plans2];
       });
       let num = 0;
-      const c0 = G.reduce((s, x) => s + this.cout(x, racine.get(x)), 0);
+      const c0 = G.reduce((s, x) => s + poids(this.cout(x, racine.get(x))), 0);
       const tas = new Tas((x, y) => lex([x[0], x[1], x[2]], [y[0], y[1], y[2]]));
       tas.push([c0, c0, num, new Map(G.map(x => [x, new Map()])), racine]);
       let noeuds = 0;
@@ -279,6 +288,7 @@ const DRP = (() => {
   // D20 : une seule somme (le coût total), sans l'ordre des arrivées ni la consultation
   class SommeSeule extends Temporelle { constructor(R, but) { super(R, but); this.lexico = false; } }
   class Seul extends Temporelle {
+    constructor(R, but) { super(R, but); this.lexico = false; }   // la règle de D20, sans groupe
     decide(pos) {
       const n = this.n, t = this.t;
       if (this.plan === null) { this.plan = pos.map(p => [p]); this.solo0 = pos.map((p, d) => this.seul(d, pos, 0)); }
